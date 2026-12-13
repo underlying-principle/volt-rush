@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+package-lock.json
+
+# build output
+dist/
+build/
+out/
+*.map
+
+# local tooling
+.tmp*/
+.tmp-volt-rush/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editor
+.vscode/
+.idea/
+*.swp
+
+# logs
+*.log
+npm-debug.log*
+
+# patches produced by the AI workflow, applied locally
+*.patch
+!docs/patches/*.patch
