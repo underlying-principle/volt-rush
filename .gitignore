@@ -12,6 +12,9 @@ out/
 .tmp*/
 .tmp-volt-rush/
 
+# backups written by tools/apply-*.js before patching
+*.bak*
+
 # OS junk
 .DS_Store
 Thumbs.db
