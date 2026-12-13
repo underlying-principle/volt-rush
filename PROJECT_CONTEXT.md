@@ -25,18 +25,26 @@ Build a high-quality browser-based 3D racing game that runs offline, loads insta
 
 ## Current functionality
 
-Verified against `index.html` @ v1.0.0:
+Verified against `index.html` @ v2.0.0:
 
-**Circuits** — 6, defined in the `tracks` array:
+**Circuits** — 12, defined in the `tracks` array (six originals plus six pushed by `vrExtraTracks`):
 
-| Circuit | Length (m) | Character |
-|---|---:|---|
-| Neon Metropolitan | 4000 | Night city, neon, wet asphalt |
-| Azure Coast | 4400 | Daylight coastal, water |
-| Crimson Canyon | 4650 | Desert rock, canyon walls |
-| Alpine Pass | 4800 | Mountain, snow, elevation |
-| Midnight District | 4200 | Dark urban |
-| World Tour | 6500 | Long combined circuit |
+| Circuit | Length (m) | Base biome | Grip | AI pace | Character |
+|---|---:|---:|---:|---:|---|
+| Neon Metropolitan | 4000 | own | 1.0 | 1.0 | Night city, neon, wet asphalt |
+| Azure Coast | 4400 | own | 1.0 | 1.0 | Daylight coastal, water |
+| Crimson Canyon | 4650 | own | 1.0 | 1.0 | Desert rock, canyon walls |
+| Alpine Pass | 4800 | own | 1.0 | 1.0 | Mountain, snow, elevation |
+| Midnight District | 4200 | own | 1.0 | 1.0 | Dark urban |
+| World Tour | 6500 | own | 1.0 | 1.0 | Long combined circuit |
+| Sakura Heights | 5160 | 3 | 0.986 | 1.025 | Blossom avenues, torii gates |
+| Solar Mirage | 5520 | 2 | 0.970 | 1.050 | Solar fields, golden dunes |
+| Arctic Pulse | 5880 | 3 | 0.925 | 1.075 | Ice spires, glacier arches |
+| Emerald Monsoon | 6240 | 1 | 0.980 | 1.100 | Rainforest, rain |
+| Obsidian Rift | 6720 | 2 | 0.910 | 1.125 | Volcanic canyon, lava |
+| Eclipse Protocol | 7320 | 4 | 0.890 | 1.155 | Neon megastructures |
+
+Circuits 07–12 carry extra fields the originals do not: `route` (5-term steering profile, adds a `sin(14a)` term), `hills` (3-term elevation), `sectors` (4 district names), `grip`, `pace`, `base`. `vrBase()` maps an extended circuit onto a compatible base environment for terrain and biome selection.
 
 **Vehicles** — 3, defined in the `vehicles` array:
 
@@ -62,7 +70,12 @@ Verified against `index.html` @ v1.0.0:
 - Quality tiers (0/1) driving adaptive device-pixel-ratio clamping
 - Camera shake, speed-based FOV, dynamic exposure of effects
 - Procedural geometry for buildings, road, terrain, vegetation, props — no external models
-- Synthesised engine/audio via WebAudio (no audio files)
+- **Sculpted parametric bodywork** — `vrShape(z)` defines width/shoulder/centre/bottom per cross-section; `vrSurface(rows,cols,fn,mat,reverse)` lofts it into a smooth mesh. Body, sides, fascia, glass canopy and roof all derive from the same shape function, so the panels join without seams
+- **Instanced landmark scenery** — `vrBuildLandmarks()` batches props by material into `InstancedMesh`, one draw call per material per circuit
+- **Dynamic time of day** — `vrTimeMode` is `auto` / `day` / `sunset` / `night`. `vrWeights()` returns a normalised 3-vector over the day/sunset/night palettes; `vrUpdateLighting(dt)` interpolates fog, ambient, sun, rim light, exposure and water uniforms from it
+- **Three-phase sky shader** — three procedural sky textures are generated once and blended in a single fragment shader via a `weights` uniform, so time-of-day changes cost no texture rebuild
+- **Tabbed garage UI** — RACE / GARAGE / SETTINGS panes, built by `vrInstallMenu()` which restructures the original menu DOM in place
+- **Synthesised engine/audio via WebAudio (no audio files)**
 - Full UI: loading screen, main menu, garage, race HUD (speed, gear, lap, position, nitro, damage, minimap), pause, results, settings
 - Touch controls for mobile
 - Save migration — if no World Tour save exists, imports credits and owned cars from the older `voltRushApexSave1` key
@@ -71,12 +84,17 @@ Verified against `index.html` @ v1.0.0:
 
 ## Current problems
 
+- **Bodywork detail panels are flat.** The side inlets and front intake are single quads sitting on the body surface — they read as black stickers rather than recessed ducts. They need extrusion or an inset with depth.
+- **Front grille protrudes.** The grille assembly and splitter sit noticeably ahead of the nose; the silhouette has a shelf.
+- **Rear arches sit proud of the tyres.** The arch radius and the wheel position do not quite agree, leaving a visible lip.
+- **Rear wing reads as a plank.** Thin flat element on minimal supports.
 - Buildings read as procedural — silhouettes repeat, facades lack depth and material variation
 - Environments lack close-range detail; nothing to look at between the road and the horizon
 - No vehicle interiors; hood camera exposes an empty shell
 - Terrain geometry is coarse and visibly faceted at speed
 - Lighting is flat — no bounce, no real shadow depth, weak material response
-- Everything lives in one 7,213-line file; no module boundaries, so every change risks unrelated regressions
+- Everything lives in one 9,287-line file; no module boundaries, so every change risks unrelated regressions
+- Sector label shows the World Tour default during countdown — the HUD only refreshes once `state==="race"`
 
 ## Performance targets
 
@@ -88,18 +106,19 @@ Verified against `index.html` @ v1.0.0:
 
 ## Current development milestone
 
-**v1.0.0 shipped to GitHub.** Single-file game is the source of truth, versioned, and deployed. Next milestone is the architectural split.
+**v2.0.0 shipped.** Twelve circuits, sculpted bodies, tabbed garage, dynamic time of day. Next milestone is fixing the bodywork detail panels and then the architectural split.
 
 ## Next milestones
 
-1. **Modularise** — split `index.html` into the `src/` tree, keep `tools/export-single-html.js` producing a single-file build
-2. **Environment overhaul** — building generator with real facade variation, closer ground detail, better terrain
-3. **Lighting and rendering pipeline** — shadows, ambient occlusion, reflections, tone mapping
-4. **Vehicle models** — real bodies, interiors, wheels that deform under load
-5. **Advanced physics** — suspension, per-wheel tyre model, weight transfer
-6. **Traffic and racing AI** — racing lines, overtaking, mistake modelling
-7. **Career progression** — championships, unlocks, upgrades
-8. **Multiplayer**
+1. **Bodywork detail pass** — give inlets and grille real depth, fix rear arch alignment, rebuild the rear wing
+2. **Modularise** — split `index.html` into the `src/` tree, keep `tools/export-single-html.js` producing a single-file build
+3. **Environment overhaul** — building generator with real facade variation, closer ground detail, better terrain
+4. **Lighting and rendering pipeline** — shadows, ambient occlusion, reflections, tone mapping
+5. **Vehicle models** — interiors, wheels that deform under load
+6. **Advanced physics** — suspension, per-wheel tyre model, weight transfer
+7. **Traffic and racing AI** — racing lines, overtaking, mistake modelling
+8. **Career progression** — championships, unlocks, upgrades
+9. **Multiplayer**
 
 ## Intended architecture
 

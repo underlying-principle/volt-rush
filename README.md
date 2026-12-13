@@ -1,4 +1,4 @@
-# VOLT RUSH — World Tour Edition
+# VOLT RUSH — World Tour 2.0
 
 A browser-based 3D arcade racing game. Single HTML file, no build step, no CDN, no network calls — Three.js r160 is embedded directly in the document, so the game runs fully offline once loaded.
 
@@ -12,12 +12,32 @@ Or open `index.html` in any modern desktop or mobile browser.
 
 | | |
 |---|---|
-| Circuits | 6 — Neon Metropolitan, Azure Coast, Crimson Canyon, Alpine Pass, Midnight District, World Tour |
-| Vehicles | 3 — AERON GT (Class A), VORTEX R (Class S), ZENITH X (Class S+) |
+| Circuits | 12 — Neon Metropolitan, Azure Coast, Crimson Canyon, Alpine Pass, Midnight District, World Tour, Sakura Heights, Solar Mirage, Arctic Pulse, Emerald Monsoon, Obsidian Rift, Eclipse Protocol |
+| Vehicles | 3 — AERON GT (Class A), VORTEX R (Class S), ZENITH X (Class S+), all with sculpted parametric bodywork |
 | Race modes | Grand Prix (3 laps, 10-car grid), Sprint (1 lap), Time Trial (solo, ghost replay) |
+| Time of day | Auto dynamic cycle, or lock to Day / Sunset / Night |
 | Customisation | 8 body paints, unlockable cars purchased with race earnings |
-| Rendering | Three.js r160 / WebGL, adaptive DPR, 3 quality tiers, 3 camera views |
-| Persistence | `localStorage` — credits, owned cars, selected paint, best laps |
+| Rendering | Three.js r160 / WebGL, blended three-phase sky shader, adaptive DPR, quality tiers, 3 camera views |
+| Persistence | `localStorage` — credits, owned cars, selected paint, best laps, time-of-day preference |
+
+## The 12 circuits
+
+Difficulty climbs with the circuit, not just the AI setting: later tracks have less grip, faster opponents, and higher payouts.
+
+| # | Circuit | Length | Character |
+|---:|---|---:|---|
+| 01 | Neon Metropolitan | 4000 m | Night city, neon, wet asphalt |
+| 02 | Azure Coast | 4400 m | Daylight coastal, water |
+| 03 | Crimson Canyon | 4650 m | Desert rock, canyon walls |
+| 04 | Alpine Pass | 4800 m | Mountain, snow, elevation |
+| 05 | Midnight District | 4200 m | Dark urban |
+| 06 | World Tour | 6500 m | Long combined circuit |
+| 07 | Sakura Heights | 5160 m | Blossom avenues, torii gates |
+| 08 | Solar Mirage | 5520 m | Solar fields, golden dunes |
+| 09 | Arctic Pulse | 5880 m | Ice spires, glacier arches |
+| 10 | Emerald Monsoon | 6240 m | Rainforest, tropical rain |
+| 11 | Obsidian Rift | 6720 m | Volcanic canyon, lava glow |
+| 12 | Eclipse Protocol | 7320 m | Neon megastructures, final challenge |
 
 ## Controls
 
@@ -39,18 +59,22 @@ Touch controls appear automatically on mobile.
 
 ```text
 volt-rush/
-├── index.html            # the entire game (HTML + CSS + JS + embedded Three.js)
-├── PROJECT_CONTEXT.md    # durable project context — read this first
+├── index.html                    # the entire game (HTML + CSS + JS + embedded Three.js)
+├── PROJECT_CONTEXT.md            # durable project context — read this first
 ├── CHANGELOG.md
 ├── README.md
-└── .nojekyll             # serve index.html as-is on GitHub Pages
+├── tools/
+│   └── apply-world-tour-2.js     # the 1.0 → 2.0 patch, reproducible
+└── .nojekyll                     # serve index.html as-is on GitHub Pages
 ```
 
-`index.html` is the build artefact and the source of truth right now. The modular `src/` architecture described in `PROJECT_CONTEXT.md` is the intended direction, not the current state.
+`index.html` is the build artefact and the source of truth. The modular `src/` architecture described in `PROJECT_CONTEXT.md` is the intended direction, not the current state.
 
 ## Development
 
 There is nothing to install and nothing to compile. Edit `index.html`, refresh the browser.
+
+The 2.0 upgrade was produced by `tools/apply-world-tour-2.js`, which patches a 1.0 file by verified string anchors and aborts if any anchor is missing or ambiguous. It refuses to run twice.
 
 For an AI-assisted workflow: read `PROJECT_CONTEXT.md` first, then `index.html`. Changes are proposed as patches against `main` and applied locally before pushing.
 
