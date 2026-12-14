@@ -204,6 +204,12 @@ try {
       await key("keyUp", step.keysUp);
     } else if (step.shot) {
       await shot(step.shot);
+    } else if (step.canvas) {
+      const dataUrl = await evaluate("VRDebug.canvas()");
+      const b64 = String(dataUrl).split(",")[1] || "";
+      fs.mkdirSync(path.dirname(path.resolve(step.canvas)), { recursive: true });
+      fs.writeFileSync(step.canvas, Buffer.from(b64, "base64"));
+      console.log(`CANVAS ${step.canvas} (${fs.statSync(step.canvas).size} bytes)`);
     }
   }
 

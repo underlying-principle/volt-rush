@@ -25,7 +25,7 @@ Build a high-quality browser-based 3D racing game that runs offline, loads insta
 
 ## Current functionality
 
-Verified against `index.html` @ v3.2.0:
+Verified against `index.html` @ v5.0.0:
 
 **Circuits** — 12, defined in `tracks` (patched onto `91e1d8a` by `tools/apply-volt-rush-3.js`):
 
@@ -44,6 +44,8 @@ Verified against `index.html` @ v3.2.0:
 | 11 Obsidian Rift | 6720 | segment C¹ (36 corners, bank 7.5°) | 32.9 | ±36.0 | 11.1–17.0 | Basalt columns, lava shader floor, cinder cones, bridges |
 | 12 Eclipse Protocol | 7320 | segment C¹ (43 corners, bank 8.0°) | 28.5 | ±38.0 | 11.0–17.0 | Orbiting eclipse corona, neon megastructures, cyber-grid |
 
+Circuit 01 keeps its sinusoidal route; v5 adds an elevated skyline ridge profile on top of its hills (about 0 to +38 m above the bay, flat at the start). Circuits 02–12 multiply their segment elevations by `vrElevScaleTable = [1, 1.95, 2.05, 2.15, 2.05, 1.9, 2.05, 2.1, 2.05, 2.05, 2.0, 1.95]`, so actual v5 altitude ranges are roughly 1.9–2.15× the design ranges listed above.
+
 Circuit 01 (`Neon Metropolitan`) retains the exact 2.0 sinusoidal `heading()`, `elevation()`, `ROAD = 8` width, zero banking, scenery, lighting, and sky. Circuits 02–12 run on the segment engine (`heading()`, `point()`, `elevation()`, `grade()`, `roadBank()`, `roadHalfWidth()` preserved as public interface).
 
 **Stunt layer (v3.1, all 12 circuits)** — four procedural set-piece zones are planned per circuit on clean straights/corners and layered over the existing centreline without changing the routing:
@@ -55,7 +57,7 @@ Circuit 01 (`Neon Metropolitan`) retains the exact 2.0 sinusoidal `heading()`, `
 
 Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample table by `vrApplyStuntGeometry()`, oriented by `vrStuntFrame()`, and consumed by `point()`, `placeCar()` and `updateCamera()`. Scenery/terrain use `vrBasePointAt()` so landforms stay under an inversion. Every circuit also gets boost pads, nitro bottles, smashable `ROADBLOCK` barriers and an overhead stunt gantry (17–21 track items per circuit).
 
-**Vehicles** — 9, defined in the `vehicles` array. The first three use the original sculpted bodywork; the six kits use `makeKitCar()` with their own shape function and archetype hardware:
+**Vehicles** — 15, defined in the `vehicles` array. The first three use the original sculpted bodywork; the twelve kits use `makeKitCar()` with their own shape function and archetype hardware:
 
 | Vehicle | Class | Price (cr) | Top speed | Accel | Grip | Body |
 |---|---|---:|---:|---:|---:|---|
@@ -68,6 +70,12 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 | STRATOS V8 | B | 2200 | 88 | 20.5 | 1.00 | muscle car |
 | APEX F1 | S | 12000 | 104 | 26.0 | 1.22 | open-wheel |
 | SPECTRE EV | S+ | 16000 | 108 | 27.0 | 1.16 | hypercar |
+| KITSUNE GT | B | 2600 | 86 | 20.0 | 1.05 | tuner coupe |
+| MONSOON RX | B | 2900 | 84 | 21.5 | 1.12 | rally hatch |
+| DUNE RAPTOR | C | 1800 | 79 | 18.2 | 1.08 | buggy |
+| ORBIT GT3 | A | 4400 | 96 | 23.0 | 1.14 | GT racer |
+| SOLSTICE SPYDER | A | 5400 | 98 | 23.5 | 1.10 | roadster |
+| AETHER X | S+ | 24000 | 112 | 29.0 | 1.24 | prototype hypercar |
 
 **Race modes** — `mode` 0 = Grand Prix (3 laps, 10-car grid), 1 = Sprint (1 lap), 2 = Time Trial (solo, ghost replay), 3 = Elimination (3 laps, 8 cars, last place drops every 15 s), 4 = Infected (8 cars, rear-most rival carried first, 30 s carrier timer), 5 = Knockdown (120 s, 10 traffic knockdowns). Modes 3–5 run through a `director` state machine; `modeCarCount()` and `modeLaps()` centralise per-mode grid and lap rules.
 
@@ -80,9 +88,9 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 - Ghost replay — lap samples recorded to `ghostData`, replayed as a translucent `ghostCar`
 - Slipstream / draft modelling (`draftTime`)
 - **Stunt system** — apex loops, 360° corkscrews, 225° wall rides, big-air ramps, airborne flat spins/barrel rolls, landing scoring, `AIR` HUD and results payout
-- **Rotated-lane physics (v4.0)** — the corkscrew ribbon narrows to 50% inside the zone and the roll is eased; lateral gravity is projected on the rolled road plane with a per-zone gain (`gravityGain`: bank 0.42, corkscrew 0.2); barrier contact and shoulder friction are muted on rotated surfaces; the chase camera aims along the car tangent inside a roll
-- **Sky bridges (v4.0, all 12 circuits)** — 2–3 elevated spans per circuit (260–540 m, lift 12–34 m) planned by `vrPlanBridges()` after the base centreline exists, baked by `vrApplyBridgeGeometry()`, built by `vrBuildBridges()` (deck, fascia, twin piers, suspension towers/cables/hangers on the tallest span). Scenery is kept out of the deck corridor by `vrClearOfBridge()`
-- **Lanes (v4.0)** — `vrLaneCount()` / `vrLaneX()`; traffic holds lanes, signals, avoids the player and never enters a closed lane; oncoming traffic on circuits 05–12; lane gates (`gate` gear) in staggered pairs
+- **Rotated-lane physics (v5.0)** — the helix is a banked 360° turn (`gravityGain` 0.34, soft `-x·0.25` centring); the 58° wall ride uses gain 0.42; the loop applies no lateral curvature force. Barrier contact and shoulder friction stay muted on stunt ribbons. The loop uses a ribbon-following camera with world-up horizon; the helix uses the normal banked chase camera.
+- **Sky bridges (v5.0, all 12 circuits)** — 3 elevated spans per circuit (4 on 6 km+ circuits), up to 640 m long, lift up to ~36 m, planned by `vrPlanBridges()` longest-first with a shorter fallback pass. `vrApplyBridgeGeometry()` bakes the lift; `vrBuildBridges()` builds deck, fascia, twin under-deck girders, cross beams every 16 m, glowing edge lines, twin piers and suspension towers/cables/hangers on the two longest spans (one on shorter circuits). Scenery is kept out of the deck corridor by `vrClearOfBridge()`. Pads, nitro and slalom gates may sit on bridge decks.
+- **Lanes (v5.0)** — `vrLaneCount()` / `vrLaneX()`; traffic holds lanes, signals, avoids the player and never enters a closed lane; oncoming traffic on circuits 05–12 (55–85% chance in left lanes) with a double-amber centre line; lane markings drawn at true lane boundaries; 13–22 gates per circuit arranged as 3-gate slalom zig-zags plus standalone gates; `vrOpenLaneX()` lets AI, traffic and the test autopilot pick the lane that clears the whole slalom; gate hits use segment crossing
 - **Track pickups/hazards** — boost pads, nitro bottles, smashable `ROADBLOCK` barriers, stunt gantries and zone-coloured edge glow
 - **Split routes** — one per circuit: widened corridor around a raised glowing median, with a lane-scale `s` advance (`1 − x·curvature`) so the inside line is genuinely shorter. Median contact crashes. AI commit to a side.
 - **Civilian traffic** — 8–12 weaving cars per circuit with Traffic Down (+10 NOS, +5 CR) and Near Miss (+3 NOS); toggleable in Settings, disabled automatically in Time Trial / Elimination / Infected.
@@ -129,7 +137,7 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 
 ## Current development milestone
 
-**v4.0.0 implemented and browser-verified on all 12 circuits (headless CDP, zero console errors).** Stunt layer (apex loops, corkscrews, 225° wall rides, big-air ramps, airborne stunts, boost pads, nitro bottles, smashable roadblocks, gantries) plus split routes with a raised median, civilian traffic with Traffic Down/Near Miss, tunnels with ceiling clearance, sliding moving hazards, and three new modes (Elimination, Infected, Knockdown) on a shared director. Next milestone is the bodywork detail pass, stunt-zone supports and modular split.
+**v5.0.0 implemented and browser-verified on all 12 circuits (headless CDP, zero console errors).** Rotated-lane rebuild (clothoid loop, elevated 360° helix, wall ride), 15 vehicles, slalom gate sequences with lane-aware AI/traffic, 3–4 long sky bridges per circuit, doubled altitude, and a reliable self-contained download export. Autopilot Sprint laps finish on every circuit; Elimination, Infected and Knockdown finish cleanly; all 15 cars are selectable and the six new models were visually checked. Next milestone is the bodywork detail pass (inlets/grille/arches), loop top-side polish and modular split.
 
 ## Next milestones
 

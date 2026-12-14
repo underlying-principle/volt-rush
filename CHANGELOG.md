@@ -3,6 +3,54 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [5.0.0] — 2026-12-15
+
+**WORLD TOUR 5.0 — STUNT REBUILD + LANE CHALLENGE + ALTITUDE UPDATE.** The rotated-lane geometry that produced the wedge-shaped loop and funnel corkscrew is gone, replaced by a compact clothoid loop and an elevated 360° helix. Six more vehicles, slalom gate sequences on every circuit, and 3–4 long sky bridges per circuit with roughly doubled altitude.
+
+### Added
+
+- **Six more vehicles (15 total)** — each with its own body shape and hardware, available in the garage and used by opponents:
+  - **KITSUNE GT** (B, 2,600 CR) — tuner coupe, tall rear wing, hood vent, side canards.
+  - **MONSOON RX** (B, 2,900 CR) — rally hatch, roof scoop, four-lamp light pod, mud flaps.
+  - **DUNE RAPTOR** (C, 1,800 CR) — exposed-cage buggy, big tyres, roof light bar, tall wing.
+  - **ORBIT GT3** (A, 4,400 CR) — GT racer, swan-neck wing, splitter endplates, dive planes, hood vents, diffuser.
+  - **SOLSTICE SPYDER** (A, 5,400 CR) — open roadster, low screen, twin roll hoops, speedster fairings.
+  - **AETHER X** (S+, 24,000 CR) — prototype hypercar, full-width wing, shark fin, splitter, canards, centre exhausts.
+- **Slalom gate sequences (all 12 circuits)** — 3-gate zig-zags (lane A → neighbour B → lane A again, 27 m apart) spread around the lap, plus standalone gates between them. 13–22 gates per circuit. Overhead `SLALOM · THREAD THE OPEN LANE` gantries mark each sequence; gates now carry warning cones and a beacon strip.
+- **Real lane markings** — lane dividers are drawn at the actual lane boundaries for 3-, 4- and 5-lane widths, and circuits 05–12 run a solid double-amber centre line for two-way traffic.
+- **Sky-bridge deck gear** — boost pads, nitro and slalom gates now appear on bridge decks, so elevated spans are part of the racing line.
+- **Longer, taller bridge programme** — 3 spans per circuit (4 on circuits of 6 km+), up to 640 m long, with lifts up to ~36 m. Longest two spans get suspension towers. Bridges now have twin under-deck steel girders, cross beams every 16 m and glowing fascia edge lines.
+- **Higher, deeper altitude** — segment-circuit elevation multipliers raised to 1.9–2.15×; circuit 01 gains an elevated skyline ridge profile (about 0 m to +38 m above the bay, flat at the start). Total vertical range is now roughly 60–150 m per circuit before bridges.
+- **Debug hooks for testing** — `VRDebug.setQuality()`, `setAutoRender()`, `autopilot()`, `draw()`, `canvas()`, `frameAt()`, and camera/hero/altitude fields in `VRDebug.status()`.
+
+### Fixed
+
+- **Loop geometry (the wedge in the screenshot).** The old loop added a small R=11 m circle to a 130 m base straight, which smeared the ribbon into a giant wedge and blocked the view. The new loop integrates a clothoid in the vertical plane of the straight, starts and exits exactly on the base centreline, narrows to 46% inside the loop, and carries steel cross-ties. Loop length is now 54–66 m.
+- **Corkscrew geometry (the funnel).** The rolled ribbon was replaced by a true 360° elevated helix: the road turns a full circle in plan, sweeps out sideways, climbs a smooth 12 m arch and rejoins the same straight. It is banked up to 24° into the turn, supported by twin piers, and never rolls the car upside down.
+- **Rotated-lane physics.** Gravity on the helix uses a softened bank gain and a light centring force; the loop applies no lateral curvature force; barrier and shoulder penalties on stunt ribbons stay muted.
+- **Loop chase camera.** The camera now rides the ribbon 7 m behind the car and 2.8 m off the deck, with a world-up horizon and a target aimed along the loop's own up vector. It stays inside the loop on the climb, shows the inverted car at the top, and frames the descent instead of drifting ahead or sitting under the overhang.
+- **Oncoming traffic respawn.** Respawned traffic keeps to its own side of the road instead of reappearing in the player's lanes facing the wrong way.
+- **Gate collision at speed.** Gate hits now use segment crossing between physics steps, so they cannot tunnel at high speed.
+- **AI and traffic gate avoidance.** Both pick the open lane that clears the whole slalom ahead; traffic lane changes stay on their side of the road.
+- **Save migration.** `VR_VEHICLE_COUNT` is 15 and existing saves are padded to 15 owned entries; the new cars do not silently lock.
+- **Garage numbering.** `PERFORMANCE DIVISION / 15` now pads correctly past 9.
+- **Car disposal.** Wheel geometries on the chassis group are disposed when a car is removed.
+- **Favicon 404** — added an inline empty icon; a clean load now has zero failed requests.
+- **Export / download.** `DOWNLOAD GAME` now produces `Volt-Rush-World-Tour-5.0.html` (verified: ~2.09 MB self-contained blob).
+
+### Changed
+
+- Bridge lift ramps use a gentler constant grade (about 12.5–13.5%) while still reaching ~36 m on the 640 m spans.
+- Gates may sit on bridges; tunnel, split, loop, helix, bank and ramp zones still stay clear.
+- Title, menu subtitle and export filename read `WORLD TOUR 5.0`.
+
+### Verified
+
+- Headless CDP + SwiftShader: all 12 circuits build and finish an autopilot Sprint with traffic on, zero console errors, all four signature stunts completed on every circuit.
+- All 15 vehicles selectable; six new cars visually checked in the garage.
+- Elimination, Infected and Knockdown finish cleanly with autopilot on circuit 04.
+- Export button click captured a 2,093,965-byte `text/html` blob named `Volt-Rush-World-Tour-5.0.html`.
+
 ## [4.0.0] — 2026-12-14
 
 **ELEVATION UPDATE.** Rotated-lane physics rebuilt, sky bridges on every circuit, six new vehicles, and lanes that have to be read.

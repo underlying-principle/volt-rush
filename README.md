@@ -1,4 +1,4 @@
-# VOLT RUSH — World Tour 2.0
+# VOLT RUSH — World Tour 5.0
 
 A browser-based 3D arcade racing game. Single HTML file, no build step, no CDN, no network calls — Three.js r160 is embedded directly in the document, so the game runs fully offline once loaded.
 
@@ -13,10 +13,11 @@ Or open `index.html` in any modern desktop or mobile browser.
 | | |
 |---|---|
 | Circuits | 12 — Neon Metropolitan, Azure Coast, Crimson Canyon, Alpine Pass, Midnight District, World Tour, Sakura Heights, Solar Mirage, Arctic Pulse, Emerald Monsoon, Obsidian Rift, Eclipse Protocol |
-| Vehicles | 3 — AERON GT (Class A), VORTEX R (Class S), ZENITH X (Class S+), all with sculpted parametric bodywork |
-| Race modes | Grand Prix (3 laps, 10-car grid), Sprint (1 lap), Time Trial (solo, ghost replay) |
+| Vehicles | 15 — three sculpted coupes plus twelve kit archetypes: hatch, pickup, off-roader, muscle, formula, hypercar, tuner, rally, buggy, GT3, roadster, prototype |
+| Race modes | Grand Prix (3 laps, 10-car grid), Sprint (1 lap), Time Trial (solo, ghost replay), Elimination, Infected, Knockdown |
 | Time of day | Auto dynamic cycle, or lock to Day / Sunset / Night |
 | Customisation | 8 body paints, unlockable cars purchased with race earnings |
+| Track features | Slalom lane gates, oncoming traffic, split routes, tunnels, clothoid apex loops, 360° elevated helix corkscrews, 225° wall rides, big-air ramps, 3–4 sky bridges per circuit |
 | Rendering | Three.js r160 / WebGL, blended three-phase sky shader, adaptive DPR, quality tiers, 3 camera views |
 | Persistence | `localStorage` — credits, owned cars, selected paint, best laps, time-of-day preference |
 
@@ -64,7 +65,8 @@ volt-rush/
 ├── CHANGELOG.md
 ├── README.md
 ├── tools/
-│   └── apply-world-tour-2.js     # the 1.0 → 2.0 patch, reproducible
+│   ├── apply-volt-rush-5.js      # the 4.0 → 5.0 patch, reproducible
+│   └── vr-shot.mjs               # headless CDP test harness
 └── .nojekyll                     # serve index.html as-is on GitHub Pages
 ```
 
