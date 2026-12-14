@@ -3,6 +3,109 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [3.2.0] — 2026-12-14
+
+**LIVING TRACK UPDATE.** Split routes, civilian traffic, tunnels, moving hazards and three new race modes.
+
+### Added
+
+- **Split routes (all 12 circuits)** — one per circuit, placed on the longest clean corner. The road widens up to 4.6 m around a raised median with a glowing top edge, and the inside lane is **physically shorter**: an `s`-advance lane scale (`1 − x·curvature`) converts lateral position into real distance, so the inside line has genuine lap-time value. Touching the median at speed costs a crash. AI commit to a side for the duration of the split. Overhead `SPLIT ROUTE · INSIDE = SHORTER` gantry.
+- **Civilian traffic** — 8–12 procedurally coloured cars on every circuit (12 in Knockdown), cruising at 15–26 m/s in weaving lanes, lapping with the player and respawning ahead when far behind. They take launch ramps, fade out with distance, and appear as grey squares on the minimap.
+  - **Traffic Down** — rear-end a slower car at ≥8 m/s for `+10 NOS`, `+5 CR` and a counted knockdown.
+  - **Near Miss** — pass within 1.5 m at >25 m/s for `+3 NOS`.
+  - Toggleable in Settings (`TRAFFIC: ON/OFF`), automatically disabled in Time Trial, Elimination and Infected.
+- **Tunnels (all 12 circuits)** — a 88–126 m portal structure with concrete side walls, a roof, dark portal frames every 10 m, a lit ceiling strip and two腔 point lights. Airborne cars are clamped under the 5.05 m ceiling, so you cannot ramp through the roof.
+- **Moving hazards** — two sliding striped barriers per circuit that sweep across the road on a sine timer with flashing beacons; contact triggers a crash and a 28% speed loss.
+- **Three new race modes** in the mode selector, driven by a single `director` state machine:
+  - **Elimination** — 3 laps, 8 cars, last place drops every 15 s. First wave is delayed to 20 s and a grace window protects the player from being dropped on the opening wave (the grid starts at the back). HUD shows the countdown and cars remaining; results show survivors.
+  - **Infected** — 8 cars, one carrier. The rear-most rival is tagged first (never the player off the line), infection spreads on contact within 4.2 m, the carrier gains +9 speed and infinite nitro, a 30 s carrier timer wrecks the car and re-tags the field, and the player wins by surviving.
+  - **Knockdown** — 12 traffic cars, 120 s, 10 knockdowns to win. Ends on target or timeout, pays per knockdown, and locks lap-based finishing off.
+- **Mode-specific HUD** — `#modeStatus` line under the lap timer showing elimination countdown/cars left, infection carrier or countdown, and knockdown progress. Turns red while you are the carrier.
+- **Director debug surface** — `VRDebug.status().director`, `splits`, `tunnels` and `nearestTraffic()`.
+
+### Changed
+
+- **Enemies commit to a split side**, so both lanes are used and the median is not a wall across the field.
+- **Enemies and traffic use the same lane-scale `s` advance** as the player, so inside lines are faster for everyone.
+- **Eliminated cars** are skipped by AI separation, ranking, minimap dots and results; `player.rank` ignores them.
+- **`finishRace(reason)`** now takes a reason so Elimination/Infected can distinguish victory from elimination.
+- **Mode-aware menu** — the circuit card shows the correct distance and format per mode (laps, Time Trial, or 2 MIN KNOCKDOWN).
+
+### Fixed
+
+- **Mode fairness on the opening wave** — the player always starts last on the grid, which made Elimination instantly eliminate them and Infected instantly tag them. Both now stage a delayed first wave and protect the player's first wave.
+- **Results layout** — the knockdown line no longer collides with the reward row.
+- **`gamepad`/traffic cleanup** — traffic meshes are removed with the enemy set on race restart and garage return.
+
+### Known issues
+
+- Split routes are a widened single corridor with a median rather than two independent splines; the length advantage comes from the lane scale, not a separate centreline.
+- Traffic does not avoid the player or each other, so it can bunch at a shared lane target.
+- Tunnels are procedurally placed and may visually overlap a distant flyover on the longest circuits.
+
+## [3.1.0] — 2026-12-14
+
+**STUNT TRACK UPDATE.** Asphalt 8-inspired set-piece geometry on all 12 circuits, with airborne stunts, pickups and destructibles. Applied directly to `index.html`.
+
+### Added
+
+- **Four signature stunt zones on every circuit**, planned deterministically on clean straights/corners:
+  - **Apex Loop** — a full 360° inversion (a stretched vertical loop) with a dedicated point light and cyan edge glow.
+  - **Corkscrew** — the road rotates a full 360° around the racing line; violet edge glow.
+  - **225° Wall Ride** — a long corner lifted up to 7.2 m and banked to 58°, producing a steep banked curve; amber edge glow.
+  - **Big Air** — a 2.9 m launch kicker that throws the car into a ballistic arc.
+- **Airborne vehicle physics** — takeoff from ramps, gravity arc, reduced air steering, flat spins (steer) and barrel rolls (drift), clean landing detection.
+- **Stunt scoring and HUD** — AIR timer panel, `LOOP COMPLETE`, `CORKSCREW`, `WALL RIDE`, `BIG AIR`, `360 SPIN` and `BARREL ROLL` awards paid in credits and nitro; stunt total added to the results screen.
+- **Track pickups and hazards** — glowing blue nitro bottles (+38 nitrous), cyan boost pads (+30 nitro and a speed kick), and striped `ROADBLOCK` barriers that smash for +15 CR and nitro.
+- **Stunt gantries** — readable `APEX LOOP`, `CORKSCREW`, `BIG AIR` and `BANKED CURVE` overhead signs before every set-piece.
+- **`UNLOCK ALL TRACKS`** control in Settings, and the first three circuits are now open on a fresh save.
+
+### Changed
+
+- **Loop-aware chase camera** — uses the road's full 3D frame, a height that adapts to the inversion, and a tangent-relative target so the car stays in frame through the loop.
+- **AI vehicles** take the same launch ramps with a short airborne hop and smash roadblocks, so they never teleport off the lip.
+- **`placeCar()`** now builds its orientation from the road frame in stunt zones, so player, AI and ghost cars all invert correctly.
+- **Camera, terrain and scenery** use the base centreline (`vrBasePointAt`) so hillsides do not grow through a loop; a 55 m clearing is blended around each loop.
+
+### Fixed
+
+- **Circuit 03 / circuit 08 race freeze** — `WTupdate()` unconditionally read `WTwater.material.uniforms.time`; Crimson Canyon and Solar Mirage use a sand `MeshStandardMaterial` with no uniforms, so the animation loop threw every frame and the race never began. Guarded.
+- **Water shader compile failure** — the `tonemapping_fragment` / `colorspace_fragment` includes were emitted mid-line and rejected by the shader preprocessor. Now emitted on their own lines.
+- **Shared stunt textures disposed on circuit change** — pad, sign, hazard and glow textures are registered in `vrGlobalTextures` and survive `disposeWorld()`.
+- **Locked circuit feedback** — selecting or starting a locked circuit now shows `FINISH CIRCUIT NN TO UNLOCK` instead of silently doing nothing.
+
+### Known issues
+
+- The loop camera uses a high top-down framing on the descending side of the inversion; functional, but a future pass could blend it into a smoother roll.
+- The 225° Wall Ride is a floating banked ribbon with no support structure underneath.
+- Split routes / true shortcut branches and traffic are researched but not yet implemented.
+
+## [3.0.0] — 2026-12-14
+
+World Tour 3.0 upgrade applied via `tools/apply-volt-rush-3.js` (47 verified anchor/range patches against commit `91e1d8a`), preserving single-file offline `index.html`, embedded Three.js r160 `LIB`, Circuit 01 (`Neon Metropolitan`), and all 2.0 vehicles, modes, and features.
+
+### Added
+
+- **Segment-based C¹ track engine (circuits 02–12)** — explicit `straight`, `corner`, and `chicane` segments integrated into closed Suzuka-style single-crossing figure-8 loops (11.5–15.0 m flyover clearance) with `C^1` curvature continuity, Hermite elevation splines (`±8.0 m` on 02 → `±38.0 m` on 12), corner banking (`2.3°` on 02 → `8.0°` on 12), monotonic minimum corner radius (`120.0 m → 28.5 m`), monotonic corner density (`1.82 → 5.87 /km`), `±0.00%` signed curvature balance, `maxRun <= 2`, and variable road width (`17–18 m` straights narrowing to `11–12 m` tight corners).
+- **Post-race progression & `#nextCircuit` flow** — primary `NEXT CIRCUIT` button on `#finish` (`Enter` advances, `Esc` returns to garage), optional auto-advance countdown ring after 1.5 s delay (cancelled on pointer/key input, default off in Settings), progressive circuit unlock (`completed` + `bestPos` in save `version: 3`), and a `WORLD TOUR COMPLETE` finale screen + one-time `25,000 CR` Winner's Circle bonus on Circuit 12.
+- **Bespoke environments & shared procedural PBR textures (circuits 02–12)** — per-circuit terrain landforms, sky horizon silhouettes (including aurora on Arctic Pulse and solar corona on Eclipse Protocol), 3D mountain profiles, custom animated floor shaders (water, Sahara sand/mirage, Obsidian Rift molten lava, Eclipse Protocol neon cyber-grid), cached global canvas `map`/`bumpMap` textures, enhanced windowed/storefront facades, and >=6 exclusive instanced prop types per circuit (`02..12`) placed with flyover-aware road clearance and terrain grounding.
+- **Performance overlay (`#vrPerf`)** — toggleable in Settings showing rolling-median/p95 frame time, FPS, physics substeps/alpha, DPR scale, shadow state, draw calls, and triangle count.
+
+### Changed
+
+- **Smoothness & camera pipeline** — 120 Hz physics-to-render `alpha` interpolation for player and AI (`prevS`/`prevX`/`prevYaw`/`prevWheel`), 1 m Catmull-Rom curve lookup (`STEP = 1.5` render road + Catmull-Rom `point()`), analytic spline `grade(s)` with damped pitch smoothing, `dt`-normalized low-frequency camera shake applied jointly to camera position and target, shadow camera light-space texel snapping (`52/1536`) with tight frustum (`near = 12, far = 96`), rolling-median adaptive quality governor with hysteresis (`>19.0 ms` step-down, `<14.2 ms` recovery), explicit `dt <= 0.05` & excess-accumulator drop policy, `camera.near = 0.22`, and `polygonOffset` on coplanar road decals.
+- **Chassis & camera roll** — vehicle body roll combines road banking and smoothed lateral load; camera roll derives from the same source.
+- **Curvature-adaptive look-ahead & enemy LOD/fade** — camera target clamps inside variable road bounds and pulls toward tight corners; opponents fade cleanly over `-55 m` to `+380 m` instead of popping in/out.
+- **Per-frame HUD numerics & throttled minimap** — speed/nitro/gear/rank/timer update every rendered frame while minimap redraw stays throttled (~22 Hz).
+- **Explicit save migration (`version: 3`)** — forwards 2.0 saves safely and unlocks through `max(existing record index + 1)`.
+
+### Fixed
+
+- **Ghost `localStorage` key mismatch** — `loadGhost()` now reads `voltWorldTourGhost-...` matching `finishRace()` (with fallback read from legacy `voltGhost-...`).
+- **Countdown sector label** — `#wtSector` initializes during `startRace()` and refreshes cleanly during countdown.
+- **`visibilitychange` pause hygiene** — resets held keys, suspends WebAudio, resets `previous`/`accumulator`, and pauses cleanly on background tab hide.
+- **Ghost cloned materials disposal** — `removeCar()` disposes cloned ghost materials without disposing shared geometries/textures.
+
 ## [2.0.0] — 2026-12-13
 
 World Tour 2.0. Sculpted vehicles, a tabbed garage, six new circuits, and a dynamic time-of-day system. Applied by `tools/apply-world-tour-2.js` across 37 verified patches.

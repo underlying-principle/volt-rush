@@ -25,26 +25,35 @@ Build a high-quality browser-based 3D racing game that runs offline, loads insta
 
 ## Current functionality
 
-Verified against `index.html` @ v2.0.0:
+Verified against `index.html` @ v3.2.0:
 
-**Circuits** — 12, defined in the `tracks` array (six originals plus six pushed by `vrExtraTracks`):
+**Circuits** — 12, defined in `tracks` (patched onto `91e1d8a` by `tools/apply-volt-rush-3.js`):
 
-| Circuit | Length (m) | Base biome | Grip | AI pace | Character |
-|---|---:|---:|---:|---:|---|
-| Neon Metropolitan | 4000 | own | 1.0 | 1.0 | Night city, neon, wet asphalt |
-| Azure Coast | 4400 | own | 1.0 | 1.0 | Daylight coastal, water |
-| Crimson Canyon | 4650 | own | 1.0 | 1.0 | Desert rock, canyon walls |
-| Alpine Pass | 4800 | own | 1.0 | 1.0 | Mountain, snow, elevation |
-| Midnight District | 4200 | own | 1.0 | 1.0 | Dark urban |
-| World Tour | 6500 | own | 1.0 | 1.0 | Long combined circuit |
-| Sakura Heights | 5160 | 3 | 0.986 | 1.025 | Blossom avenues, torii gates |
-| Solar Mirage | 5520 | 2 | 0.970 | 1.050 | Solar fields, golden dunes |
-| Arctic Pulse | 5880 | 3 | 0.925 | 1.075 | Ice spires, glacier arches |
-| Emerald Monsoon | 6240 | 1 | 0.980 | 1.100 | Rainforest, rain |
-| Obsidian Rift | 6720 | 2 | 0.910 | 1.125 | Volcanic canyon, lava |
-| Eclipse Protocol | 7320 | 4 | 0.890 | 1.155 | Neon megastructures |
+| Circuit | Length (m) | Track model | Min R (m) | Elev range (m) | Width (m) | Character |
+|---|---:|---|---:|---:|---:|---|
+| 01 Neon Metropolitan | 4000 | sinusoidal (frozen 2.0) | 255.4 | ±6.1 | 16.0 | Night city, neon, wet asphalt (frozen baseline) |
+| 02 Azure Coast | 4400 | segment C¹ (8 corners, bank 2.3°) | 120.0 | -8.0..+11.5 | 15.6–18.0 | Riviera cliffs, harbor marina, lighthouse, arches |
+| 03 Crimson Canyon | 4650 | segment C¹ (10 corners, bank 3.1°) | 104.3 | ±12.0 | 13.8–17.8 | Red-rock mesas, canyon strata, oil rigs, viaducts |
+| 04 Alpine Pass | 4800 | segment C¹ (12 corners, bank 3.7°) | 91.0 | ±16.0 | 13.2–17.6 | Glacial valley, chalets, cableway pylons, pines |
+| 05 Midnight District | 4200 | segment C¹ (13 corners, bank 4.3°) | 79.2 | ±19.0 | 12.6–17.5 | Rainy expressway, skybridges, neon monorail, gantries |
+| 06 World Tour | 6500 | segment C¹ (22 corners, bank 4.9°) | 69.9 | ±22.0 | 12.0–17.6 | Multi-biome grand loop: skyline, bay, desert, Alps |
+| 07 Sakura Heights | 5160 | segment C¹ (19 corners, bank 5.5°) | 59.9 | ±25.0 | 11.8–17.3 | Torii avenue, stone lanterns, shrine roofs, cherry blossoms |
+| 08 Solar Mirage | 5520 | segment C¹ (23 corners, bank 6.0°) | 51.4 | ±28.0 | 11.6–17.2 | CSP solar receiver towers, dunes, heliostats, palms |
+| 09 Arctic Pulse | 5880 | segment C¹ (27 corners, bank 6.5°) | 43.8 | ±31.0 | 11.4–17.1 | Ice spires, pressure ridges, ice caves, aurora curtains |
+| 10 Emerald Monsoon | 6240 | segment C¹ (31 corners, bank 7.0°) | 38.4 | ±34.0 | 11.2–17.1 | Karst rainforest peaks, waterfalls, bamboo, ruins |
+| 11 Obsidian Rift | 6720 | segment C¹ (36 corners, bank 7.5°) | 32.9 | ±36.0 | 11.1–17.0 | Basalt columns, lava shader floor, cinder cones, bridges |
+| 12 Eclipse Protocol | 7320 | segment C¹ (43 corners, bank 8.0°) | 28.5 | ±38.0 | 11.0–17.0 | Orbiting eclipse corona, neon megastructures, cyber-grid |
 
-Circuits 07–12 carry extra fields the originals do not: `route` (5-term steering profile, adds a `sin(14a)` term), `hills` (3-term elevation), `sectors` (4 district names), `grip`, `pace`, `base`. `vrBase()` maps an extended circuit onto a compatible base environment for terrain and biome selection.
+Circuit 01 (`Neon Metropolitan`) retains the exact 2.0 sinusoidal `heading()`, `elevation()`, `ROAD = 8` width, zero banking, scenery, lighting, and sky. Circuits 02–12 run on the segment engine (`heading()`, `point()`, `elevation()`, `grade()`, `roadBank()`, `roadHalfWidth()` preserved as public interface).
+
+**Stunt layer (v3.1, all 12 circuits)** — four procedural set-piece zones are planned per circuit on clean straights/corners and layered over the existing centreline without changing the routing:
+
+- **Apex Loop** — full 360° inversion (stretched vertical loop), 2–22 m tall depending on zone length, with a point light and cyan edge glow.
+- **Corkscrew** — full 360° roll of the road around the racing line; violet edge glow.
+- **225° Wall Ride** — long corner lifted up to 7.2 m and banked to 58°; amber edge glow.
+- **Big Air** — 2.9 m launch kicker with ballistic air physics.
+
+Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample table by `vrApplyStuntGeometry()`, oriented by `vrStuntFrame()`, and consumed by `point()`, `placeCar()` and `updateCamera()`. Scenery/terrain use `vrBasePointAt()` so landforms stay under an inversion. Every circuit also gets boost pads, nitro bottles, smashable `ROADBLOCK` barriers and an overhead stunt gantry (17–21 track items per circuit).
 
 **Vehicles** — 3, defined in the `vehicles` array:
 
@@ -54,7 +63,7 @@ Circuits 07–12 carry extra fields the originals do not: `route` (5-term steeri
 | VORTEX R | S | 3500 | 90 | 21.0 | 1.18 |
 | ZENITH X | S+ | 8500 | 99 | 24.0 | 1.12 |
 
-**Race modes** — `mode` 0 = Grand Prix (3 laps, 10-car grid), 1 = Sprint (1 lap), 2 = Time Trial (solo, ghost replay).
+**Race modes** — `mode` 0 = Grand Prix (3 laps, 10-car grid), 1 = Sprint (1 lap), 2 = Time Trial (solo, ghost replay), 3 = Elimination (3 laps, 8 cars, last place drops every 15 s), 4 = Infected (8 cars, rear-most rival carried first, 30 s carrier timer), 5 = Knockdown (120 s, 10 traffic knockdowns). Modes 3–5 run through a `director` state machine; `modeCarCount()` and `modeLaps()` centralise per-mode grid and lap rules.
 
 **Gameplay systems**
 
@@ -64,6 +73,12 @@ Circuits 07–12 carry extra fields the originals do not: `route` (5-term steeri
 - 9 AI opponents with per-difficulty performance scaling, overlap separation, and rubber-banding
 - Ghost replay — lap samples recorded to `ghostData`, replayed as a translucent `ghostCar`
 - Slipstream / draft modelling (`draftTime`)
+- **Stunt system** — apex loops, 360° corkscrews, 225° wall rides, big-air ramps, airborne flat spins/barrel rolls, landing scoring, `AIR` HUD and results payout
+- **Track pickups/hazards** — boost pads, nitro bottles, smashable `ROADBLOCK` barriers, stunt gantries and zone-coloured edge glow
+- **Split routes** — one per circuit: widened corridor around a raised glowing median, with a lane-scale `s` advance (`1 − x·curvature`) so the inside line is genuinely shorter. Median contact crashes. AI commit to a side.
+- **Civilian traffic** — 8–12 weaving cars per circuit with Traffic Down (+10 NOS, +5 CR) and Near Miss (+3 NOS); toggleable in Settings, disabled automatically in Time Trial / Elimination / Infected.
+- **Tunnels** — 88–126 m portal structures per circuit with walls, roof, frames, ceiling light strips, two point lights and a 5.05 m airborne ceiling clamp.
+- **Moving hazards** — two sliding striped barriers per circuit sweeping across the road on a sine timer.
 - Race earnings economy with per-mode and per-difficulty rewards
 - Garage: car purchase/unlock, 8 body paints (`#08d9ef`, `#ff2454`, `#ff970f`, `#a45cff`, `#a1fa32`, `#eef4ff`, `#ffdb4e`, `#222b3d`)
 - 3 camera modes — chase, close chase, hood/bumper
@@ -80,7 +95,7 @@ Circuits 07–12 carry extra fields the originals do not: `route` (5-term steeri
 - Touch controls for mobile
 - Save migration — if no World Tour save exists, imports credits and owned cars from the older `voltRushApexSave1` key
 
-**Persistence** — `localStorage` key `voltRushWorldTourSave1`; stores credits, owned cars, selected paint, best lap times.
+**Persistence** — `localStorage` key `voltRushWorldTourSave1` (`version: 3`); stores `credits`, `owned`, `car`, `paint`, `records`, `completed`, `bestPos`, `unlocked`, `worldTourDone`, `autoNext`, `showPerf`. New saves start with the first three circuits unlocked (`unlocked = 2`); the migration also raises older saves to at least three. Settings → `UNLOCK ALL TRACKS` unlocks all 12 for free exploration.
 
 ## Current problems
 
@@ -88,37 +103,36 @@ Circuits 07–12 carry extra fields the originals do not: `route` (5-term steeri
 - **Front grille protrudes.** The grille assembly and splitter sit noticeably ahead of the nose; the silhouette has a shelf.
 - **Rear arches sit proud of the tyres.** The arch radius and the wheel position do not quite agree, leaving a visible lip.
 - **Rear wing reads as a plank.** Thin flat element on minimal supports.
-- Buildings read as procedural — silhouettes repeat, facades lack depth and material variation
-- Environments lack close-range detail; nothing to look at between the road and the horizon
-- No vehicle interiors; hood camera exposes an empty shell
-- Terrain geometry is coarse and visibly faceted at speed
-- Lighting is flat — no bounce, no real shadow depth, weak material response
-- Everything lives in one 9,287-line file; no module boundaries, so every change risks unrelated regressions
-- Sector label shows the World Tour default during countdown — the HUD only refreshes once `state==="race"`
+- **No vehicle interiors; hood camera exposes an empty shell.**
+- **Loop camera uses a high top-down arc on the descending side.** The car stays visible, but a smoother roll blend would be better.
+- **Wall Ride is unsupported geometry.** The lifted banked ribbon has no pillars or retaining structure under it.
+- **Split route is a widened corridor, not two centreline splines.** The length advantage is real (lane scale) but both lanes share one racing surface.
+- **Traffic does not avoid the player or itself.** Lane targets can bunch.
+- **Tunnels may visually clip a distant flyover on long circuits.**
+- **Monolithic file.** Everything remains in one self-contained `index.html` per offline distribution constraint (modular split is next milestone).
 
 ## Performance targets
 
-- 60 FPS on target desktop hardware
+- 60 FPS on target desktop hardware (rolling-median adaptive governor targets <19.0 ms frame time, steps down DPR `1.40 → 1.20 → 1.00 → 0.85` / shadows with hysteresis, recovers below `14.2 ms`)
 - 30+ FPS on supported mobile hardware
-- Adaptive resolution and quality scaling
-- LOD and world streaming for the long circuits
-- No frame-time spikes above 20 ms during world build
+- Distance LOD & smooth enemy opacity fade (`-55 m` to `+380 m`)
 
 ## Current development milestone
 
-**v2.0.0 shipped.** Twelve circuits, sculpted bodies, tabbed garage, dynamic time of day. Next milestone is fixing the bodywork detail panels and then the architectural split.
+**v3.2.0 implemented and browser-verified on all 12 circuits.** Stunt layer (apex loops, corkscrews, 225° wall rides, big-air ramps, airborne stunts, boost pads, nitro bottles, smashable roadblocks, gantries) plus split routes with a raised median, civilian traffic with Traffic Down/Near Miss, tunnels with ceiling clearance, sliding moving hazards, and three new modes (Elimination, Infected, Knockdown) on a shared director. Next milestone is the bodywork detail pass and modular split.
 
 ## Next milestones
 
-1. **Bodywork detail pass** — give inlets and grille real depth, fix rear arch alignment, rebuild the rear wing
-2. **Modularise** — split `index.html` into the `src/` tree, keep `tools/export-single-html.js` producing a single-file build
-3. **Environment overhaul** — building generator with real facade variation, closer ground detail, better terrain
-4. **Lighting and rendering pipeline** — shadows, ambient occlusion, reflections, tone mapping
-5. **Vehicle models** — interiors, wheels that deform under load
-6. **Advanced physics** — suspension, per-wheel tyre model, weight transfer
-7. **Traffic and racing AI** — racing lines, overtaking, mistake modelling
-8. **Career progression** — championships, unlocks, upgrades
-9. **Multiplayer**
+1. **True two-spline branches** — replace the widened-corridor split with an independent shortcut centreline (Tenerife-cave / Dubai-barrel-ramp model)
+2. **Traffic awareness** — lane-change avoidance, convoy spacing, and traffic in racing modes at rookie difficulty
+3. **Bodywork detail pass** — give inlets and grille real depth, fix rear arch alignment, rebuild the rear wing
+4. **Modularise** — split `index.html` into the `src/` tree, keep `tools/export-single-html.js` producing a single-file build
+5. **Environment overhaul** — building generator with real facade variation, closer ground detail, better terrain
+6. **Lighting and rendering pipeline** — shadows, ambient occlusion, reflections, tone mapping
+7. **Vehicle models** — interiors, wheels that deform under load
+8. **Advanced physics** — suspension, per-wheel tyre model, weight transfer
+9. **Career progression** — championships, unlocks, upgrades
+10. **Multiplayer**
 
 ## Intended architecture
 
