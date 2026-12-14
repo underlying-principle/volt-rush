@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>VOLT RUSH — WORLD TOUR 3.2</title>
+<title>VOLT RUSH — WORLD TOUR 4.0</title>
 
 <style>
 *{
@@ -1481,7 +1481,7 @@ body.vrShowFPS #fps{
 
  <div id="garageHeader">
   <div class="credit" id="credits">0 CR</div>
-  <button class="smallBtn" id="export">↓ OFFLINE</button>
+  <button class="smallBtn" id="export">↓ DOWNLOAD GAME</button>
   <button class="smallBtn" id="menuAudio">♫</button>
  </div>
 
@@ -1669,11 +1669,13 @@ function show(id,on=true){
  $(id).classList.toggle("hide",!on);
 }
 
+const VR_VEHICLE_COUNT=9;
+
 const saveKey="voltRushWorldTourSave1";
 
 let save={
  credits:0,
- owned:[true,false,false],
+ owned:[true,false,false,false,false,false,false,false,false],
  paint:"#08d9ef",
  car:0,
  records:{},
@@ -1695,13 +1697,11 @@ function vrMigrateSave(stored){
  if(!save.records||typeof save.records!=="object")save.records={};
  if(!save.completed||typeof save.completed!=="object")save.completed={};
  if(!save.bestPos||typeof save.bestPos!=="object")save.bestPos={};
- if(!Array.isArray(save.owned)||save.owned.length<3){
-  save.owned=[true,false,false];
- }else{
-  save.owned[0]=true;
- }
+ if(!Array.isArray(save.owned))save.owned=[];
+ while(save.owned.length<VR_VEHICLE_COUNT)save.owned.push(false);
+ save.owned[0]=true;
  save.credits=max(0,Number(save.credits)||0);
- save.car=clamp(Number(save.car)||0,0,2);
+ save.car=clamp(Number(save.car)||0,0,VR_VEHICLE_COUNT-1);
  save.unlocked=clamp(
   Math.max(2,Number(save.unlocked)||0),
   0,11
@@ -1801,6 +1801,126 @@ const vehicles=[
   height:.86,
   length:1.09,
   spoiler:3
+ },
+ {
+  name:"KURO RS",
+  class:"C",
+  price:900,
+  speed:78,
+  acceleration:17,
+  grip:1.10,
+  width:.98,
+  height:1.02,
+  length:.92,
+  spoiler:1,
+  kit:{
+   kind:"hatch",
+   halfLen:1.98,halfW:.95,bodyTop:.80,crown:.12,ride:.19,
+   noseDrop:.20,tailDrop:.03,noseTaper:.24,tailTaper:.06,
+   cabinZ0:-.50,cabinZ1:1.72,cabinH:1.34,cabinW:.82,cabinBase:.82,
+   cabinRise:.22,cabinFall:.20,
+   wheelZ:1.26,wheelR:.34,track:.95
+  }
+ },
+ {
+  name:"TITAN HAULER",
+  class:"C",
+  price:1200,
+  speed:76,
+  acceleration:16.5,
+  grip:1.06,
+  width:1.06,
+  height:1.10,
+  length:1.08,
+  spoiler:0,
+  kit:{
+   kind:"pickup",
+   halfLen:2.42,halfW:1.05,bodyTop:.96,crown:.10,ride:.32,
+   noseDrop:.12,tailDrop:.02,noseTaper:.16,tailTaper:.05,
+   cabinZ0:-.55,cabinZ1:.62,cabinH:1.56,cabinW:.90,cabinBase:.98,
+   cabinRise:.16,cabinFall:.14,
+   wheelZ:1.50,wheelR:.44,track:1.05
+  }
+ },
+ {
+  name:"NOMAD 4X4",
+  class:"B",
+  price:1500,
+  speed:80,
+  acceleration:17.5,
+  grip:1.16,
+  width:1.06,
+  height:1.12,
+  length:1.02,
+  spoiler:0,
+  kit:{
+   kind:"offroad",
+   halfLen:2.20,halfW:1.04,bodyTop:.98,crown:.10,ride:.34,
+   noseDrop:.10,tailDrop:.03,noseTaper:.14,tailTaper:.08,
+   cabinZ0:-.60,cabinZ1:1.72,cabinH:1.62,cabinW:.92,cabinBase:1.00,
+   cabinRise:.14,cabinFall:.16,
+   wheelZ:1.36,wheelR:.46,track:1.04
+  }
+ },
+ {
+  name:"STRATOS V8",
+  class:"B",
+  price:2200,
+  speed:88,
+  acceleration:20.5,
+  grip:1.00,
+  width:1.02,
+  height:1,
+  length:1.06,
+  spoiler:1,
+  kit:{
+   kind:"muscle",
+   halfLen:2.34,halfW:1.00,bodyTop:.82,crown:.13,ride:.20,
+   noseDrop:.24,tailDrop:.08,noseTaper:.26,tailTaper:.14,
+   cabinZ0:-.42,cabinZ1:1.02,cabinH:1.26,cabinW:.78,cabinBase:.80,
+   cabinRise:.24,cabinFall:.30,
+   wheelZ:1.42,wheelR:.38,track:1.00
+  }
+ },
+ {
+  name:"APEX F1",
+  class:"S",
+  price:12000,
+  speed:104,
+  acceleration:26,
+  grip:1.22,
+  width:.95,
+  height:.90,
+  length:1.10,
+  spoiler:3,
+  kit:{
+   kind:"formula",
+   halfLen:2.50,halfW:.62,bodyTop:.62,crown:.16,ride:.14,
+   noseDrop:.30,tailDrop:.02,noseTaper:.55,tailTaper:.20,
+   cabinZ0:-.35,cabinZ1:.70,cabinH:.98,cabinW:.40,cabinBase:.62,
+   cabinRise:.30,cabinFall:.40,
+   wheelZ:1.52,wheelR:.36,track:1.05
+  }
+ },
+ {
+  name:"SPECTRE EV",
+  class:"S+",
+  price:16000,
+  speed:108,
+  acceleration:27,
+  grip:1.16,
+  width:1.06,
+  height:.84,
+  length:1.10,
+  spoiler:3,
+  kit:{
+   kind:"hyper",
+   halfLen:2.38,halfW:1.07,bodyTop:.70,crown:.16,ride:.15,
+   noseDrop:.26,tailDrop:.06,noseTaper:.34,tailTaper:.20,
+   cabinZ0:-.95,cabinZ1:.75,cabinH:1.08,cabinW:.70,cabinBase:.68,
+   cabinRise:.30,cabinFall:.42,
+   wheelZ:1.42,wheelR:.37,track:1.06
+  }
  }
 ];
 
@@ -2091,7 +2211,7 @@ const paints=[
  "#a1fa32","#eef4ff","#ffdb4e","#222b3d"
 ];
 
-let carIndex=clamp(save.car|0,0,2);
+let carIndex=clamp(save.car|0,0,VR_VEHICLE_COUNT-1);
 let trackIndex=0;
 let mode=0;
 let difficulty=1;
@@ -2520,6 +2640,8 @@ function buildWheel(side,detailed){
 
 function makeCar(index,color,detailed=false){
  const carSpec=vehicles[index];
+
+ if(carSpec&&carSpec.kit)return makeKitCar(index,color,detailed);
 
  const root=new T.Group();
  const body=new T.Group();
@@ -3365,6 +3487,559 @@ function makeCar(index,color,detailed=false){
  return root;
 }
 
+/* ======================= KIT VEHICLES (4.0) ======================= */
+
+/* Five additional body archetypes. Each kit is lofted from the same shape
+   function so panels join without seams, then dressed with archetype-specific
+   hardware (wings, light bars, beds, halo, spare wheel …). */
+
+function makeKitCar(index,color,detailed=false){
+ const carSpec=vehicles[index];
+ const kit=carSpec.kit;
+
+ const root=new T.Group();
+ const body=new T.Group();
+ const chassis=new T.Group();
+
+ root.add(chassis);
+ chassis.add(body);
+
+ const paint=paintMaterial(color);
+ const black=material.black;
+ const carbon=material.carbon;
+ const glass=material.glass;
+
+ glass.side=T.DoubleSide;
+ carbon.side=T.DoubleSide;
+ black.side=T.DoubleSide;
+
+ paint.roughness=.2;
+ paint.metalness=.62;
+ paint.clearcoat=1;
+ paint.clearcoatRoughness=.09;
+ paint.envMapIntensity=1.5;
+
+ const L=kit.halfLen;
+ const detailSteps=detailed?72:32;
+ const arcSteps=detailed?22:12;
+
+ const ease=t=>{
+  t=clamp(t,0,1);
+  return t*t*(3-2*t);
+ };
+
+ function shape(z){
+  const u=(z+L)/(2*L);
+  const nose=Math.pow(clamp((.32-u)/.32,0,1),1.55);
+  const tail=Math.pow(clamp((u-.70)/.30,0,1),1.7);
+
+  const w=kit.halfW*(1-kit.noseTaper*nose-kit.tailTaper*tail);
+  const top=kit.bodyTop-kit.noseDrop*nose-kit.tailDrop*tail;
+
+  const arch=Math.abs(Math.abs(z)-kit.wheelZ);
+  const r=kit.wheelR*1.24;
+  const bottom=arch<r?
+   kit.ride+Math.sqrt(max(0,r*r-arch*arch))*.92:
+   kit.ride;
+
+  return{
+   w,top,bottom,
+   shoulder:top-kit.crown*(1-.35*nose-.25*tail)
+  };
+ }
+
+ function surface(rows,cols,fn,mat,reverse=false){
+  const positions=[];
+  const uv=[];
+  const indices=[];
+
+  for(let i=0;i<=rows;i++){
+   for(let j=0;j<=cols;j++){
+    const p=fn(i/rows,j/cols);
+    positions.push(p[0],p[1],p[2]);
+    uv.push(j/cols,i/rows);
+
+    if(i<rows&&j<cols){
+     const a=i*(cols+1)+j;
+     const b=a+1;
+     const c=a+cols+1;
+     const d=c+1;
+
+     if(reverse)indices.push(a,c,b,b,c,d);
+     else indices.push(a,b,c,b,d,c);
+    }
+   }
+  }
+
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+
+  mat.side=T.DoubleSide;
+
+  return addMesh(body,geometry,mat);
+ }
+
+ // Main upper body.
+ surface(
+  detailSteps,arcSteps,
+  (u,v)=>{
+   const z=-L+2*L*u;
+   const p=shape(z);
+   const t=v*2-1;
+   const a=Math.abs(t);
+
+   const y=p.top-(p.top-p.shoulder)*Math.pow(a,2.1);
+
+   return[t*p.w,y,z];
+  },
+  paint,true
+ );
+
+ // Sides with wheel openings.
+ for(const side of [-1,1]){
+  surface(
+   detailSteps,10,
+   (u,v)=>{
+    const z=-L+2*L*u;
+    const p=shape(z);
+    const high=p.shoulder-.01;
+    const low=Math.min(p.bottom,high-.01);
+
+    const x=side*(p.w+.02*Math.sin(v*PI)-.045*v);
+
+    return[x,high+(low-high)*v,z];
+   },
+   paint,
+   side<0
+  );
+
+  // Arch lips.
+  for(const axle of [-1,1]){
+   const path=[];
+
+   for(let k=0;k<=26;k++){
+    const a=PI*k/26;
+    const z=axle*kit.wheelZ+kit.wheelR*1.22*Math.cos(a);
+    const p=shape(z);
+
+    path.push(new T.Vector3(
+     side*(p.w-.02),
+     kit.ride+kit.wheelR*1.22*Math.sin(a),
+     z
+    ));
+   }
+
+   addMesh(
+    body,
+    new T.TubeGeometry(
+     new T.CatmullRomCurve3(path),
+     detailed?26:12,.018,6,false
+    ),
+    paint
+   );
+  }
+
+  // Sill.
+  box(
+   body,carbon,
+   side*(kit.halfW-.02),kit.ride+.03,0,
+   .11,.08,(2*L-.9)
+  );
+ }
+
+ // Nose and tail fascia.
+ for(const end of [-1,1]){
+  surface(
+   14,26,
+   (u,v)=>{
+    const t=v*2-1;
+    const z=end*L;
+    const p=shape(z);
+    const high=p.top-(p.top-p.shoulder)*Math.pow(Math.abs(t),2.1);
+
+    return[
+     t*p.w*(1-.06*u),
+     high*(1-u)+p.bottom*u,
+     z+end*.05*Math.sin(u*PI)*(1-t*t)
+    ];
+   },
+   paint,
+   end>0
+  );
+ }
+
+ // Cabin.
+ function cabin(u,v){
+  const z=lerp(kit.cabinZ0,kit.cabinZ1,u);
+  const t=v*2-1;
+  const a=Math.abs(t);
+
+  const rise=ease(clamp(u/kit.cabinRise,0,1));
+  const fall=ease(clamp((1-u)/kit.cabinFall,0,1));
+  const env=Math.min(rise,fall);
+
+  const base=kit.cabinBase;
+  const top=base+(kit.cabinH-base)*env;
+  const y=top-(.05+.09*env)*Math.pow(a,2.6);
+
+  return[t*kit.cabinW*(1-.08*env),y,z];
+ }
+
+ surface(detailed?40:20,detailed?24:12,cabin,glass,true);
+
+ // Painted roof skin.
+ surface(
+  14,14,
+  (u,v)=>{
+   const p=cabin(
+    kit.cabinRise*.92+u*(1-kit.cabinRise*.92-kit.cabinFall*.92),
+    .07+v*.86
+   );
+   return[p[0],p[1]+.016,p[2]];
+  },
+  kit.roofCarbon?carbon:paint,
+  true
+ );
+
+ // Lamps.
+ for(const side of [-1,1]){
+  box(
+   body,material.head,
+   side*kit.halfW*.62,kit.bodyTop-kit.noseDrop-.09,-L-.03,
+   kit.halfW*.46,.09,.06
+  );
+
+  box(
+   body,material.red,
+   side*kit.halfW*.6,kit.bodyTop-kit.tailDrop-.12,L+.03,
+   kit.halfW*.5,.1,.06
+  );
+ }
+
+ // Grille and splitter.
+ box(body,carbon,0,kit.ride+.02,-L-.02,kit.halfW*1.8,.06,.22);
+ panel(body,[
+  [-kit.halfW*.5,kit.ride+.06,-L-.05],
+  [kit.halfW*.5,kit.ride+.06,-L-.05],
+  [kit.halfW*.42,kit.bodyTop-kit.noseDrop-.16,-L-.05],
+  [-kit.halfW*.42,kit.bodyTop-kit.noseDrop-.16,-L-.05]
+ ],black);
+
+ box(body,carbon,0,kit.ride+.03,L-.02,kit.halfW*1.7,.1,.26);
+
+ /* ---- Archetype hardware ---- */
+
+ if(kit.kind==="muscle"){
+  // Hood scoop.
+  box(body,carbon,0,kit.bodyTop+.05,-L*.52,kit.halfW*.56,.12,.86);
+
+  const scoopLip=box(
+   body,paint,0,kit.bodyTop+.1,-L*.52-.42,
+   kit.halfW*.58,.08,.1
+  );
+  scoopLip.rotation.x=.35;
+
+  // Side pipes.
+  for(const side of [-1,1]){
+   const pipe=cylinder(
+    body,material.rim,
+    side*(kit.halfW+.03),kit.ride+.09,0,
+    .075,.075,1.9,14
+   );
+   pipe.rotation.x=PI/2;
+  }
+
+  // Ducktail.
+  const duck=box(
+   body,paint,0,kit.bodyTop+.07,L-.16,
+   kit.halfW*1.86,.06,.3
+  );
+  duck.rotation.x=-.26;
+
+  // Rear louvre panel.
+  panel(body,[
+   [-kit.halfW*.62,kit.bodyTop-.02,L-.02],
+   [kit.halfW*.62,kit.bodyTop-.02,L-.02],
+   [kit.halfW*.56,kit.bodyTop-kit.tailDrop-.06,L+.04],
+   [-kit.halfW*.56,kit.bodyTop-kit.tailDrop-.06,L+.04]
+  ],black);
+ }else if(kit.kind==="offroad"){
+  // Bull bar.
+  box(body,carbon,0,kit.ride+.42,-L-.1,kit.halfW*1.5,.07,.07);
+  box(body,carbon,0,kit.ride+.2,-L-.1,kit.halfW*1.5,.07,.07);
+
+  for(const side of [-1,1]){
+   box(body,carbon,side*kit.halfW*.5,kit.ride+.3,-L-.1,.07,.4,.07);
+  }
+
+  // Skid plate.
+  const skid=box(body,material.rim,0,kit.ride+.05,-L+.16,kit.halfW*1.3,.03,.5);
+  skid.rotation.x=-.22;
+
+  // Roof rack and light bar.
+  box(
+   body,carbon,0,kit.cabinH+.03,(kit.cabinZ0+kit.cabinZ1)*.5,
+   kit.cabinW*1.5,.04,(kit.cabinZ1-kit.cabinZ0)*.62
+  );
+
+  box(body,carbon,0,kit.cabinH+.1,kit.cabinZ0+.16,kit.cabinW*1.5,.07,.1);
+
+  for(let i=-2;i<=2;i++){
+   box(
+    body,material.head,
+    i*kit.cabinW*.28,kit.cabinH+.1,kit.cabinZ0+.1,
+    kit.cabinW*.2,.06,.04
+   );
+  }
+
+  // Spare wheel on the tailgate.
+  const spare=cylinder(
+   body,material.tire,0,kit.bodyTop-.05,L+.16,
+   kit.wheelR,kit.wheelR,.26,20
+  );
+  spare.rotation.x=PI/2;
+
+  const hub=cylinder(
+   body,material.rim,0,kit.bodyTop-.05,L+.3,
+   kit.wheelR*.55,kit.wheelR*.55,.04,16
+  );
+  hub.rotation.x=PI/2;
+ }else if(kit.kind==="formula"){
+  // Front wing.
+  box(body,carbon,0,kit.ride+.05,-L-.14,kit.halfW*2.3,.035,.36);
+
+  for(const side of [-1,1]){
+   box(body,paint,side*kit.halfW*1.15,kit.ride+.12,-L-.14,.03,.2,.4);
+  }
+
+  // Rear wing.
+  const wing=box(body,carbon,0,kit.bodyTop+.46,L-.02,kit.halfW*2.2,.05,.36);
+  wing.rotation.x=-.14;
+
+  for(const side of [-1,1]){
+   box(body,carbon,side*kit.halfW*.34,kit.bodyTop+.24,L-.02,.05,.44,.2);
+   box(body,paint,side*kit.halfW*1.1,kit.bodyTop+.46,L-.02,.03,.26,.4);
+  }
+
+  // Side pods.
+  for(const side of [-1,1]){
+   box(
+    body,paint,side*(kit.halfW+.2),kit.bodyTop-.2,.15,
+    .34,.26,1.3
+   );
+  }
+
+  // Halo.
+  const halo=addMesh(
+   body,
+   new T.TorusGeometry(.3,.032,6,18,PI),
+   carbon,0,kit.cabinH-.16,(kit.cabinZ0+kit.cabinZ1)*.5-.05
+  );
+  halo.rotation.x=-.35;
+
+  // Driver helmet.
+  addMesh(
+   body,
+   new T.SphereGeometry(.17,14,10),
+   material.white,0,kit.cabinH-.05,(kit.cabinZ0+kit.cabinZ1)*.5+.05
+  );
+ }else if(kit.kind==="hatch"){
+  // Roof spoiler.
+  const spoiler=box(
+   body,carbon,0,kit.cabinH+.03,kit.cabinZ1-.06,
+   kit.cabinW*1.7,.04,.34
+  );
+  spoiler.rotation.x=-.2;
+
+  // Roof rails.
+  for(const side of [-1,1]){
+   box(
+    body,carbon,side*kit.cabinW*.62,kit.cabinH+.03,
+    (kit.cabinZ0+kit.cabinZ1)*.5,
+    .04,.04,(kit.cabinZ1-kit.cabinZ0)*.5
+   );
+  }
+ }else if(kit.kind==="pickup"){
+  const bedZ=(kit.cabinZ1+L)*.5;
+  const bedLen=L-kit.cabinZ1-.22;
+
+  // Bed walls and floor.
+  box(body,carbon,0,kit.bodyTop-.14,bedZ,kit.halfW*1.7,.04,bedLen);
+
+  for(const side of [-1,1]){
+   box(
+    body,paint,side*kit.halfW*.86,kit.bodyTop-.02,bedZ,
+    .1,.3,bedLen
+   );
+  }
+
+  box(body,paint,0,kit.bodyTop-.02,L-.16,kit.halfW*1.82,.3,.1);
+
+  // Roll bar.
+  for(const side of [-1,1]){
+   box(body,carbon,side*kit.halfW*.72,kit.cabinH-.22,kit.cabinZ1+.12,.08,.5,.08);
+  }
+  box(body,carbon,0,kit.cabinH+.02,kit.cabinZ1+.12,kit.halfW*1.5,.08,.08);
+
+  // Tow hooks.
+  for(const side of [-1,1]){
+   box(body,material.orange,side*kit.halfW*.5,kit.ride+.14,-L-.08,.08,.08,.1);
+  }
+ }else if(kit.kind==="hyper"){
+  // Long tail fin.
+  panel(body,[
+   [0,kit.bodyTop+.02,L*.35],
+   [0,kit.bodyTop+.36,L*.86],
+   [0,kit.bodyTop+.02,L*.96]
+  ],carbon);
+
+  // Active wing.
+  const wing=box(body,carbon,0,kit.bodyTop+.34,L-.06,kit.halfW*2.1,.045,.4);
+  wing.rotation.x=-.16;
+
+  for(const side of [-1,1]){
+   box(body,carbon,side*kit.halfW*.5,kit.bodyTop+.18,L-.06,.05,.34,.16);
+   box(body,paint,side*kit.halfW*1.06,kit.bodyTop+.34,L-.06,.03,.22,.44);
+  }
+
+  // Front canards.
+  for(const side of [-1,1]){
+   const canard=box(
+    body,carbon,side*kit.halfW*.92,kit.ride+.2,-L+.3,
+    .2,.03,.3
+   );
+   canard.rotation.z=side*.25;
+  }
+
+  // Roof scoop.
+  box(body,carbon,0,kit.cabinH+.03,(kit.cabinZ0+kit.cabinZ1)*.5,kit.cabinW*.4,.07,.5);
+ }
+
+ mergeParts(body);
+
+ /* ---- Wheels ---- */
+
+ const wheels=[];
+ const wheelScale=kit.wheelR/.36;
+
+ for(const s of [-1,1]){
+  for(const axle of [-1,1]){
+   const pivot=new T.Group();
+
+   pivot.position.set(
+    s*(kit.track||kit.halfW)*.99,
+    kit.wheelR,
+    axle*kit.wheelZ
+   );
+
+   const wheel=buildWheel(s,detailed);
+   wheel.scale.setScalar(wheelScale);
+   pivot.add(wheel);
+
+   if(detailed){
+    const caliper=box(
+     pivot,material.caliper,
+     s*.184*wheelScale,.014,.133*wheelScale,
+     .035,.19*wheelScale,.056
+    );
+    caliper.castShadow=true;
+   }
+
+   chassis.add(pivot);
+   wheels.push({pivot,wheel,front:axle===-1});
+  }
+ }
+
+ const contact=addMesh(
+  root,
+  new T.PlaneGeometry(3.4,6.1*carSpec.length),
+  contactMat,0,.013,0
+ );
+ contact.rotation.x=-PI/2;
+
+ const lights=[];
+ const flames=[];
+
+ if(detailed){
+  for(const s of [-1,1]){
+   const tailMat=new T.SpriteMaterial({
+    map:glowTexture,
+    color:0xff1545,
+    transparent:true,
+    opacity:.47,
+    blending:T.AdditiveBlending,
+    depthWrite:false
+   });
+
+   const lamp=new T.Sprite(tailMat);
+   lamp.position.set(s*kit.halfW*.6,kit.bodyTop-kit.tailDrop-.1,L+.08);
+   lamp.scale.set(.78,.39,1);
+   chassis.add(lamp);
+   lights.push(lamp);
+
+   const flameGroup=new T.Group();
+   flameGroup.position.set(s*kit.halfW*.45,kit.ride+.1,L+.12);
+
+   const flame=addMesh(
+    flameGroup,
+    new T.ConeGeometry(.089,.85,12),
+    new T.MeshBasicMaterial({
+     color:0x10caff,
+     transparent:true,
+     opacity:.87,
+     blending:T.AdditiveBlending,
+     depthWrite:false
+    }),0,0,.425
+   );
+   flame.rotation.x=PI/2;
+
+   const inner=addMesh(
+    flameGroup,
+    new T.ConeGeometry(.055,.59,12),
+    material.white,0,0,.295
+   );
+   inner.rotation.x=PI/2;
+
+   const halo=new T.Sprite(new T.SpriteMaterial({
+    map:glowTexture,color:0x00dfff,
+    blending:T.AdditiveBlending,
+    transparent:true,depthWrite:false
+   }));
+   halo.scale.set(.9,.9,1);
+   flameGroup.add(halo);
+   flameGroup.visible=false;
+
+   chassis.add(flameGroup);
+   flames.push(flameGroup);
+  }
+ }
+
+ const plateTexture=canvasTexture(256,80,(g,w,h)=>{
+  g.fillStyle="#e3eaf1";
+  g.fillRect(0,0,w,h);
+  g.fillStyle="#10213c";
+  g.font="900 46px Arial";
+  g.textAlign="center";
+  g.fillText("VOLT",128,56);
+ });
+
+ const plateMat=new T.MeshBasicMaterial({map:plateTexture});
+ addMesh(
+  body,new T.PlaneGeometry(.405,.127),
+  plateMat,0,kit.ride+.28,L+.055
+ );
+
+ root.userData.car={
+  paint,body,chassis,wheels,lights,flames,
+  index,contact,plateMat,plateTexture
+ };
+
+ return root;
+}
+
 function animateCar(car,data,own=false){
  const c=car.userData.car;
  const wAng=mod(data.wheel,TAU);
@@ -3494,6 +4169,13 @@ function vrChicaneInt(u){
  return u<.5?.5*vrCornerInt(u*2):.5*vrCornerInt(1)-.5*vrCornerInt((u-.5)*2);
 }
 
+/* Per-circuit altitude multiplier. Circuit 01 keeps its frozen 2.0 profile. */
+const vrElevScaleTable=[1,1.45,1.5,1.5,1.45,1.35,1.45,1.45,1.4,1.4,1.35,1.3];
+
+function vrElevScale(){
+ return vrElevScaleTable[trackIndex]||1;
+}
+
 function vrCompileTrack(){
  if(!track.segments){
   vrCompiled=null;
@@ -3512,7 +4194,7 @@ function vrCompileTrack(){
   sCur=s1;
   const h0=hCur;
   if(s.type==="corner")hCur+=(s.direction==="right"?1:-1)*(len/rad)*(1-VR_TR);
-  Y.push(Y[Y.length-1]+(s.elevation||0));
+  Y.push(Y[Y.length-1]+(s.elevation||0)*vrElevScale());
   return{...s,length:len,radius:rad,s0,s1,h0,idx};
  });
  Y[Y.length-1]=0;
@@ -3686,7 +4368,7 @@ function vrSplitWiden(s,w){
  return sp?w+sp.extra*vrSplitBell(s,sp):w;
 }
 
-function roadHalfWidth(s){
+function vrRoadHalfWidthRaw(s){
  if(!vrCompiled)return vrSplitWiden(s,ROAD);
  const {seg,sw}=vrFindSeg(s);
  const w=seg.width||ROAD;
@@ -3706,6 +4388,20 @@ function roadHalfWidth(s){
   return vrSplitWiden(s,lerp(wn,w,f));
  }
  return vrSplitWiden(s,w);
+}
+
+/* Rotated stunt zones narrow the ribbon so a full 360° roll reads as a
+   corkscrew instead of a funnel, and so the wall ride has a usable lane. */
+function vrZoneNarrow(s){
+ const z=vrZoneAt(s);
+ if(!z||!z.narrow)return 1;
+ const q=mod(s,track.length);
+ const d=min(q-z.s0,z.s1-q);
+ return lerp(1,z.narrow,vrSmoothstep(clamp(d/30,0,1)));
+}
+
+function roadHalfWidth(s){
+ return vrRoadHalfWidthRaw(s)*vrZoneNarrow(s);
 }
 
 /* ======================= STUNT TRACK LAYER ======================= */
@@ -3830,13 +4526,19 @@ function vrPlanStuntZones(){
  // 2) Barrel-roll corkscrew — the road rotates a full 360° around the racing line.
  seg=takeStraight(108,72);
  if(seg){
-  const len=clamp(seg.length-26,78,118);
+  const len=clamp(seg.length-26,104,150);
   const mid=(seg.s0+seg.s1)/2;
-  pushZone("corkscrew",mid-len/2,mid+len/2,{dir:trackIndex%2?1:-1});
+  pushZone("corkscrew",mid-len/2,mid+len/2,{
+   dir:trackIndex%2?1:-1,
+   narrow:.5
+  });
  }else{
-  const wins=vrLowCurvWindows(108,200,L-160);
+  const wins=vrLowCurvWindows(132,200,L-160);
   const w=wins.find(item=>!vrZoneOverlap(item.s0,item.s1,82));
-  if(w)pushZone("corkscrew",w.s0,w.s1,{dir:trackIndex%2?1:-1});
+  if(w)pushZone("corkscrew",w.s0,w.s1,{
+   dir:trackIndex%2?1:-1,
+   narrow:.5
+  });
  }
 
  // 3) Launch ramp — a kicker that throws the car into a long airborne arc.
@@ -4134,7 +4836,8 @@ function vrStuntFrame(s){
   const R0={x:cos(a),y:0,z:sin(a)};
   const U0={x:-sin(a)*sf,y:cf,z:cos(a)*sf};
 
-  const r=roadBank(s)+z.dir*TAU*u;
+  const ue=.5*u+.5*vrSmoothstep(u);
+  const r=roadBank(s)+z.dir*TAU*ue;
   const cr=cos(r),sr=sin(r);
 
   const R={
@@ -4174,7 +4877,8 @@ function vrPlanStuntGear(){
   s>120&&s<L-88&&
   !vrZoneAt(s)&&
   !vrSplitAt(s)&&
-  !vrTunnelAt(s);
+  !vrTunnelAt(s)&&
+  !vrBridgeAt(s);
 
  const push=(type,s,x,extra)=>{
   vrGear.push({
@@ -4229,6 +4933,31 @@ function vrPlanStuntGear(){
    amp:max(1.6,roadHalfWidth(s)-1.9),
    phase:i*2.4+trackIndex*.7,
    speed:.55+i*.14
+  });
+ }
+
+ // Lane gates — solid barriers that close a lane, in staggered pairs the
+ // player has to read and thread.
+ for(let i=0;i<5;i++){
+  const s=straightNear(L*(.14+i*.15));
+  if(!usable(s))continue;
+  if(vrGear.some(g=>g.type==="gate"&&abs(vrWrapDelta(g.s,s,L))<70))continue;
+
+  const lanes=vrLaneCount(s);
+  if(lanes<3)continue;
+
+  const s2=mod(s+32,L);
+  if(!usable(s2))continue;
+
+  const laneA=(i*2+trackIndex)%lanes;
+  const laneB=(laneA+1+(i%2))%lanes;
+
+  push("gate",s,vrLaneX(s,laneA),{
+   w:2*roadHalfWidth(s)/lanes*.84
+  });
+
+  push("gate",s2,vrLaneX(s2,laneB),{
+   w:2*roadHalfWidth(s2)/lanes*.84
   });
  }
 
@@ -4575,6 +5304,14 @@ function vrBuildTrackGear(){
   vrAddStuntSign(z,"TUNNEL","LIGHTS ON","#bfe9ff");
  }
 
+ for(const b of vrBridges){
+  vrAddStuntSign(
+   b,"SKY BRIDGE",
+   b.tower?"SUSPENSION SPAN":"ELEVATED DECK",
+   "#9fd8ff"
+  );
+ }
+
  for(const g of vrGear){
   if(g.type==="pad"){
    const mat=new T.MeshBasicMaterial({
@@ -4724,6 +5461,34 @@ function vrBuildTrackGear(){
    g.mesh=mesh;
    g.lamp=lamp;
    g.baseY=p.y;
+  }else if(g.type==="gate"){
+   const mat=new T.MeshStandardMaterial({
+    map:vrHazardTexture(),
+    roughness:.5,
+    metalness:.16,
+    emissive:0xff7a1c,
+    emissiveIntensity:.26
+   });
+
+   const mesh=addMesh(
+    world,
+    new T.BoxGeometry(g.w||3,1.2,.42),
+    mat
+   );
+
+   const p=point(g.s,g.x,.62);
+   mesh.position.copy(p);
+   mesh.rotation.y=-heading(g.s);
+
+   const lamp=new T.Mesh(
+    new T.BoxGeometry(g.w||3,.1,.48),
+    basic(0xff5a2a)
+   );
+   lamp.position.y=.6;
+   mesh.add(lamp);
+
+   g.mesh=mesh;
+   g.baseY=p.y;
   }
  }
 
@@ -4837,6 +5602,17 @@ function vrUpdateTrackGear(prevS,s,dt){
     player.v*=.72;
     announce("MOVING HAZARD",.72,"#ffab3d");
    }
+  }else if(g.type==="gate"){
+   g.cd=max(0,g.cd-dt);
+
+   if(g.cd<=0&&
+      abs(vrWrapDelta(s,g.s,L))<1.7&&
+      abs(x-g.x)<(g.w||3)*.5+.55){
+    g.cd=1.6;
+    crash(.78);
+    player.v*=.72;
+    announce("LANE GATE",.72,"#ff7a3d");
+   }
   }
  }
 }
@@ -4877,6 +5653,277 @@ function vrUpdateStuntVisuals(dt){
     );
    }
   }
+ }
+}
+
+/* ======================= ELEVATED BRIDGES ======================= */
+
+let vrBridges=[];
+
+/* Trapezoid with rounded corners: constant grade through the middle of each
+   ramp and an eased start/finish. Peak slope is 1/(1-e) times the average. */
+function vrSoftLinear(t){
+ const e=.18,k=1/(1-e);
+ t=clamp(t,0,1);
+ if(t<e)return k*t*t/(2*e);
+ if(t>1-e){const w=1-t;return 1-k*w*w/(2*e);}
+ return k*(t-e*.5);
+}
+
+function vrBridgeAt(s){
+ if(!vrBridges.length)return null;
+ const q=mod(s,track.length);
+ for(let i=0;i<vrBridges.length;i++){
+  const b=vrBridges[i];
+  if(q>=b.s0&&q<=b.s1)return b;
+ }
+ return null;
+}
+
+function vrBridgeLift(s,b){
+ const u=(s-b.s0)/b.len;
+ if(u<=0||u>=1)return 0;
+ return b.lift*vrSoftLinear(min(u,1-u)/b.ramp);
+}
+
+/* Two or three long elevated spans per circuit, on the calmest stretches that
+   are clear of every other set piece. A span may pass over another piece of
+   road, but only with real deck clearance. */
+function vrPlanBridges(){
+ vrBridges=[];
+
+ const L=track.length;
+ if(!fineSamples.length)return;
+
+ const clear=(a,b,pad)=>{
+  if(vrZones.some(z=>b>z.s0-pad&&a<z.s1+pad))return false;
+  if(vrSplits.some(z=>b>z.s0-pad&&a<z.s1+pad))return false;
+  if(vrTunnels.some(z=>b>z.s0-pad&&a<z.s1+pad))return false;
+  if(vrBridges.some(z=>b>z.s0-pad&&a<z.s1+pad))return false;
+  if(vrCompiled&&
+     abs(mod((a+b)*.5-vrCompiled.sFly+L*.5,L)-L*.5)<(b-a)*.5+120)return false;
+  return true;
+ };
+
+ const windows=[];
+
+ for(const len of [260,340,440,540]){
+  for(let s=230;s+len<=L-165;s+=20){
+   if(!clear(s,s+len,55))continue;
+
+   let m=0;
+   for(let d=0;d<=len;d+=10)m=max(m,abs(curvature(s+d)));
+   if(m>.03)continue;
+
+   const flat=70;
+   const rampLen=(len-flat)*.5;
+
+   const cand={
+    kind:"bridge",
+    s0:s,s1:s+len,len,
+    lift:clamp(rampLen/7.6,10,34),
+    ramp:rampLen/len,
+    tower:false
+   };
+
+   let blocked=false;
+
+   for(let d=0;d<=len&&!blocked;d+=12){
+    const p=vrBasePointAt(s+d,0,0);
+    const near=vrNearestOtherTrack(p.x,p.z,s+d,240);
+    if(!near||near.dist>30)continue;
+
+    const deck=p.y+vrBridgeLift(s+d,cand);
+    if(abs(deck-near.y)<9)blocked=true;
+   }
+
+   if(blocked)continue;
+
+   windows.push({cand,m});
+  }
+ }
+
+ windows.sort((a,b)=>a.m-b.m||b.cand.len-a.cand.len);
+
+ const want=L>=6000?3:2;
+ const picked=[];
+
+ for(const w of windows){
+  if(picked.length>=want)break;
+  if(picked.some(p=>w.cand.s0<p.s1+240&&w.cand.s1>p.s0-240))continue;
+  picked.push(w.cand);
+ }
+
+ if(picked.length){
+  let best=picked[0];
+  for(const b of picked)if(b.lift>best.lift)best=b;
+  best.tower=true;
+ }
+
+ vrBridges=picked.sort((a,b)=>a.s0-b.s0);
+}
+
+function vrApplyBridgeGeometry(df){
+ for(const b of vrBridges){
+  const i0=clamp(Math.round(b.s0/df),0,fineCount-1);
+  const i1=clamp(Math.round(b.s1/df),i0+2,fineCount);
+
+  for(let i=i0;i<=i1;i++){
+   fineSamples[i%fineCount].y+=vrBridgeLift(i*df,b);
+  }
+ }
+}
+
+/* Scenery must not grow through an elevated deck. */
+function vrClearOfBridge(x,z,margin=3){
+ if(!vrBridges.length)return true;
+
+ for(const b of vrBridges){
+  for(let s=b.s0;s<=b.s1;s+=8){
+   const p=vrBasePointAt(s,0,0);
+   if(Math.hypot(p.x-x,p.z-z)<roadHalfWidth(s)+1.6+margin)return false;
+  }
+ }
+
+ return true;
+}
+
+function vrBuildBridgeTowers(b,steelMat,cableMat){
+ const sA=b.s0+b.ramp*b.len;
+ const sB=b.s1-b.ramp*b.len;
+ const w=roadHalfWidth((sA+sB)*.5);
+ const rise=max(16,b.lift*.85);
+
+ for(const s of [sA,sB]){
+  const top=point(s,0,0);
+  const a=heading(s);
+
+  for(const side of [-1,1]){
+   const lat=side*(w+1.95);
+
+   const leg=box(
+    world,steelMat,
+    top.x+cos(a)*lat,top.y+rise*.5-1,top.z+sin(a)*lat,
+    1.5,rise+2,1.9
+   );
+   leg.rotation.y=-a;
+  }
+
+  const upper=box(world,steelMat,top.x,top.y+rise*.74,top.z,w*2+5.4,1.3,1.5);
+  upper.rotation.y=-a;
+
+  const lower=box(world,steelMat,top.x,top.y+rise*.34,top.z,w*2+5.4,1.0,1.3);
+  lower.rotation.y=-a;
+ }
+
+ const sag=u=>rise*(.3+.7*(2*u-1)*(2*u-1));
+
+ for(const side of [-1,1]){
+  const lat=side*(w+1.95);
+
+  const main=[];
+  for(let i=0;i<=24;i++){
+   const u=i/24;
+   main.push(point(lerp(sA,sB,u),lat,sag(u)));
+  }
+
+  const anchors=[
+   point(b.s0+6,side*(w+1.2),.9),
+   point(sA,lat,rise),
+   ...main,
+   point(sB,lat,rise),
+   point(b.s1-6,side*(w+1.2),.9)
+  ];
+
+  const cable=new T.TubeGeometry(
+   new T.CatmullRomCurve3(anchors),
+   64,.16,6,false
+  );
+
+  addMesh(world,cable,cableMat);
+
+  for(let s=sA+16;s<sB-10;s+=16){
+   const u=(s-sA)/(sB-sA);
+   const y=sag(u);
+   if(y<1.6)continue;
+
+   const top=point(s,lat,y);
+   box(world,cableMat,top.x,top.y-y*.5,top.z,.14,y,.14);
+  }
+ }
+}
+
+function vrBuildBridges(){
+ if(!vrBridges.length)return;
+
+ const deckMat=standard(0x3a475b,.86,.12);
+ const pierMat=standard(0x313b4b,.9,.08);
+ const steelMat=standard(0x8fa3bd,.34,.78);
+ const cableMat=standard(0xc9d6e6,.3,.82);
+
+ for(const b of vrBridges){
+  const inBridge=i=>{
+   const s=i*STEP;
+   return s>=b.s0&&s<=b.s1;
+  };
+
+  // Deck slab under the asphalt.
+  strip(
+   s=>-roadHalfWidth(s)-1.6,
+   s=>roadHalfWidth(s)+1.6,
+   -.62,deckMat,inBridge,2
+  );
+
+  // Fascia on both edges.
+  for(const side of [-1,1]){
+   const p=[];
+
+   for(let i=0;i<sampleCount;i++){
+    const s=i*STEP;
+    if(s<b.s0||s>b.s1)continue;
+
+    const s2=(i+1)*STEP;
+    const e1=side*(roadHalfWidth(s)+1.55);
+    const e2=side*(roadHalfWidth(s2)+1.55);
+
+    const A=point(s,e1,-.66),B=point(s2,e2,-.66);
+    const C=point(s2,e2,.05),D=point(s,e1,.05);
+
+    for(const q of [A,B,C,A,C,D])p.push(q.x,q.y,q.z);
+   }
+
+   if(!p.length)continue;
+
+   const g=new T.BufferGeometry();
+   g.setAttribute("position",new T.Float32BufferAttribute(p,3));
+   g.computeVertexNormals();
+   deckMat.side=T.DoubleSide;
+   addMesh(world,g,deckMat);
+  }
+
+  // Twin piers down to the terrain the span is crossing.
+  for(let s=b.s0+16;s<=b.s1-16;s+=34){
+   const lift=vrBridgeLift(s,b);
+   if(lift<3.4)continue;
+
+   const w=roadHalfWidth(s);
+   const ground=vrBasePointAt(s,0,0);
+
+   for(const side of [-1,1]){
+    const top=point(s,side*w*.6,-.66);
+    const h=top.y-(ground.y-3);
+    if(h<2)continue;
+
+    const pier=box(world,pierMat,top.x,top.y-h*.5,top.z,2.2,h,2.8);
+    pier.rotation.y=-heading(s);
+   }
+
+   const mid=point(s,0,-.95);
+   const beam=box(world,pierMat,mid.x,mid.y,mid.z,w*1.5,.9,3.1);
+   beam.rotation.y=-heading(s);
+  }
+
+  if(b.tower)vrBuildBridgeTowers(b,steelMat,cableMat);
  }
 }
 
@@ -4952,6 +5999,11 @@ function buildSamples(){
   if(!cell){cell=[];vrTrackGrid.set(key,cell);}
   cell.push(p);
  }
+
+ // Elevated spans are planned last: they need the base centreline to check
+ // that a span never crosses another part of the circuit.
+ vrPlanBridges();
+ vrApplyBridgeGeometry(df);
 }
 
 function vrNearestOtherTrack(x,z,excludeS=-1,minDeltaS=95){
@@ -7212,6 +8264,9 @@ function WTmakeScenery(){
   const width=footprint;
   const depth=footprint*(.7+random()*.47);
 
+  // Keep towers out of the deck corridor of an elevated bridge.
+  if(!vrClearOfBridge(base.x,base.z,max(width,depth)*.5+2))return;
+
   const height=near?
    19+random()**1.6*67:
    38+random()**1.45*138;
@@ -9010,6 +10065,7 @@ function vrBuildLandmarks(){
   const p=point(s,lat);
   if(abs(lat)>roadHalfWidth(s)+1.5){
    if(!vrClearOfRoad(p.x,p.z,margin))return null;
+   if(!vrClearOfBridge(p.x,p.z,margin))return null;
    const near=vrNearestOtherTrack(p.x,p.z,s,90);
    if(near&&near.dist<margin+12)return null;
   }
@@ -9765,6 +10821,7 @@ function WTbuild(){
  WTmakeSky();
 
  makeRoad();
+ vrBuildBridges();
  vrBuildSplitRoutes();
 
  vrRawPoint=true;
@@ -9947,7 +11004,8 @@ function trafficAssets(){
   })),
   cab:standard(0x1a2330,.32,.58),
   head:basic(0xf4f9ff),
-  tail:basic(0xff3d45)
+  tail:basic(0xff3d45),
+  signal:basic(0xffa21f)
  };
 
  return vrTrafficAssets;
@@ -9979,12 +11037,74 @@ function makeTrafficCar(i){
   group.add(tail);
  }
 
+ const blink=[];
+
+ for(const side of [-1,1]){
+  const lamp=new T.Mesh(a.geo,a.signal);
+  lamp.scale.set(.16,.13,.08);
+  lamp.position.set(side*.9,.58,1.76);
+  lamp.visible=false;
+  group.add(lamp);
+  blink.push(lamp);
+ }
+
+ group.userData.blink=blink;
+
  return group;
 }
 
 function clearTraffic(){
  for(const item of traffic)item.model.removeFromParent();
  traffic=[];
+}
+
+/* ======================= LANES (4.0) ======================= */
+
+/* Traffic now holds real lanes: cars keep to a lane centre, signal before
+   they move over, and the outer lanes run faster. Later circuits also run
+   oncoming traffic in the left-hand lanes. */
+
+function vrLaneCount(s){
+ const w=roadHalfWidth(s);
+ return max(2,Math.round(2*w/3.5));
+}
+
+function vrLaneX(s,i){
+ const w=roadHalfWidth(s);
+ const n=vrLaneCount(s);
+ return -w+(clamp(i,0,n-1)+.5)*(2*w/n);
+}
+
+function vrLaneNearest(s,x){
+ const n=vrLaneCount(s);
+ let best=0,bestD=1e9;
+
+ for(let i=0;i<n;i++){
+  const d=abs(vrLaneX(s,i)-x);
+  if(d<bestD){bestD=d;best=i;}
+ }
+
+ return best;
+}
+
+let vrOncomingWarn=0;
+
+function vrRespawnTraffic(t){
+ const L=track.length;
+
+ t.s=mod(player.s+130+Math.random()*160,L);
+
+ const lanes=vrLaneCount(t.s);
+ t.laneIndex=Math.floor(Math.random()*lanes);
+ t.x=vrLaneX(t.s,t.laneIndex);
+ t.lane=t.x;
+ t.prevS=t.s;
+ t.prevX=t.x;
+ t.v=t.base;
+ t.signal=0;
+ t.signalSide=0;
+ t.laneTimer=2+Math.random()*5;
+ t.model.visible=true;
 }
 
 function createTraffic(){
@@ -9994,8 +11114,9 @@ function createTraffic(){
  if(!save.traffic&&mode!==5)return;
 
  const L=track.length;
- const count=mode===5?12:8;
+ const count=mode===5?18:14;
  const random=seeded(1600+trackIndex*7+mode);
+ const oncomingOk=mode!==5&&trackIndex>=4;
 
  for(let i=0;i<count;i++){
   let s=mod(95+random()*(L-190),L);
@@ -10004,7 +11125,11 @@ function createTraffic(){
   if(zn&&zn.kind==="ramp")s=mod(s+46,L);
 
   const model=makeTrafficCar(i);
-  const x=(i%2?-1:1)*roadHalfWidth(s)*.56;
+  const lanes=vrLaneCount(s);
+  const laneIndex=Math.floor(random()*lanes);
+  const x=vrLaneX(s,laneIndex);
+  const dir=
+   oncomingOk&&laneIndex<lanes*.5&&random()<.4?-1:1;
 
   scene.add(model);
 
@@ -10013,14 +11138,19 @@ function createTraffic(){
    s,prevS:s,
    x,prevX:x,
    lane:x,
+   laneIndex,
+   dir,
+   signal:0,
+   signalSide:0,
+   laneTimer:2.5+random()*6,
    v:0,
-   base:15+random()*11,
+   base:(13+random()*9)*(dir<0?1.15:1),
    phase:random()*TAU,
    down:0,near:0,
    air:false,airH:0,vy:0
   });
 
-  placeCar(model,s,x);
+  placeCar(model,s,x,dir<0?PI:0);
  }
 }
 
@@ -10029,6 +11159,8 @@ function updateTraffic(dt){
 
  const L=track.length;
 
+ vrOncomingWarn=max(0,vrOncomingWarn-dt);
+
  for(const t of traffic){
   t.prevS=t.s;
   t.prevX=t.x;
@@ -10036,25 +11168,87 @@ function updateTraffic(dt){
   if(t.down>0){
    t.down-=dt;
 
-   if(t.down<=0){
-    t.s=mod(player.s+120+Math.random()*130,L);
-    t.x=(Math.random()>.5?1:-1)*roadHalfWidth(t.s)*.52;
-    t.lane=t.x;
-    t.model.visible=true;
-   }
+   if(t.down<=0)vrRespawnTraffic(t);
    continue;
   }
 
+  const lanes=vrLaneCount(t.s);
   const laneScale=clamp(1-t.x*curvature(t.s),.75,1.3);
+  const ds=vrWrapDelta(t.s,player.s,L);
 
-  t.v=smooth(t.v,t.base,1.7,dt);
-  t.x=smooth(t.x,t.lane+sin(elapsed*.82+t.phase)*1.05,1.9,dt);
-  t.x=clamp(t.x,-roadHalfWidth(t.s)+1.3,roadHalfWidth(t.s)-1.3);
+  // Never drive into a closed lane.
+  for(const g of vrGear){
+   if(g.type!=="gate")continue;
+
+   const ahead=vrWrapDelta(g.s,t.s,L)*t.dir;
+   if(ahead<=0||ahead>46)continue;
+   if(abs(g.x-t.x)>(g.w||3)*.5+1.15)continue;
+
+   const next=clamp(
+    t.laneIndex+(g.x>t.x?1:-1),0,lanes-1
+   );
+
+   if(next!==t.laneIndex){
+    t.signalSide=Math.sign(vrLaneX(t.s,next)-t.x);
+    t.laneIndex=next;
+    t.signal=1.3;
+   }
+   break;
+  }
+
+  // Move over when the player is closing fast in the same lane.
+  const blocking=
+   t.dir>0&&
+   ds>6&&ds<44&&
+   abs(t.x-player.x)<2.2&&
+   player.v>t.v+4;
+
+  t.laneTimer-=dt;
+
+  if(t.laneTimer<=0||blocking){
+   t.laneTimer=blocking?1.5:3+Math.random()*7;
+
+   let next=clamp(
+    t.laneIndex+(Math.random()<.5?-1:1),0,lanes-1
+   );
+
+   if(blocking){
+    next=clamp(
+     t.laneIndex+(player.x>=t.x?1:-1),0,lanes-1
+    );
+   }
+
+   if(next!==t.laneIndex){
+    t.signalSide=Math.sign(vrLaneX(t.s,next)-t.x);
+    t.laneIndex=next;
+    t.signal=1.3;
+   }
+  }
+
+  const targetX=vrLaneX(t.s,t.laneIndex);
+
+  t.lane=targetX;
+  t.x=smooth(
+   t.x,
+   targetX+(t.dir>0?sin(elapsed*.82+t.phase)*.34:0),
+   t.signal>0?2.7:1.7,
+   dt
+  );
+  t.x=clamp(
+   t.x,
+   -roadHalfWidth(t.s)+1.3,
+   roadHalfWidth(t.s)-1.3
+  );
+
+  const laneSpeed=
+   t.base*(1+.14*(t.laneIndex/max(1,lanes-1)));
+
+  t.v=smooth(t.v,laneSpeed,1.7,dt);
 
   if(!t.air){
    for(const z of vrZones){
     if(z.kind!=="ramp")continue;
-    if(t.prevS<z.s1&&t.s>=z.s1){
+    if(t.dir>0&&t.prevS<z.s1&&t.s>=z.s1){
      t.air=true;
      t.airH=z.height;
      t.vy=clamp(t.v*.28,0,9);
@@ -10069,43 +11263,72 @@ function updateTraffic(dt){
    if(t.airH<=0){t.air=false;t.airH=0;t.vy=0;}
   }
 
-  t.s+=t.v*dt/laneScale;
+  t.s+=t.dir*t.v*dt/laneScale;
 
-  const ds=vrWrapDelta(t.s,player.s,L);
+  const ds2=vrWrapDelta(t.s,player.s,L);
 
-  if(ds<-85||ds>330){
-   t.s=mod(player.s+120+Math.random()*150,L);
-   t.x=(Math.random()>.5?1:-1)*roadHalfWidth(t.s)*.52;
-   t.lane=t.x;
+  if(ds2<-85||ds2>340){
+   vrRespawnTraffic(t);
+   continue;
   }
 
-  t.model.visible=abs(ds)<310;
+  t.model.visible=abs(ds2)<320;
   if(!t.model.visible)continue;
 
   placeCar(
-   t.model,t.s,t.x,0,null,
+   t.model,t.s,t.x,t.dir<0?PI:0,null,
    {h:t.airH||0,spin:0,roll:0}
   );
+
+  const blink=t.model.userData.blink;
+
+  if(blink){
+   const on=t.signal>0&&sin(clock*17)>0;
+   blink[0].visible=on&&t.signalSide<0;
+   blink[1].visible=on&&t.signalSide>0;
+  }
+
+  if(t.signal>0)t.signal-=dt;
 
   t.near=max(0,t.near-dt);
 
   const dx=t.x-player.x;
+  const closing=t.dir>0?player.v-t.v:player.v+t.v;
 
-  // Rear-end a slower car.
-  if(!player.air&&abs(ds)<4.4&&abs(dx)<1.95&&player.v>t.v+8&&ds>0){
+  if(t.dir<0&&ds2>0&&ds2<95&&vrOncomingWarn<=0){
+   vrOncomingWarn=7;
+   announce("ONCOMING TRAFFIC",.9,"#ff8f5a");
+  }
+
+  if(!player.air&&abs(ds2)<4.4&&abs(dx)<1.95&&ds2>0&&closing>8){
    t.down=3.4;
    t.model.visible=false;
 
-   player.nitro=min(100,player.nitro+10);
-   earnings+=5;
-   trafficDownCount++;
+   if(t.dir<0){
+    crash(.52);
+    announce("HEAD-ON  ·  SPEED LOST",.85,"#ff5b7a");
+    beep(90,.26,.22,"square");
+   }else{
+    player.nitro=min(100,player.nitro+10);
+    earnings+=5;
+    trafficDownCount++;
 
-   announce("TRAFFIC DOWN  +10 NOS",.82,"#ffd45e");
-   beep(150,.2,.18,"square");
-  }else if(t.near<=0&&ds>3.1&&ds<7&&abs(dx)<1.5&&player.v>25){
+    announce("TRAFFIC DOWN  +10 NOS",.82,"#ffd45e");
+    beep(150,.2,.18,"square");
+   }
+  }else if(
+   t.near<=0&&ds2>3.1&&ds2<7&&abs(dx)<1.5&&player.v>25
+  ){
    t.near=2.2;
-   player.nitro=min(100,player.nitro+3);
-   announce("NEAR MISS  +3 NOS",.58,"#7dfcff");
+
+   const gain=t.dir<0?6:3;
+   player.nitro=min(100,player.nitro+gain);
+
+   announce(
+    (t.dir<0?"ONCOMING NEAR MISS  +":"NEAR MISS  +")+
+    gain+" NOS",
+    .58,"#7dfcff"
+   );
   }
  }
 }
@@ -10120,7 +11343,7 @@ function createEnemies(){
 
  for(let i=0;i<count;i++){
   const model=makeCar(
-   i%3,enemyColors[i],false
+   i%vehicles.length,enemyColors[i],false
   );
 
   // Clone materials once per enemy so smooth distance fade never mutates shared materials
@@ -10239,6 +11462,15 @@ function updateEnemies(dt){
   const pGap=player.s-a.s;
   if(pGap>0&&pGap<17&&abs(player.x-a.x)<2.6){
    lane+=a.x>player.x?3.1:-3.1;
+  }
+
+  // Steer around closed lanes.
+  for(const g of vrGear){
+   if(g.type!=="gate")continue;
+   const d=vrWrapDelta(g.s,a.s,track.length);
+   if(d>0&&d<36&&abs(a.x-g.x)<(g.w||3)*.5+1.4){
+    lane+=a.x>=g.x?3.6:-3.6;
+   }
   }
 
   const wLim=roadHalfWidth(a.s);
@@ -11441,11 +12673,18 @@ function physics(dt){
   spec.grip*wet*speedFactor*(player.air?.34:1);
 
  const bankFrame=vrStuntFrame(player.s);
- const bank=
-  bankFrame&&bankFrame.z.kind==="bank"?
-   bankFrame.roll:
-   roadBank(player.s);
- const bankAssist=sin(bank)*11.5;
+ const rolledZone=
+  bankFrame&&(bankFrame.z.kind==="bank"||bankFrame.z.kind==="corkscrew");
+ const bank=rolledZone?bankFrame.roll:roadBank(player.s);
+
+ // Gravity projected onto the road plane. On a rolled surface the car is pulled
+ // toward the low edge; the gain is tuned per zone so a 58° wall ride balances
+ // near 180 km/h instead of pinning the car to the inside barrier, and a full
+ // barrel roll stays drivable.
+ const gravityGain=
+  bankFrame&&bankFrame.z.kind==="corkscrew"?.2:
+  bankFrame&&bankFrame.z.kind==="bank"?.42:1;
+ const bankAssist=sin(bank)*11.5*gravityGain;
  const outwardForce=
   bend*player.v*player.v*(player.drift?.145:.23)-bankAssist;
 
@@ -11503,9 +12742,10 @@ function physics(dt){
  }
 
  const wRoad=roadHalfWidth(player.s);
- // Off-road shoulder friction
+ // Off-road shoulder friction (muted on rotated stunt surfaces, where the
+ // barrier is a racing line rather than a mistake)
  if(!player.air&&abs(player.x)>wRoad-.97){
-  player.v-=dt*(5+player.v*.16);
+  player.v-=dt*(5+player.v*.16)*(rolledZone?.2:1);
  }
 
  // Barrier collisions
@@ -11515,7 +12755,7 @@ function physics(dt){
   player.x=sign*(wRoad-.18);
 
   if(player.v>12){
-   crash(.75);
+   crash(rolledZone?.93:.75);
    player.x-=sign*.24;
    player.vx=-sign*3.1;
 
@@ -11811,6 +13051,7 @@ function updateCamera(dt){
 
  const speed=player.v/spec.speed;
  const inLoop=!!(stunt&&stunt.z.kind==="loop");
+ const inRoll=!!(stunt&&stunt.z.kind==="corkscrew");
 
  let distance=cameraMode===0?7.35:
   cameraMode===1?5.7:-.30;
@@ -11868,9 +13109,11 @@ function updateCamera(dt){
 
  // Inside a loop the road frame rotates almost a full turn per segment.
  // Aim along the car's own tangent so the car never falls out of frame.
- if(inLoop){
+ if(inLoop||inRoll){
+  const ahead=inLoop?6.5:max(9,lookAhead*.85);
+
   desiredTarget.copy(base)
-   .addScaledVector(forward,6.5)
+   .addScaledVector(forward,ahead)
    .addScaledVector(upv,cameraMode===2?1.22:.2);
  }
 
@@ -12274,7 +13517,7 @@ function vrInstallMenu(){
 
  const subtitle=document.createElement("div");
  subtitle.className="vrSub";
- subtitle.textContent="WORLD TOUR / 3.2";
+ subtitle.textContent="WORLD TOUR / 4.0";
 
  const shell=document.createElement("div");
  shell.className="vrShell";
@@ -12618,9 +13861,9 @@ vrRefreshTrackList();
  $("accStat").textContent=spec.acceleration.toFixed(1);
  $("gripStat").textContent=Math.round(spec.grip*80)+"%";
 
- $("topBar").style.width=spec.speed+"%";
- $("accBar").style.width=spec.acceleration/25*100+"%";
- $("gripBar").style.width=spec.grip*80+"%";
+ $("topBar").style.width=spec.speed/110*100+"%";
+ $("accBar").style.width=spec.acceleration/28*100+"%";
+ $("gripBar").style.width=min(100,spec.grip*80)+"%";
 
  $("credits").textContent=save.credits.toLocaleString()+" CR";
 
@@ -12714,39 +13957,38 @@ $("fullBtn").onclick=fullscreen;
 $("export").onclick=async()=>{
  const button=$("export");
 
- if(LIB.startsWith("data:")){
-  button.textContent="✓ OFFLINE";
-  return;
- }
-
  try{
   button.textContent="PACKING…";
 
-  const response=await fetch(LIB);
+  let html=originalHTML;
 
-  if(!response.ok)throw new Error("Download failed");
+  if(!LIB.startsWith("data:")){
+   const response=await fetch(LIB);
 
-  const source=await response.text();
+   if(!response.ok)throw new Error("Download failed");
 
-  // Preserve the dependency's original source and license notice.
-  const bytes=new TextEncoder().encode(source);
+   const source=await response.text();
 
-  let binary="";
+   // Preserve the dependency's original source and license notice.
+   const bytes=new TextEncoder().encode(source);
 
-  for(let i=0;i<bytes.length;i+=16384){
-   binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
+   let binary="";
+
+   for(let i=0;i<bytes.length;i+=16384){
+    binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
+   }
+
+   const dataURL="data:text/javascript;base64,"+btoa(binary);
+
+   html=originalHTML.replace(LIB,()=>dataURL);
   }
-
-  const dataURL="data:text/javascript;base64,"+btoa(binary);
-
-  const html=originalHTML.replace(LIB,()=>dataURL);
 
   const blob=new Blob([html],{type:"text/html;charset=utf-8"});
   const url=URL.createObjectURL(blob);
 
   const a=document.createElement("a");
   a.href=url;
-  a.download="Volt-Rush-World-Tour-Offline.html";
+  a.download="Volt-Rush-World-Tour-4.0.html";
 
   document.body.appendChild(a);
   a.click();
@@ -12754,17 +13996,13 @@ $("export").onclick=async()=>{
 
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 
-  button.textContent="✓ EXPORTED";
+  button.textContent="✓ DOWNLOADED";
 
  }catch(e){
   console.error(e);
-  button.textContent="RETRY EXPORT";
+  button.textContent="RETRY DOWNLOAD";
  }
 };
-
-if(LIB.startsWith("data:")){
- $("export").textContent="✓ OFFLINE";
-}
 
 /* ======================= KEYBOARD + TOUCH ======================= */
 
@@ -13106,6 +14344,12 @@ window.VRDebug={
    s0:Number(z.s0.toFixed(1)),
    s1:Number(z.s1.toFixed(1))
   })),
+  bridges:vrBridges.map(b=>({
+   s0:Number(b.s0.toFixed(1)),
+   s1:Number(b.s1.toFixed(1)),
+   lift:Number(b.lift.toFixed(1)),
+   tower:!!b.tower
+  })),
   zones:vrZones.map(z=>({
    kind:z.kind,
    s0:Number(z.s0.toFixed(1)),
@@ -13165,6 +14409,35 @@ window.VRDebug={
    carY:Number(hero.position.y.toFixed(2))
   };
  },
+ load:(idx,opts={})=>{
+  save.unlocked=max(save.unlocked||0,tracks.length-1);
+  trackIndex=clamp(idx|0,0,tracks.length-1);
+  if(opts.mode!==undefined)mode=opts.mode|0;
+  if(opts.car!==undefined){
+   carIndex=clamp(opts.car|0,0,vehicles.length-1);
+   save.owned[carIndex]=true;
+  }
+  if(opts.difficulty!==undefined)difficulty=opts.difficulty|0;
+  if(opts.traffic!==undefined)save.traffic=!!opts.traffic;
+  buildTrack();
+  createHero();
+  startRace();
+  return VRDebug.status().state;
+ },
+ unlock:()=>{
+  save.unlocked=tracks.length-1;
+  for(let i=0;i<vehicles.length;i++)save.owned[i]=true;
+  persist();
+  return true;
+ },
+ garage:(idx)=>{
+  carIndex=clamp(idx|0,0,vehicles.length-1);
+  save.owned[carIndex]=true;
+  createHero();
+  updateMenu();
+  return vehicles[carIndex].name;
+ },
+ orbit:(a)=>{orbit=a;return orbit;},
  start:()=>{
   if(state==="countdown"||state==="race"){
    state="race";

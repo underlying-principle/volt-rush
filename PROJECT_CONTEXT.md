@@ -55,13 +55,19 @@ Circuit 01 (`Neon Metropolitan`) retains the exact 2.0 sinusoidal `heading()`, `
 
 Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample table by `vrApplyStuntGeometry()`, oriented by `vrStuntFrame()`, and consumed by `point()`, `placeCar()` and `updateCamera()`. Scenery/terrain use `vrBasePointAt()` so landforms stay under an inversion. Every circuit also gets boost pads, nitro bottles, smashable `ROADBLOCK` barriers and an overhead stunt gantry (17–21 track items per circuit).
 
-**Vehicles** — 3, defined in the `vehicles` array:
+**Vehicles** — 9, defined in the `vehicles` array. The first three use the original sculpted bodywork; the six kits use `makeKitCar()` with their own shape function and archetype hardware:
 
-| Vehicle | Class | Price (cr) | Top speed | Accel | Grip |
-|---|---|---:|---:|---:|---:|
-| AERON GT | A | 0 (starter) | 82 | 18.5 | 1.05 |
-| VORTEX R | S | 3500 | 90 | 21.0 | 1.18 |
-| ZENITH X | S+ | 8500 | 99 | 24.0 | 1.12 |
+| Vehicle | Class | Price (cr) | Top speed | Accel | Grip | Body |
+|---|---|---:|---:|---:|---:|---|
+| AERON GT | A | 0 (starter) | 82 | 18.5 | 1.05 | sculpted coupe |
+| VORTEX R | S | 3500 | 90 | 21.0 | 1.18 | sculpted coupe |
+| ZENITH X | S+ | 8500 | 99 | 24.0 | 1.12 | sculpted coupe |
+| KURO RS | C | 900 | 78 | 17.0 | 1.10 | hot hatch |
+| TITAN HAULER | C | 1200 | 76 | 16.5 | 1.06 | pickup |
+| NOMAD 4X4 | B | 1500 | 80 | 17.5 | 1.16 | off-roader |
+| STRATOS V8 | B | 2200 | 88 | 20.5 | 1.00 | muscle car |
+| APEX F1 | S | 12000 | 104 | 26.0 | 1.22 | open-wheel |
+| SPECTRE EV | S+ | 16000 | 108 | 27.0 | 1.16 | hypercar |
 
 **Race modes** — `mode` 0 = Grand Prix (3 laps, 10-car grid), 1 = Sprint (1 lap), 2 = Time Trial (solo, ghost replay), 3 = Elimination (3 laps, 8 cars, last place drops every 15 s), 4 = Infected (8 cars, rear-most rival carried first, 30 s carrier timer), 5 = Knockdown (120 s, 10 traffic knockdowns). Modes 3–5 run through a `director` state machine; `modeCarCount()` and `modeLaps()` centralise per-mode grid and lap rules.
 
@@ -74,6 +80,9 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 - Ghost replay — lap samples recorded to `ghostData`, replayed as a translucent `ghostCar`
 - Slipstream / draft modelling (`draftTime`)
 - **Stunt system** — apex loops, 360° corkscrews, 225° wall rides, big-air ramps, airborne flat spins/barrel rolls, landing scoring, `AIR` HUD and results payout
+- **Rotated-lane physics (v4.0)** — the corkscrew ribbon narrows to 50% inside the zone and the roll is eased; lateral gravity is projected on the rolled road plane with a per-zone gain (`gravityGain`: bank 0.42, corkscrew 0.2); barrier contact and shoulder friction are muted on rotated surfaces; the chase camera aims along the car tangent inside a roll
+- **Sky bridges (v4.0, all 12 circuits)** — 2–3 elevated spans per circuit (260–540 m, lift 12–34 m) planned by `vrPlanBridges()` after the base centreline exists, baked by `vrApplyBridgeGeometry()`, built by `vrBuildBridges()` (deck, fascia, twin piers, suspension towers/cables/hangers on the tallest span). Scenery is kept out of the deck corridor by `vrClearOfBridge()`
+- **Lanes (v4.0)** — `vrLaneCount()` / `vrLaneX()`; traffic holds lanes, signals, avoids the player and never enters a closed lane; oncoming traffic on circuits 05–12; lane gates (`gate` gear) in staggered pairs
 - **Track pickups/hazards** — boost pads, nitro bottles, smashable `ROADBLOCK` barriers, stunt gantries and zone-coloured edge glow
 - **Split routes** — one per circuit: widened corridor around a raised glowing median, with a lane-scale `s` advance (`1 − x·curvature`) so the inside line is genuinely shorter. Median contact crashes. AI commit to a side.
 - **Civilian traffic** — 8–12 weaving cars per circuit with Traffic Down (+10 NOS, +5 CR) and Near Miss (+3 NOS); toggleable in Settings, disabled automatically in Time Trial / Elimination / Infected.
@@ -105,7 +114,8 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 - **Rear wing reads as a plank.** Thin flat element on minimal supports.
 - **No vehicle interiors; hood camera exposes an empty shell.**
 - **Loop camera uses a high top-down arc on the descending side.** The car stays visible, but a smoother roll blend would be better.
-- **Wall Ride is unsupported geometry.** The lifted banked ribbon has no pillars or retaining structure under it.
+- **Wall Ride is unsupported geometry.** The lifted banked ribbon still has no pillars or retaining structure under it (bridges do).
+- **Corkscrew support.** The narrowed twisted ribbon has no pylons either; it reads correctly but floats.
 - **Split route is a widened corridor, not two centreline splines.** The length advantage is real (lane scale) but both lanes share one racing surface.
 - **Traffic does not avoid the player or itself.** Lane targets can bunch.
 - **Tunnels may visually clip a distant flyover on long circuits.**
@@ -119,7 +129,7 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 
 ## Current development milestone
 
-**v3.2.0 implemented and browser-verified on all 12 circuits.** Stunt layer (apex loops, corkscrews, 225° wall rides, big-air ramps, airborne stunts, boost pads, nitro bottles, smashable roadblocks, gantries) plus split routes with a raised median, civilian traffic with Traffic Down/Near Miss, tunnels with ceiling clearance, sliding moving hazards, and three new modes (Elimination, Infected, Knockdown) on a shared director. Next milestone is the bodywork detail pass and modular split.
+**v4.0.0 implemented and browser-verified on all 12 circuits (headless CDP, zero console errors).** Stunt layer (apex loops, corkscrews, 225° wall rides, big-air ramps, airborne stunts, boost pads, nitro bottles, smashable roadblocks, gantries) plus split routes with a raised median, civilian traffic with Traffic Down/Near Miss, tunnels with ceiling clearance, sliding moving hazards, and three new modes (Elimination, Infected, Knockdown) on a shared director. Next milestone is the bodywork detail pass, stunt-zone supports and modular split.
 
 ## Next milestones
 
