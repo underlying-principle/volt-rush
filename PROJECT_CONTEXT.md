@@ -25,7 +25,7 @@ Build a high-quality browser-based 3D racing game that runs offline, loads insta
 
 ## Current functionality
 
-Verified against `index.html` @ v5.0.0:
+Verified against `index.html` @ v7.0.0:
 
 **Circuits** — 12, defined in `tracks` (patched onto `91e1d8a` by `tools/apply-volt-rush-3.js`):
 
@@ -53,7 +53,7 @@ Circuit 01 (`Neon Metropolitan`) retains the exact 2.0 sinusoidal `heading()`, `
 - **Apex Loop** — full 360° inversion (stretched vertical loop), 2–22 m tall depending on zone length, with a point light and cyan edge glow.
 - **Corkscrew** — full 360° roll of the road around the racing line; violet edge glow.
 - **225° Wall Ride** — long corner lifted up to 7.2 m and banked to 58°; amber edge glow.
-- **Big Air** — 2.9 m launch kicker with ballistic air physics.
+- **Big Air** — two mega launch ramps per circuit where the layout allows (5.2–6.2 m high, trestle-supported, up to 26 m/s launch, ~19 m apex / ~2.2 s airtime), shared by player and AI.
 
 Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample table by `vrApplyStuntGeometry()`, oriented by `vrStuntFrame()`, and consumed by `point()`, `placeCar()` and `updateCamera()`. Scenery/terrain use `vrBasePointAt()` so landforms stay under an inversion. Every circuit also gets boost pads, nitro bottles, smashable `ROADBLOCK` barriers and an overhead stunt gantry (17–21 track items per circuit).
 
@@ -77,23 +77,33 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 | SOLSTICE SPYDER | A | 5400 | 98 | 23.5 | 1.10 | roadster |
 | AETHER X | S+ | 24000 | 112 | 29.0 | 1.24 | prototype hypercar |
 
-**Race modes** — `mode` 0 = Grand Prix (3 laps, 10-car grid), 1 = Sprint (1 lap), 2 = Time Trial (solo, ghost replay), 3 = Elimination (3 laps, 8 cars, last place drops every 15 s), 4 = Infected (8 cars, rear-most rival carried first, 30 s carrier timer), 5 = Knockdown (120 s, 10 traffic knockdowns). Modes 3–5 run through a `director` state machine; `modeCarCount()` and `modeLaps()` centralise per-mode grid and lap rules.
+**Race modes** — `mode` 0 = Grand Prix (1 lap, 10-car grid), 1 = Sprint (1 lap), 2 = Time Trial (solo, ghost replay), 3 = Elimination (1 lap, 8 cars, last place drops every 15 s), 4 = Infected (1 lap, 8 cars, rear-most rival carried first, 30 s carrier timer), 5 = Knockdown (120 s, 10 traffic knockdowns). `modeLaps()` returns 1 for every mode. Modes 3–5 run through a `director` state machine; `modeCarCount()` centralises per-mode grid size.
+
+**Cinematics (v6.0)**
+- **Cinematic track tour** — selecting a circuit (or START ENGINE) enters `state="preview"` and auto-plays a full-lap flythrough with six camera setups (AERIAL CHASE, TRACKSIDE, HELI ORBIT, LOW FRONT, HIGH SWEEP, CHASE PLANE). Overlay shows circuit facts, live sector, progress and `SKIP TO RACE`; `ESC` returns to the garage. Implemented by `startTrackPreview()`, `updatePreview()`, `previewCamera()`, `finishTrackPreview()`.
+- **Cinematic countdown** — 3.0 s, three one-second grid shots (`updateCountdownCamera()`), letterbox bars, track/round meta, progressive red start lights, and 3-2-1 digits rendered inside the frame beside the cars (`vrBeginCountdownCinematic()`, `updateCountdown()`).
+- **Planted road-holding driving model (v7.0)** — player velocity is stored as 2D ribbon-frame components `(u, w)` plus free heading offset `player.yaw` (unbounded), signed forward speed `player.v`, collision spin `yawVel`, wreck timers, recovery timer and reverse gear. `vrSurfaceYaw(s)` gives the true horizontal ribbon heading (including the corkscrew helix); road-frame rotation `dRoad` is subtracted from yaw each step. A self-aligning grip assist cancels curve rotation near forward/backward alignment, damps small steering inputs and adds a caster term; sustained steering breaks through for U-turns and backwards driving. Steering smoothing 4.5/s (6.5/s drift), progressive input `|steer|^1.35`, max yaw 1.5 rad/s low speed → 0.58 rad/s high speed (drift ×1.28). Tyre grip turns velocity with heading via a `dYaw` feed-forward (0.94 grip, 0.55 drift, 0 wrecked). Loop adds gravity along the tangent + momentum floor; stunt ribbons use soft guide-rail barriers. Air jumps align with the road, bleed lateral drift and land straight.
+- **Loop camera (v7.0)** — orbits at the loop interior centre through the inversion, blends to a front camera on the exit straight for the descent, then returns to chase. `updateCamera()` keeps the car visible at every loop height.
+- **Collision recovery (v7.0)** — one capped impulse per enemy per 0.45 s contact window, wrecks skip impulses, hard hits set `player.recover` (2.3 s) which steers the car back to face forward; barrier crashes require velocity into the wall.
+- **Surface frame pose rebuild** — `vrSurfaceFrame(s)` returns tangent/grade/bank or the stunt ribbon frame; `placeCar()` builds a quaternion basis from scratch and applies yaw, air pitch, barrel roll and wreck spin locally. No persistent Euler state, so post-jump orientation stays aligned.
+- **Mega ramps** — 5.2–6.2 m high, 38–44 m long, `vrRampLaunch(v) = clamp(v*0.44+4, 8, 26)`, `VR_GRAVITY = 26`. Steering in the air holds heading and only nudges the landing line; `Shift` performs a self-completing 360° barrel roll.
+- **Car-to-car collisions** — `vrResolvePlayerHits()` uses oriented-box SAT in track coordinates, momentum split biased toward the aggressor, takedown detection (`TAKEDOWN +9 NOS`, `takedowns` counter), rival wreck state (tumble, spin-out, barrier bounce, hop), rival-on-rival shunts, and Sport/Expert AI aggression that can take the player down (`TAKEN DOWN!`).
 
 **Gameplay systems**
 
-- Arcade vehicle physics — speed, acceleration, grip, steering, drift with slip angle, damage model
+- Arcade vehicle physics — free 360° rotation, reverse gear, forward/backward driving, grip/drift with slip angle, damage model, car-to-car pushing, takedowns and retaliation
 - Nitro (NOS) with a 100-point meter and boost camera kick
 - Drift mechanic (`Shift`) that feeds a drift timer
 - 9 AI opponents with per-difficulty performance scaling, overlap separation, and rubber-banding
 - Ghost replay — lap samples recorded to `ghostData`, replayed as a translucent `ghostCar`
 - Slipstream / draft modelling (`draftTime`)
-- **Stunt system** — apex loops, 360° corkscrews, 225° wall rides, big-air ramps, airborne flat spins/barrel rolls, landing scoring, `AIR` HUD and results payout
+- **Stunt system** — apex loops, 360° corkscrews, 225° wall rides, mega launch ramps, Shift-triggered barrel rolls, landing scoring, `AIR` HUD and results payout
 - **Rotated-lane physics (v5.0)** — the helix is a banked 360° turn (`gravityGain` 0.34, soft `-x·0.25` centring); the 58° wall ride uses gain 0.42; the loop applies no lateral curvature force. Barrier contact and shoulder friction stay muted on stunt ribbons. The loop uses a ribbon-following camera with world-up horizon; the helix uses the normal banked chase camera.
 - **Sky bridges (v5.0, all 12 circuits)** — 3 elevated spans per circuit (4 on 6 km+ circuits), up to 640 m long, lift up to ~36 m, planned by `vrPlanBridges()` longest-first with a shorter fallback pass. `vrApplyBridgeGeometry()` bakes the lift; `vrBuildBridges()` builds deck, fascia, twin under-deck girders, cross beams every 16 m, glowing edge lines, twin piers and suspension towers/cables/hangers on the two longest spans (one on shorter circuits). Scenery is kept out of the deck corridor by `vrClearOfBridge()`. Pads, nitro and slalom gates may sit on bridge decks.
 - **Lanes (v5.0)** — `vrLaneCount()` / `vrLaneX()`; traffic holds lanes, signals, avoids the player and never enters a closed lane; oncoming traffic on circuits 05–12 (55–85% chance in left lanes) with a double-amber centre line; lane markings drawn at true lane boundaries; 13–22 gates per circuit arranged as 3-gate slalom zig-zags plus standalone gates; `vrOpenLaneX()` lets AI, traffic and the test autopilot pick the lane that clears the whole slalom; gate hits use segment crossing
 - **Track pickups/hazards** — boost pads, nitro bottles, smashable `ROADBLOCK` barriers, stunt gantries and zone-coloured edge glow
 - **Split routes** — one per circuit: widened corridor around a raised glowing median, with a lane-scale `s` advance (`1 − x·curvature`) so the inside line is genuinely shorter. Median contact crashes. AI commit to a side.
-- **Civilian traffic** — 8–12 weaving cars per circuit with Traffic Down (+10 NOS, +5 CR) and Near Miss (+3 NOS); toggleable in Settings, disabled automatically in Time Trial / Elimination / Infected.
+- **Civilian traffic** — removed from every normal race in v6.0 (no traffic in Grand Prix, Sprint, Time Trial, Elimination or Infected; the Settings traffic toggle is gone). Only Knockdown (mode 5) spawns 18 target vehicles, which keep the Traffic Down / Near Miss mechanics.
 - **Tunnels** — 88–126 m portal structures per circuit with walls, roof, frames, ceiling light strips, two point lights and a 5.05 m airborne ceiling clamp.
 - **Moving hazards** — two sliding striped barriers per circuit sweeping across the road on a sine timer.
 - Race earnings economy with per-mode and per-difficulty rewards
@@ -116,6 +126,7 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 
 ## Current problems
 
+- **Knockdown still uses civilian-style target cars** because the mode is built around knocking them down; every other mode is traffic-free.
 - **Bodywork detail panels are flat.** The side inlets and front intake are single quads sitting on the body surface — they read as black stickers rather than recessed ducts. They need extrusion or an inset with depth.
 - **Front grille protrudes.** The grille assembly and splitter sit noticeably ahead of the nose; the silhouette has a shelf.
 - **Rear arches sit proud of the tyres.** The arch radius and the wheel position do not quite agree, leaving a visible lip.
@@ -137,7 +148,7 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 
 ## Current development milestone
 
-**v5.0.0 implemented and browser-verified on all 12 circuits (headless CDP, zero console errors).** Rotated-lane rebuild (clothoid loop, elevated 360° helix, wall ride), 15 vehicles, slalom gate sequences with lane-aware AI/traffic, 3–4 long sky bridges per circuit, doubled altitude, and a reliable self-contained download export. Autopilot Sprint laps finish on every circuit; Elimination, Infected and Knockdown finish cleanly; all 15 cars are selectable and the six new models were visually checked. Next milestone is the bodywork detail pass (inlets/grille/arches), loop top-side polish and modular split.
+**v7.0.0 implemented and browser-verified on all 12 circuits (headless Chrome, zero console errors).** Calmer progressive steering, road-holding grip assist, velocity feed-forward on bends, loop gravity + interior/exit camera, stunt guide rails, collision recovery and calmer rivals. Autopilot finishes one-lap Time Trial and 9-rival Grand Prix races on all 12 circuits; jumps, corkscrew, bank and loop stay glued; Elimination, Infected and Knockdown finish cleanly; tour, skip and 3-shot countdown still pass. Next milestone is the bodywork detail pass (inlets/grille/arches), loop top-side polish and modular split.
 
 ## Next milestones
 

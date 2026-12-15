@@ -3,6 +3,83 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [7.0.0] — 2026-12-15
+
+**WORLD TOUR 7.0 — PLANTED ROAD-HOLDING PHYSICS + CALMER STEERING + LOOP REBUILD.** Steering is progressive and speed-sensitive, grip assist keeps the car glued to curved roads and 360° stunts, the loop has real gravity and a new interior/exit camera, and collision spin-outs recover cleanly instead of leaving the car facing backwards.
+
+### Added
+
+- **Road-holding grip assist** — a self-aligning yaw torque near forward/backward alignment cancels ribbon rotation and damps small steering inputs. With no steering the car tracks any curve (and the corkscrew helix) at exactly the racing line; short taps change lane and self-centre.
+- **World-relative steering model** — steering rotates the car in world space, road-frame rotation is subtracted, and tyre grip turns the velocity vector with the car's heading. Holding a small steering angle no longer throws the car sideways off curved roads.
+- **Loop gravity** — inside the 360° loop gravity acts along the ribbon tangent (slows on the climb, accelerates on the descent) with a small momentum floor so a rolling car cannot stall inverted.
+- **Stunt guide rails** — loop, corkscrew and banked wall-ride barriers now glide the car along the ribbon with a light speed scrub instead of a crash and yaw kick.
+- **Loop interior / exit camera** — the camera orbits at the open centre of the loop through the inversion, then cuts to a front camera on the exit straight looking back up at the car descending. The loop ribbon can no longer block its own car.
+- **Collision recovery** — after a rival takedown the player is steered back to face forward; chain hits during a wreck are suppressed and a single impulse is applied per contact window, so pile-ups cannot pump velocities or leave the car driving backwards.
+- **Debug hooks** — `VRDebug.freeze()`, `hud()`, `curveAt(s)` and `probe()` for deterministic headless verification.
+
+### Changed
+
+- Steering smoothing is 4.5/s (6.5/s drifting), response is progressive (`|steer|^1.35`) and max yaw rate falls from 1.5 rad/s at low speed to 0.58 rad/s at high speed (drift ×1.28).
+- Airborne jumps align the car with the road, bleed sideways drift and keep a gentle landing-line nudge; a slightly angled take-off lands straight.
+- Barrier crashes only trigger when the car is actually moving into the wall; resting against a barrier no longer spins the car.
+- Rival aggression is calmer (3.8–8 s cooldown, closer trigger range) and hard takedowns require a bigger impact.
+- Title, subtitle and export filename read `WORLD TOUR 7.0` / `Volt-Rush-World-Tour-7.0.html`.
+
+### Fixed
+
+- **Car sliding off curved roads** — velocity no longer drifts outward on bends; a 4 s no-steer run through the Skyline Bay curves and the corkscrew stayed at lateral offset 0.00 m with 0 rad yaw error.
+- **Over-sensitive steering** — at 60 m/s a 0.1 s tap now produces 0.012 rad yaw (0.04 m offset), a 0.25 s tap 0.046 rad (0.62 m), and a 0.35 s tap settles into a 3.4 m lane change with yaw returning to 0.
+- **Loop upside-down / blocked view** — the car stays on the ribbon through the inversion with loop gravity and is always visible to the camera (verified at 25%, 45%, 62%, 70% and 80% of the loop).
+- **Post-takedown spin-out** — rivals can still take the player down, but the player recovers facing forward and continues instead of being stuck at a barrier or driving backwards.
+- **Collision pile-up explosions** — per-enemy hit cooldown, capped impulses and low-grip wreck behaviour keep lateral velocity bounded.
+
+### Verified
+
+- Headless Chrome + SwiftShader, zero console errors.
+- Autopilot one-lap finish on all 12 circuits in Time Trial (max yaw 0 on every circuit) and in a 9-rival Grand Prix.
+- All 12 circuits: ramp jumps 19.4 m apex / 2.22 s airtime, no unwanted air rotation, clean landing, curves aligned afterwards (up/forward dot ≥ 0.999, road clearance 0.012 m).
+- Steering tests: 180° U-turn at yaw 3.12 rad, then 43 m/s backwards with lateral offset 3.85 m; driving backwards along 5 s of curves stays at lateral offset 0.00 m.
+- Loop with full steering held: completes with max road fraction 0.57 and no air; banked wall ride with steering held completes; corkscrew and bank with no steering stay at offset 0.00 m.
+- Elimination, Infected and Knockdown finish cleanly on circuits 01 and 02; track tour, skip and 3-shot countdown flow unchanged and passing.
+
+## [6.0.0] — 2026-12-15
+
+**WORLD TOUR 6.0 — CINEMATIC TOUR + FREE ROTATION + TAKEDOWNS.** Every race is now a single flying lap, civilian street traffic is gone from normal races, the track you pick gets an auto-playing cinematic tour, the grid gets a 3-second multi-shot countdown, cars rotate freely and can be driven backwards, mega ramps launch ~19 m high, and rivals can be shoved, spun out and wrecked — and they hit back.
+
+### Added
+
+- **Cinematic track tour** — choosing a circuit (or pressing START ENGINE) auto-plays a full-lap flythrough with six camera setups: aerial chase, trackside, heli orbit, low front, high sweep and chase plane. The overlay shows circuit name, description, length, turns, mega ramp count, grid size, live sector, progress bar and a `SKIP TO RACE` button. `ESC` returns to the garage; if left alone it rolls straight into the grid countdown.
+- **3-second cinematic countdown** — three one-second shots (front-low hero, grid side dolly, crane drop behind the car) with letterbox bars, track/round title, live grid-cam label, progressive red start lights, and the 3-2-1 digits styled inside the frame beside the cars.
+- **Free rotation and reverse** — heading is now a free yaw angle relative to the road. The car pivots at low speed, steers with real reverse geometry, can U-turn 180° at speed and then drive backwards down the circuit while the chase camera swings around behind its nose. Holding `S` at low speed engages reverse (`R` on the gear display).
+- **Mega launch ramps** — two per circuit where the layout allows (one guaranteed), rising 5.2–6.2 m with trestle piers and a launch velocity of up to 26 m/s. At full speed the car reaches ~19.4 m above the road and stays airborne for ~2.2 s; `MEGA AIR` landing bonus added.
+- **Car-to-car pushing, takedowns and retaliation** — oriented-box collision between the player and every rival, momentum transfer, side shoves, rear-end spins, rival-on-rival shunts, spark bursts, rival wreck states with tumble/spin and barrier bounces. Ramming a rival hard triggers `TAKEDOWN +9 NOS` and a results-screen takedown counter. On Sport/Expert rivals lean on the player and ram back; a hard hit triggers `TAKEN DOWN!`, spins the player, cuts speed and briefly reduces steering control.
+- **Air barrel roll** — hold `Shift` in the air to roll a full 360°; the car completes the roll and lands upright. Steering in the air only nudges the landing line and never flips the car.
+
+### Changed
+
+- **One lap only** — Grand Prix, Elimination and Infected are now single-lap races; Sprint and Time Trial were already one lap. HUD lap counter, menu track info, next-circuit distance and reward text follow the one-lap rule.
+- **Civilian traffic removed** — no basic street cars spawn in Grand Prix, Sprint, Time Trial, Elimination or Infected. The `TRAFFIC` settings toggle is gone. Knockdown keeps its 18 marked target vehicles because they are the mode objective, and the menu labels it `Knockdown · Traffic`.
+- **Camera follows the car** — the chase camera now tracks the car's own heading through rotations and reverse driving, with a minimum-radius clamp so fast U-turns never cut through the car.
+- Title, menu subtitle and export filename read `WORLD TOUR 6.0` / `Volt-Rush-World-Tour-6.0.html`.
+
+### Fixed
+
+- **Jump flip bug** — steering in the air no longer accumulates flat spins; a normal ramp jump holds the car's heading and lands straight. `airSpin` is reset on every landing and is no longer passed twice into the pose.
+- **Post-jump rotation / sinking bug** — every car pose is rebuilt from a fresh surface frame (tangent + grade + bank, or stunt frame) through a quaternion basis, with no Euler-order or accumulated rotation state. After a jump, loop or spin-out, cars keep hugging road curves with zero stale rotation and never sink through the ribbon. Verified on all 12 circuits: worst up-vector dot 0.999+, worst forward dot 0.999+, minimum road clearance 0.012 m.
+- **Speed mutations now respect the 2D velocity model** — barrier hits, hazards, gates, split median, roadblock smashes, boost pads and crashes scale the actual velocity vector, not just a display variable.
+- **Reverse HUD** — speed readout uses absolute speed, tach/RPM and audio handle negative forward speed, and the gear box shows `R`.
+
+### Verified
+
+- Headless Chrome + SwiftShader, zero console errors throughout.
+- Track tour auto-plays on circuit selection; `SKIP TO RACE` and natural roll-over both reach the countdown; `ESC` returns to the garage.
+- Countdown captures show 3, 2 and 1 inside the frame beside the cars, progressive start lights, and `GO!` into the race.
+- Free rotation + backwards driving: yaw 3.2 rad, then 35+ m/s with `s` decreasing from 204.6 m to 168.5 m; reverse gear reaches −22 m/s with `R` on the HUD.
+- All 12 circuits: ramp jump apex 19.4 m, 2.22 s airtime, 0 rad unwanted yaw/roll with a mid-air steering pulse, clean landing, aligned curves after landing.
+- All 12 circuits finish an autopilot one-lap race in Time Trial and in a 9-rival Grand Prix; rival takedowns and one rival-on-player takedown + recovery occurred during the runs.
+- Elimination, Infected and Knockdown finish cleanly on circuits 01 and 02 under the one-lap rule; normal modes spawn 0 traffic, Knockdown spawns 18 targets.
+- Desktop (1280×720) and mobile portrait (430×900) layouts checked for tour, countdown and menu.
+
 ## [5.0.0] — 2026-12-15
 
 **WORLD TOUR 5.0 — STUNT REBUILD + LANE CHALLENGE + ALTITUDE UPDATE.** The rotated-lane geometry that produced the wedge-shaped loop and funnel corkscrew is gone, replaced by a compact clothoid loop and an elevated 360° helix. Six more vehicles, slalom gate sequences on every circuit, and 3–4 long sky bridges per circuit with roughly doubled altitude.

@@ -1,4 +1,4 @@
-# VOLT RUSH — World Tour 5.0
+# VOLT RUSH — World Tour 7.0
 
 A browser-based 3D arcade racing game. Single HTML file, no build step, no CDN, no network calls — Three.js r160 is embedded directly in the document, so the game runs fully offline once loaded.
 
@@ -14,12 +14,13 @@ Or open `index.html` in any modern desktop or mobile browser.
 |---|---|
 | Circuits | 12 — Neon Metropolitan, Azure Coast, Crimson Canyon, Alpine Pass, Midnight District, World Tour, Sakura Heights, Solar Mirage, Arctic Pulse, Emerald Monsoon, Obsidian Rift, Eclipse Protocol |
 | Vehicles | 15 — three sculpted coupes plus twelve kit archetypes: hatch, pickup, off-roader, muscle, formula, hypercar, tuner, rally, buggy, GT3, roadster, prototype |
-| Race modes | Grand Prix (3 laps, 10-car grid), Sprint (1 lap), Time Trial (solo, ghost replay), Elimination, Infected, Knockdown |
+| Race modes | Grand Prix (1 lap, 10-car grid), Sprint (1 lap), Time Trial (solo, ghost replay), Elimination (1 lap), Infected (1 lap), Knockdown (2 min traffic targets) |
 | Time of day | Auto dynamic cycle, or lock to Day / Sunset / Night |
 | Customisation | 8 body paints, unlockable cars purchased with race earnings |
-| Track features | Slalom lane gates, oncoming traffic, split routes, tunnels, clothoid apex loops, 360° elevated helix corkscrews, 225° wall rides, big-air ramps, 3–4 sky bridges per circuit |
-| Rendering | Three.js r160 / WebGL, blended three-phase sky shader, adaptive DPR, quality tiers, 3 camera views |
+| Track features | Slalom lane gates, split routes, tunnels, clothoid apex loops with gravity + interior camera, 360° elevated helix corkscrews, 225° wall rides, 2 mega launch ramps (≈19 m apex), 3–4 sky bridges per circuit |
+| Rendering | Three.js r160 / WebGL, blended three-phase sky shader, adaptive DPR, quality tiers, 3 camera views, cinematic track tour, 3-shot grid countdown |
 | Persistence | `localStorage` — credits, owned cars, selected paint, best laps, time-of-day preference |
+| Driving | Road-holding grip assist, progressive speed-sensitive steering, free 360° rotation, reverse gear, backwards driving on straights and curves, 19 m mega jumps, barrel rolls, Asphalt-style pushing, takedowns and rival retaliation |
 
 ## The 12 circuits
 
@@ -44,9 +45,11 @@ Difficulty climbs with the circuit, not just the AI setting: later tracks have l
 
 | Action | Keyboard |
 |---|---|
-| Steer / throttle / brake | `W` `A` `S` `D` or arrow keys |
+| Steer / throttle / brake / reverse | `W` `A` `S` `D` or arrow keys (`S` brakes, then reverses at low speed) |
+| Hold a curve | Grip assist keeps the car planted automatically; small taps change lane |
+| Rotate / U-turn / drive backwards | Hold steer — the car rotates freely, even pivoting at low speed; then drive along its nose |
 | Nitro | `Space` |
-| Drift | `Shift` |
+| Drift / air barrel roll | `Shift` |
 | Camera view | `C` |
 | Pause | `P` or `Esc` |
 | Restart race | `R` |
@@ -65,7 +68,7 @@ volt-rush/
 ├── CHANGELOG.md
 ├── README.md
 ├── tools/
-│   ├── apply-volt-rush-5.js      # the 4.0 → 5.0 patch, reproducible
+│   ├── apply-volt-rush-7.js      # the 6.0 → 7.0 patch, reproducible
 │   └── vr-shot.mjs               # headless CDP test harness
 └── .nojekyll                     # serve index.html as-is on GitHub Pages
 ```
