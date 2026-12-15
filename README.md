@@ -1,4 +1,4 @@
-# VOLT RUSH — World Tour 8.0
+# VOLT RUSH — World Tour 9.0
 
 A browser-based 3D arcade racing game. Single HTML file, no build step, no CDN, no network calls — Three.js r160 is embedded directly in the document, so the game runs fully offline once loaded.
 
@@ -17,11 +17,11 @@ Or open `index.html` in any modern desktop or mobile browser.
 | Race modes | Grand Prix (1 lap, 10-car grid), Sprint (1 lap), Time Trial (solo, ghost replay), Elimination (1 lap), Infected (1 lap), Knockdown (2 min traffic targets) |
 | Time of day | Auto dynamic cycle, or lock to Day / Sunset / Night |
 | Customisation | 8 body paints, unlockable cars purchased with race earnings |
-| Track features | Slalom lane gates, split routes, tunnels, clothoid apex loops with gravity + interior camera, 360° elevated helix corkscrews, 225° wall rides, 2 mega launch ramps (≈19 m apex), 3–4 sky bridges per circuit |
+| Track features | Slalom lane gates, raised 3D split medians, concrete tunnels with drivable/bouncing roofs, long stretched clothoid apex loops with side trusses + interior camera, 360° elevated helix corkscrews, 225° wall rides, 2 mega launch ramps (≈19 m apex), 3–4 sky bridges with concrete parapets per circuit |
 | Rendering | Three.js r160 / WebGL, blended three-phase sky shader, adaptive DPR, quality tiers, 3 camera views, cinematic track tour, 3-shot grid countdown |
-| Environment | Circuits 02–12: dense instanced biome towns, signature landmarks, forests and sky life, blended PBR terrain; Circuit 01 keeps its original legacy city |
+| Environment | Circuits 02–12: dense instanced biome towns, signature landmarks, forests and sky life, blended PBR terrain; Circuit 01 keeps its original legacy city. Every circuit runs a final 3D corridor purge so buildings, trees, rocks and concrete never sit on or block the road |
 | Persistence | `localStorage` — credits, owned cars, selected paint, best laps, time-of-day preference |
-| Driving | Road-holding grip assist, progressive speed-sensitive steering, free 360° rotation, reverse gear, backwards driving on straights and curves, 19 m mega jumps, barrel rolls, Asphalt-style pushing, takedowns and rival retaliation |
+| Driving | Road-holding grip assist, smooth loose progressive steering, exact surface-pitch/roll tracking, free 360° rotation, reverse gear, backwards driving on straights and curves, 19 m mega jumps, barrel rolls, Asphalt-style pushing, takedowns and rival retaliation |
 
 ## The 12 circuits
 

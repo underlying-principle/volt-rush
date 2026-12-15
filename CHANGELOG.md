@@ -3,6 +3,46 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [9.0.0] — 2026-12-16
+
+**WORLD TOUR 9.0 — GLOBAL ROAD, PHYSICS, COLLISION AND CLEARANCE PASS.** Fixes the recurring issues across all 12 circuits: lane paint and high-altitude road edges, the vertical-wall loop, 2D split dividers, scenery merging with the track, the car sinking on slopes, jumping through tunnel roofs, cars passing through concrete, and tight steering.
+
+### Added
+
+- **3D corridor clearance purge (`vrPurgeRoadObstacles`)** — after every circuit's environment is built, all small meshes and instanced props are tested against a dense 3D sampling of the real drivable ribbon (following bank, corkscrew sweep, loop inversion and bridge lift, plus a 2.35 m shoulder and 0.9 m safety pad). Any building, tree, rock, dune prop or concrete slab that touches the corridor is removed. Verified zero environment instances remain inside the corridor on all 12 circuits.
+- **Drivable tunnel roofs** — tunnel roof is now a 6.4 m concrete slab with low parapets. Airborne cars that reach it from above land on the roof, bounce with restitution + horizontal friction + sparks, can settle and drive along it, then fall off the far edge under gravity. Cars inside the tunnel still hit the underside as a ceiling.
+- **Concrete bridge parapets** — every sky bridge gets solid outer parapets and a pale concrete cap so high-altitude spans read as engineered roads rather than thin ribbons.
+- **Side trusses on the apex loop** — twin tubular rails and struts follow both edges of the loop ribbon.
+
+### Changed
+
+- **Lane markings** — edge lines, lane dividers, centre dashes and double-amber lines now use a soft-edged, weathered paint texture with feathered alpha edges, wear nicks and 16× anisotropy instead of razor-sharp solid ribbons.
+- **Apex loop shape** — span lengthened to 66–92 m with a 0.70 vertical compression and exact tangent frame, easing the entry into the climb; the loop skin is lighter and the ribbon carries coaster-style side trusses.
+- **Split median** — replaced the two flat strips with an extruded concrete island: base plinth, sloped kerb walls, flat crown, inlaid cyan light strip and amber reflector studs. Median collision now accounts for island base width plus car half-width so bodywork clears the kerb.
+- **Steering feel** — slower build/release smoothing (3.25 / 4.9 s⁻¹, 5.4 / 6.4 in drift), more linear input (|steer|^1.24), higher high-speed lock (0.58 → 0.68 rad/s), softer caster (4.4 → 3.6) and slightly lower grip (8.8 → 8.2). A 0.3 s tap at 60 m/s now moves 1.44 m vs 1.04 m in 8.0; a 1 s hold reaches 4.79 m vs 3.39 m.
+- **Surface tracking** — grounded cars always rebuild their pose from the exact surface frame at the interpolated `s`; slope pitch and bank are no longer lagged or overridden by stale state. Air pitch is applied separately as an arc.
+- **Chase camera** — added road-surface clearance on crests and steep grades so the camera cannot dip under the asphalt and hide the car.
+- **Barrier contact** — the collision yaw kick now turns the nose away from the wall instead of into it, eliminating pinned/sideways cars after scrapes.
+- **Terrain around stunts** — loop, corkscrew and wall-ride zones flatten the terrain to the base road elevation with a smooth rim; clearance decisions now use base road elevation (`by`) while bridge checks retain lifted ribbon height (`topY`).
+- **Airborne containment** — lateral clamp while airborne tightened from `w + 1.6 m` to `w + 0.55 m`, keeping landings inside the guardrails.
+- Title, subtitle and export filename read `WORLD TOUR 9.0` / `Volt-Rush-World-Tour-9.0.html`.
+
+### Fixed
+
+- Roads at high altitude no longer show razor-cut, aliased lane-line edges.
+- The apex loop no longer reads as a flat vertical wall from the approach; it is a longer, stretched clothoid with visible truss structure.
+- Buildings and terrain no longer merge with the banked / rotated / corkscrew road on any circuit (including Circuit 01's corkscrew building collision).
+- Scenery on circuits 02–12 no longer sits on the track or blocks the view ahead.
+- Cars can no longer leave the corridor and pass through poles, trees, buildings or other concrete; split medians are solid.
+- Cars follow the road's up/down pitch and banking instead of sinking into slopes, and the chase camera stays above crests.
+- Jumping onto a tunnel no longer teleports the car inside; it lands, bounces and drives on the concrete roof with gravity-driven motion.
+
+### Verified
+
+- Headless Chrome: zero console errors; autopilot finishes one-lap Time Trial and 9-rival Grand Prix on all 12 circuits; Elimination, Infected and Knockdown finish on sampled circuits.
+- Tunnel roof jump test: lands at s≈2033 after two bounces, drives on the 6.4 m roof to the far edge, falls and lands 6.4 m lower.
+- Steep-grade test: chassis pitch matches `atan(grade)` within 0.01 rad once settled, ground offset constant 0.012 m, camera stays 4–7 m above the car.
+
 ## [8.0.0] — 2026-12-15
 
 **WORLD TOUR 8.0 — ENVIRONMENT OVERHAUL FOR CIRCUITS 02–12.** Every circuit after Neon Metropolitan now has a dense, biome-specific world outside the barriers: full street walls of architecture, layered forests, ground dressing, signature set pieces and sky life — all batched into the existing instanced pools. Circuit 01 keeps its original legacy city generator untouched.

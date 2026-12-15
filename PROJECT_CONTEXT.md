@@ -25,13 +25,13 @@ Build a high-quality browser-based 3D racing game that runs offline, loads insta
 
 ## Current functionality
 
-Verified against `index.html` @ v8.0.0:
+Verified against `index.html` @ v9.0.0:
 
 **Circuits** — 12, defined in `tracks` (patched onto `91e1d8a` by `tools/apply-volt-rush-3.js`):
 
 | Circuit | Length (m) | Track model | Min R (m) | Elev range (m) | Width (m) | Character |
 |---|---:|---|---:|---:|---:|---|
-| 01 Neon Metropolitan | 4000 | sinusoidal (frozen 2.0) | 255.4 | ±6.1 | 16.0 | Night city, neon, wet asphalt (frozen baseline) |
+| 01 Neon Metropolitan | 4000 | sinusoidal (frozen 2.0) | 255.4 | ±6.1 | 16.0 | Night city, neon, wet asphalt (legacy city generator; v9 road/physics/clearance fixes apply) |
 | 02 Azure Coast | 4400 | segment C¹ (8 corners, bank 2.3°) | 120.0 | -8.0..+11.5 | 15.6–18.0 | Riviera cliffs, harbor marina, lighthouse, arches |
 | 03 Crimson Canyon | 4650 | segment C¹ (10 corners, bank 3.1°) | 104.3 | ±12.0 | 13.8–17.8 | Red-rock mesas, canyon strata, oil rigs, viaducts |
 | 04 Alpine Pass | 4800 | segment C¹ (12 corners, bank 3.7°) | 91.0 | ±16.0 | 13.2–17.6 | Glacial valley, chalets, cableway pylons, pines |
@@ -50,7 +50,7 @@ Circuit 01 (`Neon Metropolitan`) retains the exact 2.0 sinusoidal `heading()`, `
 
 **Stunt layer (v3.1, all 12 circuits)** — four procedural set-piece zones are planned per circuit on clean straights/corners and layered over the existing centreline without changing the routing:
 
-- **Apex Loop** — full 360° inversion (stretched vertical loop), 2–22 m tall depending on zone length, with a point light and cyan edge glow.
+- **Apex Loop** — full 360° clothoid inversion, 66–92 m long with 0.70 vertical compression (≈26–33 m tall), exact tangent frame, point light, cyan edge glow and twin side trusses with struts.
 - **Corkscrew** — full 360° roll of the road around the racing line; violet edge glow.
 - **225° Wall Ride** — long corner lifted up to 7.2 m and banked to 58°; amber edge glow.
 - **Big Air** — two mega launch ramps per circuit where the layout allows (5.2–6.2 m high, trestle-supported, up to 26 m/s launch, ~19 m apex / ~2.2 s airtime), shared by player and AI.
@@ -82,10 +82,10 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 **Cinematics (v6.0)**
 - **Cinematic track tour** — selecting a circuit (or START ENGINE) enters `state="preview"` and auto-plays a full-lap flythrough with six camera setups (AERIAL CHASE, TRACKSIDE, HELI ORBIT, LOW FRONT, HIGH SWEEP, CHASE PLANE). Overlay shows circuit facts, live sector, progress and `SKIP TO RACE`; `ESC` returns to the garage. Implemented by `startTrackPreview()`, `updatePreview()`, `previewCamera()`, `finishTrackPreview()`.
 - **Cinematic countdown** — 3.0 s, three one-second grid shots (`updateCountdownCamera()`), letterbox bars, track/round meta, progressive red start lights, and 3-2-1 digits rendered inside the frame beside the cars (`vrBeginCountdownCinematic()`, `updateCountdown()`).
-- **Planted road-holding driving model (v7.0)** — player velocity is stored as 2D ribbon-frame components `(u, w)` plus free heading offset `player.yaw` (unbounded), signed forward speed `player.v`, collision spin `yawVel`, wreck timers, recovery timer and reverse gear. `vrSurfaceYaw(s)` gives the true horizontal ribbon heading (including the corkscrew helix); road-frame rotation `dRoad` is subtracted from yaw each step. A self-aligning grip assist cancels curve rotation near forward/backward alignment, damps small steering inputs and adds a caster term; sustained steering breaks through for U-turns and backwards driving. Steering smoothing 4.5/s (6.5/s drift), progressive input `|steer|^1.35`, max yaw 1.5 rad/s low speed → 0.58 rad/s high speed (drift ×1.28). Tyre grip turns velocity with heading via a `dYaw` feed-forward (0.94 grip, 0.55 drift, 0 wrecked). Loop adds gravity along the tangent + momentum floor; stunt ribbons use soft guide-rail barriers. Air jumps align with the road, bleed lateral drift and land straight.
+- **Planted road-holding driving model (v7.0, tuned v9.0)** — player velocity is stored as 2D ribbon-frame components `(u, w)` plus free heading offset `player.yaw` (unbounded), signed forward speed `player.v`, collision spin `yawVel`, wreck timers, recovery timer and reverse gear. `vrSurfaceYaw(s)` gives the true horizontal ribbon heading (including the corkscrew helix); road-frame rotation `dRoad` is subtracted from yaw each step. A self-aligning grip assist cancels curve rotation near forward/backward alignment, damps small steering inputs and adds a caster term; sustained steering breaks through for U-turns and backwards driving. v9 steering: build/release smoothing 3.25/4.9 s⁻¹ (5.4/6.4 drift), progressive input `|steer|^1.24`, max yaw 1.52 rad/s low speed → 0.68 rad/s high speed (drift ×1.3), caster 3.6, grip 8.2 (drift 2.5). Tyre grip turns velocity with heading via a `dYaw` feed-forward (0.94 grip, 0.55 drift, 0 wrecked). Loop adds gravity along the tangent + momentum floor; stunt ribbons use soft guide-rail barriers. Air jumps align with the road, bleed lateral drift and land straight; airborne lateral clamp is `w + 0.55 m`.
 - **Loop camera (v7.0)** — orbits at the loop interior centre through the inversion, blends to a front camera on the exit straight for the descent, then returns to chase. `updateCamera()` keeps the car visible at every loop height.
 - **Collision recovery (v7.0)** — one capped impulse per enemy per 0.45 s contact window, wrecks skip impulses, hard hits set `player.recover` (2.3 s) which steers the car back to face forward; barrier crashes require velocity into the wall.
-- **Surface frame pose rebuild** — `vrSurfaceFrame(s)` returns tangent/grade/bank or the stunt ribbon frame; `placeCar()` builds a quaternion basis from scratch and applies yaw, air pitch, barrel roll and wreck spin locally. No persistent Euler state, so post-jump orientation stays aligned.
+- **Surface frame pose rebuild** — `vrSurfaceFrame(s, pitchOverride)` returns tangent/grade/bank or the stunt ribbon frame; `placeCar()` builds a quaternion basis from scratch and applies yaw, air pitch, barrel roll and wreck spin locally. Grounded cars always use the exact frame at the interpolated `s` (no smoothed/stale pitch); air arcs pass `pitch: player.airPitch` separately. The chase camera is clamped above the road surface on crests.
 - **Mega ramps** — 5.2–6.2 m high, 38–44 m long, `vrRampLaunch(v) = clamp(v*0.44+4, 8, 26)`, `VR_GRAVITY = 26`. Steering in the air holds heading and only nudges the landing line; `Shift` performs a self-completing 360° barrel roll.
 - **Car-to-car collisions** — `vrResolvePlayerHits()` uses oriented-box SAT in track coordinates, momentum split biased toward the aggressor, takedown detection (`TAKEDOWN +9 NOS`, `takedowns` counter), rival wreck state (tumble, spin-out, barrier bounce, hop), rival-on-rival shunts, and Sport/Expert AI aggression that can take the player down (`TAKEN DOWN!`).
 
@@ -102,9 +102,11 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 - **Sky bridges (v5.0, all 12 circuits)** — 3 elevated spans per circuit (4 on 6 km+ circuits), up to 640 m long, lift up to ~36 m, planned by `vrPlanBridges()` longest-first with a shorter fallback pass. `vrApplyBridgeGeometry()` bakes the lift; `vrBuildBridges()` builds deck, fascia, twin under-deck girders, cross beams every 16 m, glowing edge lines, twin piers and suspension towers/cables/hangers on the two longest spans (one on shorter circuits). Scenery is kept out of the deck corridor by `vrClearOfBridge()`. Pads, nitro and slalom gates may sit on bridge decks.
 - **Lanes (v5.0)** — `vrLaneCount()` / `vrLaneX()`; traffic holds lanes, signals, avoids the player and never enters a closed lane; oncoming traffic on circuits 05–12 (55–85% chance in left lanes) with a double-amber centre line; lane markings drawn at true lane boundaries; 13–22 gates per circuit arranged as 3-gate slalom zig-zags plus standalone gates; `vrOpenLaneX()` lets AI, traffic and the test autopilot pick the lane that clears the whole slalom; gate hits use segment crossing
 - **Track pickups/hazards** — boost pads, nitro bottles, smashable `ROADBLOCK` barriers, stunt gantries and zone-coloured edge glow
+- **Road surface (v9.0)** — soft-edged weathered lane paint (alpha-feathered procedural texture, 16× anisotropy); concrete bridge parapets on every sky bridge; extruded 3D split median (plinth, sloped kerbs, crown light strip, amber studs).
+- **Global environment clearance (v9.0)** — `vrPurgeRoadObstacles()` runs after each circuit's scenery is emitted and removes every mesh/instance whose OBB touches a dense 3D sampling of the drivable ribbon (+2.35 m shoulder, 0.9 m pad). Terrain around loop/corkscrew/bank is flattened to base road elevation (`vrLoopTerrainWeight`), and `vrNearestOtherTrack` returns base `y` + lifted `topY`.
 - **Split routes** — one per circuit: widened corridor around a raised glowing median, with a lane-scale `s` advance (`1 − x·curvature`) so the inside line is genuinely shorter. Median contact crashes. AI commit to a side.
 - **Civilian traffic** — removed from every normal race in v6.0 (no traffic in Grand Prix, Sprint, Time Trial, Elimination or Infected; the Settings traffic toggle is gone). Only Knockdown (mode 5) spawns 18 target vehicles, which keep the Traffic Down / Near Miss mechanics.
-- **Tunnels** — 88–126 m portal structures per circuit with walls, roof, frames, ceiling light strips, two point lights and a 5.05 m airborne ceiling clamp.
+- **Tunnels** — 88–126 m portal structures per circuit with walls, 6.4 m concrete roof (drivable on top, bounces airborne cars with restitution 0.38 and friction), roof parapets, frames, ceiling light strips and two point lights. Inside ceiling clamp at 5.05 m.
 - **Moving hazards** — two sliding striped barriers per circuit sweeping across the road on a sine timer.
 - Race earnings economy with per-mode and per-difficulty rewards
 - Garage: car purchase/unlock, 8 body paints (`#08d9ef`, `#ff2454`, `#ff970f`, `#a45cff`, `#a1fa32`, `#eef4ff`, `#ffdb4e`, `#222b3d`)
@@ -140,9 +142,9 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 - **Corkscrew support.** The narrowed twisted ribbon has no pylons either; it reads correctly but floats.
 - **Split route is a widened corridor, not two centreline splines.** The length advantage is real (lane scale) but both lanes share one racing surface.
 - **Traffic does not avoid the player or itself.** Lane targets can bunch.
-- **Tunnels may visually clip a distant flyover on long circuits.**
+- **Tunnels may visually clip a distant flyover on long circuits.** (v9 added base-y clearance and bridge deck checks; visual sweep clean, but long-circuit flyover overlap is not formally asserted.)
 - **Monolithic file.** Everything remains in one self-contained `index.html` per offline distribution constraint (modular split is next milestone).
-- **Legacy low-poly leftovers on 02–12.** A few legacy landmark families remain alongside the v8 layer (base ice spires, karst towers, Eclipse orbital rings, roadside chevron signs). The cinematic trackside shot can still sit behind a legacy sign or bridge deck on a few circuits; this is pre-existing and not caused by the v8 scenery.
+- **Legacy low-poly leftovers on 02–12.** (v9 corridor purge removes any that touch the road, but off-road legacy props remain.) A few legacy landmark families remain alongside the v8 layer (base ice spires, karst towers, Eclipse orbital rings, roadside chevron signs). The cinematic trackside shot can still sit behind a legacy sign or bridge deck on a few circuits; this is pre-existing and not caused by the v8 scenery.
 - **Circuit 01 stays legacy.** By request, Neon Metropolitan keeps its original 2.0 city, terrain and lighting and did not receive the v8 facade/terrain pass.
 
 ## Performance targets
@@ -153,7 +155,7 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 
 ## Current development milestone
 
-**v8.0.0 implemented and browser-verified on all 12 circuits (headless Chrome hardware GPU, zero console errors).** Circuits 02–12 now have dense biome towns, forests, scatter, signature set pieces and sky life, plus the terrain detail/self-clip pass; Circuit 01 remains untouched. Autopilot finishes one-lap Time Trial and 9-rival Grand Prix races on all 12 circuits; 6-shot tours and in-race chase-camera captures reviewed for every overhauled circuit. Next milestone is the bodywork detail pass (inlets/grille/arches), loop top-side polish and modular split.
+**v9.0.0 implemented and browser-verified on all 12 circuits (headless Chrome, zero console errors).** Global road/physics/collision/clearance pass: soft weathered lane paint, concrete bridge parapets, 3D split medians, longer trussed apex loops, solid tunnel roofs with bounce/drive-on physics, exact surface pitch/bank tracking, camera crest clearance, looser smoother steering, and the 3D corridor purge + terrain base-elevation clamp that keep buildings/trees/terrain off the track. Autopilot finishes one-lap Time Trial and 9-rival Grand Prix on all 12 circuits; Elimination/Infected/Knockdown finish on sampled circuits; roof jump and steep-grade tests pass. Next milestone remains the bodywork detail pass and modular split.
 
 ## Next milestones
 
