@@ -3,6 +3,34 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [10.0.0] — 2026-12-16
+
+**WORLD TOUR 10.0 — SKY HIGHWAY & EARTH CORE ENGINE WIRED INTO ALL 12 CIRCUITS.** Ports the standalone Batch 01 rendering prototype into the existing game's ribbon system. Every existing circuit keeps its route, stunts, modes and physics, and gains a cable-stayed sky highway layer plus a playable volcanic Earth Core descent after its concrete tunnel.
+
+### Added
+
+- **Cable-stayed sky bridges** — every sky bridge now carries 2–3 pairs of 46 m pylons with crossbeams, cyan edge lighting, red aircraft beacons and fan cables anchored along the deck. Parapets get a continuous illuminated light strip.
+- **Cloud sea and cloud puffs** — high bridge spans (lift ≥ 16 m) get two translucent procedural cloud ribbons 15 m / 23 m below the deck plus drifting cloud sprites around the towers.
+- **Horizon spires** — instanced cone peaks with snow caps on scenic circuits (skipped on Neon, Midnight and Eclipse where the skyline already fills the horizon).
+- **Earth Core cavern on every circuit** — starts at the exit of the existing tunnel and runs through the free stretch that follows, stopping before the next stunt/split. Includes a 1 m-baked road descent (`depth * sin²(πu)`, 5.8–16 m deep), a BackSide volcanic rock shell expanding from an 18 m throat to 34–62 m radius, reinforced portal rings with glowing arcs and hazard chevrons, industrial support rings, steel underground arch bridges with suspension cables, volcanic rock formations, a rising-ember particle field, and three flickering magma point lights.
+- **Animated GLSL lava shader** — custom 5-octave fbm shader with domain warping, crust/red/orange/yellow palette and molten cracks, driven by a per-frame `uTime` uniform.
+- **Automatic environment transition** — inside the core, fog shifts to dark ember red and thickens, hemisphere/sun/rim lights dim, exposure lifts slightly, embers/lava/lights activate, and the ambient sea/desert/lava floor plane is hidden so it cannot cut through the cavern. Everything restores on exit. Entering the cavern announces `EARTH CORE`.
+- **Earth Core scenery purge** — all environment props within the cavern footprint (shell radius + 46 m) are removed, and terrain rows that sweep into the cavern from other circuit sections are sunk below the lava, keeping the chamber free of floating buildings, trees or green hillsides.
+
+### Changed
+
+- `buildSamples()` now plans the Earth Core after tunnels and before bridges, excludes bridges from the core span, and bakes the descent after bridge lift.
+- Terrain generation sinks 56 m inside the core footprint on both Circuit 01 and Circuits 02–12.
+- Debug API `VRDebug.status()` exposes `core` (s0, s1, depth, radius) and `engine` (lava, embers, coreLights, cloudSprites).
+- Title, subtitle and export filename read `WORLD TOUR 10.0` / `Volt-Rush-World-Tour-10.0.html`.
+
+### Verified
+
+- Headless Chrome (file://): zero console/script errors; boot + layout checked on all 12 circuits (core spans 68–260 m, 3–4 bridges each, lava/embers/3 lights/28 cloud sprites per circuit).
+- Autopilot finishes one-lap Time Trial and 9-rival Grand Prix on all 12 circuits with unchanged lap times; Elimination, Infected and Knockdown finish on sampled circuits; tunnel-roof bounce/drive/fall test still passes.
+- Live transition test: fog `#c8c0ce → #5b4e52 → #ceb9c3`, density `0.00237 → 0.00493 → 0.00244`, hemi `1.91 → 1.13 → 1.87`, sun `3.22 → 0.64 → 3.13` entering and leaving the core.
+- Render cost: +18–40 draw calls and +4–18 k triangles at sampled bridge/core positions (e.g. track 1 bridge 173→191 calls, track 6 core 135→160 calls).
+
 ## [9.0.0] — 2026-12-16
 
 **WORLD TOUR 9.0 — GLOBAL ROAD, PHYSICS, COLLISION AND CLEARANCE PASS.** Fixes the recurring issues across all 12 circuits: lane paint and high-altitude road edges, the vertical-wall loop, 2D split dividers, scenery merging with the track, the car sinking on slopes, jumping through tunnel roofs, cars passing through concrete, and tight steering.

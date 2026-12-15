@@ -25,7 +25,7 @@ Build a high-quality browser-based 3D racing game that runs offline, loads insta
 
 ## Current functionality
 
-Verified against `index.html` @ v9.0.0:
+Verified against `index.html` @ v10.0.0:
 
 **Circuits** — 12, defined in `tracks` (patched onto `91e1d8a` by `tools/apply-volt-rush-3.js`):
 
@@ -104,6 +104,7 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 - **Track pickups/hazards** — boost pads, nitro bottles, smashable `ROADBLOCK` barriers, stunt gantries and zone-coloured edge glow
 - **Road surface (v9.0)** — soft-edged weathered lane paint (alpha-feathered procedural texture, 16× anisotropy); concrete bridge parapets on every sky bridge; extruded 3D split median (plinth, sloped kerbs, crown light strip, amber studs).
 - **Global environment clearance (v9.0)** — `vrPurgeRoadObstacles()` runs after each circuit's scenery is emitted and removes every mesh/instance whose OBB touches a dense 3D sampling of the drivable ribbon (+2.35 m shoulder, 0.9 m pad). Terrain around loop/corkscrew/bank is flattened to base road elevation (`vrLoopTerrainWeight`), and `vrNearestOtherTrack` returns base `y` + lifted `topY`.
+- **Sky Highway & Earth Core engine (v10.0)** — `vrBuildSkyEngine()` adds 46 m cable-stayed pylons, fan cables, crossbeams, cyan strips, beacons, parapet light strips, cloud-sea ribbons, drifting cloud sprites and biome-coloured instanced horizon peaks. `vrPlanEarthCore()` / `vrApplyCoreGeometry()` reserve a free span after each tunnel (stopping before the next stunt/split), exclude bridges from it and bake a `depth*sin²(πu)` road descent (5.8–16 m). `vrBuildEarthCore()` builds a BackSide volcanic shell (18 m throat → 34–62 m radius), portal rings + glow arcs, industrial rings, steel arch bridges, rock formations, a custom GLSL fbm lava river, 1100 magma embers and three flickering point lights. `vrPurgeCoreScenery()` clears props within shell radius + 46 m, terrain sinks 56 m in the core footprint, and `vrWorldEngineUpdate(dt)` drives automatic fog/hemi/sun/exposure transitions, hides the ambient floor plane inside the cavern, animates lava/embers/clouds and announces `EARTH CORE` on entry. Exposed in `VRDebug.status()` as `core` and `engine`.
 - **Split routes** — one per circuit: widened corridor around a raised glowing median, with a lane-scale `s` advance (`1 − x·curvature`) so the inside line is genuinely shorter. Median contact crashes. AI commit to a side.
 - **Civilian traffic** — removed from every normal race in v6.0 (no traffic in Grand Prix, Sprint, Time Trial, Elimination or Infected; the Settings traffic toggle is gone). Only Knockdown (mode 5) spawns 18 target vehicles, which keep the Traffic Down / Near Miss mechanics.
 - **Tunnels** — 88–126 m portal structures per circuit with walls, 6.4 m concrete roof (drivable on top, bounces airborne cars with restitution 0.38 and friction), roof parapets, frames, ceiling light strips and two point lights. Inside ceiling clamp at 5.05 m.
@@ -155,7 +156,7 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 
 ## Current development milestone
 
-**v9.0.0 implemented and browser-verified on all 12 circuits (headless Chrome, zero console errors).** Global road/physics/collision/clearance pass: soft weathered lane paint, concrete bridge parapets, 3D split medians, longer trussed apex loops, solid tunnel roofs with bounce/drive-on physics, exact surface pitch/bank tracking, camera crest clearance, looser smoother steering, and the 3D corridor purge + terrain base-elevation clamp that keep buildings/trees/terrain off the track. Autopilot finishes one-lap Time Trial and 9-rival Grand Prix on all 12 circuits; Elimination/Infected/Knockdown finish on sampled circuits; roof jump and steep-grade tests pass. Next milestone remains the bodywork detail pass and modular split.
+**v10.0.0 implemented and browser-verified on all 12 circuits (headless Chrome, zero console errors).** The Batch 01 Sky Highway & Earth Core prototype is now wired into every existing circuit: cable-stayed sky pylons/cables/beacons, cloud seas and drifting puffs, horizon peaks, and a playable Earth Core cavern after every tunnel with a real road descent, volcanic shell, GLSL lava river, embers, arch bridges, rings, rocks, magma lights and automatic environment transitions. All v9 road/physics/clearance fixes remain. Autopilot finishes one-lap Time Trial and 9-rival Grand Prix on all 12 circuits; Elimination/Infected/Knockdown finish on sampled circuits; roof jump and live core-transition tests pass. Next milestone remains the bodywork detail pass and modular split.
 
 ## Next milestones
 
