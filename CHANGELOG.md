@@ -3,6 +3,46 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [8.0.0] — 2026-12-15
+
+**WORLD TOUR 8.0 — ENVIRONMENT OVERHAUL FOR CIRCUITS 02–12.** Every circuit after Neon Metropolitan now has a dense, biome-specific world outside the barriers: full street walls of architecture, layered forests, ground dressing, signature set pieces and sky life — all batched into the existing instanced pools. Circuit 01 keeps its original legacy city generator untouched.
+
+### Added
+
+- **Dense biome towns on circuits 02–12** — instanced architecture with real massing, roofs, cornices, storefronts, awnings, balconies, flower boxes, chimneys, neon signs and rooftop gear. Styles include Mediterranean villas and resort hotels (Azure Coast, World Tour coast), stepped adobe and western outposts (Crimson Canyon, World Tour canyon), snow-roofed chalets, alpine lodges and churches (Alpine Pass, World Tour Alps), Japanese machiya, multi-tier pagodas and shrine halls (Sakura Heights), domed oasis houses with wind towers (Solar Mirage), stilted polar research stations and geodesic domes (Arctic Pulse), monsoon stilt houses and tiered jungle temples (Emerald Monsoon), volcanic forges and dark towers (Obsidian Rift), and neon street walls, megatowers and monoliths (Midnight District, Eclipse Protocol).
+- **New procedural facade materials** — plaster/stucco with shuttered windows and flower boxes, alpine timber with geranium boxes, machiya shoji lattice, and modular sci-fi/polar panels, plus extra glass facade variants and a neutral mottled foliage texture so per-instance colours stay saturated.
+- **Layered vegetation and ground scatter** — broadleaf, cherry blossom, snow-laden pine, palm, bamboo, kapok, saguaro, dead tree, bush, flower, grass, rock, ice crystal, spire and igloo planters, with cheap distant variants for hillside forests.
+- **Signature set pieces** — roadside sandstone arches and sculpted mesas/buttes, organised heliostat fields with glowing receiver towers, glowing lava falls, beach clubs and promenades, hillside pagodas, polar dome clusters and neon street planters.
+- **Sky life** — striped hot-air balloons over scenic circuits, airships over city circuits, and flocks of birds/drones.
+- **Terrain detail pass** — 17 radial columns (up from 12), smooth normals, neutral PBR detail maps (grass, sand, rock, ice, urban) and blended vertex colours instead of hard contour bands.
+- **Embedded scenery sources** — `tools/apply-volt-rush-8.js` is self-contained with `tools/snippets/v8/` and reproduces `index.html` from the 7.0 build via 37 anchor-checked patches.
+
+### Changed
+
+- Front-row buildings keep a camera-safe setback (≥ 6.6 m from the road edge) so the cinematic trackside shot and chase camera stay outside facades.
+- Existing landmark layers were trimmed or replaced where they overlapped the new towns: legacy Azure hotel boxes, Crimson stacked-cylinder mesas/hoodoos/arch/outpost, Alpine A-frames, Sakura shrine boxes, the entire legacy Solar Mirage prop loop, Arctic ice-cave arches and dome boxes, Monsoon ruin boxes, and World Tour canyon barrels.
+- Legacy Sakura blossom trees and Monsoon kapok trees were thinned by half and low-poly sphere LODs introduced to keep vertex load down; Eclipse orbital rings are thinner and lighter.
+- Title, subtitle and export filename read `WORLD TOUR 8.0` / `Volt-Rush-World-Tour-8.0.html`.
+
+### Fixed
+
+- **Terrain clipping across roads** — terrain vertices that land near a different section of the circuit are now clamped below that road, and prop/building grounding follows the same clamped height. This removes the green hillsides that previously cut across tight corners (most visibly on Sakura Heights).
+- **Overlapping / floating legacy props** — broken canyon arches, solar receiver columns beside the road, ice-cave arches that filled the camera, and barrel-like World Tour canyon cylinders are gone; mesa and arch formations are embedded into sloped ground.
+- **Floating foundation slabs** — building plinths now use biome-matched stone/earth/snow colours and follow terrain height.
+
+### Performance
+
+- Scenery is 100% instanced through the existing geometry/material pools: 103–362 draw calls per circuit (Circuit 01 baseline: 251) and 0.52–0.94 M triangles per circuit (Circuit 01 baseline: 0.43 M).
+- Typical scene build is 2–6 s in headless Chrome (v7 baseline 1–2 s). GPU frame-rate spot checks on heavy circuits stayed within roughly 5–15% of the v7 baseline.
+- No per-frame scenery updates, no new dynamic lights, no extra shadow casters and no new render passes.
+
+### Verified
+
+- Headless Chrome (hardware GPU), zero console errors on all 12 circuits.
+- Autopilot one-lap finish on all 12 circuits in Time Trial and 9-rival Grand Prix (same finishing behaviour as 7.0).
+- Six-shot cinematic tour and in-race chase-camera captures reviewed for every circuit 02–12; Circuit 01 generator path left untouched.
+- `node tools/apply-volt-rush-8.js --dry` matches 37 anchors and reproduces byte-identical output (md5 `0e1be76819ade6276481acccb920f0b7` across `volt-rush/index.html`, root `index.html` and `Volt-Rush-World-Tour-8.0.html`).
+
 ## [7.0.0] — 2026-12-15
 
 **WORLD TOUR 7.0 — PLANTED ROAD-HOLDING PHYSICS + CALMER STEERING + LOOP REBUILD.** Steering is progressive and speed-sensitive, grip assist keeps the car glued to curved roads and 360° stunts, the loop has real gravity and a new interior/exit camera, and collision spin-outs recover cleanly instead of leaving the car facing backwards.

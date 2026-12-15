@@ -1,4 +1,4 @@
-# VOLT RUSH — World Tour 7.0
+# VOLT RUSH — World Tour 8.0
 
 A browser-based 3D arcade racing game. Single HTML file, no build step, no CDN, no network calls — Three.js r160 is embedded directly in the document, so the game runs fully offline once loaded.
 
@@ -19,6 +19,7 @@ Or open `index.html` in any modern desktop or mobile browser.
 | Customisation | 8 body paints, unlockable cars purchased with race earnings |
 | Track features | Slalom lane gates, split routes, tunnels, clothoid apex loops with gravity + interior camera, 360° elevated helix corkscrews, 225° wall rides, 2 mega launch ramps (≈19 m apex), 3–4 sky bridges per circuit |
 | Rendering | Three.js r160 / WebGL, blended three-phase sky shader, adaptive DPR, quality tiers, 3 camera views, cinematic track tour, 3-shot grid countdown |
+| Environment | Circuits 02–12: dense instanced biome towns, signature landmarks, forests and sky life, blended PBR terrain; Circuit 01 keeps its original legacy city |
 | Persistence | `localStorage` — credits, owned cars, selected paint, best laps, time-of-day preference |
 | Driving | Road-holding grip assist, progressive speed-sensitive steering, free 360° rotation, reverse gear, backwards driving on straights and curves, 19 m mega jumps, barrel rolls, Asphalt-style pushing, takedowns and rival retaliation |
 
@@ -69,6 +70,8 @@ volt-rush/
 ├── README.md
 ├── tools/
 │   ├── apply-volt-rush-7.js      # the 6.0 → 7.0 patch, reproducible
+│   ├── apply-volt-rush-8.js      # the 7.0 → 8.0 environment overhaul patch
+│   ├── snippets/v8/              # embedded scenery sources used by the 8.0 patch
 │   └── vr-shot.mjs               # headless CDP test harness
 └── .nojekyll                     # serve index.html as-is on GitHub Pages
 ```

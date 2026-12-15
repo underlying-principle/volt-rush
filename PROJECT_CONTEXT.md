@@ -25,7 +25,7 @@ Build a high-quality browser-based 3D racing game that runs offline, loads insta
 
 ## Current functionality
 
-Verified against `index.html` @ v7.0.0:
+Verified against `index.html` @ v8.0.0:
 
 **Circuits** — 12, defined in `tracks` (patched onto `91e1d8a` by `tools/apply-volt-rush-3.js`):
 
@@ -114,6 +114,9 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 - Procedural geometry for buildings, road, terrain, vegetation, props — no external models
 - **Sculpted parametric bodywork** — `vrShape(z)` defines width/shoulder/centre/bottom per cross-section; `vrSurface(rows,cols,fn,mat,reverse)` lofts it into a smooth mesh. Body, sides, fascia, glass canopy and roof all derive from the same shape function, so the panels join without seams
 - **Instanced landmark scenery** — `vrBuildLandmarks()` batches props by material into `InstancedMesh`, one draw call per material per circuit
+- **Dense biome environment (v8.0, circuits 02–12 only)** — embedded scenery layer (`tools/apply-volt-rush-8.js` + `tools/snippets/v8/`) built on top of the landmark pools. Every circuit after Neon Metropolitan has a front/back row of instanced architecture (villas, hotels, adobe, western, chalets, alpine lodges, churches, machiya, pagodas, shrines, oasis houses, polar stations, geodesic domes, stilt huts, temples, forges, glass towers, neon townhouses, monoliths), layered vegetation and ground scatter, signature set pieces (sandstone arches and rock-cluster mesas, heliostat fields with receiver towers, lava falls, beach clubs, hillside pagodas), and sky life (striped balloons, airships, bird/drone flocks). New procedural facade materials: `stucco`, `timber`, `machiya`, `panel`, `leaf` (neutral mottled foliage) plus `facade3–5`. Circuit 01 is gated out at the top of `vrBuildLandmarks()` and keeps its legacy generator untouched.
+- **Terrain pass (v8.0, circuits 02–12)** — 17 radial columns, smooth normals, neutral detail maps `v8_t_grass/sand/rock/ice/urban` + `v8_bump`, blended vertex colours, and a nearest-road conflict clamp that lowers terrain vertices (and `groundOffset()` for props) where a vertex lands near a different section of the circuit, removing hillsides that previously cut across tight corners.
+- **Scenery budget** — 103–362 draw calls and 0.52–0.94 M triangles per circuit on 02–12 (v7 baseline 0.17–0.60 M; Circuit 01 0.43 M); scene build 2–6 s headless; no per-frame scenery updates or new lights/passes.
 - **Dynamic time of day** — `vrTimeMode` is `auto` / `day` / `sunset` / `night`. `vrWeights()` returns a normalised 3-vector over the day/sunset/night palettes; `vrUpdateLighting(dt)` interpolates fog, ambient, sun, rim light, exposure and water uniforms from it
 - **Three-phase sky shader** — three procedural sky textures are generated once and blended in a single fragment shader via a `weights` uniform, so time-of-day changes cost no texture rebuild
 - **Tabbed garage UI** — RACE / GARAGE / SETTINGS panes, built by `vrInstallMenu()` which restructures the original menu DOM in place
@@ -139,6 +142,8 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 - **Traffic does not avoid the player or itself.** Lane targets can bunch.
 - **Tunnels may visually clip a distant flyover on long circuits.**
 - **Monolithic file.** Everything remains in one self-contained `index.html` per offline distribution constraint (modular split is next milestone).
+- **Legacy low-poly leftovers on 02–12.** A few legacy landmark families remain alongside the v8 layer (base ice spires, karst towers, Eclipse orbital rings, roadside chevron signs). The cinematic trackside shot can still sit behind a legacy sign or bridge deck on a few circuits; this is pre-existing and not caused by the v8 scenery.
+- **Circuit 01 stays legacy.** By request, Neon Metropolitan keeps its original 2.0 city, terrain and lighting and did not receive the v8 facade/terrain pass.
 
 ## Performance targets
 
@@ -148,7 +153,7 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 
 ## Current development milestone
 
-**v7.0.0 implemented and browser-verified on all 12 circuits (headless Chrome, zero console errors).** Calmer progressive steering, road-holding grip assist, velocity feed-forward on bends, loop gravity + interior/exit camera, stunt guide rails, collision recovery and calmer rivals. Autopilot finishes one-lap Time Trial and 9-rival Grand Prix races on all 12 circuits; jumps, corkscrew, bank and loop stay glued; Elimination, Infected and Knockdown finish cleanly; tour, skip and 3-shot countdown still pass. Next milestone is the bodywork detail pass (inlets/grille/arches), loop top-side polish and modular split.
+**v8.0.0 implemented and browser-verified on all 12 circuits (headless Chrome hardware GPU, zero console errors).** Circuits 02–12 now have dense biome towns, forests, scatter, signature set pieces and sky life, plus the terrain detail/self-clip pass; Circuit 01 remains untouched. Autopilot finishes one-lap Time Trial and 9-rival Grand Prix races on all 12 circuits; 6-shot tours and in-race chase-camera captures reviewed for every overhauled circuit. Next milestone is the bodywork detail pass (inlets/grille/arches), loop top-side polish and modular split.
 
 ## Next milestones
 
@@ -156,7 +161,7 @@ Stunt zones are generated in `vrPlanStuntZones()`, baked into the 1 m sample tab
 2. **Traffic awareness** — lane-change avoidance, convoy spacing, and traffic in racing modes at rookie difficulty
 3. **Bodywork detail pass** — give inlets and grille real depth, fix rear arch alignment, rebuild the rear wing
 4. **Modularise** — split `index.html` into the `src/` tree, keep `tools/export-single-html.js` producing a single-file build
-5. **Environment overhaul** — building generator with real facade variation, closer ground detail, better terrain
+5. **Environment polish** — LOD/culling for the v8 instanced pools, facade parallax/AO maps, and a legacy-prop cleanup pass (signs/bridges blocking the trackside camera)
 6. **Lighting and rendering pipeline** — shadows, ambient occlusion, reflections, tone mapping
 7. **Vehicle models** — interiors, wheels that deform under load
 8. **Advanced physics** — suspension, per-wheel tyre model, weight transfer
