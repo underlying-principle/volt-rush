@@ -1,4 +1,4 @@
-# VOLT RUSH — World Tour 11.0
+# VOLT RUSH — World Tour 12.0
 
 A browser-based 3D arcade racing game. Single HTML file, no build step, no CDN, no network calls — Three.js r160 is embedded directly in the document, so the game runs fully offline once loaded.
 
@@ -12,7 +12,7 @@ Or open `index.html` in any modern desktop or mobile browser.
 
 | | |
 |---|---|
-| Circuits | 12 — Neon Metropolitan, Azure Coast, Crimson Canyon, Alpine Pass, Midnight District, World Tour, Sakura Heights, Solar Mirage, Arctic Pulse, Emerald Monsoon, Obsidian Rift, Eclipse Protocol |
+| Circuits | 13 — Neon Metropolitan, Azure Coast, Crimson Canyon, Alpine Pass, Midnight District, World Tour, Sakura Heights, Solar Mirage, Arctic Pulse, Emerald Monsoon, Obsidian Rift, Eclipse Protocol, Skybound Circuit |
 | Vehicles | 15 — three sculpted coupes plus twelve kit archetypes: hatch, pickup, off-roader, muscle, formula, hypercar, tuner, rally, buggy, GT3, roadster, prototype |
 | Race modes | Grand Prix (1 lap, 10-car grid), Sprint (1 lap), Time Trial (solo, ghost replay), Elimination (1 lap), Infected (1 lap), Knockdown (2 min traffic targets) |
 | Time of day | Auto dynamic cycle, or lock to Day / Sunset / Night |
@@ -21,11 +21,12 @@ Or open `index.html` in any modern desktop or mobile browser.
 | Rendering | Three.js r160 / WebGL, blended three-phase sky shader, adaptive DPR, quality tiers, 3 camera views, cinematic track tour, 3-shot grid countdown |
 | Environment | Circuits 02–12: dense instanced biome towns, signature landmarks, forests and sky life, blended PBR terrain; Circuit 01 keeps its original legacy city. Every circuit runs a 3D corridor + Earth Core purge so buildings, trees, rocks and concrete never sit on or block the road, and hides the ambient sea/desert plane inside the cavern |
 | Sky High Protocol (v11, circuit 01) | 6.1 km zigzag sky district over the bay: 12% launch sweep, 4-leg ascent with 360-degree banked helix rings wrapped around supertall towers, 306 m cloud summit with cloud sea, 15% descent ladder, city return; megacolumn bents, cable-stayed pylons, front-row towers, gate portals the road drives through, slope gravity and banked-ring physics |
+| Skybound Circuit (v12, circuit 13) | 7.72 km point-to-point ascent around a 604 m megatower (12.0 → 72.4 km, compressed 1:100): 6 ascending rotations on a 210 m helix ring, 2 tower-core penetrations (150°→120°→150° S-bend at 76.87 m radius through the shaft at 24.0 km and 54.2 km), ±11.9° banked deck tuned to the 2.8 G corner target, dual-shell glass pressure vessel with 627 ribs / 157 heavy frames / glow seals, ribbed transit corridors with portal flanges, open transit galleries, 4 suspended maglev guideways with 36 moving cars, 56 cantilever arms, orbital crown + comms mast, 12 checkpoint gates, orbital sky shader (Earth limb, fbm continents, atmosphere, stars, sun) and a 4th ARCHITECTURAL camera |
 | Sky & Core engine (v10) | Cable-stayed sky pylons with fan cables, crossbeams, cyan light strips and beacons; drifting cloud sea ribbons and cloud puffs under high spans; instanced horizon peaks with snow caps; volcanic cavern shell, reinforced portal rings, industrial support rings, steel arch bridges, rock formations, animated GLSL lava river, rising magma embers, flickering point lights and automatic fog/light transitions |
 | Persistence | `localStorage` — credits, owned cars, selected paint, best laps, time-of-day preference |
 | Driving | Road-holding grip assist, smooth loose progressive steering, exact surface-pitch/roll tracking, free 360° rotation, reverse gear, backwards driving on straights and curves, 19 m mega jumps, barrel rolls, Asphalt-style pushing, takedowns and rival retaliation |
 
-## The 12 circuits
+## The 13 circuits
 
 Difficulty climbs with the circuit, not just the AI setting: later tracks have less grip, faster opponents, and higher payouts.
 
@@ -43,6 +44,7 @@ Difficulty climbs with the circuit, not just the AI setting: later tracks have l
 | 10 | Emerald Monsoon | 6240 m | Rainforest, tropical rain |
 | 11 | Obsidian Rift | 6720 m | Volcanic canyon, lava glow |
 | 12 | Eclipse Protocol | 7320 m | Neon megastructures, final challenge |
+| 13 | Skybound Circuit | 7724 m | 72.4 km megatower: 6 ascending rotations, 2 core transits, 12 checkpoints, orbital crown |
 
 ## Controls
 
@@ -73,6 +75,8 @@ volt-rush/
 ├── tools/
 │   ├── apply-volt-rush-7.js      # the 6.0 → 7.0 patch, reproducible
 │   ├── apply-volt-rush-8.js      # the 7.0 → 8.0 environment overhaul patch
+│   ├── apply-volt-rush-12.js     # the 11.0 → 12.0 Skybound Circuit (circuit 13) patch
+│   ├── snippets/skybound/        # route + world sources spliced by the 12.0 patch
 │   ├── snippets/v8/              # embedded scenery sources used by the 8.0 patch
 │   └── vr-shot.mjs               # headless CDP test harness
 └── .nojekyll                     # serve index.html as-is on GitHub Pages

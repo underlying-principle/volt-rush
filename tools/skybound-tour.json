@@ -1,0 +1,139 @@
+[
+ {
+  "waitFor": "window.VRDebug && VRDebug.status().state==='garage'"
+ },
+ {
+  "eval": "(()=>{const t0=performance.now();VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(12,{mode:2});VRDebug.start();VRDebug.autopilot(false);const sb=VRDebug.skybound();return {ms:Math.round(performance.now()-t0),length:sb.length,rotations:sb.rotations,passages:sb.passages,checkpoints:sb.checkpoints.length,maxGrade:sb.maxGrade,meanGrade:sb.meanGrade,stat:sb.stat}})()",
+  "label": "Circuit 13 route + world build"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(4);VRDebug.speed(0);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:4,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "01-grid"
+ },
+ {
+  "shot": "screenshots/sb-01-grid.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(300);VRDebug.speed(45);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:300,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "02-rot1"
+ },
+ {
+  "shot": "screenshots/sb-02-rot1.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(1230);VRDebug.speed(45);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:1230,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "03-approach"
+ },
+ {
+  "shot": "screenshots/sb-03-approach.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(1500);VRDebug.speed(38);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:1500,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "04-portal"
+ },
+ {
+  "shot": "screenshots/sb-04-portal.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(1601);VRDebug.speed(38);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:1601,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "05-core1"
+ },
+ {
+  "shot": "screenshots/sb-05-core1.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(1660);VRDebug.speed(38);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:1660,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "06-exit"
+ },
+ {
+  "shot": "screenshots/sb-06-exit.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(3000);VRDebug.speed(45);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:3000,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "07-rot3"
+ },
+ {
+  "shot": "screenshots/sb-07-rot3.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(5000);VRDebug.speed(45);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:5000,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "08-approach2"
+ },
+ {
+  "shot": "screenshots/sb-08-approach2.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(5463);VRDebug.speed(38);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:5463,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "09-core2"
+ },
+ {
+  "shot": "screenshots/sb-09-core2.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(6900);VRDebug.speed(45);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:6900,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "10-nearspace"
+ },
+ {
+  "shot": "screenshots/sb-10-nearspace.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(7650);VRDebug.speed(35);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:7650,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "11-summit"
+ },
+ {
+  "shot": "screenshots/sb-11-summit.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(7718);VRDebug.speed(20);VRDebug.step(4);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {s:7718,roadY:+p.roadY.toFixed(2),gap:g.gap,above:g.above,alt:VRDebug.status().alt}})()",
+  "label": "12-finish"
+ },
+ {
+  "shot": "screenshots/sb-12-finish.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(430,150,-60,60,120,20,58);true",
+  "label": "13-ext-tower"
+ },
+ {
+  "shot": "screenshots/sb-13-ext-tower.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(260,690,-180,40,610,0,55);true",
+  "label": "14-ext-crown"
+ },
+ {
+  "shot": "screenshots/sb-14-ext-crown.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(150,112,62,0,118,8,60);true",
+  "label": "15-ext-gallery"
+ },
+ {
+  "shot": "screenshots/sb-15-ext-gallery.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(1500,900,900,0,300,0,50);true",
+  "label": "16-ext-wide"
+ },
+ {
+  "shot": "screenshots/sb-16-ext-wide.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(120,26,140,0,24,0,60);true",
+  "label": "17-ext-base"
+ },
+ {
+  "shot": "screenshots/sb-17-ext-base.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(-330,330,300,0,260,0,55);true",
+  "label": "18-ext-helix"
+ },
+ {
+  "shot": "screenshots/sb-18-ext-helix.png"
+ },
+ {
+  "eval": "({render:VRDebug.renderInfo(),env:VRDebug.env()})",
+  "label": "Render cost and lighting at the last view"
+ }
+]

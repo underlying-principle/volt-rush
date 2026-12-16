@@ -1,0 +1,79 @@
+[
+ {
+  "waitFor": "window.VRDebug && VRDebug.status().state==='garage'"
+ },
+ {
+  "eval": "VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(12,{mode:2});VRDebug.start();VRDebug.autopilot(true);(()=>{for(let k=0;k<90;k++){VRDebug.step(600);if(VRDebug.status().state==='finished')break;}const q=VRDebug.status();const sb=VRDebug.skybound();if(q.state!=='finished')throw Error('Full lap did not finish at s='+q.s);if(sb.cp!==12)throw Error('Checkpoints '+sb.cp+'/12');return {state:q.state,length:q.length,s:Math.round(q.s),cp:sb.cp,cpTimes:sb.cpTimes}})()",
+  "label": "Full 7.72 km autopilot lap (Time Trial)"
+ },
+ {
+  "eval": "VRDebug.load(12,{mode:0,difficulty:1});VRDebug.start();VRDebug.autopilot(true);(()=>{for(let k=0;k<110;k++){VRDebug.step(600);if(VRDebug.status().state==='finished')break;}const q=VRDebug.status();if(q.state!=='finished')throw Error('GP did not finish at s='+q.s);return {state:q.state,s:Math.round(q.s),rivals:q.enemiesState.length,rivalS:q.enemiesState.map(e=>Math.round(e.s))}})()",
+  "label": "9-rival Grand Prix finishes"
+ },
+ {
+  "eval": "VRDebug.load(12,{mode:2});VRDebug.start();VRDebug.autopilot(false);VRDebug.teleport(400);VRDebug.speed(0);VRDebug.step(180);(()=>{const q=VRDebug.status();if(q.v>-1)throw Error('No gravity rollback');return {v:+q.v.toFixed(2),rolled:+(400-q.s).toFixed(2),grade:+VRDebug.curveAt(400).grade.toFixed(3)}})()",
+  "label": "Unpowered uphill rollback"
+ },
+ {
+  "eval": "VRDebug.teleport(400);VRDebug.speed(18);true",
+  "label": "Prepare throttle"
+ },
+ {
+  "keys": "KeyW"
+ },
+ {
+  "eval": "VRDebug.step(150);(()=>{const q=VRDebug.status();if(q.s<=400||q.v<=18)throw Error('Throttle failed');return {d:+(q.s-400).toFixed(1),v:+q.v.toFixed(1)}})()",
+  "label": "Real throttle input uphill"
+ },
+ {
+  "keysUp": "KeyW"
+ },
+ {
+  "eval": "VRDebug.teleport(300);VRDebug.speed(34);(()=>{const xs=[];for(let k=0;k<10;k++){VRDebug.step(15);const q=VRDebug.status();xs.push([+q.x.toFixed(2),+q.v.toFixed(1)]);}if(xs.some(v=>Math.abs(v[0])>5))throw Error('Car left the banked lane: '+JSON.stringify(xs));return {samples:xs}})()",
+  "label": "Banked helix lane holding at 34 m/s"
+ },
+ {
+  "eval": "VRDebug.teleport(1310);VRDebug.speed(62);VRDebug.step(300);(()=>{const q=VRDebug.status();if(q.v>50||Math.abs(q.x)>9.4)throw Error('Over-speed tower entry not scrubbed: v='+q.v+' x='+q.x);return {v:+q.v.toFixed(1),x:+q.x.toFixed(2),s:Math.round(q.s)}})()",
+  "label": "Over-speed tower entry is grip-limited"
+ },
+ {
+  "eval": "(()=>{const p=VRDebug.frameAt(1601).p,p2=VRDebug.frameAt(5463).p;if(Math.hypot(p.x,p.z)>1.2||Math.hypot(p2.x,p2.z)>1.2)throw Error('Core crossings miss the tower axis');return {core1:p,core2:p2}})()",
+  "label": "Both tower core crossings pass the tower axis"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(150);VRDebug.speed(40);VRDebug.step(2);VRDebug.teleport(150,8.9,Math.PI/2);VRDebug.speed(40);VRDebug.step(2);const q=VRDebug.status();if(!Number.isFinite(q.x)||Math.abs(q.x)>10.2)throw Error('Wall contact out of bounds '+q.x);return {x:+q.x.toFixed(2),w:+q.w.toFixed(2),v:+q.v.toFixed(1)}})()",
+  "label": "Vessel wall contact"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(600);VRDebug.speed(30);VRDebug.step(240);const sb=VRDebug.skybound();if(sb.cp<1)throw Error('Checkpoint did not fire');return {cp:sb.cp,cpTimes:sb.cpTimes,s:Math.round(VRDebug.status().s)}})()",
+  "label": "Checkpoint gate fires"
+ },
+ {
+  "eval": "(()=>{const q=VRDebug.skyboundClearance();const bad=q.hits.filter(h=>!(h.up&&h.d>9.6));if(bad.length)throw Error(JSON.stringify(bad.slice(0,5)));return {hits:q.count,ceilings:q.hits.filter(h=>h.up).length}})()",
+  "label": "Drive corridor mesh clearance"
+ },
+ {
+  "eval": "(()=>{let worst={gap:0},above=0;for(let s=4;s<7724-4;s+=12){VRDebug.teleport(s);VRDebug.step(1);const g=VRDebug.groundClearance();if(g.gap!==null&&g.gap<worst.gap)worst={gap:g.gap,s};if(g.above!==null&&g.above<3)above++;}if(worst.gap<-0.08||above)throw Error('Seat scan failed '+JSON.stringify({worst,above}));return {samples:Math.round(7724/12),worstGap:worst.gap,atS:worst.s,overhead:above}})()",
+  "label": "Vehicle seat scan over all 7.72 km"
+ },
+ {
+  "eval": "VRDebug.load(12,{mode:3,difficulty:1});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(900);({mode:'elimination',state:VRDebug.status().state,s:Math.round(VRDebug.status().s),rivals:VRDebug.status().enemiesState.length})",
+  "label": "Elimination mode runs"
+ },
+ {
+  "eval": "VRDebug.load(12,{mode:4,difficulty:1});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(900);({mode:'infected',state:VRDebug.status().state,s:Math.round(VRDebug.status().s),rivals:VRDebug.status().enemiesState.length})",
+  "label": "Infected mode runs"
+ },
+ {
+  "eval": "VRDebug.load(12,{mode:5,difficulty:0});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(600);({mode:'knockdown',state:VRDebug.status().state,s:Math.round(VRDebug.status().s),traffic:VRDebug.status().traffic})",
+  "label": "Knockdown mode runs"
+ },
+ {
+  "eval": "VRDebug.load(11,{mode:2});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(180);({track:VRDebug.status().track,len:VRDebug.status().length,sky:VRDebug.skyRoute()})",
+  "label": "Circuit 12 unchanged smoke"
+ },
+ {
+  "eval": "VRDebug.load(0,{mode:2});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(180);({track:VRDebug.status().track,len:VRDebug.status().length,sky:!!VRDebug.skyRoute()})",
+  "label": "Circuit 01 unchanged smoke"
+ }
+]
