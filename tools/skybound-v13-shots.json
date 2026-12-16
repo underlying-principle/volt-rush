@@ -1,0 +1,82 @@
+[
+ {
+  "waitFor": "window.VRDebug && VRDebug.status().state==='garage'"
+ },
+ {
+  "eval": "VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(12,{mode:2});VRDebug.start();VRDebug.autopilot(false);VRDebug.teleport(4);VRDebug.speed(0);VRDebug.step(4);VRDebug.draw();VRDebug.hud();({s:4,alt:VRDebug.status().alt})",
+  "label": "01-grid"
+ },
+ {
+  "shot": "../screenshots/sb13-01-grid.png"
+ },
+ {
+  "eval": "VRDebug.teleport(300);VRDebug.speed(58);VRDebug.step(20);VRDebug.draw();VRDebug.hud();({s:300,env:VRDebug.skybound().systems.envelope})",
+  "label": "02-helix"
+ },
+ {
+  "shot": "../screenshots/sb13-02-helix.png"
+ },
+ {
+  "eval": "VRDebug.teleport(1601);VRDebug.speed(60);VRDebug.step(2);VRDebug.draw();VRDebug.hud();({s:1601,env:VRDebug.skybound().systems.envelope,sys:VRDebug.skybound().systems.sector})",
+  "label": "03-core-brake"
+ },
+ {
+  "shot": "../screenshots/sb13-03-core-brake.png"
+ },
+ {
+  "eval": "VRDebug.teleport(7050);VRDebug.speed(46);VRDebug.step(12);VRDebug.draw();VRDebug.hud();({s:7050,env:VRDebug.skybound().systems.envelope})",
+  "label": "04-nearspace"
+ },
+ {
+  "shot": "../screenshots/sb13-04-nearspace.png"
+ },
+ {
+  "eval": "VRDebug.teleport(7690);VRDebug.speed(30);VRDebug.step(8);VRDebug.draw();VRDebug.hud();({s:7690})",
+  "label": "05-summit"
+ },
+ {
+  "shot": "../screenshots/sb13-05-summit.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(260,690,-180,40,610,0,55);true",
+  "label": "06-ext-crown"
+ },
+ {
+  "shot": "../screenshots/sb13-06-ext-crown.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(1500,900,900,0,300,0,50);true",
+  "label": "07-ext-wide"
+ },
+ {
+  "shot": "../screenshots/sb13-07-ext-wide.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(330,655,270,0,632,0,58);true",
+  "label": "08-crown-halo"
+ },
+ {
+  "shot": "../screenshots/sb13-08-crown-halo.png"
+ },
+ {
+  "eval": "VRDebug.load(12,{mode:2});VRDebug.start();VRDebug.autopilot(false);VRDebug.teleport(300);VRDebug.speed(40);VRDebug.step(2);VRDebug.skyboundImpact(9,1);VRDebug.draw();VRDebug.hud();({alert:document.getElementById('skyAlertText').textContent,sys:VRDebug.skybound().systems.hull})",
+  "label": "09-breach"
+ },
+ {
+  "shot": "../screenshots/sb13-09-breach.png"
+ },
+ {
+  "eval": "VRDebug.teleport(300);VRDebug.speed(58);VRDebug.step(2);VRDebug.skyboundImpact(16,1);VRDebug.skyboundImpact(16,1);VRDebug.draw();VRDebug.hud();({alert:document.getElementById('skyAlertText').textContent,iso:VRDebug.skybound().systems.isolations})",
+  "label": "10-isolation"
+ },
+ {
+  "shot": "../screenshots/sb13-10-isolation.png"
+ },
+ {
+  "eval": "VRDebug.load(12,{mode:2});VRDebug.start();VRDebug.autopilot(true);(()=>{for(let k=0;k<100;k++){VRDebug.step(600);if(VRDebug.status().state==='finished')break;}VRDebug.draw();VRDebug.hud();return {state:VRDebug.status().state,results:document.getElementById('results').textContent.slice(0,300)}})()",
+  "label": "11-results"
+ },
+ {
+  "shot": "../screenshots/sb13-11-results.png"
+ }
+]

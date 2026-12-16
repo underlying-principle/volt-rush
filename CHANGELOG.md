@@ -3,6 +3,47 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [13.0.0] — 2026-12-16
+
+**WORLD TOUR 13.0 — SKYBOUND DEEP SYSTEMS: CIRCUIT 13 OVERENGINEERED.** Completes the Batch 03 engineering layer that v12 left out and adds an orbital megastructure pass. Circuit 13 (Skybound Circuit) now runs a full pressure-containment simulation, mag-lock stability, ERS regenerative braking, a predictive 2.8 g corner-speed envelope, persisted sector split timing and a much denser orbital crown, all surfaced through an expanded Skybound telemetry HUD. Circuits 01–12 are untouched.
+
+### Added
+
+- **12-sector pressure containment grid** — sectors align to checkpoints (643.7 m each), each tracking `integrity`, `pressure` (kPa), `temperature` (°C), `breaches` and `isolated`. Vessel-wall contact above 2.4 m/s lateral impact now enters the containment branch (it was previously dead code on Circuit 13) and calls `vrSkyboundWallImpact()`: scaled sector + hull damage, pressure drop, temperature spike, mag-lock shock, sparks + vapour burst, camera shake, alert banner and breach chime.
+- **Emergency sector isolation** — sector integrity below 50% triggers an automatic seal: +3.0 s added to race time, integrity reset to 85%, pressure to 101.3 kPa, temperature clamped to 28°C, 1.6 s red strip flash, isolation counter and double-tone alarm. Hull at 0 triggers an emergency patch (+2.5 s, hull 48%). Healthy sectors self-repair at 0.28%/s; hull nanites repair at 1.1/s after 3 s clear of impacts.
+- **Cabin thermal loop** — sector temperature relaxes toward `22 + 3·boost + 1.6·speed/120` °C at 0.42/s; pressure relaxes to 101.3 kPa at 0.5/s. HUD shows the live `SECTOR` line (`S03 · 100% · 101.3 kPa`) and `THERMAL` line (`22.0°C · ERS 0.0`).
+- **ERS regenerative braking** — braking above 6 m/s with NOS headroom recovers `4.2 + 7.4·min(v/45, 1.4)` NOS per second (4.2–11.6/s), accumulating in the ERS counter, glowing the nitro bar (`.regen`) and showing `▲` on the thermal line. Only on Circuit 13.
+- **Mag-lock stability reserve** — 0–100 stability driven by excess corner load above 2.8 g, lateral slide and boost heat, recovering exponentially at 1.8/s; scales lateral grip by `0.78 + 0.22·stability/100` on Circuit 13. Shown as a HUD bar + percentage.
+- **Live + peak G telemetry** — combined planar G from cornering + longitudinal acceleration, smoothed live value and session peak, shown as `G-LOAD 1.24 G · PK 2.81`.
+- **Predictive corner-speed envelope** — 1 m backward-pass speed profile built from the 2.8 g corner target and 8.2 m/s² braking. Yields 273.4 km/h on the 210 m helix ring and 165.4 km/h in the 76.87 m tower core. HUD shows `TARGET nnn KM/H` with `ON TARGET` / `EASE OFF` / `BRAKE NOW` cue and a speed-vs-target bar; exposed via `VRDebug.skyboundEnvelope(s, v)`.
+- **Persisted sector splits** — 12 cumulative checkpoint splits compared against the personal-best run stored in `localStorage` key `voltSkySectorSplits1`. Checkpoint toast and `LAST SPLIT` HUD row show the delta (`-0.42s` / `+0.35s`); a new best total saves all 12 splits at the finish and adds `★ SECTOR RECORD` to results.
+- **Expanded Skybound HUD** — wider 286 px panel with ROTATION/CHECKPOINT dual row, LAST SPLIT, G-LOAD, MAG-LOCK bar, HULL bar, SECTOR, THERMAL/ERS, TARGET/brake bar, an 84-sample speed/G/stability trace canvas and a 12-cell sector strip (done/current/warn/bad). New pulsing `#skyAlert` banner for breaches, isolations and hull emergencies. Mobile hides optional rows (split, thermal, trace) and uses compact short-screen alert rules.
+- **Circuit 13 results telemetry** — results dialog adds peak G, mag-lock/hull, isolation count and time penalty, ERS recovered and the sector-record badge (compacted to two extra lines so the dialog still fits at 720p).
+- **Orbital megastructure layer** (`vrSkyboundBuildOrbital`, `tools/snippets/skybound/orbital.js`) — 3 tilted halo rings (R 152 / 196 / 236 m at y 672 / 716 / 642) with 48 coloured node pods, 8 solar collector wings on the crown shoulders, 4 external service elevators with moving pods, a 22-drone maintenance swarm, 300 additive crystal dust motes, 6 altitude holo-markers (20–70 km), emergency vessel glow lines, pulsing core-corridor ceiling strips and a cloud-sea storm flash sprite. Halo rings, elevators, drones, dust, storm and emergency glow animate in `vrSkyboundAnimateSystems()`.
+- **Debug hooks** — `VRDebug.skybound()` now includes `systems` (hull, stability, G/peak, ERS, penalty, sectors, envelope), `splits` (run/deltas/best) and `orbital` stats; added `VRDebug.skyboundImpact(v, side)` and `VRDebug.skyboundEnvelope(s, v)`.
+- **Reproducible patch + suites** — `tools/apply-volt-rush-13.js` (verified anchors, refuses twice) with `tools/snippets/skybound/{systems,orbital}.js`; `tools/skybound-v13-regression.json` and `tools/skybound-v13-shots.json`; screenshots `screenshots/sb13-*.png`.
+
+### Changed
+
+- Circuit 13 track description now reads `72.4 km megatower · 6 rotations · 2 core transits · deep systems`; the tour facts panel adds `SYSTEMS CONTAINMENT · ERS · MAG-LOCK`.
+- Title reads `VOLT RUSH — WORLD TOUR 13.0`.
+- Circuit 13 wall handling now uses the forgiving vessel-wall branch (soft lateral bounce, 13 m/s² scrub) on every wall contact, not just inside stunt ribbons.
+- Skybound HUD moved to a 286 px panel at the same anchor; mobile layout drops optional rows and clears the top-left HUD boxes, map and timer at 800×450.
+
+### Fixed
+
+- `VESSEL WALL` containment handling on Circuit 13 was unreachable in v12 because it sat inside the generic `rolledZone` branch (Circuit 13 has no generic stunt zones). Wall contact now genuinely drives containment breaches, isolation penalties and the alert banner.
+- Results telemetry no longer runs into the `FASTEST LAP` line; compacted lines keep the full results dialog inside a 720p viewport.
+- Alert banner no longer overlaps the timer, notice toast or top-left HUD boxes on 800×450 landscape; portrait offset added.
+
+### Verified
+
+- `node volt-rush/tools/check-skybound.cjs`: route unchanged — 7,724 m, 6.0000 rotations, 12.0 → 72.4 km, 2 penetrations, 12 checkpoints, 11 zones; inline JS syntax passes.
+- `node tools/vr-shot.mjs ... --steps=tools/skybound-v13-regression.json` (headless Chrome, zero console errors): envelope 273.4 km/h ring / 165.4 km/h core with `BRAKE NOW`; two 16 m/s impacts → breach then `SECTOR 02 ISOLATED · +3.0s PENALTY`, hull 78%, stability 15%, alert banner shown; recovery to stability 99.5% / hull 81.3%; ERS +10.1 NOS in 0.75 s braking (12.6 NOS/s); real wall contact → breach; autopilot full lap finishes in 149.58 s (checkpoint 11 at 136.82 s), 12/12 checkpoints, 12 saved splits, peak 3.32 G, hull 100%; 9-rival Grand Prix finishes; corridor sweep 1,260 hits all overhead; seat scan 644 samples worst gap −0.021 m; modes 3/4/5 run; circuits 01 and 12 unchanged. Second identical lap shows 12 split deltas of 0.00 s.
+- `node tools/vr-shot.mjs ... --steps=tools/skybound-regression.json`: all 18 v12 regression steps still pass on the v13 build.
+- Render cost: 141 calls / 0.66 M tris at the helix view, 204 calls / 0.68 M tris at the crown exterior; build time unchanged vs v12 in the same headless environment (~15.6 s baseline, ~16.3 s v13).
+- Screenshots: `screenshots/sb13-01-grid.png` … `sb13-11-results.png`, plus `sb13-12-alt-marker.png`, `sb13-13-realtime.png`, `sb13-14-regen.png`, `sb13-mobile-800.png`.
+
 ## [12.0.0] — 2026-12-16
 
 **WORLD TOUR 12.0 — SKYBOUND CIRCUIT, CIRCUIT 13: THE 72.4 KM MEGATOWER.** A brand-new 13th circuit built from the Batch 03 Skybound specification: a 7.72 km point-to-point ascent that spirals six full rotations around a central megatower axis, starting on a launch deck at 12.0 km (lower stratosphere) and finishing on the orbital crown at 72.4 km (near-space). Two of the six rotations leave the 210 m helix ring and thread an S-bend straight through the megatower core, so the road genuinely penetrates the tower twice. Circuits 01–12 are untouched; the 13th slot sits after Eclipse Protocol and unlocks when circuit 12 is cleared (or with UNLOCK ALL TRACKS).
