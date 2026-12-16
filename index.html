@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>VOLT RUSH — WORLD TOUR 13.0</title>
+<title>VOLT RUSH — WORLD TOUR 14.0</title>
 <link rel="icon" href="data:,">
 
 <style>
@@ -868,6 +868,116 @@ select option{background:#0e1730}
 @media(max-width:600px) and (orientation:portrait){
  #skyAlert{top:124px}
 }
+/* ===== v14 Xenothyr expedition HUD ===== */
+#xenoHud{
+ position:absolute;left:24px;bottom:228px;width:306px;padding:10px 13px 10px;
+ background:linear-gradient(150deg,#071327e8,#0a1730c4 58%,#150b2ad6);
+ border:1px solid #9a8cff3d;border-left:3px solid #b58cff;border-radius:8px;
+ backdrop-filter:blur(8px);text-shadow:0 2px 7px #000;pointer-events:none;
+ box-shadow:0 10px 34px #0006,inset 0 0 26px #6a4cff12
+}
+#xenoHud.hide{display:none}
+.xnTop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.xnTop small,.xnDual small,.xnMeter small,.xnRow small{display:block;font-size:7px;font-weight:900;letter-spacing:1.5px;color:#9a9fd0;line-height:11px}
+.xnTop b{display:block;font-size:12px;font-weight:1000;letter-spacing:.5px;color:#f0eaff;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:214px}
+#xnCp{font-size:9px;font-weight:900;letter-spacing:.6px;color:#c9a2ff;background:#1a1040b8;border:1px solid #b58cff55;border-radius:4px;padding:3px 6px;white-space:nowrap}
+.xnBar{height:3px;background:#ffffff1a;border-radius:2px;margin:6px 0;overflow:hidden}
+.xnBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6a4cff,#b58cff,#63efff,#ffd27a);box-shadow:0 0 9px #b58cff}
+.xnDual{display:flex;gap:10px;margin-bottom:5px}
+.xnDual>div{flex:1;min-width:0}
+.xnDual b{display:block;font-size:9px;letter-spacing:.3px;color:#7df6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:15px}
+#xnSplit{color:#8fb6d6}
+.xnMeter{margin:4px 0 3px}
+.xnMeter>small{display:flex;justify-content:space-between;align-items:baseline;gap:8px;line-height:13px;margin-bottom:2px}
+.xnMeter>small b{font-size:8px;color:#63efff;letter-spacing:.4px;white-space:nowrap}
+.xnMeter>i{display:block;height:4px;background:#ffffff1a;border-radius:2px;overflow:hidden}
+.xnMeter>i>em{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2d6bff,#63efff)}
+#xnHullFill{background:linear-gradient(90deg,#1fc8a6,#63efff)!important}
+#xnEnergyFill{background:linear-gradient(90deg,#6b4dff,#c9a2ff,#ff8fe6)!important}
+#xnCueFill{background:linear-gradient(90deg,#63efff,#ffd27a)!important}
+.xnRow{display:flex;justify-content:space-between;gap:8px;font-size:8px;font-weight:900;letter-spacing:1px;line-height:16px;color:#8fb6d6}
+.xnRow b{color:#63efff;font-size:8px;letter-spacing:.4px;white-space:nowrap}
+.xnAbilities{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px;pointer-events:auto}
+.xnAb{position:relative;padding:5px 3px 4px;border-radius:6px;background:#0a1230d8;border:1px solid #ffffff1c;color:#c8d4ee;text-align:center;overflow:hidden;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.xnAb kbd{display:inline-block;font:900 8px Arial;letter-spacing:.5px;color:#0a1020;background:#c8d4ee;border-radius:3px;padding:1px 4px;margin-right:3px}
+.xnAb span{font-size:8px;font-weight:900;letter-spacing:.7px}
+.xnAb small{display:block;font-size:7px;font-weight:900;letter-spacing:.8px;color:#7f8fb8;margin-top:2px;line-height:10px}
+.xnAb i{display:block;height:2px;background:#ffffff18;margin-top:3px;border-radius:2px;overflow:hidden}
+.xnAb i em{display:block;height:100%;width:0;background:#8f7bff}
+.xnAb.ready{border-color:#b58cff99;background:linear-gradient(160deg,#1a1450e0,#0c1638d8);box-shadow:0 0 12px #8a6cff33,inset 0 0 12px #8a6cff1c}
+.xnAb.ready kbd{background:#c9a2ff}
+.xnAb.ready small{color:#c9a2ff}
+.xnAb.active{border-color:#63efff;background:linear-gradient(160deg,#0d3a55e0,#151048e0);box-shadow:0 0 16px #63efff55}
+.xnAb.active kbd{background:#63efff}
+.xnAb.active small{color:#63efff}
+.xnAb.active i em{background:#63efff}
+.xnAb.locked{opacity:.72}
+.xnAb.locked small{color:#ff9b9b}
+#xnPrompt{
+ position:absolute;left:0;right:0;bottom:calc(100% + 8px);display:flex;align-items:center;justify-content:center;gap:7px;
+ padding:6px 10px;border-radius:6px;background:linear-gradient(100deg,#1b0f42ee,#0b1236e6);
+ border:1px solid #b58cff66;color:#e7d8ff;font-size:9px;font-weight:900;letter-spacing:1px;
+ box-shadow:0 0 20px #8a5cff44;animation:xnPromptPulse .7s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap
+}
+#xnPrompt.hide{display:none}
+#xnPrompt kbd{background:#c9a2ff;color:#120a2e;font:900 9px Arial;padding:2px 6px;border-radius:3px}
+#xnPrompt.ready{border-color:#63efff99;color:#eafcff;box-shadow:0 0 22px #63efff44}
+#xnPrompt.ready kbd{background:#63efff}
+@keyframes xnPromptPulse{from{filter:brightness(.92)}to{filter:brightness(1.18)}}
+#xnBanner{
+ position:absolute;left:50%;top:92px;transform:translateX(-50%) translateY(-8px);min-width:min(520px,80vw);
+ padding:11px 26px 12px;text-align:center;background:linear-gradient(180deg,#070d24ee,#100a2ae4);
+ border:1px solid var(--xnb,#b58cff);border-top:3px solid var(--xnb,#b58cff);border-radius:6px;
+ box-shadow:0 12px 50px #0009,0 0 34px #6a4cff44;opacity:0;pointer-events:none;z-index:13;
+ transition:opacity .35s ease,transform .35s ease
+}
+#xnBanner.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#xnBanner small{display:block;font-size:8px;font-weight:900;letter-spacing:4px;color:var(--xnb,#b58cff);line-height:12px}
+#xnBanner b{display:block;font-size:21px;font-weight:1000;font-style:italic;letter-spacing:1.2px;color:#f6f2ff;line-height:26px;text-shadow:0 0 18px #6a4cffaa}
+#xnBanner span{display:block;font-size:8px;font-weight:900;letter-spacing:2.4px;color:#aeb9dc;line-height:14px}
+#notice.xeno{font-size:clamp(15px,2.05vw,28px);letter-spacing:1.4px;top:25%}
+#boostBar.xeno #boostFill{background:linear-gradient(90deg,#4a2dff,#b58cff,#ff8fe6,#63efff);box-shadow:0 0 15px #b58cff}
+@media(max-width:800px){
+ #xenoHud{left:10px;bottom:226px;width:216px;padding:7px 9px}
+ #xenoHud .xnOpt{display:none}
+ .xnTop b{font-size:9px;max-width:156px;letter-spacing:.2px}
+ .xnDual b{font-size:8px}
+ .xnAb{padding:4px 2px 3px}
+ .xnAb span{font-size:7px;letter-spacing:.3px}
+ .xnAb kbd{font-size:7px;padding:1px 3px;margin-right:1px}
+ .xnAbilities{gap:3px;margin-top:5px}
+ #xnBanner{top:80px;padding:8px 14px 9px;min-width:min(360px,78vw)}
+ #xnBanner b{font-size:15px;line-height:20px}
+ #xnBanner span{font-size:7px;letter-spacing:1.5px}
+ #xnPrompt{font-size:8px;padding:5px 7px;white-space:normal;text-align:center}
+ #notice.xeno{top:30%;font-size:15px;letter-spacing:.8px}
+}
+@media(max-height:600px){
+ #xenoHud .xnOpt{display:none}
+}
+@media(max-height:510px){
+ #xenoHud{bottom:190px;padding:6px 8px 6px}
+ #xenoHud .xnBar{margin:4px 0}
+ #xenoHud .xnDual{margin-bottom:2px}
+ #xenoHud .xnDual b{line-height:12px}
+ #xenoHud .xnMeter{margin:2px 0 1px}
+ #xenoHud .xnMeter>small{line-height:11px;margin-bottom:1px}
+ #xenoHud .xnRow{line-height:12px}
+ #xenoHud .xnAbilities{margin-top:4px;gap:3px}
+ #xenoHud .xnAb{padding:3px 2px 2px}
+ #xenoHud .xnAb small{line-height:9px;margin-top:1px}
+ #xenoHud .xnAb i{margin-top:2px}
+ #xnBanner{top:62px;padding:5px 12px 6px}
+ #xnBanner b{font-size:13px;line-height:17px}
+ #xnBanner span{display:none}
+ #xnPrompt{bottom:calc(100% + 5px)}
+ #notice.xeno{top:27%;font-size:14px;letter-spacing:.6px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #xnBanner{top:124px}
+ #xenoHud{bottom:226px}
+ #notice.xeno{top:24%}
+}
 #wtDistrict{
  position:absolute;
  left:50%;
@@ -1641,6 +1751,7 @@ body.vrCounting #hud #stuntHud{opacity:0!important;transition:opacity .25s}
    WASD / ARROWS — DRIVE · SPACE — NITRO<br>
    SHIFT — DRIFT / AIR BARREL ROLL · C — CAMERA · P — PAUSE<br>
    GRIP ASSIST HOLDS THE LINE THROUGH BENDS — HOLD STEER TO U-TURN<br>
+   XENOTHYR: Q PHASE · E SHIELD · G GRAVITY · Z SPATIAL ECHO<br>
    S — BRAKE / REVERSE · RAM RIVALS TO PUSH &amp; WRECK THEM<br>
    DRAG THE CAR TO ROTATE THE GARAGE VIEW
   </div>
@@ -1723,6 +1834,30 @@ body.vrCounting #hud #stuntHud{opacity:0!important;transition:opacity .25s}
   <div id="skyStrip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  </div>
  <div id="skyAlert" class="hide"><small id="skyAlertKicker">CONTAINMENT</small><b id="skyAlertText">VESSEL BREACH</b></div>
+
+ <div id="xenoHud" class="hide">
+  <div class="xnTop">
+   <div><small>REGION</small><b id="xnRegion">01 · ARRIVAL EXPANSE</b></div>
+   <span id="xnCp">CP 00/18</span>
+  </div>
+  <div class="xnBar"><i id="xnProgress"></i></div>
+  <div class="xnDual">
+   <div><small>LIVE SECTOR</small><b id="xnZone">COSMIC TWILIGHT</b></div>
+   <div><small>LAST SPLIT</small><b id="xnSplit">—</b></div>
+  </div>
+  <div class="xnMeter"><small>HULL INTEGRITY <b id="xnHull">100%</b></small><i><em id="xnHullFill"></em></i></div>
+  <div class="xnMeter"><small>AETHER CAPACITOR <b id="xnEnergy">100%</b></small><i><em id="xnEnergyFill"></em></i></div>
+  <div class="xnRow"><small>GRAVITY LOAD</small><b id="xnG">0.00 G · PK 0.00</b></div>
+  <div class="xnMeter xnOpt"><small><span id="xnLimit">TARGET 522 KM/H</span><b id="xnCue">ON TARGET</b></small><i><em id="xnCueFill"></em></i></div>
+  <div class="xnAbilities" id="xnAbilities">
+   <button class="xnAb ready" data-xn="phase"><kbd>Q</kbd><span>PHASE</span><i><em></em></i><small>READY</small></button>
+   <button class="xnAb ready" data-xn="shield"><kbd>E</kbd><span>SHIELD</span><i><em></em></i><small>READY</small></button>
+   <button class="xnAb ready" data-xn="gravity"><kbd>G</kbd><span>GRAVITY</span><i><em></em></i><small>READY</small></button>
+   <button class="xnAb ready" data-xn="echo"><kbd>Z</kbd><span>ECHO</span><i><em></em></i><small>READY</small></button>
+  </div>
+  <div id="xnPrompt" class="hide"><kbd>Q</kbd><span id="xnPromptText">PHASE JUMP READY</span></div>
+ </div>
+ <div id="xnBanner"><small id="xnBannerKicker">DISTRICT 01 / 06</small><b id="xnBannerTitle">ARRIVAL EXPANSE</b><span id="xnBannerSub">CRYSTAL PLAINS · RINGED GIANT</span></div>
 
  <div id="mapWrap">
   <canvas id="map" width="380" height="380"></canvas>
@@ -1893,13 +2028,13 @@ function show(id,on=true){
  $(id).classList.toggle("hide",!on);
 }
 
-const VR_VEHICLE_COUNT=15;
+const VR_VEHICLE_COUNT=16;
 
 const saveKey="voltRushWorldTourSave1";
 
 let save={
  credits:0,
- owned:Array.from({length:VR_VEHICLE_COUNT},(_,i)=>i===0),
+ owned:Array.from({length:VR_VEHICLE_COUNT},(_,i)=>i===0||i===15),
  paint:"#08d9ef",
  car:0,
  records:{},
@@ -1924,11 +2059,12 @@ function vrMigrateSave(stored){
  if(!Array.isArray(save.owned))save.owned=[];
  while(save.owned.length<VR_VEHICLE_COUNT)save.owned.push(false);
  save.owned[0]=true;
+ save.owned[15]=true;
  save.credits=max(0,Number(save.credits)||0);
  save.car=clamp(Number(save.car)||0,0,VR_VEHICLE_COUNT-1);
  save.unlocked=clamp(
   Math.max(2,Number(save.unlocked)||0),
-  0,12
+  0,13
  );
  save.worldTourDone=!!save.worldTourDone;
  save.autoNext=!!save.autoNext;
@@ -1944,7 +2080,9 @@ function vrMigrateSave(stored){
    }
   }
  }
- save.unlocked=clamp(save.unlocked,0,12);
+ // v14: players who already conquered Circuit 13 keep their progression into Xenothyr.
+ if(save.completed&&save.completed[12])save.unlocked=max(save.unlocked,13);
+ save.unlocked=clamp(save.unlocked,0,13);
  save.version=3;
  persist();
 }
@@ -2265,6 +2403,26 @@ const vehicles=[
    cabinRise:.32,cabinFall:.45,
    wheelZ:1.52,wheelR:.37,track:1.08
   }
+ },
+ {
+  name:"AETHRYN AXIOM-01",
+  class:"X",
+  price:0,
+  speed:145,
+  acceleration:31,
+  grip:1.26,
+  width:1.08,
+  height:.80,
+  length:1.12,
+  spoiler:3,
+  kit:{
+   kind:"axiom",
+   halfLen:2.56,halfW:1.08,bodyTop:.66,crown:.17,ride:.11,
+   noseDrop:.32,tailDrop:.03,noseTaper:.42,tailTaper:.24,
+   cabinZ0:-.86,cabinZ1:.58,cabinH:1.02,cabinW:.60,cabinBase:.64,
+   cabinRise:.34,cabinFall:.48,
+   wheelZ:1.54,wheelR:.37,track:1.08
+  }
  }
 ];
 
@@ -2552,6 +2710,31 @@ const vrExtraTracks=[
    "MEGATOWER TRANSIT · CORE 1",
    "MESOSPHERE · ENTRY SPIRAL",
    "ORBITAL CROWN · SUMMIT"
+  ]
+ },
+
+ {
+  name:"Xenothyr",
+  length:11591,
+  base:4,
+  fog:0x0a1638,
+  sky:["#04081e","#1b1552","#6a4cff","#63efff"],
+  sun:0xffe8cc,
+  light:0xfff0dc,
+  ambient:0xc8d8ff,
+  asphalt:0x1a2033,
+  rail:0x63efff,
+  rain:false,
+  description:"Eternal Machine World · 6 districts · 360° fold · reactor helix · 5 abilities",
+  grip:.97,
+  pace:1.16,
+  sectors:[
+   "ARRIVAL EXPANSE",
+   "ENDLESS MEGACITY",
+   "DIMENSIONAL COMPLEX",
+   "CELESTIAL OCEAN",
+   "PLANETARY MACHINE CORE",
+   "GALACTIC OBSERVATORY"
   ]
  }
 
@@ -4493,6 +4676,45 @@ function makeKitCar(index,color,detailed=false){
    const tip=cylinder(body,material.rim,side*.16,kit.bodyTop-.06,L+.04,.08,.08,.2,12);
    tip.rotation.x=PI/2;
   }
+ }else if(kit.kind==="axiom"){
+  // AETHRYN AXIOM-01: antimatter spine, hover pods, quad thrusters, halo wing.
+  const wing=box(body,carbon,0,kit.bodyTop+.50,L-.04,kit.halfW*2.36,.055,.54);
+  wing.rotation.x=-.16;
+  for(const side of [-1,1]){
+   box(body,carbon,side*kit.halfW*.42,kit.bodyTop+.27,L-.05,.07,.52,.16);
+   // painted outer blades laid over the carbon plane, each with a cyan energy strip
+   const blade=box(body,paint,side*kit.halfW*.88,kit.bodyTop+.535,L-.04,kit.halfW*.64,.024,.5);
+   blade.rotation.x=-.16;
+   const strip=box(body,material.cyan,side*kit.halfW*.6,kit.bodyTop+.556,L-.04,kit.halfW*.48,.02,.06);
+   strip.rotation.x=-.16;
+   const tipStrip=box(body,material.cyan,side*kit.halfW*1.1,kit.bodyTop+.556,L-.04,kit.halfW*.2,.02,.05);
+   tipStrip.rotation.x=-.16;
+   // swept endplates with a light blade on the outer face
+   box(body,paint,side*kit.halfW*1.18,kit.bodyTop+.52,L-.04,.04,.46,.62);
+   box(body,material.cyan,side*kit.halfW*1.202,kit.bodyTop+.52,L-.04,.018,.24,.54);
+   // halo hoops mounted on the wingtips
+   const halo=addMesh(body,new T.TorusGeometry(.44,.028,6,22,PI),material.cyan,side*kit.halfW*1.18,kit.bodyTop+.52,L-.04);
+   halo.rotation.y=PI/2;
+   const halo2=addMesh(body,new T.TorusGeometry(.54,.018,6,22,PI),paint,side*kit.halfW*1.18,kit.bodyTop+.52,L-.04);
+   halo2.rotation.y=PI/2;
+   box(body,carbon,side*kit.halfW*1.02,kit.ride+.24,-.2,.36,.34,2.1);
+   const ring=addMesh(body,new T.TorusGeometry(.3,.055,6,16),material.cyan,side*kit.halfW*1.08,kit.ride+.24,-L*.62);
+   ring.rotation.y=PI/2;
+   const fin=box(body,paint,side*kit.halfW*.3,kit.bodyTop+.34,L*.62,.07,.42,1.1);
+   fin.rotation.x=-.24;
+  }
+  for(let i=0;i<5;i++){
+   box(body,material.cyan,0,kit.bodyTop+.075,-L*.66+i*.78,.22,.035,.46);
+  }
+  box(body,carbon,0,kit.ride+.01,-L-.16,kit.halfW*2.35,.035,.5);
+  for(const side of [-1,1]){
+   box(body,carbon,side*kit.halfW*1.16,kit.ride+.16,-L-.16,.04,.32,.52);
+  }
+  box(body,carbon,0,kit.cabinH+.04,(kit.cabinZ0+kit.cabinZ1)*.5,kit.cabinW*.4,.08,.56);
+  for(const side of [-1,1]){
+   const tip=cylinder(body,material.rim,side*.34,kit.bodyTop-.02,L+.04,.085,.085,.24,12);
+   tip.rotation.x=PI/2;
+  }
  }
 
  mergeParts(body);
@@ -4710,19 +4932,21 @@ let vrCityFine=null,vrCitySamples4=null;
 
 /* v12: two authored routes share these accessors — Circuit 01's sky extension
    (after VR_SKY_CUT) and Circuit 13's whole point-to-point Skybound ascent. */
-function vrSkyCur(){return trackIndex===VR_SKYBOUND_INDEX?VR_SKYBOUND_ROUTE:VR_SKY_ROUTE;}
-function vrSkyCut(){return trackIndex===VR_SKYBOUND_INDEX?0:VR_SKY_CUT;}
+function vrSkyCur(){return trackIndex===VR_SKYBOUND_INDEX?VR_SKYBOUND_ROUTE:trackIndex===VR_XENO_INDEX?VR_XENO_ROUTE:VR_SKY_ROUTE;}
+function vrSkyCut(){return trackIndex===VR_SKYBOUND_INDEX||trackIndex===VR_XENO_INDEX?0:VR_SKY_CUT;}
 function vrSkyTotal(){
  if(trackIndex===VR_SKYBOUND_INDEX)return VR_SKYBOUND_ROUTE?VR_SKYBOUND_ROUTE.L:1;
+ if(trackIndex===VR_XENO_INDEX)return VR_XENO_ROUTE?VR_XENO_ROUTE.L:1;
  return VR_SKY_ROUTE?VR_SKY_CUT+VR_SKY_ROUTE.L:VR_CITY_LENGTH;
 }
 function vrSkyQ(s){
- if(trackIndex===VR_SKYBOUND_INDEX)return clamp(s,0,vrSkyTotal());
+ if(trackIndex===VR_SKYBOUND_INDEX||trackIndex===VR_XENO_INDEX)return clamp(s,0,vrSkyTotal());
  const T=vrSkyTotal();return ((s%T)+T)%T;
 }
 function vrSkyAt(s){
  if(vrSkyOff)return false;
  if(trackIndex===VR_SKYBOUND_INDEX)return !!VR_SKYBOUND_ROUTE;
+ if(trackIndex===VR_XENO_INDEX)return !!VR_XENO_ROUTE;
  return trackIndex===0&&!!VR_SKY_ROUTE&&vrSkyQ(s)>=VR_SKY_CUT;
 }
 function vrSkyDist(s){return vrSkyQ(s)-vrSkyCut();}
@@ -4744,7 +4968,7 @@ function vrSkyBank(s){
 function vrBankAt(s){return vrCompiled?roadBank(s):(vrSkyAt(s)?vrSkyBank(s):0);}
 /* Helix ring / hairpin under the wheels at s (or null). */
 function vrSkyRing(s){
- const R=vrSkyCur();if(!R||!vrSkyAt(s))return null;
+ const R=vrSkyCur();if(!R||!R.rings||!vrSkyAt(s))return null;
  const d=vrSkyQ(s)-vrSkyCut();
  for(let i=0;i<R.rings.length;i++){const r=R.rings[i];if(d>=r.s0&&d<=r.s1)return r;}
  return null;
@@ -7150,6 +7374,2819 @@ let vrStuntScore=0;
 let vrRawPoint=false;
 let vrGearBuilt=false;
 
+/* ============================================================
+   XENOTHYR — CIRCUIT 14 (Batch 04)
+   ============================================================ */
+/* ======================= XENOTHYR — ROUTE (v14) =======================
+   Circuit 14: XENOTHYR — THE ETERNAL MACHINE WORLD.
+   A 11.6 km point-to-point interdimensional expedition across six connected
+   districts of the Aethryn planetary machine:
+
+     01 ARRIVAL EXPANSE         crystal plains under a ringed gas giant
+     02 ENDLESS MEGACITY        ascendant spires and aerial traffic
+     03 DIMENSIONAL COMPLEX     real 4D tesseract projections + 360-degree
+                                road-frame inversion (Dimensional Fold)
+     04 CELESTIAL OCEAN         suspended glass highway over an alien sea
+     05 PLANETARY MACHINE CORE  full helical ascent around a gravity reactor
+     06 GALACTIC OBSERVATORY    orbital rings and the expedition finish
+
+   Unlike the 2D ribbon circuits, every 1 m sample stores a complete orthonormal
+   3D frame (R, U, F). Banking follows curvature; the Dimensional Fold adds a
+   full 2*pi roll around the tangent; the reactor helix is an exact circle of
+   radius 170 m climbing 165 m over one full turn. point(), vrSurfaceFrame(),
+   physics, camera, road ribbons, gates, gear and the minimap all consume the
+   same baked frame table. */
+const VR_XENO_INDEX=13;
+const VR_XENO={
+ index:13,
+ name:"XENOTHYR",
+ roadWidth:19,
+ halfWidth:9.5,
+ regions:6,
+ checkpoints:18,
+ climb:165,
+ helixR:170,
+ helixY0:225,
+ helixClimb:165,
+ maxSpeed:145,        // 522 km/h standard ceiling (Axiom-01)
+ boostSpeed:179,      // 644.4 km/h quantum boost ceiling
+ cornerG:3.0,         // predictive corner target before the 0.84 safety factor
+ brake:10.5,          // envelope braking deceleration (m/s2)
+ rollLen:420,         // Dimensional Fold length (one full 360-degree roll)
+ phaseCost:22, shieldCost:25, gravityCost:18, echoCost:12,
+ phaseDur:3.2, shieldDur:5, gravityDur:6, echoDur:3.5,
+ phaseCd:9, shieldCd:14, gravityCd:11, echoCd:7,
+ baseSpeedKmh:522, boostSpeedKmh:644.4,
+ splitKey:"voltXenoSectorSplits1"
+};
+let VR_XENO_ROUTE=null;
+const VR_XN_DEG=PI/180;
+
+/* Region names + short subtitles for the district banner and HUD. */
+const VR_XN_REGION_META=[
+ {name:"ARRIVAL EXPANSE",short:"ARRIVAL EXPANSE",sub:"CRYSTAL PLAINS · RINGED GIANT",color:"#6fd8ff"},
+ {name:"ENDLESS MEGACITY",short:"ENDLESS MEGACITY",sub:"ASCENDANT SPIRES · AETHRYN CIVILIZATION",color:"#ff7ad9"},
+ {name:"DIMENSIONAL COMPLEX",short:"DIMENSIONAL COMPLEX",sub:"TESSERACT PROJECTIONS · DIMENSIONAL FOLD",color:"#b58cff"},
+ {name:"CELESTIAL OCEAN",short:"CELESTIAL OCEAN",sub:"SUSPENDED HIGHWAY · RING HORIZON",color:"#45f2ff"},
+ {name:"PLANETARY MACHINE CORE",short:"MACHINE CORE",sub:"GRAVITATIONAL REACTOR · HELICAL ASCENT",color:"#ffb45c"},
+ {name:"GALACTIC OBSERVATORY",short:"GALACTIC OBSERVATORY",sub:"ORBITAL RINGS · EXPEDITION TERMINUS",color:"#ffe08a"}
+];
+
+/* Centripetal Catmull-Rom (open, extrapolated end tangents) sampled densely.
+   Pure math so the same builder can be unit-tested outside the browser. */
+function vrXnSplineDense(pts,step=2){
+ const n=pts.length;
+ const ext0=[2*pts[0][0]-pts[1][0],2*pts[0][1]-pts[1][1],2*pts[0][2]-pts[1][2]];
+ const extN=[2*pts[n-1][0]-pts[n-2][0],2*pts[n-1][1]-pts[n-2][1],2*pts[n-1][2]-pts[n-2][2]];
+ const P=[ext0,...pts,extN];
+ const out=[];
+ const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+ const lerp3=(a,b,wa,wb)=>[a[0]*wa+b[0]*wb,a[1]*wa+b[1]*wb,a[2]*wa+b[2]*wb];
+ function evalSeg(p0,p1,p2,p3,u){
+  const t0=0;
+  const t1=t0+Math.sqrt(d(p0,p1));
+  const t2=t1+Math.sqrt(d(p1,p2));
+  const t3=t2+Math.sqrt(d(p2,p3));
+  const t=t1+(t2-t1)*u;
+  const A1=lerp3(p0,p1,(t1-t)/(t1-t0),(t-t0)/(t1-t0));
+  const A2=lerp3(p1,p2,(t2-t)/(t2-t1),(t-t1)/(t2-t1));
+  const A3=lerp3(p2,p3,(t3-t)/(t3-t2),(t-t2)/(t3-t2));
+  const B1=lerp3(A1,A2,(t2-t)/(t2-t0),(t-t0)/(t2-t0));
+  const B2=lerp3(A2,A3,(t3-t)/(t3-t1),(t-t1)/(t3-t1));
+  return lerp3(B1,B2,(t2-t)/(t2-t1),(t-t1)/(t2-t1));
+ }
+ for(let i=0;i<n-1;i++){
+  const p0=P[i],p1=P[i+1],p2=P[i+2],p3=P[i+3];
+  const chord=d(p1,p2);
+  const m=Math.max(8,Math.ceil(chord/step));
+  for(let j=0;j<m;j++)out.push(evalSeg(p0,p1,p2,p3,j/m));
+ }
+ out.push(pts[n-1].slice());
+ return out;
+}
+
+function vrXnBuildRoute(){
+ const DEG=VR_XN_DEG;
+ const cx=-280,cz=-5750,R=VR_XENO.helixR,hy0=VR_XENO.helixY0,hy1=VR_XENO.helixClimb;
+ // ---- authored spline A: Arrival -> Megacity -> Dimensional -> Ocean -> Core approach
+ const A=[
+  [0,60,0],[0,64,-180],[-35,80,-380],[-125,104,-590],[-95,128,-820],[30,144,-980],[200,156,-1100],
+  [350,174,-1220],[420,194,-1440],[330,212,-1680],[140,212,-1800],[-50,204,-1940],[-170,210,-2140],[-150,228,-2380],[30,242,-2510],
+  [200,256,-2620],[350,268,-2820],[320,276,-3060],[150,280,-3210],[-30,274,-3370],[-75,260,-3600],[60,246,-3760],
+  [240,232,-3890],[380,220,-4140],[310,208,-4400],[115,202,-4570],[-90,202,-4730],[-275,204,-4910],[-420,208,-5090],
+  // Core approach: sweep west, then a 230 m radius arc from -Z to +X at the reactor north gate.
+  [-550,210,-5280],[-625,213,-5480],[-632,216,-5620],
+  [-630,217,-5690],[-622.2,218,-5749.5],[-599.2,219.5,-5805],[-562.6,221,-5852.6],[-515,222.5,-5889.2],[-459.5,224,-5912.2],[-400,224.7,-5920],[-345,224.9,-5920],
+  // final straight into the reactor north gate, tangent +X
+  [-280,225,-5920]
+ ];
+ // ---- authored spline B: reactor exit -> Galactic Observatory finish
+ const B=[
+  [-280,390,-5920],[-160,396,-5920],[-30,405,-5960],[90,416,-6060],[180,426,-6220],
+  [180,442,-6450],[20,458,-6640],[-150,472,-6850],[-120,486,-7110],[60,496,-7270],[240,492,-7400],[360,480,-7620],[330,470,-7860],[170,462,-8030]
+ ];
+ const dA=vrXnSplineDense(A,2);
+ const dB=vrXnSplineDense(B,2);
+ const dH=[];
+ const HN=720;
+ for(let k=0;k<=HN;k++){
+  const t=k/HN,a=(-90+360*t)*DEG;
+  dH.push([cx+R*Math.cos(a),hy0+hy1*t,cz+R*Math.sin(a)]);
+ }
+ // stitch dense polyline
+ const dense=[];
+ const pushDense=p=>{
+  if(!dense.length||Math.hypot(p[0]-dense[dense.length-1][0],p[1]-dense[dense.length-1][1],p[2]-dense[dense.length-1][2])>1e-4)dense.push(p);
+ };
+ for(const p of dA)pushDense(p);
+ for(const p of dH)pushDense(p);
+ for(const p of dB)pushDense(p);
+ // integrate arc length
+ let cum=0;
+ const arc=[];
+ for(let i=0;i<dense.length;i++){
+  if(i>0)cum+=Math.hypot(dense[i][0]-dense[i-1][0],dense[i][1]-dense[i-1][1],dense[i][2]-dense[i-1][2]);
+  arc.push(cum);
+ }
+ const L=Math.floor(cum);
+ // resample at 1 m
+ const pos=new Array(L+1);
+ let di=0;
+ for(let m=0;m<=L;m++){
+  const s=m;
+  while(di<arc.length-2&&arc[di+1]<s)di++;
+  const a=dense[di],b=dense[Math.min(dense.length-1,di+1)];
+  const den=arc[di+1]-arc[di];
+  const t=den>1e-9?clamp((s-arc[di])/den,0,1):0;
+  pos[m]=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+ }
+ // tangent frame (central difference +/-2 m)
+ const Fx=new Float32Array(L+1),Fy=new Float32Array(L+1),Fz=new Float32Array(L+1);
+ const H=new Float32Array(L+1),G=new Float32Array(L+1);
+ for(let m=0;m<=L;m++){
+  const a=pos[Math.max(0,m-2)],b=pos[Math.min(L,m+2)];
+  let x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];
+  const len=Math.hypot(x,y,z)||1;
+  x/=len;y/=len;z/=len;
+  Fx[m]=x;Fy[m]=y;Fz[m]=z;
+  H[m]=Math.atan2(x,-z);
+  G[m]=y/Math.max(1e-5,Math.hypot(x,z));
+ }
+ // curvature (unwrapped heading derivative over +/-3 m), then gentle smoothing
+ const Kraw=new Float32Array(L+1),Ks=new Float32Array(L+1),Ktmp=new Float32Array(L+1);
+ for(let m=0;m<=L;m++){
+  const i0=Math.max(0,m-3),i1=Math.min(L,m+3);
+  let dh=H[i1]-H[i0];
+  while(dh>PI)dh-=TAU;
+  while(dh<-PI)dh+=TAU;
+  Kraw[m]=dh/Math.max(1,i1-i0);
+ }
+ for(let pass=0;pass<2;pass++){
+  for(let m=0;m<=L;m++){
+   let sum=0,wsum=0;
+   for(let d=-2;d<=2;d++){const j=clamp(m+d,0,L),w=1-Math.abs(d)*.22;sum+=Kraw[j]*w;wsum+=w;}
+   Ktmp[m]=sum/wsum;
+  }
+  Kraw.set(Ktmp);
+ }
+ Ks.set(Kraw);
+ // metadata: region boundaries from the authored landmark points
+ const findNear=(x,y,z)=>{
+  let best=0,bd=1e18;
+  for(let m=0;m<=L;m++){
+   const p=pos[m],d=(p[0]-x)*(p[0]-x)+(p[1]-y)*(p[1]-y)+(p[2]-z)*(p[2]-z);
+   if(d<bd){bd=d;best=m;}
+  }
+  return best;
+ };
+ const regionEnds=[
+  findNear(200,156,-1100),
+  findNear(30,242,-2510),
+  findNear(60,246,-3760),
+  findNear(-420,208,-5090),
+  findNear(180,426,-6220),
+  L
+ ];
+ const regions=[];
+ let rs0=0;
+ for(let r=0;r<6;r++){
+  const s1=clamp(regionEnds[r],rs0+40,L);
+  regions.push({i:r,name:VR_XN_REGION_META[r].name,short:VR_XN_REGION_META[r].short||VR_XN_REGION_META[r].name,sub:VR_XN_REGION_META[r].sub,color:VR_XN_REGION_META[r].color,s0:rs0,s1:r===5?L:s1});
+  rs0=s1;
+ }
+ regions[5].s1=L;
+ const r3=regions[2];
+ const rollS0=Math.round(r3.s0+(r3.s1-r3.s0)*.42);
+ const rollS1=Math.min(r3.s1-40,rollS0+VR_XENO.rollLen);
+ const helixS0=findNear(cx,hy0,cz-R);
+ const helixS1=findNear(cx,hy0+hy1,cz-R);
+ // bank: curvature following with Hann smoothing (zero-lag, sign-correct)
+ const bankRaw=new Float32Array(L+1),bank=new Float32Array(L+1);
+ for(let m=0;m<=L;m++)bankRaw[m]=clamp(Ks[m]*78,-.34,.34);
+ {
+  const HW=36;
+  for(let m=0;m<=L;m++){
+   let sum=0,wsum=0;
+   for(let d=-HW;d<=HW;d++){
+    const j=clamp(m+d,0,L),w=.5*(1+cos(PI*d/HW));
+    sum+=bankRaw[j]*w;wsum+=w;
+   }
+   bank[m]=sum/wsum;
+  }
+ }
+ const rollExtra=new Float32Array(L+1);
+ for(let m=0;m<=L;m++){
+  if(m<=rollS0)rollExtra[m]=0;
+  else if(m>=rollS1)rollExtra[m]=TAU;
+  else{
+   const u=clamp((m-rollS0)/(rollS1-rollS0),0,1);
+   rollExtra[m]=TAU*u*u*u*(u*(u*6-15)+10);
+  }
+ }
+ // complete frames
+ const tab=new Array(L+1);
+ for(let m=0;m<=L;m++){
+  const p=pos[m],h=H[m],g=G[m],k=Ks[m],b=bank[m],ro=rollExtra[m];
+  const ch=cos(h),sh=sin(h);
+  const r0x=ch,r0y=0,r0z=sh;
+  const fx=Fx[m],fy=Fy[m],fz=Fz[m];
+  // U0 = R0 x F
+  const u0x=-sh*fy,u0y=sh*fx-ch*fz,u0z=ch*fy;
+  const tot=b+ro,cb=cos(tot),sb=sin(tot);
+  tab[m]={
+   x:p[0],y:p[1],z:p[2],h,g,k,b,roll:ro,bt:tot,
+   fx,fy,fz,
+   rx:r0x*cb-u0x*sb,ry:r0y*cb-u0y*sb,rz:r0z*cb-u0z*sb,
+   ux:u0x*cb+r0x*sb,uy:u0y*cb+r0y*sb,uz:u0z*cb+r0z*sb,
+   region:0,zone:0
+  };
+ }
+ // zones: live-sector granularity inside each district
+ const zoneDefs=[];
+ const addZ=(region,name,a,b)=>{if(b>a+.5)zoneDefs.push({region,name,s0:a,s1:b});};
+ const r1=regions[0],r2=regions[1],r4=regions[3],r5=regions[4],r6=regions[5];
+ addZ(0,"COSMIC TWILIGHT",r1.s0,r1.s0+(r1.s1-r1.s0)*.52);
+ addZ(0,"CRYSTAL EXPANSE",r1.s0+(r1.s1-r1.s0)*.52,r1.s1);
+ addZ(1,"AETHRYN MEGACITY",r2.s0,r2.s0+(r2.s1-r2.s0)*.55);
+ addZ(1,"ASCENDANT SPIRES",r2.s0+(r2.s1-r2.s0)*.55,r2.s1);
+ addZ(2,"QUANTUM DISTRICT",r3.s0,rollS0);
+ addZ(2,"DIMENSIONAL FOLD",rollS0,rollS1);
+ addZ(2,"FRACTAL GATES",rollS1,r3.s1);
+ addZ(3,"RING HORIZON",r4.s0,r4.s0+(r4.s1-r4.s0)*.45);
+ addZ(3,"CELESTIAL OCEAN",r4.s0+(r4.s1-r4.s0)*.45,r4.s1);
+ addZ(4,"GRAVITY APPROACH",r5.s0,max(r5.s0+10,helixS0-120));
+ addZ(4,"THE CELESTIAL ENGINE",max(r5.s0+10,helixS0-120),min(r5.s1-10,helixS1+120));
+ addZ(4,"REACTOR EXIT",min(r5.s1-10,helixS1+120),r5.s1);
+ addZ(5,"ORBITAL TRANSFER NEXUS",r6.s0,r6.s0+(r6.s1-r6.s0)*.42);
+ addZ(5,"GALACTIC OBSERVATORY",r6.s0+(r6.s1-r6.s0)*.42,r6.s1);
+ // make zones strictly contiguous
+ let zc=0;
+ for(let i=0;i<zoneDefs.length;i++){
+  zoneDefs[i].s0=zc;
+  zoneDefs[i].s1=i===zoneDefs.length-1?L:clamp(zoneDefs[i].s1,zoneDefs[i].s0+1,L);
+  zc=zoneDefs[i].s1;
+ }
+ zoneDefs[zoneDefs.length-1].s1=L;
+ const regionAt=s=>{
+  const d=clamp(s,0,L);
+  for(let i=0;i<regions.length;i++)if(d<regions[i].s1||i===regions.length-1)return i;
+  return 5;
+ };
+ const zoneAt=s=>{
+  const d=clamp(s,0,L);
+  for(let i=0;i<zoneDefs.length;i++)if(d<zoneDefs[i].s1||i===zoneDefs.length-1)return i;
+  return zoneDefs.length-1;
+ };
+ for(let m=0;m<=L;m++){tab[m].region=regionAt(m);tab[m].zone=zoneAt(m);}
+ // checkpoints: 18 evenly spaced gates, the 18th is the finish line
+ const checkpoints=[];
+ for(let i=1;i<=VR_XENO.checkpoints;i++){
+  const s=min(L-1.2,L*i/VR_XENO.checkpoints),m=clamp(Math.round(s),0,L),p=tab[m];
+  checkpoints.push({
+   i,s,m,x:p.x,y:p.y,z:p.z,h:p.h,
+   region:p.region,zone:zoneDefs[p.zone].name,
+   finish:i===VR_XENO.checkpoints
+  });
+ }
+ // phase gateways: placed before a mandatory checkpoint, exit always lands before it
+ const phaseDefs=[[2000,200],[3450,180],[4600,210],[6850,170],[9850,230]];
+ const phaseGates=phaseDefs.map((q,id)=>{
+  const s=q[0];let skip=q[1];
+  const nextCp=checkpoints.find(c=>c.s>s+40);
+  const limitS=nextCp?nextCp.s-32:L-30;
+  if(s+skip>limitS)skip=max(60,limitS-s);
+  const exitS=min(L-8,s+skip);
+  const p=tab[clamp(Math.round(s),0,L)];
+  return {id,s,skip,exitS,x:p.x,y:p.y,z:p.z,h:p.h,region:p.region,zone:zoneDefs[p.zone].name,used:false};
+ });
+ // predictive corner-speed envelope (backward pass)
+ const env=new Float32Array(L+1);
+ const aLat=9.81*VR_XENO.cornerG*.84;
+ for(let m=0;m<=L;m++){
+  const kk=Math.abs(Ks[m]);
+  const vmax=kk>2e-4?Math.sqrt(aLat/kk):VR_XENO.boostSpeed;
+  env[m]=min(VR_XENO.boostSpeed,vmax);
+ }
+ for(let m=L-1;m>=0;m--){
+  const nxt=Math.sqrt(env[m+1]*env[m+1]+2*VR_XENO.brake);
+  if(nxt<env[m])env[m]=nxt;
+ }
+ // statistics
+ let maxGrade=-9,minGrade=9,maxK=0,minK=0,maxBank=0;
+ for(let m=0;m<=L;m++){
+  maxGrade=max(maxGrade,tab[m].g);minGrade=min(minGrade,tab[m].g);
+  maxK=max(maxK,tab[m].k);minK=min(minK,tab[m].k);
+  maxBank=max(maxBank,abs(tab[m].b));
+ }
+ const core={cx,cy:(hy0+hy0+hy1)*.5,cz,R,y0:hy0,y1:hy0+hy1,s0:helixS0,s1:helixS1,climb:hy1};
+ const roll={s0:rollS0,s1:rollS1,len:rollS1-rollS0,turns:1};
+ return {
+  index:VR_XENO_INDEX,L,tab,regions,zones:zoneDefs,checkpoints,phaseGates,core,roll,
+  climb:tab[L].y-tab[0].y,meanGrade:(tab[L].y-tab[0].y)/L,maxGrade,minGrade,maxK,minK,maxBank,
+  envelope:env,regionAt,zoneAt,
+  end:{x:tab[L].x,y:tab[L].y,z:tab[L].z,h:tab[L].h}
+ };
+}
+
+/* ---------- accessors ---------- */
+function vrXnRoute(){if(!VR_XENO_ROUTE)VR_XENO_ROUTE=vrXnBuildRoute();return VR_XENO_ROUTE;}
+function vrXnRegionIndexAt(s){return vrXnRoute().regionAt(s);}
+function vrXnZoneIndexAt(s){return vrXnRoute().zoneAt(s);}
+function vrXnRegionName(s){return vrXnRoute().regions[vrXnRegionIndexAt(s)].name;}
+function vrXnZoneName(s){const R=vrXnRoute();return R.zones[R.zoneAt(s)].name;}
+function vrXnCoreAt(s){return s>=vrXnRoute().core.s0-15&&s<=vrXnRoute().core.s1+15;}
+function vrXnHelixAt(s){const R=vrXnRoute();return s>=R.core.s0&&s<=R.core.s1;}
+function vrXnRollAt(s){const R=vrXnRoute();return s>=R.roll.s0&&s<=R.roll.s1;}
+function vrXnRollWeight(s){
+ const R=vrXnRoute();
+ if(s<=R.roll.s0-6||s>=R.roll.s1+6)return 0;
+ const a=clamp((s-(R.roll.s0-6))/12,0,1),b=clamp(((R.roll.s1+6)-s)/12,0,1);
+ return a*b;
+}
+function vrXnEnvelopeAt(s){const R=vrXnRoute();return R.envelope[clamp(Math.round(s),0,R.L)];}
+function vrXnEnvelopeQuery(s,v){
+ const R=vrXnRoute();
+ const i=clamp(Math.round(s),0,R.L);
+ const target=R.envelope[i];
+ const kmh=target*3.6;
+ let cue="ON TARGET";
+ if(v>target*1.14)cue="BRAKE NOW";
+ else if(v>target*1.035)cue="EASE OFF";
+ return{target,kmh,cue,index:i};
+}
+
+/* Direct frame-table evaluation. s clamps to [0,L] (point-to-point expedition). */
+function vrXnPoint(s,lateral=0,height=0){
+ const R=VR_XENO_ROUTE;
+ if(!R)return V(0,0,0);
+ s=clamp(s,0,R.L);
+ const i=min(R.L-1,Math.floor(s)),t=s-i,a=R.tab[i],b=R.tab[i+1]||a;
+ const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,z=a.z+(b.z-a.z)*t;
+ // interpolate the full frame, then re-orthonormalise (cheap, exact enough at 1 m)
+ let fx=a.fx+(b.fx-a.fx)*t,fy=a.fy+(b.fy-a.fy)*t,fz=a.fz+(b.fz-a.fz)*t;
+ let fl=Math.hypot(fx,fy,fz)||1;fx/=fl;fy/=fl;fz/=fl;
+ let rx=a.rx+(b.rx-a.rx)*t,ry=a.ry+(b.ry-a.ry)*t,rz=a.rz+(b.rz-a.rz)*t;
+ const rd=rx*fx+ry*fy+rz*fz;rx-=fx*rd;ry-=fy*rd;rz-=fz*rd;
+ let rl=Math.hypot(rx,ry,rz)||1;rx/=rl;ry/=rl;rz/=rl;
+ // U = R x F
+ const ux=ry*fz-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy-ry*fx;
+ return V(x+rx*lateral+ux*height,y+ry*lateral+uy*height,z+rz*lateral+uz*height);
+}
+function vrXnFrame(s){
+ const R=VR_XENO_ROUTE;
+ if(!R)return{F:V(0,0,-1),R:V(1,0,0),U:V(0,1,0),pitch:0,roll:0,heading:0,grade:0,bank:0};
+ s=clamp(s,0,R.L);
+ const i=min(R.L-1,Math.floor(s)),t=s-i,a=R.tab[i],b=R.tab[i+1]||a;
+ const F=V(a.fx+(b.fx-a.fx)*t,a.fy+(b.fy-a.fy)*t,a.fz+(b.fz-a.fz)*t).normalize();
+ const Rv=V(a.rx+(b.rx-a.rx)*t,a.ry+(b.ry-a.ry)*t,a.rz+(b.rz-a.rz)*t);
+ Rv.addScaledVector(F,-Rv.dot(F)).normalize();
+ const U=new T.Vector3().crossVectors(Rv,F).normalize();
+ return{F,R:Rv,U,pitch:Math.atan(a.g+(b.g-a.g)*t),roll:a.bt+(b.bt-a.bt)*t,heading:a.h+(b.h-a.h)*t,grade:a.g+(b.g-a.g)*t,bank:a.b+(b.b-a.b)*t};
+}
+/* Neutral (unbanked, unrolled) frame for the circular Dimensional Fold tube. */
+function vrXnNeutralFrame(s){
+ const R=VR_XENO_ROUTE;
+ if(!R)return{F:V(0,0,-1),R:V(1,0,0),U:V(0,1,0),h:0,g:0};
+ s=clamp(s,0,R.L);
+ const i=min(R.L-1,Math.floor(s)),t=s-i,a=R.tab[i],b=R.tab[i+1]||a;
+ const h=a.h+(b.h-a.h)*t,g=a.g+(b.g-a.g)*t,ch=cos(h),sh=sin(h),cp=cos(Math.atan(g)),sp=sin(Math.atan(g));
+ const F=V(sh*cp,sp,-ch*cp),Rv=V(ch,0,sh),U=new T.Vector3().crossVectors(Rv,F).normalize();
+ return{F,R:Rv,U,h,g};
+}
+function vrXnNeutralPoint(s,lateral=0,height=0){
+ const f=vrXnNeutralFrame(s),p=vrXnPoint(s,0,0);
+ return V(p.x+f.R.x*lateral+f.U.x*height,p.y+f.R.y*lateral+f.U.y*height,p.z+f.R.z*lateral+f.U.z*height);
+}
+function vrXnNeutralMatrix(s,lateral=0,height=0){
+ const f=vrXnNeutralFrame(s),p=vrXnNeutralPoint(s,lateral,height);
+ const m=new T.Matrix4().makeBasis(f.R.clone(),f.U.clone(),f.F.clone().negate());
+ m.setPosition(p);
+ return m;
+}
+function vrXnAltKm(s){
+ const R=vrXnRoute();
+ const p=R.tab[clamp(Math.round(s),0,R.L)];
+ // theatrical Aethryn altitude readout: arrival plain 0.0 km -> observatory 128.4 km
+ return 128.4*clamp(s/R.L,0,1)+(p.y-60)*.018;
+}
+
+
+/* ======================= XENOTHYR — SYSTEMS (v14) =======================
+   The playable Aethryn layer on top of the route and world:
+     - capacitor energy shared by Quantum Boost and four active abilities
+     - Phase Shift (Q) dimensional gateways with checkpoint-safe jumps
+     - Energy Shield (E) absorbing wall impacts
+     - Gravity Override (G) magnetic traction / inversion stabilisation
+     - Spatial Echo (Z) five real delayed transforms
+     - hull integrity, matter reconstruction (+3 s), g-load telemetry
+     - 18 persisted checkpoint splits, results telemetry
+     - Axiom-01 top-speed model (522 km/h / 644.4 km/h boost)
+   All physics hooks are guarded by trackIndex === VR_XENO_INDEX so the other
+   thirteen circuits are untouched. */
+const VR_XN_SYS_VERSION=14;
+
+let vrXe={
+ ready:false,hudOn:false,cp:0,cpTimes:[],runSplits:[],splitDeltas:[],lastDelta:null,
+ bestSplits:null,finishRecorded:false,finishRecordSaved:false,
+ hull:100,g:0,peakG:0,impacts:0,phaseJumps:0,reconstructions:0,penalty:0,boostUsed:0,topSpeedKmh:0,
+ phaseT:0,shieldT:0,gravityT:0,echoT:0,cd:{phase:0,shield:0,gravity:0,echo:0},
+ gateNear:null,alertT:0,alertKicker:"",alertText:"",alertColor:"#ffb14d",
+ bannerT:0,bannerKicker:"",bannerTitle:"",bannerSub:"",bannerColor:"#6fd8ff",
+ zoneIdx:-1,regionIdx:-1,inRoll:false,inHelix:false,inCore:false,lastSafeS:0,lastHitAt:-99,
+ history:[],echoMeshes:[],auraBuilt:false,shieldMesh:null,phaseAura:null,gravityRings:null,
+ skyMat:null,sky:null,tex:{},marks:null,stat:{},tesseracts:[],tesseractEdges:null,tesseractDots:null,
+ movers:null,moverData:[],drones:null,droneData:[],coreRings:[],coreArms:[],phaseSpins:[],dishes:[],haloRings:[],
+ oceanMat:null,coreMat:null,planet:null,planetRing:null,moons:[],swarm:null,beaconMat:null,
+ checkpointGlowMat:null,finishGlowMat:null,boostLabel:null,gatePromptOn:false,
+ fogPal:null,lights:{},systemStat:{}
+};
+
+/* ---------- ability rules ---------- */
+const VR_XN_ABILITY={
+ phase:{cost:VR_XENO.phaseCost,dur:VR_XENO.phaseDur,cd:VR_XENO.phaseCd,label:"PHASE SHIFT",color:"#b58cff",key:"Q",freq:910},
+ shield:{cost:VR_XENO.shieldCost,dur:VR_XENO.shieldDur,cd:VR_XENO.shieldCd,label:"ENERGY SHIELD",color:"#5ff2ff",key:"E",freq:640},
+ gravity:{cost:VR_XENO.gravityCost,dur:VR_XENO.gravityDur,cd:VR_XENO.gravityCd,label:"GRAVITY OVERRIDE",color:"#ffb45c",key:"G",freq:520},
+ echo:{cost:VR_XENO.echoCost,dur:VR_XENO.echoDur,cd:VR_XENO.echoCd,label:"SPATIAL ECHO",color:"#ff6fd8",key:"Z",freq:780}
+};
+
+function vrXnGravityField(s){
+ return vrXnHelixAt(s)||vrXnRollAt(s)||abs(curvature(s))>.0032||abs(vrBankAt(s))>.16;
+}
+function vrXnAbilityState(name){
+ const r=VR_XN_ABILITY[name];
+ const t=name==="phase"?vrXe.phaseT:name==="shield"?vrXe.shieldT:name==="gravity"?vrXe.gravityT:vrXe.echoT;
+ const cd=vrXe.cd[name]||0;
+ const energy=player.nitro;
+ let reason="";
+ if(cd>0)reason="RECHARGE";
+ else if(energy<r.cost)reason="ENERGY";
+ else if(name==="gravity"&&!vrXnGravityField(player.s))reason="NO FIELD";
+ return{t,cd,energy,cost:r.cost,active:t>0,ready:!reason&&t<=0,reason};
+}
+function vrXnNearestGate(s){
+ const R=VR_XENO_ROUTE;if(!R)return null;
+ let best=null;
+ for(const g of R.phaseGates){
+  if(g.used)continue;
+  const d=g.s-s;
+  if(d>=-3&&d<=150){
+   if(!best||d<best.d)best={gate:g,d};
+  }
+ }
+ return best;
+}
+function vrXnPhaseJump(gate){
+ const R=VR_XENO_ROUTE;if(!R||!gate)return false;
+ const from=player.s;
+ const exitS=clamp(gate.exitS,0,R.L-8);
+ gate.used=true;
+ vrXe.phaseJumps++;
+ vrXe.history.length=0;
+ player.s=exitS;player.prevS=exitS;
+ player.x=0;player.prevX=0;player.w=0;player.vx=0;
+ player.yaw=0;player.prevYaw=0;player.yawVel=0;
+ player.u=max(abs(player.v),34);player.v=player.u;
+ player.air=false;player.airH=0;player.vy=0;player.airPitch=0;player.airRoll=0;player.airSpin=0;player.roof=false;
+ player.pitch=grade(exitS);
+ renderPlayer.s=exitS;renderPlayer.x=0;renderPlayer.yaw=0;renderPlayer.pitch=player.pitch;
+ renderPlayer.airH=0;renderPlayer.airRoll=0;renderPlayer.airSpin=0;
+ placeCar(hero,exitS,0,0);
+ snapCamera=true;
+ vrXe.lastSafeS=exitS;
+ vrXe.gateNear=null;
+ for(let i=0;i<20;i++)vrBurstAt(exitS,(Math.random()-.5)*8,0xb58cff,1,7);
+ announce("PHASE JUMP · +"+Math.round(exitS-from)+" M",1.25,"#c9a2ff");
+ beep(910,.24,.1,"triangle");
+ setTimeout(()=>beep(1360,.2,.075,"triangle"),85);
+ setTimeout(()=>beep(1720,.14,.05,"triangle"),170);
+ return true;
+}
+function vrXnActivate(name){
+ if(trackIndex!==VR_XENO_INDEX||!VR_XENO_ROUTE)return false;
+ if(state!=="race")return false;
+ const rule=VR_XN_ABILITY[name];if(!rule)return false;
+ const cd=vrXe.cd[name]||0;
+ if(cd>0){
+  announce(rule.label+" · RECHARGING "+Math.ceil(cd)+"s",.8,"#ffb45c");
+  beep(140,.1,.06,"square");
+  return false;
+ }
+ if(player.nitro<rule.cost-1e-6){
+  announce("INSUFFICIENT CAPACITOR ENERGY",.85,"#ff5b6e");
+  beep(120,.12,.07,"square");
+  return false;
+ }
+ if(name==="gravity"&&!vrXnGravityField(player.s)){
+  announce("GRAVITY FIELD NOT DETECTED",.95,"#ffb45c");
+  beep(155,.11,.065,"square");
+  return false;
+ }
+ player.nitro=max(0,player.nitro-rule.cost);
+ vrXe.cd[name]=rule.cd;
+ if(name==="phase"){
+  vrXe.phaseT=rule.dur;
+  const near=vrXnNearestGate(player.s);
+  if(near){vrXnPhaseJump(near.gate);return true;}
+  announce("PHASE SHIFT · DIMENSIONAL FIELD",1.05,"#c9a2ff");
+  beep(rule.freq,.24,.1,"triangle");
+  setTimeout(()=>beep(1240,.16,.06,"triangle"),80);
+ }else if(name==="shield"){
+  vrXe.shieldT=rule.dur;
+  announce("ENERGY SHIELD · ONLINE",1.0,"#7df6ff");
+  beep(rule.freq,.26,.1,"triangle");
+  setTimeout(()=>beep(960,.2,.07,"triangle"),90);
+ }else if(name==="gravity"){
+  vrXe.gravityT=rule.dur;
+  announce("GRAVITY OVERRIDE · TRACTION LOCK",1.05,"#ffcf7a");
+  beep(rule.freq,.26,.11,"sawtooth");
+  setTimeout(()=>beep(780,.22,.08,"triangle"),100);
+ }else{
+  vrXe.echoT=rule.dur;
+  announce("SPATIAL ECHO · 5 PROJECTIONS",1.0,"#ff9be6");
+  beep(rule.freq,.2,.09,"sine");
+  setTimeout(()=>beep(1040,.16,.06,"sine"),75);
+ }
+ return true;
+}
+
+/* ---------- physics hooks ---------- */
+function vrXnGripFactor(){
+ if(trackIndex!==VR_XENO_INDEX)return 1;
+ let f=1;
+ if(vrXe.gravityT>0)f+=.42;
+ if(vrXe.phaseT>0)f+=.08;
+ if(vrXe.hull<35)f-=.07;
+ return f;
+}
+function vrXnBoostCap(){
+ if(trackIndex!==VR_XENO_INDEX)return 25;
+ // Axiom-01 is the expedition craft: 522 km/h standard, 644.4 km/h quantum boost.
+ if(spec&&spec.speed>=VR_XENO.maxSpeed)return VR_XENO.boostSpeed-VR_XENO.maxSpeed;
+ return max(0,min(VR_XENO.boostSpeed-VR_XENO.maxSpeed,25+(VR_XENO.maxSpeed-spec.speed)*.35));
+}
+function vrXnMaxSpeed(boost,infectedNow){
+ if(trackIndex!==VR_XENO_INDEX)return spec.speed+25+(infectedNow?10:0);
+ const base=spec.speed>=VR_XENO.maxSpeed?VR_XENO.maxSpeed:min(VR_XENO.maxSpeed,spec.speed+22);
+ return boost?VR_XENO.boostSpeed:base;
+}
+function vrXnPassiveRecharge(){
+ return trackIndex===VR_XENO_INDEX?4.5:3.45;
+}
+function vrXnLateralForce(dt){
+ // Magnetic track transformation: gravity's lateral component follows the full
+ // 3D frame. In the Dimensional Fold a magnetic hold cancels most of it, and
+ // Gravity Override locks the car to the ribbon.
+ if(trackIndex!==VR_XENO_INDEX||!VR_XENO_ROUTE)return;
+ const f=vrXnFrame(player.s);
+ const rollW=vrXnRollWeight(player.s);
+ const grav=-9.81*f.R.y;
+ const hold=vrXe.gravityT>0?.07:lerp(1,.26,rollW);
+ player.w+=grav*hold*dt;
+ const center=vrXe.gravityT>0?1.55:(rollW>.01?.95:.10);
+ const damp=vrXe.gravityT>0?.34:(rollW>.01?.26:.10);
+ player.w+=(-player.x*center-player.w*damp)*dt;
+}
+function vrXnWallImpact(side,impact,s){
+ if(trackIndex!==VR_XENO_INDEX)return{event:"none"};
+ impact=max(0,Number(impact)||0);
+ if(vrXe.shieldT>0){
+  vrXe.impacts++;
+  player.u*=.95;player.w=-side*1.2;
+  shake=min(1,shake+.22);
+  vrBurstAt(s,side*8.8,0x63efff,10+min(8,Math.round(impact)),6+impact*.2);
+  announce("SHIELD ABSORPTION",.7,"#7df6ff");
+  beep(290,.1,.06,"triangle");
+  return{event:"absorbed",hull:+vrXe.hull.toFixed(1),shield:true};
+ }
+ const dmg=clamp(4.5+impact*1.15,5,24);
+ vrXe.hull=max(0,vrXe.hull-dmg);
+ vrXe.impacts++;
+ vrXe.lastHitAt=elapsed;
+ shake=min(1.25,shake+.35+impact*.012);
+ damage=min(1,damage+.5);
+ crash(.82);
+ vrBurstAt(s,side*8.8,0xffb347,14+min(12,Math.round(impact)),7+impact*.22);
+ announce("HULL IMPACT · -"+Math.round(dmg)+"%",.78,"#ff6b8e");
+ beep(95,.2,.14,"square");
+ const out={event:"impact",damage:+dmg.toFixed(1),hull:+vrXe.hull.toFixed(1),shield:false};
+ if(vrXe.hull<=0)vrXnReconstruct();
+ return out;
+}
+function vrXnReconstruct(){
+ const R=VR_XENO_ROUTE;if(!R)return;
+ vrXe.hull=65;
+ vrXe.reconstructions++;
+ vrXe.penalty+=3;
+ elapsed+=3;
+ vrXe.history.length=0;
+ vrXe.phaseT=0;vrXe.shieldT=0;vrXe.gravityT=0;vrXe.echoT=0;
+ const cpS=vrXe.cp>0?R.checkpoints[Math.min(vrXe.cp-1,R.checkpoints.length-1)].s:0;
+ const s=clamp(cpS+8,0,R.L-20);
+ player.s=s;player.prevS=s;player.x=0;player.prevX=0;
+ player.yaw=0;player.prevYaw=0;player.yawVel=0;
+ player.u=26;player.v=26;player.w=0;player.vx=0;
+ player.wreck=0;player.takenDown=0;player.recover=0;
+ player.air=false;player.airH=0;player.vy=0;player.airPitch=0;player.airRoll=0;player.airSpin=0;player.roof=false;
+ player.pitch=grade(s);
+ renderPlayer.s=s;renderPlayer.x=0;renderPlayer.yaw=0;renderPlayer.pitch=player.pitch;renderPlayer.airH=0;renderPlayer.airRoll=0;renderPlayer.airSpin=0;
+ placeCar(hero,s,0,0);
+ snapCamera=true;
+ vrXe.lastSafeS=s;
+ announce("MATTER RECONSTRUCTED · +3.0 SEC",1.65,"#ffb45c");
+ beep(150,.26,.14,"sawtooth");
+ setTimeout(()=>beep(110,.3,.1,"sawtooth"),130);
+}
+
+/* ---------- per-physics-step systems ---------- */
+function vrXnSystems(dt){
+ if(trackIndex!==VR_XENO_INDEX||!VR_XENO_ROUTE)return;
+ for(const k of ["phase","shield","gravity","echo"]){
+  if(vrXe.cd[k]>0)vrXe.cd[k]=max(0,vrXe.cd[k]-dt);
+ }
+ if(vrXe.phaseT>0)vrXe.phaseT=max(0,vrXe.phaseT-dt);
+ if(vrXe.shieldT>0)vrXe.shieldT=max(0,vrXe.shieldT-dt);
+ if(vrXe.gravityT>0)vrXe.gravityT=max(0,vrXe.gravityT-dt);
+ if(vrXe.echoT>0)vrXe.echoT=max(0,vrXe.echoT-dt);
+ // g-load telemetry from real curvature + speed
+ const raw=abs(player.v)*abs(player.v)*abs(curvature(player.s))/9.81;
+ vrXe.g=smooth(vrXe.g,raw,9,dt);
+ if(vrXe.g>vrXe.peakG)vrXe.peakG=vrXe.g;
+ if(player.boost)vrXe.boostUsed+=dt;
+ vrXe.topSpeedKmh=max(vrXe.topSpeedKmh,Math.round(abs(player.v)*3.6));
+ // slow nanite repair when clear of impacts
+ if(elapsed-vrXe.lastHitAt>4&&vrXe.hull<100)vrXe.hull=min(100,vrXe.hull+0.45*dt);
+ vrXe.gateNear=vrXnNearestGate(player.s);
+}
+
+/* ---------- checkpoints, gates, regions ---------- */
+function vrXnLoadBestSplits(){
+ try{
+  const o=JSON.parse(localStorage.getItem(VR_XENO.splitKey)||"null");
+  if(o&&Array.isArray(o.splits)&&o.splits.length===VR_XENO.checkpoints&&Number.isFinite(o.total))return o;
+ }catch(e){}
+ return null;
+}
+function vrXnSaveBestSplits(data){
+ try{localStorage.setItem(VR_XENO.splitKey,JSON.stringify(data));}catch(e){}
+}
+function vrXnFinishRecord(){
+ if(trackIndex!==VR_XENO_INDEX||vrXe.finishRecordSaved)return;
+ vrXe.finishRecordSaved=true;
+ if(vrXe.runSplits.length!==VR_XENO.checkpoints)return;
+ const total=elapsed;
+ if(!vrXe.bestSplits||total<vrXe.bestSplits.total-1e-6){
+  vrXe.bestSplits={total,splits:vrXe.runSplits.map(t=>+t.toFixed(2))};
+  vrXe.finishRecorded=true;
+  vrXnSaveBestSplits(vrXe.bestSplits);
+ }
+}
+function vrXnResultLines(){
+ const R=VR_XENO_ROUTE;
+ const rec=vrXe.finishRecorded?" · NEW SECTOR RECORD":"";
+ return (
+  "DISTRICTS &nbsp; <b>6 / 6 · "+vrXe.cp+"/18 CHECKPOINTS</b><br>"+
+  "PHASE JUMPS &nbsp; <b>"+vrXe.phaseJumps+"</b> &nbsp;·&nbsp; PEAK G &nbsp; <b>"+vrXe.peakG.toFixed(2)+" G</b><br>"+
+  "HULL &nbsp; <b>"+vrXe.hull.toFixed(0)+"%</b> &nbsp;·&nbsp; RECONSTRUCTIONS &nbsp; <b>"+vrXe.reconstructions+
+   (vrXe.penalty>0?" (+"+vrXe.penalty.toFixed(1)+" s)":"")+"</b>"+
+  (vrXe.bestSplits?" &nbsp;·&nbsp; BEST &nbsp; <b>"+formatTime(vrXe.bestSplits.total)+rec+"</b>":"")+"<br>"
+ );
+}
+function vrXnBanner(kicker,title,sub,color){
+ vrXe.bannerKicker=kicker;vrXe.bannerTitle=title;vrXe.bannerSub=sub||"";
+ vrXe.bannerColor=color||"#6fd8ff";vrXe.bannerT=3.4;
+}
+function vrXnStep(prevS,s,dt){
+ if(trackIndex!==VR_XENO_INDEX||!VR_XENO_ROUTE)return;
+ const R=VR_XENO_ROUTE;
+ // ordered checkpoint gates + persisted cumulative splits
+ while(vrXe.cp<R.checkpoints.length){
+  const cp=R.checkpoints[vrXe.cp];
+  if(s<cp.s)break;
+  vrXe.cp++;
+  vrXe.cpTimes.push(elapsed);
+  vrXe.runSplits.push(elapsed);
+  let delta=null;
+  if(vrXe.bestSplits&&Number.isFinite(vrXe.bestSplits.splits[vrXe.cp-1])){
+   delta=elapsed-vrXe.bestSplits.splits[vrXe.cp-1];
+   vrXe.lastDelta=delta;
+   vrXe.splitDeltas.push(delta);
+  }else{
+   vrXe.lastDelta=null;
+   vrXe.splitDeltas.push(null);
+  }
+  if(cp.finish)break;
+  player.nitro=min(100,player.nitro+14);
+  vrXe.hull=min(100,vrXe.hull+4);
+  vrXe.lastSafeS=cp.s+6;
+  if(!R.checkpoints[vrXe.cp-1].finish){
+   const dTxt=delta===null?"":" · "+(delta<=0?"-":"+")+abs(delta).toFixed(2)+"s";
+   announce("CHECKPOINT "+String(vrXe.cp).padStart(2,"0")+" / 18"+dTxt+" · +14 ENERGY",1.15,"#7df6ff");
+   beep(880,.09,.07,"triangle");
+   if(delta!==null)beep(delta<=0?1320:620,.07,.05,"triangle");
+  }
+ }
+ // dimensional gateways: crossing one while Phase Shift is active warps ahead
+ for(const g of R.phaseGates){
+  if(g.used)continue;
+  if(prevS<g.s&&s>=g.s&&vrXe.phaseT>0){
+   vrXnPhaseJump(g);
+   s=player.s;
+   break;
+  }
+ }
+ const zone=vrXnZoneIndexAt(s),region=vrXnRegionIndexAt(s);
+ if(region!==vrXe.regionIdx&&elapsed>.35){
+  vrXe.regionIdx=region;
+  const meta=VR_XN_REGION_META[region];
+  vrXnBanner("DISTRICT "+String(region+1).padStart(2,"0")+" / 06",meta.name,meta.sub,meta.color);
+  beep(region===4?190:240,.32,.09,"sine");
+  setTimeout(()=>beep(region===4?285:360,.34,.075,"sine"),120);
+  if(region===2){setTimeout(()=>beep(480,.3,.07,"triangle"),240);}
+ }
+ if(zone!==vrXe.zoneIdx)vrXe.zoneIdx=zone;
+ const rollNow=vrXnRollAt(s),helixNow=vrXnHelixAt(s),coreNow=vrXnCoreAt(s);
+ if(rollNow&&!vrXe.inRoll){
+  announce("DIMENSIONAL FOLD · 360° FRAME INVERSION",1.5,"#c9a2ff");
+  beep(420,.3,.11,"sine");setTimeout(()=>beep(630,.26,.08,"sine"),110);
+ }else if(!rollNow&&vrXe.inRoll){
+  beep(760,.16,.07,"triangle");
+ }
+ if(helixNow&&!vrXe.inHelix){
+  announce("GRAVITATIONAL CORE · HELIX ASCENT +165 M",1.55,"#ffcf7a");
+  beep(180,.34,.13,"sawtooth");setTimeout(()=>beep(270,.3,.09,"sawtooth"),140);
+ }else if(!helixNow&&vrXe.inHelix){
+  announce("REACTOR EXIT · ORBITAL APPROACH",1.2,"#ffcf7a");
+  beep(540,.22,.09,"triangle");
+ }
+ vrXe.inRoll=rollNow;vrXe.inHelix=helixNow;vrXe.inCore=coreNow;
+}
+
+/* ---------- reset ---------- */
+function vrXnResetSystems(){
+ vrXe.cp=0;vrXe.cpTimes=[];vrXe.runSplits=[];vrXe.splitDeltas=[];vrXe.lastDelta=null;
+ vrXe.finishRecordSaved=false;vrXe.finishRecorded=false;
+ vrXe.hull=100;vrXe.g=0;vrXe.peakG=0;vrXe.impacts=0;vrXe.phaseJumps=0;vrXe.reconstructions=0;
+ vrXe.penalty=0;vrXe.boostUsed=0;vrXe.topSpeedKmh=0;
+ vrXe.phaseT=0;vrXe.shieldT=0;vrXe.gravityT=0;vrXe.echoT=0;
+ vrXe.cd={phase:0,shield:0,gravity:0,echo:0};
+ vrXe.gateNear=null;vrXe.alertT=0;vrXe.bannerT=0;
+ vrXe.zoneIdx=-1;vrXe.regionIdx=-1;vrXe.inRoll=false;vrXe.inHelix=false;vrXe.inCore=false;
+ vrXe.lastSafeS=0;vrXe.lastHitAt=-99;vrXe.history=[];
+ vrXe.bestSplits=vrXnLoadBestSplits();
+ const R=VR_XENO_ROUTE;
+ if(R)for(const g of R.phaseGates)g.used=false;
+ for(const m of vrXe.echoMeshes)if(m)m.visible=false;
+ if(vrXe.shieldMesh)vrXe.shieldMesh.visible=false;
+ if(vrXe.phaseAura)vrXe.phaseAura.visible=false;
+ if(vrXe.gravityRings)vrXe.gravityRings.visible=false;
+ if(vrXe.echoAura)vrXe.echoAura.visible=false;
+}
+
+/* ---------- delayed echo projections + ability auras (render side) ---------- */
+function vrXnEchoProto(){
+ if(vrXnEchoProto._geo)return vrXnEchoProto._geo;
+ const B=(x,y,z,w,h,d,rx=0,ry=0,rz=0)=>{
+  const m=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(w,h,d));
+  return{geo:unitBox,matrix:m};
+ };
+ const items=[
+  B(0,.55,0,1.9,.44,4.6),
+  B(0,.42,-2.35,1.45,.26,1.9,.12),
+  B(0,.95,-.25,1.12,.42,1.65),
+  B(0,1.12,2.15,2.25,.08,.5),
+  B(1.12,.52,.45,.34,.34,2.35),
+  B(-1.12,.52,.45,.34,.34,2.35),
+  B(0,.3,-2.9,1.9,.08,.34)
+ ];
+ vrXnEchoProto._geo=vrSbMerge(items);
+ return vrXnEchoProto._geo;
+}
+function vrXnEnsureAuras(){
+ if(vrXe.auraBuilt)return;
+ vrXe.auraBuilt=true;
+ const echoGeo=vrXnEchoProto();
+ for(let i=0;i<5;i++){
+  const mat=new T.MeshBasicMaterial({
+   color:0x8fe8ff,transparent:true,opacity:.42,blending:T.AdditiveBlending,
+   depthWrite:false,toneMapped:false,side:T.DoubleSide
+  });
+  const m=new T.Mesh(echoGeo,mat);
+  m.visible=false;m.frustumCulled=false;scene.add(m);
+  vrXe.echoMeshes.push(m);
+ }
+ // shield: wireframe icosahedron + soft inner shell
+ const sg=new T.Group();
+ const so=new T.Mesh(new T.IcosahedronGeometry(2.75,2),new T.MeshBasicMaterial({color:0x7df6ff,wireframe:true,transparent:true,opacity:.34,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+ const si=new T.Mesh(new T.SphereGeometry(2.55,20,14),new T.MeshBasicMaterial({color:0x2fd8ff,transparent:true,opacity:.075,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+ sg.add(so,si);sg.visible=false;scene.add(sg);
+ vrXe.shieldMesh=sg;vrXe.shieldOuter=so;vrXe.shieldInner=si;
+ // phase aura: twin tilted rings
+ const pg=new T.Group();
+ const p1=new T.Mesh(new T.TorusGeometry(2.25,.055,6,40),new T.MeshBasicMaterial({color:0xc39bff,transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+ const p2=new T.Mesh(new T.TorusGeometry(2.8,.04,6,40),new T.MeshBasicMaterial({color:0xff7fe0,transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+ p1.rotation.x=PI/2;p2.rotation.y=PI/2;pg.add(p1,p2);pg.visible=false;scene.add(pg);
+ vrXe.phaseAura=pg;
+ // gravity override: flat traction rings
+ const gg=new T.Group();
+ const g1=new T.Mesh(new T.TorusGeometry(3.0,.07,6,40),new T.MeshBasicMaterial({color:0xffc46a,transparent:true,opacity:.82,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+ const g2=new T.Mesh(new T.TorusGeometry(4.05,.05,6,40),new T.MeshBasicMaterial({color:0x63efff,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+ g1.rotation.x=PI/2;g2.rotation.x=PI/2;g1.position.y=-.18;g2.position.y=-.18;gg.add(g1,g2);gg.visible=false;scene.add(gg);
+ vrXe.gravityRings=gg;
+ // spatial echo: twin wobbling chronal rings
+ const eg=new T.Group();
+ const e1=new T.Mesh(new T.TorusGeometry(2.55,.05,6,40),new T.MeshBasicMaterial({color:0xff6fd8,transparent:true,opacity:.66,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+ const e2=new T.Mesh(new T.TorusGeometry(3.2,.035,6,40),new T.MeshBasicMaterial({color:0x8fe8ff,transparent:true,opacity:.46,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+ e1.rotation.x=PI/2;e2.rotation.x=PI/2;eg.add(e1,e2);eg.visible=false;scene.add(eg);
+ vrXe.echoAura=eg;
+}
+function vrXnAuraUpdate(dt){
+ if(trackIndex!==VR_XENO_INDEX||!VR_XENO_ROUTE||state==="garage"||state==="preview"){
+  if(vrXe.shieldMesh)vrXe.shieldMesh.visible=false;
+  if(vrXe.phaseAura)vrXe.phaseAura.visible=false;
+  if(vrXe.gravityRings)vrXe.gravityRings.visible=false;
+  if(vrXe.echoAura)vrXe.echoAura.visible=false;
+  for(const m of vrXe.echoMeshes)m.visible=false;
+  return;
+ }
+ vrXnEnsureAuras();
+ const t=clock;
+ // record real hero transform for delayed echo playback
+ if(hero&&state==="race"&&state!=="paused"){
+  const p=hero.position,q=hero.quaternion;
+  vrXe.history.push({t,s:player.s,p:[p.x,p.y,p.z],q:[q.x,q.y,q.z,q.w]});
+  if(vrXe.history.length>150)vrXe.history.shift();
+ }
+ if(vrXe.shieldMesh){
+  const on=vrXe.shieldT>0&&state==="race";
+  vrXe.shieldMesh.visible=on;
+  if(on){
+   vrXe.shieldMesh.position.copy(hero.position);vrXe.shieldMesh.quaternion.copy(hero.quaternion);
+   vrXe.shieldMesh.translateY(.85);
+   const pulse=1+sin(t*6.2)*.035;
+   vrXe.shieldMesh.scale.setScalar(pulse);
+   vrXe.shieldOuter.rotation.y=t*.8;vrXe.shieldOuter.rotation.x=sin(t*.6)*.3;
+   vrXe.shieldOuter.material.opacity=.26+.12*(.5+.5*sin(t*7));
+   vrXe.shieldInner.material.opacity=.06+.035*(.5+.5*sin(t*5));
+  }
+ }
+ if(vrXe.phaseAura){
+  const on=vrXe.phaseT>0&&state==="race";
+  vrXe.phaseAura.visible=on;
+  if(on){
+   vrXe.phaseAura.position.copy(hero.position);vrXe.phaseAura.quaternion.copy(hero.quaternion);
+   vrXe.phaseAura.translateY(.9);
+   vrXe.phaseAura.children[0].rotation.z=t*2.2;
+   vrXe.phaseAura.children[1].rotation.x=t*1.7;
+   const s=1+sin(t*11)*.05;vrXe.phaseAura.scale.setScalar(s);
+  }
+ }
+ if(vrXe.gravityRings){
+  const on=vrXe.gravityT>0&&state==="race";
+  vrXe.gravityRings.visible=on;
+  if(on){
+   vrXe.gravityRings.position.copy(hero.position);vrXe.gravityRings.quaternion.copy(hero.quaternion);
+   vrXe.gravityRings.translateY(.12);
+   vrXe.gravityRings.children[0].rotation.x=PI/2+sin(t*3.1)*.13;
+   vrXe.gravityRings.children[0].rotation.y=sin(t*2.1)*.16;
+   vrXe.gravityRings.children[1].rotation.x=PI/2+cos(t*2.3)*.17;
+   vrXe.gravityRings.children[1].rotation.y=cos(t*1.6)*.16;
+   vrXe.gravityRings.scale.setScalar(1+sin(t*5.5)*.04);
+  }
+ }
+ if(vrXe.echoAura){
+  const on=vrXe.echoT>0&&state==="race";
+  vrXe.echoAura.visible=on;
+  if(on){
+   vrXe.echoAura.position.copy(hero.position);vrXe.echoAura.quaternion.copy(hero.quaternion);
+   vrXe.echoAura.translateY(.9);
+   vrXe.echoAura.children[0].rotation.x=PI/2+sin(t*2.4)*.22;
+   vrXe.echoAura.children[0].rotation.y=sin(t*1.7)*.2;
+   vrXe.echoAura.children[1].rotation.x=PI/2+cos(t*2.0)*.3;
+   vrXe.echoAura.children[1].rotation.y=cos(t*1.3)*.2;
+   vrXe.echoAura.scale.setScalar(1+sin(t*9)*.045);
+  }
+ }
+ // five real delayed transforms along the path just travelled (newest -> oldest)
+ const active=vrXe.echoT>0&&state==="race";
+ const H=vrXe.history,curS=player.s;
+ for(let i=0;i<vrXe.echoMeshes.length;i++){
+  const m=vrXe.echoMeshes[i];
+  if(!active||H.length<2){m.visible=false;continue;}
+  // Each projection is the genuine transform the car held d metres back down
+  // the road, so the trail stays in frame at any speed.
+  const wantS=curS-(4.2+i*3.4);
+  let k=H.length-1;
+  while(k>=0&&H[k].s>wantS)k--;
+  if(k<0){m.visible=false;continue;}
+  const a=H[k],b=H[k+1]||a;
+  const f=b.s>a.s+1e-4?clamp((wantS-a.s)/(b.s-a.s),0,1):0;
+  let qx=lerp(a.q[0],b.q[0],f),qy=lerp(a.q[1],b.q[1],f),qz=lerp(a.q[2],b.q[2],f),qw=lerp(a.q[3],b.q[3],f);
+  const ql=Math.hypot(qx,qy,qz,qw)||1;qx/=ql;qy/=ql;qz/=ql;qw/=ql;
+  m.visible=true;
+  m.position.set(lerp(a.p[0],b.p[0],f),lerp(a.p[1],b.p[1],f),lerp(a.p[2],b.p[2],f));
+  m.quaternion.set(qx,qy,qz,qw);
+  m.scale.setScalar(.86);
+  m.material.opacity=(.32-i*.048)*(.72+.28*sin(t*10+i*1.4));
+  m.material.color.setHex(i%2?0xff8fe6:0x8fe8ff);
+ }
+}
+
+
+/* ======================= XENOTHYR — WORLD (v14) =======================
+   Renders the six districts of the Aethryn planetary machine on top of the
+   Circuit 14 frame table. Every repeated element is instanced or merged;
+   the only per-frame CPU work is the 4D tesseract projection, 70 reactor
+   drones, 28 sky-traffic hoppers and a handful of group rotations. */
+const VR_XN_COL={
+ cyan:0x63efff,violet:0xa878ff,magenta:0xff5fd0,amber:0xffb45c,gold:0xffd27a,
+ white:0xeaf6ff,teal:0x4fffe0,red:0xff3b5e,blue:0x4f7cff,deep:0x0a1638,steel:0x8ea4c8
+};
+const VR_XN_UP=new T.Vector3(0,1,0);
+const VR_XN_YAXIS=new T.Vector3(0,1,0);
+
+function vrXnGlow(hex,opacity=1){
+ return new T.MeshBasicMaterial({color:hex,toneMapped:false,transparent:opacity<1,opacity,side:T.DoubleSide});
+}
+function vrXnTex(name,make){
+ if(vrXe.tex[name])return vrXe.tex[name];
+ const tex=make();
+ vrGlobalTextures.add(tex);
+ vrXe.tex[name]=tex;
+ return tex;
+}
+function vrXnFrameMatrix(s,lateral=0,height=0){
+ const f=vrXnFrame(s),p=vrXnPoint(s,lateral,height);
+ const m=new T.Matrix4().makeBasis(
+  new T.Vector3(f.R.x,f.R.y,f.R.z),
+  new T.Vector3(f.U.x,f.U.y,f.U.z),
+  new T.Vector3(-f.F.x,-f.F.y,-f.F.z)
+ );
+ m.setPosition(p);
+ return m;
+}
+function vrXnSignMesh(s,height,width,planeH,title,sub,color,lateral=0,neutral=true){
+ const tex=vrSkyboundSignTex(title,sub,color);
+ const sign=new T.Mesh(new T.PlaneGeometry(width,planeH),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,toneMapped:false}));
+ if(neutral){
+  sign.applyMatrix4(vrXnNeutralMatrix(s,lateral,height));
+ }else{
+  sign.applyMatrix4(vrXnFrameMatrix(s,lateral,height));
+ }
+ world.add(sign);
+ return sign;
+}
+
+/* ---------- procedural textures ---------- */
+function vrXnFacadeTex(style){
+ return vrXnTex("facade"+style,()=>{
+  const rnd=seeded(14014+style*977);
+  const tex=canvasTexture(512,1024,(g,w,h)=>{
+   const grad=g.createLinearGradient(0,0,0,h);
+   if(style===0){grad.addColorStop(0,"#101a3e");grad.addColorStop(.5,"#0a1230");grad.addColorStop(1,"#050918");}
+   else if(style===1){grad.addColorStop(0,"#1a1038");grad.addColorStop(.5,"#120b2a");grad.addColorStop(1,"#070514");}
+   else{grad.addColorStop(0,"#0c1c34");grad.addColorStop(.5,"#081426");grad.addColorStop(1,"#040914");}
+   g.fillStyle=grad;g.fillRect(0,0,w,h);
+   const cols=style===2?10:12,rows=36,cw=w/cols,ch=h/rows;
+   const palette=style===0?["#9fe8ff","#e8f6ff","#7fb8ff","#ffd9a0"]:style===1?["#d9a8ff","#ff9fe0","#ffd0f0","#9f8fff"]:["#7fffe8","#9fe8ff","#ffe0a0","#d0fff4"];
+   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const v=rnd();
+    if(v>.46){
+     g.globalAlpha=.22+rnd()*.68;
+     g.fillStyle=palette[(rnd()*palette.length)|0];
+     g.fillRect(c*cw+2.2,r*ch+3.2,cw-4.4,ch-6.4);
+     g.globalAlpha=1;
+    }else if(v>.24){
+     g.fillStyle="rgba(60,100,180,.2)";
+     g.fillRect(c*cw+2.2,r*ch+3.2,cw-4.4,ch-6.4);
+    }
+   }
+   // vertical energy channels
+   for(let c=0;c<cols;c+=3){
+    g.fillStyle=style===1?"rgba(255,110,220,.42)":"rgba(95,242,255,.38)";
+    g.fillRect(c*cw-1.4,0,2.8,h);
+   }
+   for(let r=0;r<rows;r++){
+    g.fillStyle="rgba(2,6,16,.92)";g.fillRect(0,r*ch,w,3.6);
+    if(r%7===0){g.fillStyle=style===1?"rgba(190,120,255,.45)":"rgba(95,242,255,.42)";g.fillRect(0,r*ch+3.6,w,2.4);}
+   }
+   // alien glyph band near the crown
+   g.fillStyle="rgba(255,255,255,.22)";
+   for(let i=0;i<12;i++)g.fillRect(24+i*38,26,18,8);
+   for(let i=0;i<9;i++)g.fillRect(36+i*52,54,26,5);
+  });
+  tex.wrapS=tex.wrapT=T.RepeatWrapping;
+  tex.anisotropy=min(8,renderer.capabilities.getMaxAnisotropy());
+  return tex;
+ });
+}
+function vrXnPlanetTex(){
+ return vrXnTex("planet",()=>{
+  const rnd=seeded(14015);
+  const tex=canvasTexture(1024,512,(g,w,h)=>{
+   const grad=g.createLinearGradient(0,0,0,h);
+   grad.addColorStop(0,"#3a2a5e");grad.addColorStop(.18,"#c98a5a");grad.addColorStop(.36,"#f2cf94");
+   grad.addColorStop(.52,"#d9854f");grad.addColorStop(.68,"#7a4c8e");grad.addColorStop(.82,"#2f7f98");grad.addColorStop(1,"#15163a");
+   g.fillStyle=grad;g.fillRect(0,0,w,h);
+   // wavy gas bands
+   for(let b=0;b<90;b++){
+    const y0=rnd()*h,th=2+rnd()*16,amp=3+rnd()*10,f=2+rnd()*5,ph=rnd()*TAU;
+    const cols=["#f6d8a4","#e69a5a","#b8613f","#6a3f86","#3a7e9e","#f0b47a","#5a3a7a","#f8e6c0"];
+    g.strokeStyle=cols[(rnd()*cols.length)|0];g.globalAlpha=.10+rnd()*.32;g.lineWidth=th;
+    g.beginPath();
+    for(let x=0;x<=w;x+=16){const y=y0+Math.sin(x/w*TAU*f+ph)*amp+Math.sin(x/w*TAU*f*2.7+ph)*amp*.3;if(x===0)g.moveTo(x,y);else g.lineTo(x,y);}
+    g.stroke();g.globalAlpha=1;
+   }
+   // storms
+   for(let i=0;i<10;i++){
+    const x=rnd()*w,y=60+rnd()*(h-120),rx=16+rnd()*46,ry=7+rnd()*16;
+    const gr=g.createRadialGradient(x,y,1,x,y,rx);
+    gr.addColorStop(0,"rgba(255,240,214,.75)");gr.addColorStop(.55,"rgba(240,150,90,.45)");gr.addColorStop(1,"rgba(90,50,110,0)");
+    g.save();g.translate(x,y);g.scale(1,ry/rx);g.translate(-x,-y);g.fillStyle=gr;g.beginPath();g.arc(x,y,rx,0,TAU);g.fill();g.restore();
+   }
+   // fine horizontal noise streaks
+   for(let i=0;i<500;i++){
+    g.fillStyle="rgba(255,255,255,"+(rnd()*.06).toFixed(3)+")";
+    g.fillRect(rnd()*w,rnd()*h,20+rnd()*140,1+rnd()*2);
+   }
+  });
+  tex.wrapS=T.RepeatWrapping;
+  return tex;
+ });
+}
+function vrXnRingTex(){
+ return vrXnTex("ring",()=>{
+  const rnd=seeded(14016);
+  const tex=canvasTexture(512,512,(g,w,h)=>{
+   g.clearRect(0,0,w,h);
+   const cx=w/2,cy=h/2;
+   for(let i=0;i<70;i++){
+    const r=138+rnd()*118;
+    const cols=["#f4e0bd","#c8a6e8","#8fd8e8","#ffd0a0","#9f8fff"];
+    g.strokeStyle=cols[(rnd()*cols.length)|0];
+    g.globalAlpha=.04+rnd()*.22;
+    g.lineWidth=1+rnd()*9;
+    g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke();
+   }
+   g.globalAlpha=1;
+  });
+  tex.wrapS=tex.wrapT=T.ClampToEdgeWrapping;
+  return tex;
+ });
+}
+function vrXnGridTex(){
+ return vrXnTex("grid",()=>{
+  const rnd=seeded(14017);
+  const tex=canvasTexture(512,512,(g,w,h)=>{
+   g.fillStyle="#060b1c";g.fillRect(0,0,w,h);
+   for(let i=0;i<=8;i++){
+    const p=i*w/8;
+    g.strokeStyle=i%4===0?"rgba(95,242,255,.5)":"rgba(95,150,255,.18)";
+    g.lineWidth=i%4===0?2.4:1.2;
+    g.beginPath();g.moveTo(p,0);g.lineTo(p,h);g.stroke();
+    g.beginPath();g.moveTo(0,p);g.lineTo(w,p);g.stroke();
+   }
+   for(let i=0;i<26;i++){
+    const x=(rnd()*8|0)*w/8,y=(rnd()*8|0)*h/8;
+    g.fillStyle=rnd()>.5?"rgba(180,130,255,.5)":"rgba(95,242,255,.55)";
+    g.fillRect(x+8,y+8,14,3);g.fillRect(x+8,y+8,3,14);
+   }
+  });
+  tex.wrapS=tex.wrapT=T.RepeatWrapping;
+  return tex;
+ });
+}
+function vrXnPoolTex(){
+ return vrXnTex("pool",()=>{
+  const rnd=seeded(14018);
+  const tex=canvasTexture(256,256,(g,w,h)=>{
+   g.clearRect(0,0,w,h);
+   const gr=g.createRadialGradient(128,128,6,128,128,124);
+   gr.addColorStop(0,"rgba(180,255,255,.9)");gr.addColorStop(.3,"rgba(80,200,255,.55)");
+   gr.addColorStop(.7,"rgba(80,90,255,.22)");gr.addColorStop(1,"rgba(40,30,120,0)");
+   g.fillStyle=gr;g.fillRect(0,0,w,h);
+   for(let i=0;i<18;i++){
+    g.strokeStyle="rgba(190,255,255,"+(.08+rnd()*.2).toFixed(3)+")";g.lineWidth=1.4;
+    g.beginPath();g.ellipse(128,128,20+rnd()*90,10+rnd()*52,rnd()*PI,0,TAU);g.stroke();
+   }
+  });
+  return tex;
+ });
+}
+function vrXnMoonTex(){
+ return vrXnTex("moon",()=>{
+  const rnd=seeded(14019);
+  const tex=canvasTexture(512,256,(g,w,h)=>{
+   const grad=g.createLinearGradient(0,0,0,h);
+   grad.addColorStop(0,"#d8e8f4");grad.addColorStop(.45,"#9fc4d8");grad.addColorStop(.7,"#6f8fb8");grad.addColorStop(1,"#283a66");
+   g.fillStyle=grad;g.fillRect(0,0,w,h);
+   for(let i=0;i<80;i++){
+    g.fillStyle="rgba(20,35,70,"+(.04+rnd()*.16).toFixed(3)+")";
+    g.beginPath();g.arc(rnd()*w,rnd()*h,2+rnd()*16,0,TAU);g.fill();
+   }
+   for(let i=0;i<20;i++){
+    g.fillStyle="rgba(230,245,255,"+(.08+rnd()*.16).toFixed(3)+")";
+    g.fillRect(rnd()*w,rnd()*h,20+rnd()*80,2+rnd()*4);
+   }
+  });
+  tex.wrapS=T.RepeatWrapping;
+  return tex;
+ });
+}
+
+/* ---------- deep-space sky + regional palettes ---------- */
+const VR_XN_PAL=[
+ {fog:0x0a1638,density:.00020,hemiSky:0x8fb4ff,hemiGround:0x1a1848,hemiI:1.55,sun:0xffe8cc,sunI:3.35,rim:0x5f8dff,rimI:1.7,exp:1.06,mood:0x5b6cff,warm:0.0,galaxy:.35},
+ {fog:0x160b2c,density:.00034,hemiSky:0xcaa0ff,hemiGround:0x2a1640,hemiI:1.4,sun:0xffd0e8,sunI:2.95,rim:0xff4fb0,rimI:1.9,exp:1.06,mood:0xc04cff,warm:0.08,galaxy:.2},
+ {fog:0x0a1a34,density:.00026,hemiSky:0x8fe8ff,hemiGround:0x1a2a5a,hemiI:1.5,sun:0xc8f4ff,sunI:3.05,rim:0xa878ff,rimI:2.1,exp:1.06,mood:0x7a5cff,warm:0.0,galaxy:.25},
+ {fog:0x082c4a,density:.00022,hemiSky:0x9fe6ff,hemiGround:0x0d3a55,hemiI:1.6,sun:0xd6f6ff,sunI:3.25,rim:0x2fe0d0,rimI:1.7,exp:1.08,mood:0x1fb8e8,warm:0.02,galaxy:.3},
+ {fog:0x2a0f12,density:.00036,hemiSky:0xffb37a,hemiGround:0x3a1414,hemiI:1.5,sun:0xffb36a,sunI:3.65,rim:0xff5a2a,rimI:2.3,exp:1.1,mood:0xff7a2e,warm:.55,galaxy:.12},
+ {fog:0x0b1030,density:.00018,hemiSky:0xc8d4ff,hemiGround:0x181a4a,hemiI:1.5,sun:0xfff0d0,sunI:3.5,rim:0x8f7bff,rimI:1.9,exp:1.06,mood:0x8a7bff,warm:.04,galaxy:.85}
+];
+const vrXnColTmp={
+ fog:new T.Color(),hemiSky:new T.Color(),hemiGround:new T.Color(),sun:new T.Color(),rim:new T.Color(),mood:new T.Color(),
+ a:new T.Color(),b:new T.Color()
+};
+function vrXnMakeSky(){
+ if(sky){
+  sky.geometry.dispose();sky.material.dispose();scene.remove(sky);sky=null;
+ }
+ const sunDir=new T.Vector3(-.36,.3,.52).normalize();
+ const mat=new T.ShaderMaterial({
+  uniforms:{time:{value:0},sunDir:{value:sunDir},mood:{value:new T.Color(0x5b6cff)},warm:{value:0},galaxy:{value:.35}},
+  side:T.BackSide,depthWrite:false,fog:false,
+  vertexShader:[
+   "varying vec3 vDir;",
+   "void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}"
+  ].join("\n"),
+  fragmentShader:[
+   "uniform float time;uniform vec3 sunDir;uniform vec3 mood;uniform float warm;uniform float galaxy;varying vec3 vDir;",
+   "float hash(vec3 p){p=fract(p*0.3183099+vec3(0.1,0.2,0.3));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}",
+   "float hash2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
+   "float noise(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);",
+   " return mix(mix(mix(hash(i+vec3(0,0,0)),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),",
+   "            mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}",
+   "float fbm(vec3 p){float s=0.0;float a=0.5;for(int i=0;i<5;i++){s+=noise(p)*a;p=p*2.03+vec3(3.7,1.9,5.1);a*=0.5;}return s;}",
+   "void main(){",
+   " vec3 d=normalize(vDir);",
+   " vec3 col=vec3(0.006,0.010,0.032);",
+   // deep nebula clouds
+   " float n1=fbm(d*2.4+vec3(0.0,0.0,time*0.0035));",
+   " float n2=fbm(d*4.7+vec3(4.1,1.7,2.3)-time*0.002);",
+   " float cloud=smoothstep(0.40,0.78,n1*.72+n2*.42);",
+   " vec3 neb=mix(vec3(0.05,0.09,0.30),mood,0.72);",
+   " neb=mix(neb,vec3(0.62,0.22,0.68),smoothstep(0.46,0.8,n2)*0.55);",
+   " col+=neb*cloud*(0.34+0.36*warm);",
+   // galactic band
+   " vec3 gAxis=normalize(vec3(0.32,0.82,0.47));",
+   " float band=exp(-abs(dot(d,gAxis))*5.2);",
+   " float dust=fbm(d*6.5+vec3(9.0,2.0,1.0));",
+   " float gcore=smoothstep(0.38,0.82,dust);",
+   " vec3 gcol=mix(vec3(0.24,0.28,0.62),vec3(1.0,0.84,0.68),gcore);",
+   " col+=gcol*band*galaxy*(0.22+0.9*gcore);",
+   " col+=mood*band*galaxy*0.12;",
+   // stars: three layers
+   " vec2 suv=vec2(atan(d.z,d.x),asin(clamp(d.y,-1.0,1.0)));",
+   " for(int k=0;k<3;k++){",
+   "  float sc=190.0+float(k)*260.0;vec2 uv=suv*sc;vec2 cell=floor(uv);vec2 sf=fract(uv)-0.5;",
+   "  float rnd=hash2(cell+float(k)*17.0);",
+   "  float tw=0.72+0.28*sin(time*(1.2+rnd*2.6)+rnd*40.0);",
+   "  float star=smoothstep(0.9965-float(k)*0.0004,1.0,rnd)*(1.0-smoothstep(0.0,0.18+float(k)*0.03,length(sf)));",
+   "  vec3 tint=mix(vec3(0.72,0.86,1.0),vec3(1.0,0.86,0.72),fract(rnd*7.3));",
+   "  col+=tint*star*tw*(1.7-float(k)*0.35);",
+   " }",
+   // sun
+   " float sd=max(dot(d,sunDir),0.0);",
+   " col+=vec3(0.48,0.62,1.0)*pow(sd,22.0)*0.35;",
+   " col+=vec3(1.0,0.82,0.62)*pow(sd,260.0)*1.3;",
+   " col+=vec3(1.0,0.95,0.86)*pow(sd,2600.0)*4.5;",
+   " gl_FragColor=vec4(col,1.0);",
+   " #include <tonemapping_fragment>",
+   " #include <colorspace_fragment>",
+   "}"
+  ].join("\n")
+ });
+ mat.toneMapped=true;
+ vrXe.skyMat=mat;
+ sky=addMesh(scene,new T.SphereGeometry(11000,64,40),mat);
+ sky.renderOrder=-100;sky.frustumCulled=false;
+ vrXe.sky=sky;
+ // environment map for metallic paint / glass reflections
+ const env=vrXnTex("env",()=>{
+  const rnd=seeded(14020);
+  const tex=canvasTexture(1024,512,(g,w,h)=>{
+   const grad=g.createLinearGradient(0,0,0,h);
+   grad.addColorStop(0,"#02040e");grad.addColorStop(.34,"#0b1a44");grad.addColorStop(.46,"#3f4fa8");
+   grad.addColorStop(.5,"#a8d8ff");grad.addColorStop(.54,"#4a5fa8");grad.addColorStop(.72,"#111a3a");grad.addColorStop(1,"#03050d");
+   g.fillStyle=grad;g.fillRect(0,0,w,h);
+   for(let i=0;i<28;i++){
+    const x=rnd()*w,y=150+rnd()*190,r=40+rnd()*140;
+    const gr=g.createRadialGradient(x,y,1,x,y,r);
+    const cols=["rgba(160,120,255,","rgba(80,220,255,","rgba(255,120,210,","rgba(255,190,120,"];
+    const c=cols[(rnd()*cols.length)|0];
+    gr.addColorStop(0,c+(.16+rnd()*.24).toFixed(3)+")");gr.addColorStop(1,c+"0)");
+    g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);
+   }
+   for(let i=0;i<90;i++){
+    g.fillStyle="rgba(230,244,255,"+(.12+rnd()*.4).toFixed(3)+")";
+    g.fillRect(rnd()*w,120+rnd()*260,2+rnd()*4,1+rnd()*2);
+   }
+  });
+  tex.mapping=T.EquirectangularReflectionMapping;tex.needsUpdate=true;
+  return tex;
+ });
+ if(environmentRT)environmentRT.dispose();
+ environmentRT=pmrem.fromEquirectangular(env);
+ scene.environment=environmentRT.texture;
+ scene.fog=new T.FogExp2(0x0a1638,.0002);
+ camera.far=16000;camera.updateProjectionMatrix();
+ vrXe.fogPal=VR_XN_PAL[0];
+ vrXnApplyPalette(0,0);
+}
+function vrXnApplyPalette(s,t){
+ if(!vrXe.skyMat||!scene.fog)return;
+ const R=VR_XENO_ROUTE;if(!R)return;
+ let r=R.regionAt(s);
+ const c0=VR_XN_PAL[r],c1=VR_XN_PAL[min(5,r+1)];
+ // blend into the next district over the 240 m before its boundary
+ const nextB=r<5?R.regions[r].s1:R.L;
+ const w=r<5?vrSmoothstep(clamp((s-(nextB-120))/240,0,1)):0;
+ const P=VR_XN_PAL[0],Q=VR_XN_PAL[r];
+ const mixCol=(target,key)=>{
+  const a=vrXnColTmp.a.setHex(Q[key]),b=vrXnColTmp.b.setHex(c1[key]);
+  target.copy(a).lerp(b,w);
+ };
+ mixCol(scene.fog.color,"fog");
+ scene.fog.density=lerp(Q.density,c1.density,w);
+ mixCol(hemi.color,"hemiSky");
+ mixCol(hemi.groundColor,"hemiGround");
+ hemi.intensity=lerp(Q.hemiI,c1.hemiI,w);
+ mixCol(sun.color,"sun");
+ sun.intensity=lerp(Q.sunI,c1.sunI,w);
+ mixCol(rimLight.color,"rim");
+ rimLight.intensity=lerp(Q.rimI,c1.rimI,w);
+ renderer.toneMappingExposure=lerp(Q.exp,c1.exp,w);
+ // core district gets a living flicker from the reactor
+ const flick=1+.055*sin(t*7.1)+.035*cos(t*13.3);
+ if(r===4||(r===3&&w>.5))sun.intensity*=flick;
+ const u=vrXe.skyMat.uniforms;
+ u.time.value=t;
+ const ma=vrXnColTmp.a.setHex(Q.mood),mb=vrXnColTmp.b.setHex(c1.mood);
+ u.mood.value.copy(ma).lerp(mb,w);
+ u.warm.value=lerp(Q.warm,c1.warm,w);
+ u.galaxy.value=lerp(Q.galaxy,c1.galaxy,w);
+}
+
+/* ---------- centreline samples for the engine ---------- */
+function vrXnSamples(){
+ const R=vrXnRoute();
+ track.length=R.L;
+ fineCount=R.L;
+ fineSamples=new Array(fineCount);
+ for(let i=0;i<fineCount;i++){
+  const p=R.tab[i];
+  fineSamples[i]={x:p.x,y:p.y,z:p.z,bx:p.x,by:p.y,bz:p.z,angle:p.h,bank:p.bt,width:VR_XENO.halfWidth,s:i};
+ }
+ sampleCount=Math.round(track.length/STEP);
+ samples=[];
+ for(let i=0;i<sampleCount;i++){
+  const s=i*track.length/sampleCount,p=R.tab[min(R.L,Math.round(s))];
+  samples.push({x:p.x,y:p.y,z:p.z,by:p.y,angle:p.h,s});
+ }
+ const xs=samples.map(p=>p.x),zs=samples.map(p=>p.z);
+ mapBounds={
+  x:(min(...xs)+max(...xs))/2,
+  z:(min(...zs)+max(...zs))/2,
+  scale:303/max(max(...xs)-min(...xs),max(...zs)-min(...zs))
+ };
+ vrTrackGrid=new Map();
+ for(const p of samples){
+  const key=Math.floor(p.x/VR_GRID_CELL)+"_"+Math.floor(p.z/VR_GRID_CELL);
+  if(!vrTrackGrid.has(key))vrTrackGrid.set(key,[]);
+  vrTrackGrid.get(key).push(p);
+ }
+}
+
+/* ---------- road edge energy strips + viaduct keel ---------- */
+function vrXnBuildEdgeGlow(){
+ const R=VR_XENO_ROUTE,L=R.L;
+ const cyan=vrXnGlow(VR_XN_COL.cyan,.95),violet=vrXnGlow(VR_XN_COL.violet,.85);
+ const dark=standard(0x0b1428,.42,.78),steel=standard(0x5f7699,.32,.82);
+ for(const side of [-1,1]){
+  vrSbSweep([[side*8.84,.032],[side*8.98,.032]],0,L,3,side<0?violet:cyan,12,null);
+  vrSbSweep([[side*9.62,-.06],[side*9.62,-.58]],0,L,4,dark,12,null);
+  vrSbSweep([[side*9.62,-.58],[side*1.5,-.52]],0,L,4,dark,12,null);
+ }
+ vrSbSweep([[-1.5,-.5],[1.5,-.5]],0,L,4,steel,12,null);
+ vrSbSweep([[-.11,-.55],[.11,-.55]],0,L,4,cyan,12,null);
+ // under-deck cross ribs and diagonal struts (instanced)
+ const struts=[],ties=[];
+ for(let s=18;s<L-12;s+=36){
+  for(const side of [-1,1]){
+   const a=vrXnPoint(s,side*7.7,-.58),b=vrXnPoint(s,side*2.1,-5.2);
+   const m=vrSbBeamMatrix(a,b,.42,.5);if(m)struts.push(m);
+  }
+  ties.push(vrSbBeamMatrix(vrXnPoint(s,-2.1,-5.2),vrXnPoint(s,2.1,-5.2),.36,.42));
+  const mid=vrXnPoint(s,0,-5.25);
+  const bm=vrXnFrameMatrix(s,0,-5.25).multiply(new T.Matrix4().makeScale(4.4,.28,.7));
+  struts.push(bm);
+ }
+ vrSbInstanced(unitBox,dark,struts.filter(Boolean),false);
+ vrXe.stat.struts=struts.length;
+}
+
+/* ---------- start / finish megastructures ---------- */
+function vrXnBuildStartFinish(){
+ const R=VR_XENO_ROUTE,L=R.L;
+ const dark=standard(0x0d1730,.38,.8),steel=standard(0x9fb4d4,.26,.88);
+ const cyan=vrXnGlow(VR_XN_COL.cyan),gold=vrXnGlow(VR_XN_COL.gold),violet=vrXnGlow(VR_XN_COL.violet);
+ // start gantry
+ {
+  const s=5;
+  for(const side of [-1,1]){
+   const m=vrXnFrameMatrix(s,side*12.9,9.2).multiply(new T.Matrix4().makeScale(1.15,18.4,1.7));
+   vrSbInstanced(unitBox,dark,[m],false);
+   const gm=vrXnFrameMatrix(s,side*12.9,9.4).multiply(new T.Matrix4().makeScale(.16,15.5,1.9));
+   vrSbInstanced(unitBox,cyan,[gm],false);
+  }
+  vrSbInstanced(unitBox,steel,[vrXnFrameMatrix(s,0,17.7).multiply(new T.Matrix4().makeScale(27.8,1.3,2.0))],false);
+  vrSbInstanced(unitBox,cyan,[vrXnFrameMatrix(s,0,16.95).multiply(new T.Matrix4().makeScale(25.5,.14,.22))],false);
+  vrXnSignMesh(s,15.2,24.5,3.05,"XENOTHYR","THE ETERNAL MACHINE WORLD · AETHRYN EXPEDITION","#7df6ff",0,false);
+ }
+ // finish observatory crown
+ {
+  const s=L-2.6;
+  for(const side of [-1,1]){
+   const m=vrXnFrameMatrix(s,side*14.3,10.4).multiply(new T.Matrix4().makeScale(1.5,20.8,2.0));
+   vrSbInstanced(unitBox,dark,[m],false);
+   const gm=vrXnFrameMatrix(s,side*14.3,10.5).multiply(new T.Matrix4().makeScale(.2,18,2.2));
+   vrSbInstanced(unitBox,gold,[gm],false);
+  }
+  vrSbInstanced(unitBox,steel,[vrXnFrameMatrix(s,0,21.1).multiply(new T.Matrix4().makeScale(31,1.6,2.3))],false);
+  vrSbInstanced(unitBox,gold,[vrXnFrameMatrix(s,0,20.2).multiply(new T.Matrix4().makeScale(28.5,.16,.25))],false);
+  vrXnSignMesh(s,17.6,27,3.3,"GALACTIC OBSERVATORY","EXPEDITION COMPLETE · 6 DISTRICTS · XENOTHYR","#ffd27a",0,false);
+  // golden portal ring
+  const ringM=vrXnNeutralMatrix(s,0,1.0);
+  const ring=new T.Mesh(new T.TorusGeometry(15.3,.42,8,64),gold);ring.applyMatrix4(ringM);world.add(ring);
+  const ring2=new T.Mesh(new T.TorusGeometry(16.4,.16,6,64),vrXnGlow(0xffffff,.7));ring2.applyMatrix4(ringM);world.add(ring2);
+  // landing dais + vertical light pillar
+  const base=vrXnPoint(L-1.4,0,0);
+  const deck=new T.Mesh(new T.CylinderGeometry(26,22,2.2,44),dark);
+  deck.position.set(base.x,base.y-3.4,base.z);world.add(deck);
+  const deckGlow=new T.Mesh(new T.TorusGeometry(25.4,.22,6,64),gold);
+  deckGlow.position.set(base.x,base.y-2.2,base.z);deckGlow.rotation.x=PI/2;world.add(deckGlow);
+  const pillar=new T.Mesh(new T.CylinderGeometry(1.2,2.2,260,16,1,true),new T.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.18,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false}));
+  pillar.position.set(base.x,base.y+128,base.z);world.add(pillar);
+  vrXe.finishGlowMat=gold;
+ }
+}
+
+/* ---------- 18 checkpoint gates + banners ---------- */
+function vrXnBuildCheckpoints(){
+ const R=VR_XENO_ROUTE,L=R.L;
+ const dark=standard(0x111d36,.4,.76),titan=standard(0xb6c8e0,.24,.88);
+ const cyan=vrXnGlow(VR_XN_COL.cyan),gold=vrXnGlow(VR_XN_COL.gold);
+ const archGeo=new T.TorusGeometry(13.7,.36,8,48,PI);archGeo.translate(0,1.0,0);
+ const archGlowGeo=new T.TorusGeometry(13.15,.115,6,48,PI);archGlowGeo.translate(0,1.0,0);
+ const finArch=new T.TorusGeometry(14.6,.5,8,52,PI);finArch.translate(0,1.0,0);
+ const finGlow=new T.TorusGeometry(13.9,.15,6,52,PI);finGlow.translate(0,1.0,0);
+ const rollRing=new T.TorusGeometry(14.6,.34,8,56);
+ const rollGlow=new T.TorusGeometry(14.0,.11,6,56);
+ const parts=[],glowParts=[],finParts=[],finGlowParts=[],pylons=[],rollParts=[],rollGlowParts=[];
+ for(const cp of R.checkpoints){
+  const s=clamp(cp.s,1,L-2.2);
+  const inRoll=s>R.roll.s0-10&&s<R.roll.s1+10;
+  if(inRoll){
+   rollParts.push({geo:rollRing,matrix:vrXnNeutralMatrix(s,0,1.0)});
+   rollGlowParts.push({geo:rollGlow,matrix:vrXnNeutralMatrix(s,0,1.0)});
+   for(let k=0;k<4;k++){
+    const a=PI*.25+k*PI*.5;
+    const m=vrXnNeutralMatrix(s,Math.cos(a)*15.1,Math.sin(a)*15.1+1.0).multiply(new T.Matrix4().makeScale(.8,1.5,.8));
+    pylons.push(m);
+   }
+  }else if(cp.finish){
+   finParts.push({geo:finArch,matrix:vrXnFrameMatrix(s,0,0)});
+   finGlowParts.push({geo:finGlow,matrix:vrXnFrameMatrix(s,0,0)});
+   for(const side of [-1,1])pylons.push(vrXnFrameMatrix(s,side*13.8,.8).multiply(new T.Matrix4().makeScale(1.35,2.5,1.8)));
+  }else{
+   parts.push({geo:archGeo,matrix:vrXnFrameMatrix(s,0,0)});
+   glowParts.push({geo:archGlowGeo,matrix:vrXnFrameMatrix(s,0,0)});
+   for(const side of [-1,1])pylons.push(vrXnFrameMatrix(s,side*13.0,.8).multiply(new T.Matrix4().makeScale(1.25,2.4,1.7)));
+  }
+  // holographic banner above every checkpoint
+  if(!cp.finish){
+   const title="CHECKPOINT "+String(cp.i).padStart(2,"0");
+   const sub=cp.zone+" · "+VR_XN_REGION_META[cp.region].name;
+   vrXnSignMesh(s,17.4,inRoll?14.5:17.5,2.35,title,sub,VR_XN_REGION_META[cp.region].color,0,true);
+  }
+ }
+ const addMerged=(items,mat)=>{if(!items.length)return null;const m=new T.Mesh(vrSbMerge(items),mat);world.add(m);return m;};
+ addMerged(parts,titan);
+ vrXe.checkpointGlowMat=cyan;
+ addMerged(glowParts,cyan);
+ addMerged(finParts,gold);
+ addMerged(finGlowParts,gold);
+ addMerged(rollParts,titan);
+ addMerged(rollGlowParts,cyan);
+ vrSbInstanced(unitBox,dark,pylons,false);
+ vrXe.stat.checkGates=R.checkpoints.length;
+}
+
+/* ---------- DISTRICT 01 — ARRIVAL EXPANSE ---------- */
+function vrXnBuildArrival(){
+ const R=VR_XENO_ROUTE,r1=R.regions[0],rnd=seeded(140101);
+ // crystalline terrain plate under the arrival causeway
+ {
+  const g=new T.PlaneGeometry(3400,3300,58,58);
+  g.rotateX(-PI/2);
+  const pos=g.attributes.position,col=new Float32Array(pos.count*3);
+  const cA=new T.Color(0x0c1438),cB=new T.Color(0x2a1b5e),cC=new T.Color(0x0f4a6a),tmp=new T.Color();
+  for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i)-120,z=pos.getZ(i)-620;
+   const y=18+8*sin(x*.0042+1.2)*cos(z*.0036)+5*sin(x*.012+z*.009)+3.5*cos(z*.02-x*.007);
+   pos.setY(i,max(8,min(46,y)));
+   pos.setX(i,x);pos.setZ(i,z);
+   const t=clamp((y-8)/38,0,1),n=.5+.5*sin(x*.03)*cos(z*.027);
+   tmp.copy(cA).lerp(cB,clamp(t*.9+n*.25,0,1)).lerp(cC,clamp(n*.45,0,.5));
+   col[i*3]=tmp.r;col[i*3+1]=tmp.g;col[i*3+2]=tmp.b;
+  }
+  g.setAttribute("color",new T.BufferAttribute(col,3));
+  g.computeVertexNormals();
+  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.4,flatShading:true,emissive:0x0a1438,emissiveIntensity:.42});
+  const m=new T.Mesh(g,mat);m.receiveShadow=true;world.add(m);
+ }
+ // crystal fields
+ {
+  const geo=new T.OctahedronGeometry(1,0);
+  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.16,metalness:.42,emissive:0x16306a,emissiveIntensity:.6,envMapIntensity:1.4,flatShading:true});
+  const pal=[0x2a5cff,0x5ff2ff,0x9a6cff,0xff5fd0,0x4fffe0,0x7f8cff,0xffb86c];
+  const list=[],rnd2=seeded(140102);
+  for(let i=0;i<185;i++){
+   const s=30+rnd2()*(r1.s1-70),side=rnd2()<.5?-1:1;
+   const near=rnd2()<.42;
+   const lat=VR_XENO.halfWidth+14+(near?rnd2()*28:28+rnd2()*165);
+   const h=(near?7+rnd2()*26:16+Math.pow(rnd2(),1.7)*74);
+   const w=1.3+rnd2()*(near?3.4:6.2);
+   const base=vrXnPoint(s,0,0),nf=vrXnNeutralFrame(s);
+   const x=base.x+nf.R.x*side*lat,z=base.z+nf.R.z*side*lat;
+   const y=16+rnd2()*18+h*.5;
+   const m=new T.Matrix4().compose(
+    new T.Vector3(x,y,z),
+    new T.Quaternion().setFromEuler(new T.Euler((rnd2()-.5)*.22,rnd2()*TAU,(rnd2()-.5)*.22)),
+    new T.Vector3(w,h*.5,w)
+   );
+   list.push({m,c:pal[(rnd2()*pal.length)|0]});
+  }
+  vrSbInstanced(geo,mat,list,false);
+  // floating crystal shards
+  const floaters=[],rnd3=seeded(140103);
+  for(let i=0;i<48;i++){
+   const s=60+rnd3()*(r1.s1-100),side=rnd3()<.5?-1:1,lat=30+rnd3()*120;
+   const p=vrXnNeutralPoint(s,side*lat,25+rnd3()*95);
+   const sc=1.2+rnd3()*4.4;
+   const m=new T.Matrix4().compose(p,new T.Quaternion().setFromEuler(new T.Euler(rnd3()*3,rnd3()*6,rnd3()*3)),new T.Vector3(sc,sc*(2.2+rnd3()*2.6),sc));
+   floaters.push({m,c:pal[(rnd3()*pal.length)|0]});
+  }
+  vrSbInstanced(geo,mat,floaters,false);
+  vrXe.stat.crystals=list.length+floaters.length;
+ }
+ // glowing energy pools
+ {
+  const tex=vrXnPoolTex();
+  const mat=new T.MeshBasicMaterial({map:tex,transparent:true,opacity:.62,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false});
+  for(const [x,z,w,d] of [[-430,-420,330,230],[430,-780,360,250],[-560,-980,300,220]]){
+   const m=new T.Mesh(new T.PlaneGeometry(w,d),mat);
+   m.rotation.x=-PI/2;m.position.set(x,18.5,z);world.add(m);
+  }
+ }
+ // landing beacons along the causeway
+ {
+  const pyl=[],tips=[],rnd4=seeded(140104);
+  for(let s=70;s<r1.s1-30;s+=118){
+   for(const side of [-1,1]){
+    pyl.push(vrXnFrameMatrix(s,side*(VR_XENO.halfWidth+5.2),3.6).multiply(new T.Matrix4().makeScale(.42,7.2,.42)));
+    tips.push({m:vrXnFrameMatrix(s,side*(VR_XENO.halfWidth+5.2),7.5).multiply(new T.Matrix4().makeScale(.7,.7,.7)),c:side<0?VR_XN_COL.cyan:VR_XN_COL.amber});
+   }
+  }
+  vrSbInstanced(unitBox,standard(0x182848,.35,.82),pyl,false);
+  vrSbInstanced(new T.SphereGeometry(1,8,6),vrXnGlow(0xffffff),tips,false);
+ }
+ // low crystal mesas / floating rock
+ {
+  const mat=standard(0x141c3c,.58,.5);
+  const list=[],rnd5=seeded(140105);
+  for(let i=0;i<22;i++){
+   const s=40+rnd5()*(r1.s1-60),side=rnd5()<.5?-1:1,lat=45+rnd5()*130;
+   const p=vrXnNeutralPoint(s,side*lat,10+rnd5()*45);
+   const sc=3+rnd5()*7;
+   list.push({m:new T.Matrix4().compose(p,new T.Quaternion().setFromEuler(new T.Euler(rnd5()*3,rnd5()*6,rnd5()*3)),new T.Vector3(sc,sc*.55,sc)),c:0x1a2a55});
+  }
+  vrSbInstanced(new T.OctahedronGeometry(1,0),mat,list,false);
+ }
+}
+
+/* ---------- DISTRICT 02 — ENDLESS MEGACITY ---------- */
+function vrXnBuildMegacity(){
+ const R=VR_XENO_ROUTE,r2=R.regions[1],rnd=seeded(140201);
+ const yBase=96;
+ // city deck
+ {
+  const tex=vrXnGridTex().clone();tex.needsUpdate=true;tex.repeat.set(14,10);
+  const mat=new T.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0x4f7cff,emissiveIntensity:.5,color:0x1b2a4e,roughness:.44,metalness:.62});
+  const m=new T.Mesh(new T.PlaneGeometry(4600,3500),mat);m.rotation.x=-PI/2;m.position.set(180,yBase,-2150);world.add(m);
+ }
+ const texA=vrXnFacadeTex(0),texB=vrXnFacadeTex(1);
+ const matSpire=new T.MeshStandardMaterial({map:texA,emissiveMap:texA,emissive:0xffffff,emissiveIntensity:.62,color:0xbfd2ff,roughness:.32,metalness:.58,envMapIntensity:1.1});
+ const matBlock=new T.MeshStandardMaterial({map:texB,emissiveMap:texB,emissive:0xffffff,emissiveIntensity:.6,color:0xe0c8ff,roughness:.34,metalness:.55,envMapIntensity:1.05});
+ const geoSpire=new T.CylinderGeometry(.55,1,1,6);
+ const tint=[0xb8c8ff,0xd8b8ff,0xffc8e8,0x9fe8ff,0xc8b0ff,0xffd8c0];
+ const spires=[],blocks=[],spireTops=[],antennas=[],tips=[];
+ const rnd2=seeded(140202);
+ const addTower=(s,side,lat,h,w,kind)=>{
+  const base=vrXnPoint(s,0,0),nf=vrXnNeutralFrame(s);
+  const x=base.x+nf.R.x*side*lat,z=base.z+nf.R.z*side*lat;
+  const ry=-nf.h+rnd2()*.7;
+  const m=new T.Matrix4().compose(new T.Vector3(x,yBase+h*.5,z),new T.Quaternion().setFromEuler(new T.Euler(0,ry,0)),new T.Vector3(w,h,w));
+  const c=tint[(rnd2()*tint.length)|0];
+  if(kind===0)spires.push({m,c});else blocks.push({m,c});
+  if(rnd2()<.42){
+   const ah=18+rnd2()*42;
+   antennas.push(new T.Matrix4().compose(new T.Vector3(x,yBase+h+ah*.5,z),new T.Quaternion().setFromEuler(new T.Euler(0,ry,0)),new T.Vector3(1.1,ah,1.1)));
+   tips.push({m:new T.Matrix4().compose(new T.Vector3(x,yBase+h+ah+1,z),new T.Quaternion(),new T.Vector3(1.2,1.2,1.2)),c:rnd2()<.5?VR_XN_COL.cyan:VR_XN_COL.magenta});
+  }
+ };
+ for(let s=r2.s0+26;s<r2.s1-22;s+=58){
+  for(const side of [-1,1]){
+   const lat=VR_XENO.halfWidth+17+rnd2()*9;
+   const h=64+rnd2()*125,w=9+rnd2()*7;
+   addTower(s+rnd2()*22,side,lat,h,w,rnd2()<.55?0:1);
+  }
+ }
+ for(let s=r2.s0+10;s<r2.s1-10;s+=66){
+  for(const side of [-1,1]){
+   const lat=VR_XENO.halfWidth+54+rnd2()*82;
+   const h=118+rnd2()*238,w=14+rnd2()*17;
+   addTower(s+rnd2()*30,side,lat,h,w,rnd2()<.6?0:1);
+  }
+ }
+ vrSbInstanced(geoSpire,matSpire,spires,false);
+ vrSbInstanced(unitBox,matBlock,blocks,false);
+ vrSbInstanced(unitBox,standard(0x1a2746,.35,.82),antennas,false);
+ vrSbInstanced(new T.SphereGeometry(1,8,6),vrXnGlow(0xffffff),tips,false);
+ vrXe.stat.towers=spires.length+blocks.length;
+ // overhead skybridges
+ {
+  const beams=[],glow=[],dark=standard(0x101c36,.38,.8);
+  for(const s of [r2.s0+240,r2.s0+640,r2.s0+1040,r2.s0+1440,r2.s0+1780]){
+   const a=vrXnNeutralPoint(s,-52,30),b=vrXnNeutralPoint(s,52,30);
+   const m=vrSbBeamMatrix(a,b,1.6,1.25);if(m)beams.push(m);
+   const g=vrSbBeamMatrix(vrXnNeutralPoint(s,-50,29.2),vrXnNeutralPoint(s,50,29.2),.14,.16);if(g)glow.push(g);
+   for(const side of [-1,1]){
+    const p=vrXnNeutralPoint(s,side*48,30),base=vrXnNeutralPoint(s,side*48,0);
+    const pm=vrSbBeamMatrix(base,new T.Vector3(p.x,p.y,p.z),1.2,1.2);if(pm)beams.push(pm);
+   }
+  }
+  vrSbInstanced(unitBox,dark,beams,false);
+  vrSbInstanced(unitBox,vrXnGlow(VR_XN_COL.cyan,.9),glow,false);
+ }
+ // Colossal Ascendant Spire with rotating halo rings
+ {
+  const s=r2.s0+(r2.s1-r2.s0)*.58;
+  const base=vrXnNeutralPoint(s,-86,0);base.y=yBase-6;
+  const grp=new T.Group();grp.position.copy(base);world.add(grp);
+  const mat=new T.MeshStandardMaterial({map:texA,emissiveMap:texA,emissive:0xffffff,emissiveIntensity:.7,color:0xcfe0ff,roughness:.3,metalness:.62,envMapIntensity:1.2});
+  const body=new T.Mesh(new T.CylinderGeometry(11,36,560,8,1),mat);body.position.y=280;grp.add(body);
+  const crown=new T.Mesh(new T.CylinderGeometry(2.2,9,86,6),standard(0xa8bde0,.24,.9));crown.position.y=596;grp.add(crown);
+  const beacon=new T.Mesh(new T.SphereGeometry(5.2,16,12),vrXnGlow(0xffd27a));beacon.position.y=642;grp.add(beacon);
+  const haloCols=[0x63efff,0xff5fd0,0xffd27a,0xa878ff];
+  [218,300,384,462].forEach((y,i)=>{
+   const rg=new T.Group();rg.position.y=y;rg.rotation.x=(i%2?.22:-.18);rg.rotation.z=(i%3-.8)*.16;
+   const ring=new T.Mesh(new T.TorusGeometry(52+i*13,1.25-i*.16,8,64),i%2?vrXnGlow(haloCols[i]):standard(0xbfd2f0,.24,.9));
+   ring.rotation.x=PI/2;rg.add(ring);
+   const glow=new T.Mesh(new T.TorusGeometry(52+i*13,2.1-i*.24,6,64),vrXnGlow(haloCols[i],.28));glow.rotation.x=PI/2;rg.add(glow);
+   grp.add(rg);
+   vrXe.haloRings.push({g:rg,ax:(i%2?.12:-.09),ay:.22+i*.06,az:(i%2?-1:1)*(.16+i*.03)});
+  });
+  // spire flood base ring
+  const baseRing=new T.Mesh(new T.TorusGeometry(46,1.6,8,56),vrXnGlow(0x63efff,.55));
+  baseRing.rotation.x=PI/2;baseRing.position.y=6;grp.add(baseRing);
+ }
+ // sky traffic hoppers (28 instanced craft)
+ {
+  const data=[],rnd3=seeded(140203);
+  const minS=r2.s0-120,maxS=r2.s1+120;
+  for(let i=0;i<28;i++){
+   const dir=rnd3()<.5?1:-1;
+   data.push({
+    minS,maxS,phase:rnd3()*(maxS-minS),speed:34+rnd3()*44,dir,
+    lat:(rnd3()<.5?-1:1)*(18+rnd3()*58),h:22+rnd3()*96,
+    size:.7+rnd3()*.5,c:[0x63efff,0xff5fd0,0xffd27a,0xa878ff][(rnd3()*4)|0]
+   });
+  }
+  const mat=vrXnGlow(0xffffff);
+  const mesh=new T.InstancedMesh(unitBox,mat,data.length);
+  mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const c=new T.Color();
+  for(let i=0;i<data.length;i++){mesh.setMatrixAt(i,new T.Matrix4());mesh.setColorAt(i,c.setHex(data[i].c));}
+  mesh.instanceColor.needsUpdate=true;world.add(mesh);
+  vrXe.movers=mesh;vrXe.moverData=data;
+ }
+}
+
+/* ---------- DISTRICT 03 — DIMENSIONAL ENGINEERING COMPLEX ---------- */
+function vrXnBuildDimensional(){
+ const R=VR_XENO_ROUTE,r3=R.regions[2],rnd=seeded(140301);
+ const dark=standard(0x101a34,.4,.78),steel=standard(0x9fb6d8,.26,.88),titan=standard(0xc6d6ee,.22,.9);
+ // ---- real 4D tesseract projections (16 vertices, 32 edges, XW + YZ rotation)
+ const anchors=[
+  [r3.s0+140,-52,34,17,.45,.33,0x63efff],
+  [r3.s0+380,56,42,20,-.36,.42,0xa878ff],
+  [r3.s0+600,-58,30,15,.52,-.28,0xff5fd0],
+  [R.roll.s0+210,52,32,18,.34,.47,0x4fffe0],
+  [R.roll.s1+160,-56,40,21,-.42,.31,0xffd27a],
+  [r3.s1-130,48,34,16,.4,-.36,0x63efff]
+ ];
+ const edgeList=[];
+ for(let i=0;i<16;i++)for(let b=0;b<4;b++){const j=i^(1<<b);if(j>i)edgeList.push([i,j]);}
+ for(const a of anchors){
+  const nf=vrXnNeutralFrame(a[0]),p=vrXnNeutralPoint(a[0],a[1],a[2]);
+  vrXe.tesseracts.push({
+   anchor:p,R:nf.R.clone(),U:nf.U.clone(),F:nf.F.clone(),
+   size:a[3],sa:a[4],sb:a[5],phase:rnd()*TAU,color:a[6],thick:max(.26,a[3]*.019),latAbs:abs(a[1])
+  });
+ }
+ {
+  const nT=vrXe.tesseracts.length;
+  const edgeGeo=new T.BoxGeometry(1,1,1);
+  const edgeMat=vrXnGlow(0xffffff);
+  const em=new T.InstancedMesh(edgeGeo,edgeMat,nT*32);
+  em.frustumCulled=false;em.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const dotGeo=new T.SphereGeometry(1,8,6);
+  const dotMat=vrXnGlow(0xffffff);
+  const dm=new T.InstancedMesh(dotGeo,dotMat,nT*16);
+  dm.frustumCulled=false;dm.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const c=new T.Color(),ident=new T.Matrix4();
+  let ei=0,di=0;
+  for(const t of vrXe.tesseracts){
+   for(let k=0;k<32;k++){em.setMatrixAt(ei,ident);em.setColorAt(ei,c.setHex(t.color));ei++;}
+   for(let k=0;k<16;k++){dm.setMatrixAt(di,ident);dm.setColorAt(di,c.setHex(k%4===0?0xffffff:t.color));di++;}
+  }
+  em.instanceColor.needsUpdate=true;dm.instanceColor.needsUpdate=true;
+  world.add(em,dm);
+  vrXe.tesseractEdges=em;vrXe.tesseractDots=dm;
+ }
+ // ---- Dimensional Fold corridor: neutral circular tube around the rolling ribbon
+ {
+  const a0=R.roll.s0-16,a1=R.roll.s1+16;
+  const ringGeo=new T.TorusGeometry(15.65,.26,6,40);
+  const rings=[];
+  let k=0;
+  for(let s=a0;s<=a1+.01;s+=9){
+   rings.push({m:vrXnNeutralMatrix(s,0,0),c:(k%2?VR_XN_COL.violet:VR_XN_COL.cyan)});k++;
+  }
+  vrSbInstanced(ringGeo,vrXnGlow(0xffffff),rings,false);
+  const beams=[],glows=[];
+  for(let a=0;a<8;a++){
+   const ang=a*TAU/8,cx=cos(ang),sy=sin(ang);
+   for(let s=a0;s<a1-6;s+=12){
+    const p=vrXnNeutralPoint(s,cx*15.95,sy*15.95),q=vrXnNeutralPoint(s+12,cx*15.95,sy*15.95);
+    const m=vrSbBeamMatrix(p,q,.34,.34);if(m)beams.push(m);
+    if(a%2===0){
+     const g=vrSbBeamMatrix(vrXnNeutralPoint(s,cx*16.12,sy*16.12),vrXnNeutralPoint(s+12,cx*16.12,sy*16.12),.11,.11);
+     if(g)glows.push({m:g,c:a%4===0?VR_XN_COL.violet:VR_XN_COL.cyan});
+    }
+   }
+  }
+  vrSbInstanced(unitBox,steel,beams,false);
+  vrSbInstanced(unitBox,vrXnGlow(0xffffff),glows,false);
+  for(const s of [a0-2,a1+2]){
+   const m=vrXnNeutralMatrix(s,0,0);
+   const ring=new T.Mesh(new T.TorusGeometry(17.4,.55,8,64),vrXnGlow(0xa878ff));ring.applyMatrix4(m);world.add(ring);
+   const ring2=new T.Mesh(new T.TorusGeometry(18.7,.15,6,64),vrXnGlow(0x63efff,.8));ring2.applyMatrix4(m);world.add(ring2);
+   for(const a of [0,PI/2,PI,PI*1.5]){
+    const pm=vrXnNeutralMatrix(s,cos(a)*18.4,sin(a)*18.4).multiply(new T.Matrix4().makeScale(1.4,2.2,1.8));
+    vrSbInstanced(unitBox,dark,[pm],false);
+   }
+  }
+  vrXe.stat.corridorRings=rings.length;
+ }
+ // ---- district frame gates + holographic signs
+ {
+  const gateDefs=[
+   [r3.s0+34,"DIMENSIONAL COMPLEX","TESSERACT PROJECTIONS · QUANTUM DISTRICT","#b58cff"],
+   [R.roll.s0-34,"DIMENSIONAL FOLD","360° FRAME INVERSION · 420 M","#d09bff"],
+   [R.roll.s1+34,"FRACTAL GATES","DIMENSIONAL ENGINEERING COMPLEX","#63efff"],
+   [r3.s1-34,"CELESTIAL OCEAN","RING HORIZON · SUSPENDED HIGHWAY","#45f2ff"]
+  ];
+  const parts=[],glowParts=[];
+  for(const [s,title,sub,color] of gateDefs){
+   const sgn=clamp(s,10,R.L-10);
+   for(const side of [-1,1]){
+    parts.push(vrXnNeutralMatrix(sgn,side*16.1,11.2).multiply(new T.Matrix4().makeScale(1.4,22.4,1.8)));
+    glowParts.push({m:vrXnNeutralMatrix(sgn,side*16.1,11.4).multiply(new T.Matrix4().makeScale(.16,19.5,2.0)),c:parseInt(color.slice(1),16)});
+   }
+   parts.push(vrXnNeutralMatrix(sgn,0,22.8).multiply(new T.Matrix4().makeScale(34,1.3,2.1)));
+   glowParts.push({m:vrXnNeutralMatrix(sgn,0,21.9).multiply(new T.Matrix4().makeScale(31.5,.14,.25)),c:parseInt(color.slice(1),16)});
+   vrXnSignMesh(sgn,19.6,25.5,3.0,title,sub,color,0,true);
+  }
+  vrSbInstanced(unitBox,dark,parts,false);
+  vrSbInstanced(unitBox,vrXnGlow(0xffffff),glowParts,false);
+ }
+ // ---- floating holographic data slabs
+ {
+  const list=[],rnd2=seeded(140302);
+  for(let i=0;i<24;i++){
+   const s=r3.s0+30+rnd2()*(r3.s1-r3.s0-60),side=rnd2()<.5?-1:1;
+   if(s>R.roll.s0-24&&s<R.roll.s1+24)continue;
+   const lat=VR_XENO.halfWidth+12+rnd2()*17,h=5+rnd2()*15;
+   const m=vrXnNeutralMatrix(s,side*lat,h).multiply(new T.Matrix4().makeScale(.22,2.6+rnd2()*2.4,5.5+rnd2()*5.5));
+   list.push({m,c:[0x63efff,0xa878ff,0xff5fd0,0x4fffe0][(rnd2()*4)|0]});
+  }
+  vrSbInstanced(unitBox,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.46,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,side:T.DoubleSide}),list,false);
+ }
+ // ---- phase gateways + destination beacons
+ {
+  const ringMat=vrXnGlow(0xb58cff),innerMat=vrXnGlow(0x63efff,.9),outerMat=vrXnGlow(0xff5fd0,.6);
+  for(const g of R.phaseGates){
+   const grp=new T.Group();
+   grp.position.copy(vrXnPoint(g.s,0,1.25));
+   grp.quaternion.setFromRotationMatrix(vrXnFrameMatrix(g.s,0,0));
+   const spin=new T.Group();grp.add(spin);
+   const r1=new T.Mesh(new T.TorusGeometry(13.2,.34,8,56),ringMat);
+   const r2=new T.Mesh(new T.TorusGeometry(11.2,.09,6,48),innerMat);
+   const r3=new T.Mesh(new T.TorusGeometry(15.1,.12,6,56),outerMat);
+   spin.add(r1,r2,r3);
+   const shardMat=vrXnGlow(0xd9b8ff,.95),shardGeo=new T.OctahedronGeometry(.58,0);
+   for(let k=0;k<8;k++){
+    const a=k*TAU/8,sh=new T.Mesh(shardGeo,shardMat);
+    sh.position.set(cos(a)*14.25,sin(a)*14.25,0);sh.scale.set(1,1.7,1);spin.add(sh);
+   }
+   // frame pylons and lintels
+   for(const side of [-1,1]){
+    const p=new T.Mesh(unitBox,dark);p.position.set(side*15.6,6.4,0);p.scale.set(1.5,15.2,1.9);grp.add(p);
+    const gl=new T.Mesh(unitBox,ringMat);gl.position.set(side*15.6,6.6,.98);gl.scale.set(.16,12.6,.12);grp.add(gl);
+    const gl2=new T.Mesh(unitBox,innerMat);gl2.position.set(side*15.6,6.6,-.98);gl2.scale.set(.16,12.6,.12);grp.add(gl2);
+   }
+   const top=new T.Mesh(unitBox,dark);top.position.set(0,15.2,0);top.scale.set(33.5,1.25,1.9);grp.add(top);
+   const bot=new T.Mesh(unitBox,dark);bot.position.set(0,-2.9,0);bot.scale.set(33.5,.9,1.9);grp.add(bot);
+   const topGlow=new T.Mesh(unitBox,ringMat);topGlow.position.set(0,14.5,1.0);topGlow.scale.set(31.5,.12,.12);grp.add(topGlow);
+   world.add(grp);
+   vrXe.phaseSpins.push({grp,spin,gate:g,phase:g.id*1.3});
+   // destination beacon: two floating violet rings above the exit point
+   const beacon=new T.Group();
+   beacon.position.copy(vrXnPoint(g.exitS,0,14.2));
+   const b1=new T.Mesh(new T.TorusGeometry(2.4,.12,6,36),ringMat);
+   const b2=new T.Mesh(new T.TorusGeometry(3.5,.07,6,36),innerMat);b2.rotation.x=PI/2;
+   const core=new T.Mesh(new T.OctahedronGeometry(.9,0),vrXnGlow(0xffffff,.9));core.scale.set(1,1.7,1);
+   beacon.add(b1,b2,core);world.add(beacon);
+   vrXe.phaseSpins.push({grp:beacon,spin:beacon,gate:g,phase:g.id*2.1,beacon:true});
+  }
+  vrXe.stat.phaseGates=R.phaseGates.length;
+ }
+}
+
+/* ---------- DISTRICT 04 — CELESTIAL OCEAN ---------- */
+function vrXnBuildOcean(){
+ const R=VR_XENO_ROUTE,r4=R.regions[3],L=R.L;
+ const titan=standard(0xc6d6ee,.22,.9);
+ // ---- reflective alien ocean (custom shader, displaced waves)
+ {
+  const geo=new T.PlaneGeometry(5600,4400,110,86);
+  geo.rotateX(-PI/2);
+  const mat=new T.ShaderMaterial({
+   uniforms:{
+    uTime:{value:0},
+    uSun:{value:new T.Vector3(-.36,.34,.52).normalize()},
+    uDeep:{value:new T.Color(0x04142e)},
+    uShallow:{value:new T.Color(0x0b6a8a)},
+    uGlow:{value:new T.Color(0x45f2ff)},
+    uWarm:{value:new T.Color(0xff7fd8)}
+   },
+   side:T.DoubleSide,fog:false,
+   vertexShader:[
+    "uniform float uTime;varying vec3 vWorld;",
+    "float wv(vec2 p,float t){return sin(p.x*0.55+t*0.9)*0.55+sin(p.y*0.71-t*0.7)*0.45+sin((p.x+p.y)*0.33+t*0.45)*0.6+sin((p.x-p.y)*1.12-t*1.3)*0.22;}",
+    "void main(){",
+    " vec3 p=position;",
+    " float w=wv(p.xz*0.035,uTime)*1.9+wv(p.xz*0.09+7.0,uTime*1.4)*0.65;",
+    " p.y+=w;",
+    " vec4 wp=modelMatrix*vec4(p,1.0);vWorld=wp.xyz;",
+    " gl_Position=projectionMatrix*viewMatrix*wp;",
+    "}"
+   ].join("\n"),
+   fragmentShader:[
+    "uniform float uTime;uniform vec3 uSun,uDeep,uShallow,uGlow,uWarm;varying vec3 vWorld;",
+    "float hash2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
+    "float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash2(i),hash2(i+vec2(1.0,0.0)),f.x),mix(hash2(i+vec2(0.0,1.0)),hash2(i+vec2(1.0,1.0)),f.x),f.y);}",
+    "float fbm(vec2 p){float s=0.0;float a=0.5;for(int i=0;i<5;i++){s+=noise(p)*a;p=p*2.07+vec2(3.1,7.7);a*=0.5;}return s;}",
+    "float wv(vec2 p,float t){return sin(p.x*0.55+t*0.9)*0.55+sin(p.y*0.71-t*0.7)*0.45+sin((p.x+p.y)*0.33+t*0.45)*0.6+sin((p.x-p.y)*1.12-t*1.3)*0.22;}",
+    "void main(){",
+    " vec2 p=vWorld.xz;",
+    " float e=1.8;",
+    " float h0=wv(p*0.035,uTime)*1.9+wv(p*0.09+7.0,uTime*1.4)*0.65;",
+    " float hx=wv((p+vec2(e,0.0))*0.035,uTime)*1.9+wv((p+vec2(e,0.0))*0.09+7.0,uTime*1.4)*0.65;",
+    " float hz=wv((p+vec2(0.0,e))*0.035,uTime)*1.9+wv((p+vec2(0.0,e))*0.09+7.0,uTime*1.4)*0.65;",
+    " vec3 n=normalize(vec3(-(hx-h0)/e,1.0,-(hz-h0)/e));",
+    " vec3 V=normalize(cameraPosition-vWorld);",
+    " float fres=pow(1.0-clamp(dot(n,V),0.0,1.0),3.2);",
+    " float depthT=clamp(0.5+0.5*fbm(p*0.006+vec2(uTime*0.01,0.0))-0.22,0.0,1.0);",
+    " vec3 col=mix(uDeep,uShallow,depthT*0.72);",
+    // bioluminescent currents
+    " float cur=fbm(p*0.0042+vec2(uTime*0.012,uTime*0.007));",
+    " float fil=smoothstep(0.56,0.8,cur);",
+    " float pulse=0.5+0.5*sin(p.x*0.019+p.y*0.013+uTime*0.55+cur*6.0);",
+    " col+=uGlow*fil*(0.24+0.34*pulse);",
+    " col+=uWarm*smoothstep(0.64,0.86,fbm(p*0.0028-vec2(uTime*0.008,0.0)))*0.16;",
+    // wave crests + sun glitter
+    " float crest=smoothstep(1.2,2.6,h0)*0.16;col+=vec3(0.35,0.8,0.95)*crest;",
+    " vec3 H=normalize(normalize(uSun)+V);",
+    " float spec=pow(max(dot(n,H),0.0),180.0);",
+    " col+=vec3(1.0,0.9,0.78)*spec*2.2;",
+    " col=mix(col,uDeep*0.55+vec3(0.02,0.12,0.26),fres*0.52);",
+    " gl_FragColor=vec4(col,1.0);",
+    " #include <tonemapping_fragment>",
+    " #include <colorspace_fragment>",
+    "}"
+   ].join("\n")
+  });
+  const m=new T.Mesh(geo,mat);m.position.set(0,82,-5200);m.frustumCulled=false;world.add(m);
+  vrXe.oceanMat=mat;
+ }
+ // ---- suspended glass highway shell + ribs
+ {
+  const oS0=r4.s0+26,oS1=r4.s1-22;
+  const glass=new T.MeshPhysicalMaterial({color:0x86d8ff,roughness:.08,metalness:.06,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.075,side:T.DoubleSide,depthWrite:false,envMapIntensity:1.2});
+  vrSbSweep(vrSbArchProfile(13.6,10,1.0),oS0,oS1,4,glass,14,null);
+  const ribGeo=new T.TorusGeometry(13.35,.17,3,10,PI);ribGeo.translate(0,1.0,0);
+  const ribs=[];
+  for(let s=oS0;s<=oS1;s+=17){
+   ribs.push(vrXnFrameMatrix(s,0,0));
+   if(Math.round(s)%68===0){
+    for(const side of [-1,1]){
+     ribs.push(vrXnFrameMatrix(s,side*9.2,.5).multiply(new T.Matrix4().makeScale(.55,1.35,.55)));
+    }
+   }
+  }
+  vrSbInstanced(ribGeo,titan,ribs,false);
+  const cyan=vrXnGlow(VR_XN_COL.cyan,.9),violet=vrXnGlow(VR_XN_COL.violet,.8);
+  for(const side of [-1,1]){
+   vrSbSweep([[side*9.05,.82],[side*9.05,.95]],oS0,oS1,3,side<0?violet:cyan,12,null);
+   vrSbSweep([[side*9.62,6.15],[side*9.78,6.34]],oS0,oS1,4,side<0?cyan:violet,12,null);
+  }
+ }
+ // ---- levitation tethers from the deck to the ocean surface
+ {
+  const beams=[],discs=[],glowRings=[],midRings=[];
+  for(let s=r4.s0+70;s<r4.s1-40;s+=108){
+   const p=vrXnPoint(s,0,-.9),topY=p.y;
+   const botY=82.6;
+   const a=new T.Vector3(p.x,topY,p.z),b=new T.Vector3(p.x,botY,p.z);
+   const m=vrSbBeamMatrix(a,b,1.15,1.15);if(m)beams.push(m);
+   discs.push(new T.Matrix4().compose(new T.Vector3(p.x,82.4,p.z),new T.Quaternion(),new T.Vector3(1,1,1)));
+   glowRings.push(new T.Matrix4().compose(new T.Vector3(p.x,83.5,p.z),new T.Quaternion().setFromEuler(new T.Euler(PI/2,0,0)),new T.Vector3(6.4,6.4,6.4)));
+   midRings.push(new T.Matrix4().compose(new T.Vector3(p.x,lerp(botY,topY,.42),p.z),new T.Quaternion().setFromEuler(new T.Euler(PI/2,0,0)),new T.Vector3(3.4,3.4,3.4)));
+  }
+  vrSbInstanced(unitBox,standard(0x14223e,.38,.8),beams,false);
+  vrSbInstanced(new T.CylinderGeometry(6,7.4,1.5,20),standard(0x172a48,.4,.72),discs,false);
+  vrSbInstanced(new T.TorusGeometry(1,.035,6,24),vrXnGlow(VR_XN_COL.cyan,.9),glowRings,false);
+  vrSbInstanced(new T.TorusGeometry(1,.05,6,24),vrXnGlow(VR_XN_COL.teal,.85),midRings,false);
+  vrXe.stat.tethers=beams.length;
+ }
+ // ---- floating crystal islands
+ {
+  const rock=standard(0x16264a,.55,.45);
+  const crystal=new T.MeshStandardMaterial({color:0xffffff,roughness:.16,metalness:.4,emissive:0x184a66,emissiveIntensity:.65,flatShading:true});
+  const bases=[],cry=[],rnd=seeded(140401),pal=[0x45f2ff,0x5ff2ff,0x9a6cff,0x4fffe0,0xff7fd8];
+  for(let i=0;i<12;i++){
+   const s=r4.s0+60+rnd()*(r4.s1-r4.s0-120),side=rnd()<.5?-1:1,lat=70+rnd()*185;
+   const p=vrXnNeutralPoint(s,side*lat,18+rnd()*42);
+   const sc=7+rnd()*10;
+   bases.push({m:new T.Matrix4().compose(p,new T.Quaternion().setFromEuler(new T.Euler(rnd()*.6,rnd()*6,rnd()*.6)),new T.Vector3(sc,sc*.42,sc)),c:0x16264a});
+   for(let k=0;k<5;k++){
+    const ox=(rnd()-.5)*sc*1.2,oz=(rnd()-.5)*sc*1.2,hh=6+rnd()*22;
+    cry.push({m:new T.Matrix4().compose(new T.Vector3(p.x+ox,p.y+hh*.42,p.z+oz),new T.Quaternion().setFromEuler(new T.Euler((rnd()-.5)*.4,rnd()*6,(rnd()-.5)*.4)),new T.Vector3(1.4+rnd()*2.2,hh*.5,1.4+rnd()*2.2)),c:pal[(rnd()*pal.length)|0]});
+   }
+  }
+  vrSbInstanced(new T.OctahedronGeometry(1,0),rock,bases,false);
+  vrSbInstanced(new T.OctahedronGeometry(1,0),crystal,cry,false);
+ }
+ // ---- ringed moon over the ocean
+ {
+  const mat=new T.MeshStandardMaterial({map:vrXnMoonTex(),roughness:.62,metalness:.08,emissive:0x1a2a55,emissiveIntensity:.3,fog:false});
+  const moon=new T.Mesh(new T.SphereGeometry(300,40,28),mat);
+  moon.position.set(1750,560,-5350);world.add(moon);
+  const ringTex=vrXnRingTex();
+  const ring=new T.Mesh(new T.RingGeometry(420,720,128,4),new T.MeshBasicMaterial({map:ringTex,transparent:true,opacity:.86,side:T.DoubleSide,depthWrite:false,fog:false,toneMapped:false}));
+  ring.position.copy(moon.position);ring.rotation.x=-PI/2+.42;ring.rotation.z=.28;world.add(ring);
+  vrXe.moons.push({mesh:moon,base:moon.position.clone(),spin:.012,orbit:0,phase:0});
+  vrXe.planetRing=ring;
+ }
+}
+
+/* ---------- DISTRICT 05 — PLANETARY MACHINE CORE ---------- */
+function vrXnBuildCore(){
+ const R=VR_XENO_ROUTE,core=R.core,r5=R.regions[4];
+ const C=new T.Vector3(core.cx,core.cy,core.cz);
+ const dark=standard(0x111a30,.38,.82),steel=standard(0x7f96b8,.28,.86),titan=standard(0xc2d3ea,.22,.9);
+ const amber=vrXnGlow(0xffb45c),cyan=vrXnGlow(VR_XN_COL.cyan),gold=vrXnGlow(VR_XN_COL.gold),violet=vrXnGlow(VR_XN_COL.violet);
+ // ---- plasma reactor sphere
+ {
+  const mat=new T.ShaderMaterial({
+   uniforms:{uTime:{value:0}},
+   vertexShader:[
+    "varying vec3 vN;varying vec3 vW;varying vec3 vL;",
+    "void main(){vL=position;vN=normalize(mat3(modelMatrix)*normal);vec4 wp=modelMatrix*vec4(position,1.0);vW=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}"
+   ].join("\n"),
+   fragmentShader:[
+    "uniform float uTime;varying vec3 vN;varying vec3 vW;varying vec3 vL;",
+    "float hash(vec3 p){p=fract(p*0.3183099+vec3(0.2,0.1,0.3));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}",
+    "float noise(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(hash(i+vec3(0,0,0)),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}",
+    "float fbm(vec3 p){float s=0.0;float a=0.5;for(int i=0;i<5;i++){s+=noise(p)*a;p=p*2.05+vec3(2.1,4.3,1.7);a*=0.5;}return s;}",
+    "void main(){",
+    " vec3 n=normalize(vL);",
+    " float f1=fbm(n*2.7+vec3(0.0,uTime*0.16,uTime*0.07));",
+    " float f2=fbm(n*6.2-vec3(uTime*0.11,0.0,uTime*0.09));",
+    " float vein=smoothstep(0.44,0.66,f1+0.35*sin(f2*9.0+uTime*1.4));",
+    " vec3 base=mix(vec3(0.12,0.015,0.01),vec3(0.95,0.28,0.05),smoothstep(0.25,0.72,f1));",
+    " base=mix(base,vec3(1.0,0.82,0.38),smoothstep(0.58,0.86,f2)*0.8);",
+    " base=mix(base,vec3(0.25,0.86,1.0),vein*0.55);",
+    " float fres=pow(1.0-clamp(dot(normalize(vN),normalize(cameraPosition-vW)),0.0,1.0),2.6);",
+    " base+=vec3(1.0,0.5,0.18)*fres*1.5+vec3(0.3,0.8,1.0)*fres*0.5;",
+    " base*=0.82+0.26*sin(uTime*2.2+f1*5.0);",
+    " gl_FragColor=vec4(base,1.0);",
+    " #include <tonemapping_fragment>",
+    " #include <colorspace_fragment>",
+    "}"
+   ].join("\n")
+  });
+  const orb=new T.Mesh(new T.SphereGeometry(74,48,32),mat);orb.position.copy(C);world.add(orb);
+  vrXe.coreMat=mat;
+  // additive halo shells
+  for(const [r,op,col] of [[118,.14,0xff8a3c],[168,.08,0x63efff]]){
+   const halo=new T.Mesh(new T.SphereGeometry(r,28,18),new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false,side:T.BackSide,toneMapped:false}));
+   halo.position.copy(C);world.add(halo);
+  }
+  const glow=new T.Sprite(new T.SpriteMaterial({map:vrGlowTexture(),color:0xff9a4d,transparent:true,opacity:.5,depthWrite:false,blending:T.AdditiveBlending}));
+  glow.position.copy(C);glow.scale.set(430,430,1);world.add(glow);
+  // reactor lights
+  const l1=new T.PointLight(0xff9a4d,2400,900,1.7);l1.position.copy(C);world.add(l1);
+  const l2=new T.PointLight(0x63efff,1000,560,2.0);l2.position.set(C.x,C.y+130,C.z);world.add(l2);
+  vrXe.coreLights=[{light:l1,base:2400,phase:0},{light:l2,base:1000,phase:2.1}];
+ }
+ // ---- containment armillary rings
+ {
+  const defs=[
+   {R:112,tube:2.2,glow:.32,rx:.62,rz:.3,sx:.05,sy:.14,sz:.08,col:0xffb45c},
+   {R:130,tube:1.6,glow:.26,rx:-.4,rz:1.1,sx:-.07,sy:-.1,sz:.06,col:0x63efff},
+   {R:152,tube:1.2,glow:.24,rx:.95,rz:-.5,sx:.04,sy:.08,sz:-.05,col:0xffd27a},
+   {R:214,tube:1.5,glow:.3,rx:-.75,rz:.55,sx:.035,sy:-.06,sz:.05,col:0xa878ff}
+  ];
+  for(const d of defs){
+   const g=new T.Group();g.position.copy(C);
+   const ring=new T.Mesh(new T.TorusGeometry(d.R,d.tube,8,80),titan);g.add(ring);
+   const glow=new T.Mesh(new T.TorusGeometry(d.R+1.6,d.glow,6,80),vrXnGlow(d.col,.85));g.add(glow);
+   const nodes=[];
+   for(let k=0;k<12;k++){
+    const a=k*TAU/12;
+    const m=new T.Matrix4().compose(new T.Vector3(cos(a)*d.R,sin(a)*d.R,0),new T.Quaternion().setFromEuler(new T.Euler(0,0,a)),new T.Vector3(d.tube*2.4,d.tube*2.4,d.tube*3.2));
+    nodes.push({geo:unitBox,matrix:m});
+   }
+   const nodeMesh=new T.Mesh(vrSbMerge(nodes),dark);g.add(nodeMesh);
+   world.add(g);
+   vrXe.coreRings.push({g,rx:d.rx,ry:0,rz:d.rz,sx:d.sx,sy:d.sy,sz:d.sz,kind:"armilla"});
+  }
+  // horizontal gears below and above the helix
+  for(const [yOff,dir] of [[-119.5,1],[120.5,-1]]){
+   const g=new T.Group();g.position.set(C.x,C.y+yOff,C.z);
+   const ring=new T.Mesh(new T.TorusGeometry(142,2.6,8,84),dark);ring.rotation.x=PI/2;g.add(ring);
+   const glow=new T.Mesh(new T.TorusGeometry(145,.24,6,84),amber);glow.rotation.x=PI/2;g.add(glow);
+   const teeth=[];
+   for(let k=0;k<18;k++){
+    const a=k*TAU/18;
+    teeth.push({geo:unitBox,matrix:new T.Matrix4().compose(new T.Vector3(cos(a)*146,0,sin(a)*146),new T.Quaternion().setFromEuler(new T.Euler(0,-a,0)),new T.Vector3(7,5,8))});
+   }
+   g.add(new T.Mesh(vrSbMerge(teeth),steel));
+   world.add(g);
+   vrXe.coreRings.push({g,rx:0,ry:0,rz:0,sx:0,sy:.1*dir,sz:0,kind:"gear"});
+  }
+  // lower fabricator platform + columns
+  const plat=new T.Mesh(new T.CylinderGeometry(150,166,7,56),dark);plat.position.set(C.x,C.y-188.5,C.z);world.add(plat);
+  const pglow=new T.Mesh(new T.TorusGeometry(146,.35,6,72),amber);pglow.position.set(C.x,C.y-184.5,C.z);pglow.rotation.x=PI/2;world.add(pglow);
+  const cols=[];
+  for(let k=0;k<8;k++){
+   const a=k*TAU/8;
+   cols.push(new T.Matrix4().compose(new T.Vector3(C.x+cos(a)*138,C.y-150,C.z+sin(a)*138),new T.Quaternion(),new T.Vector3(5,72,5)));
+  }
+  vrSbInstanced(unitBox,steel,cols,false);
+ }
+ // ---- helical support rail + radial struts
+ {
+  const s0=core.s0-6,s1=core.s1+6;
+  vrSbSweep([[25.4,-1.7],[26.6,-1.7]],s0,s1,3,dark,10,null);
+  vrSbSweep([[25.55,-2.9],[25.55,-1.7]],s0,s1,3,dark,10,null);
+  vrSbSweep([[25.92,-1.42],[26.06,-1.42]],s0,s1,3,amber,10,null);
+  const struts=[],braces=[];
+  for(let s=core.s0;s<=core.s1;s+=8){
+   const a=vrXnPoint(s,0,-.8),b=vrXnPoint(s,26,-1.8);
+   const m=vrSbBeamMatrix(a,b,.46,.52);if(m)struts.push(m);
+   const c=vrXnPoint(s,25.6,-1.8),d=vrXnPoint(s+6,25.6,-7.5);
+   const br=vrSbBeamMatrix(c,d,.3,.34);if(br)braces.push(br);
+  }
+  vrSbInstanced(unitBox,steel,struts,false);
+  vrSbInstanced(unitBox,dark,braces,false);
+  vrXe.stat.helixStruts=struts.length;
+ }
+ // ---- core gateway + exit gateway
+ {
+  const gs=[
+   [core.s0-74,"GRAVITATIONAL CORE","HELIX ASCENT · +165 M · 1 FULL ROTATION","#ffb45c",amber],
+   [core.s1+74,"REACTOR EXIT","ORBITAL TRANSFER NEXUS · OBSERVATORY APPROACH","#63efff",cyan]
+  ];
+  for(const [s,title,sub,color,glowMat] of gs){
+   const m=vrXnFrameMatrix(s,0,0);
+   const ring=new T.Mesh(new T.TorusGeometry(15.6,.55,8,64),titan);ring.applyMatrix4(m);world.add(ring);
+   const gl=new T.Mesh(new T.TorusGeometry(14.9,.16,6,64),glowMat);gl.applyMatrix4(m);world.add(gl);
+   const pyl=[];
+   for(const side of [-1,1])pyl.push(vrXnFrameMatrix(s,side*15.7,6.2).multiply(new T.Matrix4().makeScale(1.5,12.4,1.9)));
+   vrSbInstanced(unitBox,dark,pyl,false);
+   vrXnSignMesh(s,19.2,24,2.9,title,sub,color,0,true);
+  }
+ }
+ // ---- molecular fabricator arms (4 rotating assemblies)
+ {
+  for(let i=0;i<4;i++){
+   const g=new T.Group();g.position.copy(C);
+   const ph=i*TAU/4;
+   const arm1=new T.Mesh(unitBox,titan);arm1.position.set(92,i%2?22:-22,0);arm1.scale.set(62,5.5,7.5);g.add(arm1);
+   const joint=new T.Mesh(new T.SphereGeometry(5.2,12,10),amber);joint.position.set(60,i%2?22:-22,0);g.add(joint);
+   const arm2=new T.Mesh(unitBox,steel);arm2.position.set(42,i%2?8:-8,10);arm2.rotation.set(.5,0,.7);arm2.scale.set(34,4.2,5.5);g.add(arm2);
+   const tip=new T.Mesh(new T.OctahedronGeometry(2.6,0),vrXnGlow(0xffffff));tip.position.set(30,i%2?-2:2,22);g.add(tip);
+   g.rotation.set(i%2?.35:-.28,ph,0);
+   world.add(g);
+   vrXe.coreArms.push({g,phase:ph,speed:(i%2?1:-1)*(.16+i*.035),tilt:i%2?.35:-.28});
+  }
+ }
+ // ---- reactor drones (70 instanced craft on inner + outer orbits)
+ {
+  const data=[],rnd=seeded(140501),cols=[0xffb45c,0x63efff,0xa878ff,0xffd27a];
+  for(let i=0;i<70;i++){
+   const outer=i%3===0;
+   data.push({
+    radius:outer?204+rnd()*34:127+rnd()*27,
+    yOff:(rnd()-.5)*146,
+    speed:(outer?.24:.46)*(rnd()<.5?1:-1)*(.7+rnd()*.6),
+    phase:rnd()*TAU,bob:4+rnd()*10,
+    size:outer?1.05:0.72,c:cols[(rnd()*cols.length)|0]
+   });
+  }
+  const mesh=new T.InstancedMesh(unitBox,vrXnGlow(0xffffff),data.length);
+  mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const c=new T.Color();
+  for(let i=0;i<data.length;i++){mesh.setMatrixAt(i,new T.Matrix4());mesh.setColorAt(i,c.setHex(data[i].c));}
+  mesh.instanceColor.needsUpdate=true;world.add(mesh);
+  vrXe.drones=mesh;vrXe.droneData=data;
+ }
+}
+
+/* ---------- DISTRICT 06 — GALACTIC OBSERVATORY ---------- */
+function vrXnBuildObservatory(){
+ const R=VR_XENO_ROUTE,r6=R.regions[5],L=R.L;
+ const dark=standard(0x101a34,.38,.82),steel=standard(0x9fb6d8,.26,.88),titan=standard(0xc8d8f0,.22,.9);
+ // ---- orbital rings beyond the finish line
+ {
+  const O=new T.Vector3(60,560,-9250);
+  const defs=[
+   {R:650,tube:4.4,col:0x63efff,tiltX:.36,tiltZ:.2,speed:.035},
+   {R:820,tube:3.4,col:0xa878ff,tiltX:-.28,tiltZ:.42,speed:-.026},
+   {R:1000,tube:2.6,col:0xffd27a,tiltX:.5,tiltZ:-.25,speed:.018}
+  ];
+  vrXe.orbitalRings=[];
+  for(const d of defs){
+   const g=new T.Group();g.position.copy(O);g.rotation.set(d.tiltX,0,d.tiltZ);
+   const ring=new T.Mesh(new T.TorusGeometry(d.R,d.tube,10,110),titan);ring.rotation.x=PI/2;g.add(ring);
+   const glow=new T.Mesh(new T.TorusGeometry(d.R+6,.9,6,110),vrXnGlow(d.col,.85));glow.rotation.x=PI/2;g.add(glow);
+   const nodes=[];
+   for(let k=0;k<16;k++){
+    const a=k*TAU/16;
+    nodes.push({geo:unitBox,matrix:new T.Matrix4().compose(new T.Vector3(cos(a)*d.R,0,sin(a)*d.R),new T.Quaternion().setFromEuler(new T.Euler(0,-a,0)),new T.Vector3(14,10,22))});
+   }
+   g.add(new T.Mesh(vrSbMerge(nodes),dark));
+   world.add(g);
+   vrXe.orbitalRings.push({g,speed:d.speed,phase:rndPhase(d.R)});
+  }
+  // axial spire + beacons
+  const spire=new T.Group();spire.position.copy(O);
+  const mast=new T.Mesh(new T.CylinderGeometry(16,30,540,10,1),dark);spire.add(mast);
+  const halo=new T.Mesh(new T.TorusGeometry(46,1.5,8,48),vrXnGlow(0xffd27a,.85));halo.rotation.x=PI/2;halo.position.y=80;spire.add(halo);
+  const halo2=new T.Mesh(new T.TorusGeometry(74,1.1,8,48),vrXnGlow(0x63efff,.75));halo2.rotation.x=PI/2;halo2.position.y=-70;spire.add(halo2);
+  const beacon=new T.Mesh(new T.SphereGeometry(9,16,12),vrXnGlow(0xfff0c0));beacon.position.y=282;spire.add(beacon);
+  world.add(spire);
+  vrXe.orbitalSpire=spire;
+ }
+ // ---- six observatory dishes on pylons
+ {
+  const pts=[];
+  for(let r=0;r<=14;r++)pts.push(new T.Vector2(r,r*r*.05));
+  const dishGeo=new T.LatheGeometry(pts,22);
+  const dishMat=new T.MeshStandardMaterial({color:0xbfd2ea,roughness:.24,metalness:.9,side:T.DoubleSide,envMapIntensity:1.3});
+  const rimGeo=new T.TorusGeometry(14,.26,6,44);rimGeo.rotateX(PI/2);
+  const start=r6.s0+170,end=L-170;
+  for(let i=0;i<6;i++){
+   const s=start+(end-start)*i/5,side=i%2?-1:1;
+   const lat=VR_XENO.halfWidth+50+(i%3)*12;
+   const base=vrXnNeutralPoint(s,side*lat,0);base.y-=24;
+   const nf=vrXnNeutralFrame(s);
+   const grp=new T.Group();grp.position.copy(base);
+   grp.rotation.y=-nf.h+(side>0?-1:1)*.9;
+   const pyl=new T.Mesh(new T.CylinderGeometry(2.4,3.6,30,12),dark);pyl.position.y=15;grp.add(pyl);
+   const pivot=new T.Group();pivot.position.y=36;
+   pivot.rotation.x=-.95;pivot.rotation.z=side*.28;
+   const dish=new T.Mesh(dishGeo,dishMat);pivot.add(dish);
+   const rim=new T.Mesh(rimGeo,vrXnGlow(i%2?0x63efff:0xffd27a,.85));rim.position.y=9.8;pivot.add(rim);
+   const feed=new T.Mesh(new T.CylinderGeometry(.7,1.3,8,10),steel);feed.position.y=15;feed.rotation.x=.95;pivot.add(feed);
+   grp.add(pivot);
+   world.add(grp);
+   vrXe.dishes.push({g:grp,baseY:grp.rotation.y,phase:i*1.1});
+  }
+ }
+ // ---- stellar collector avenue
+ {
+  const pyl=[],heads=[],rings=[];
+  const s0=r6.s0+40,s1=L-70;
+  let k=0;
+  for(let s=s0;s<=s1;s+=94){
+   for(const side of [-1,1]){
+    const lat=VR_XENO.halfWidth+7.6;
+    pyl.push(vrXnFrameMatrix(s,side*lat,7).multiply(new T.Matrix4().makeScale(.72,14,.72)));
+    heads.push({m:vrXnFrameMatrix(s,side*lat,15.2).multiply(new T.Matrix4().makeScale(1.5,3.1,1.5)),c:k%2?VR_XN_COL.gold:VR_XN_COL.cyan});
+    rings.push({m:vrXnFrameMatrix(s,side*lat,11.4).multiply(new T.Matrix4().makeScale(2.2,2.2,2.2)),c:k%2?VR_XN_COL.cyan:VR_XN_COL.gold});
+    k++;
+   }
+  }
+  vrSbInstanced(unitBox,steel,pyl,false);
+  vrSbInstanced(new T.OctahedronGeometry(1,0),new T.MeshStandardMaterial({color:0xffffff,roughness:.18,metalness:.45,emissive:0x28407a,emissiveIntensity:.8,flatShading:true}),heads,false);
+  const rg=new T.TorusGeometry(1,.07,6,20);rg.rotateX(PI/2);
+  vrSbInstanced(rg,vrXnGlow(0xffffff,.9),rings,false);
+ }
+ // ---- floating orbital halo beacons over the final straight
+ {
+  const hg=new T.TorusGeometry(1,.02,6,32);
+  const list=[],rnd=seeded(140601);
+  for(let i=0;i<16;i++){
+   const s=r6.s0+80+rnd()*(L-r6.s0-140),side=rnd()<.5?-1:1,lat=26+rnd()*46,h=10+rnd()*36;
+   const sc=3+rnd()*5;
+   const p=vrXnNeutralPoint(s,side*lat,h);
+   list.push({m:new T.Matrix4().compose(p,new T.Quaternion().setFromEuler(new T.Euler(PI/2+rnd()*.6,rnd()*3,0)),new T.Vector3(sc,sc,sc)),c:[0xffd27a,0x63efff,0xa878ff][(rnd()*3)|0]});
+  }
+  vrSbInstanced(hg,vrXnGlow(0xffffff,.75),list,false);
+ }
+}
+function rndPhase(seed){const x=Math.sin(seed*12.9898)*43758.5453;return x-Math.floor(x);}
+
+/* ---------- ringed gas giant, atmosphere and moons ---------- */
+function vrXnBuildPlanet(){
+ const pos=new T.Vector3(3500,1500,-7600);
+ const mat=new T.MeshStandardMaterial({map:vrXnPlanetTex(),roughness:.72,metalness:.04,emissive:0x26204e,emissiveIntensity:.4,fog:false});
+ const planet=new T.Mesh(new T.SphereGeometry(1800,64,40),mat);
+ planet.position.copy(pos);planet.rotation.z=.24;world.add(planet);
+ vrXe.planet=planet;
+ const atmo=new T.Mesh(new T.SphereGeometry(1872,40,26),new T.MeshBasicMaterial({color:0x6f9cff,transparent:true,opacity:.12,side:T.BackSide,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false}));
+ atmo.position.copy(pos);world.add(atmo);
+ const ring=new T.Mesh(new T.RingGeometry(2300,4450,160,6),new T.MeshBasicMaterial({map:vrXnRingTex(),transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false,fog:false,toneMapped:false}));
+ ring.position.copy(pos);ring.rotation.x=-PI/2+.42;ring.rotation.z=.28;world.add(ring);
+ vrXe.planetRing=ring;
+ const moonMat=new T.MeshStandardMaterial({map:vrXnMoonTex(),roughness:.68,metalness:.06,emissive:0x18244a,emissiveIntensity:.28,fog:false});
+ for(const [r,orbit,yOff,speed,phase] of [[90,2650,420,.021,1.1],[140,3150,-360,-.015,4.2]]){
+  const m=new T.Mesh(new T.SphereGeometry(r,28,20),moonMat);world.add(m);
+  vrXe.moons.push({mesh:m,base:pos.clone(),spin:.03,orbit,yOff,speed,phase,planet:true});
+ }
+}
+
+/* ---------- track gear: pads, energy cells, barriers, sentinels ---------- */
+function vrXnPlanGear(){
+ const R=VR_XENO_ROUTE,L=R.L;
+ const push=(type,s,x,extra)=>vrGear.push({type,s:clamp(s,24,L-40),x,cd:0,active:true,alive:true,timer:0,...extra});
+ const inRoll=s=>s>R.roll.s0-28&&s<R.roll.s1+28;
+ const pads=[180,480,900,1180,1420,1800,2200,2550,2950,3250,3620,4450,4950,5600,6000,6420,7200,9000,9550,10100,10700,11150];
+ pads.forEach((s,i)=>{if(!inRoll(s))push("pad",s,(i%2?-1:1)*3.6,{w:7.0});});
+ for(let i=0;i<16;i++){
+  const s=(i+.5)*L/16+((i%3)-1)*18;
+  if(!inRoll(s))push("nitro",s,((i%3)-1)*3.2,{});
+ }
+ [[1020,-4.0],[1540,4.2],[2060,-3.8],[3320,4.0],[5010,-4.2],[6220,3.8],[9980,-3.8]].forEach(q=>{
+  if(!inRoll(q[0]))push("smash",q[0],q[1],{w:4.2});
+ });
+ [[2420,.56,.4],[4420,.64,2.1],[5960,.58,3.6],[10220,.7,1.3]].forEach(q=>{
+  if(!inRoll(q[0]))push("hazard",q[0],0,{w:4.0,amp:4.7,phase:q[2],speed:q[1]});
+ });
+ vrGear.sort((a,b)=>a.s-b.s);
+}
+
+/* ---------- world orchestration ---------- */
+function vrXnBuildWorld(){
+ vrXe.ready=false;
+ vrXnSamples();
+ camera.far=16000;camera.updateProjectionMatrix();
+ vrGear=[];vrZones=[];vrSplits=[];vrTunnels=[];vrBridges=[];vrCore=null;vrWorldFx=null;
+ vrXe.tesseracts=[];vrXe.moverData=[];vrXe.droneData=[];vrXe.coreRings=[];vrXe.coreArms=[];
+ vrXe.phaseSpins=[];vrXe.dishes=[];vrXe.haloRings=[];vrXe.moons=[];vrXe.orbitalRings=[];vrXe.coreLights=[];
+ vrXe.movers=null;vrXe.drones=null;vrXe.tesseractEdges=null;vrXe.tesseractDots=null;
+ vrXe.planet=null;vrXe.planetRing=null;vrXe.oceanMat=null;vrXe.coreMat=null;vrXe.orbitalSpire=null;
+ vrXe.checkpointGlowMat=null;vrXe.finishGlowMat=null;vrXe.stat={};
+ vrXnPlanGear();
+ vrXnMakeSky();
+ const marks={};let mk=world.children.length;
+ const step=name=>{marks[name]=[mk,world.children.length];mk=world.children.length;};
+ makeRoad();step("road");
+ vrXnBuildEdgeGlow();step("edge");
+ vrXnBuildStartFinish();step("startfinish");
+ vrXnBuildCheckpoints();step("checkpoints");
+ vrXnBuildArrival();step("arrival");
+ vrXnBuildMegacity();step("megacity");
+ vrXnBuildDimensional();step("dimensional");
+ vrXnBuildOcean();step("ocean");
+ vrXnBuildCore();step("core");
+ vrXnBuildObservatory();step("observatory");
+ vrXnBuildPlanet();step("planet");
+ vrBuildTrackGear();step("gear");
+ vrXe.marks=marks;
+ vrXnReset();
+ vrXe.ready=true;
+ vrXnApplyPalette(0,0);
+ vrXnAnimate(0,0);
+}
+function vrXnHide(name,on){
+ const m=vrXe.marks&&vrXe.marks[name];
+ if(!m)return false;
+ for(let i=m[0];i<m[1];i++)if(world.children[i])world.children[i].visible=on;
+ return true;
+}
+
+/* ---------- dynamic world animation ---------- */
+const _xnA=new T.Vector3(),_xnB=new T.Vector3(),_xnC=new T.Vector3(),_xnD=new T.Vector3(),_xnQ=new T.Quaternion(),_xnQ2=new T.Quaternion(),_xnM=new T.Matrix4(),_xnS=new T.Vector3(),_xnCol=new T.Color();
+const _xnV4=[];
+for(let i=0;i<16;i++)_xnV4.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
+const _xnEdges=[];
+for(let i=0;i<16;i++)for(let b=0;b<4;b++){const j=i^(1<<b);if(j>i)_xnEdges.push([i,j]);}
+
+function vrXnTesseractUpdate(t){
+ const em=vrXe.tesseractEdges,dm=vrXe.tesseractDots;
+ if(!em||!dm)return;
+ const pts=[];
+ let ei=0,di=0;
+ for(const T4 of vrXe.tesseracts){
+  const a=t*T4.sa+T4.phase,b=t*T4.sb+T4.phase*.63;
+  const ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
+  pts.length=0;
+  for(let k=0;k<16;k++){
+   const v=_xnV4[k];
+   const xx=v[0]*ca-v[3]*sa,ww=v[0]*sa+v[3]*ca;
+   const yy=v[1]*cb-v[2]*sb,zz=v[1]*sb+v[2]*cb;
+   const pj=T4.size*2.5/(3.6-ww*.95);
+   pts.push(new T.Vector3(
+    T4.anchor.x+T4.R.x*xx*pj+T4.U.x*yy*pj+T4.F.x*zz*pj,
+    T4.anchor.y+T4.R.y*xx*pj+T4.U.y*yy*pj+T4.F.y*zz*pj,
+    T4.anchor.z+T4.R.z*xx*pj+T4.U.z*yy*pj+T4.F.z*zz*pj
+   ));
+  }
+  for(const e of _xnEdges){
+   const m=vrSbBeamMatrix(pts[e[0]],pts[e[1]],T4.thick,T4.thick);
+   if(m)em.setMatrixAt(ei,m);
+   ei++;
+  }
+  for(let k=0;k<16;k++){
+   const s=0.42+0.2*sin(t*3.1+k+T4.phase);
+   _xnS.set(s,s,s);
+   _xnM.compose(pts[k],_xnQ.identity(),_xnS);
+   dm.setMatrixAt(di++,_xnM);
+  }
+ }
+ em.instanceMatrix.needsUpdate=true;dm.instanceMatrix.needsUpdate=true;
+}
+function vrXnMoversUpdate(t){
+ const mesh=vrXe.movers;if(!mesh)return;
+ const data=vrXe.moverData;
+ for(let i=0;i<data.length;i++){
+  const m=data[i],span=m.maxS-m.minS;
+  const s=m.minS+mod(t*m.speed*m.dir+m.phase,span);
+  const f=vrXnNeutralFrame(s);
+  _xnA.copy(vrXnPoint(s,0,0)).addScaledVector(f.R,m.lat).addScaledVector(f.U,m.h);
+  _xnM.makeBasis(f.R,f.U,f.F.clone().negate());
+  _xnQ.setFromRotationMatrix(_xnM);
+  if(m.dir<0)_xnQ.multiply(_xnQ2.setFromAxisAngle(VR_XN_UP,PI));
+  _xnS.set(m.size,m.size*.42,m.size*7.2);
+  _xnM.compose(_xnA,_xnQ,_xnS);
+  mesh.setMatrixAt(i,_xnM);
+ }
+ mesh.instanceMatrix.needsUpdate=true;
+}
+function vrXnDronesUpdate(t){
+ const mesh=vrXe.drones;if(!mesh)return;
+ const C=VR_XENO_ROUTE.core;
+ for(let i=0;i<vrXe.droneData.length;i++){
+  const d=vrXe.droneData[i],a=t*d.speed+d.phase;
+  _xnA.set(C.cx+cos(a)*d.radius,C.cy+d.yOff+sin(t*1.1+d.phase)*d.bob,C.cz+sin(a)*d.radius);
+  _xnQ.setFromAxisAngle(VR_XN_UP,-a);
+  _xnS.set(d.size,d.size*.32,d.size*2.7);
+  _xnM.compose(_xnA,_xnQ,_xnS);
+  mesh.setMatrixAt(i,_xnM);
+ }
+ mesh.instanceMatrix.needsUpdate=true;
+}
+function vrXnAnimate(dt,t){
+ const R=VR_XENO_ROUTE;if(!R)return;
+ if(vrXe.skyMat)vrXe.skyMat.uniforms.time.value=t;
+ if(vrXe.oceanMat)vrXe.oceanMat.uniforms.uTime.value=t;
+ if(vrXe.coreMat)vrXe.coreMat.uniforms.uTime.value=t;
+ if(vrXe.planet)vrXe.planet.rotation.y=t*.005;
+ for(const m of vrXe.moons){
+  if(m.orbit>0&&m.planet){
+   const a=t*m.speed+m.phase;
+   m.mesh.position.set(m.base.x+cos(a)*m.orbit,m.base.y+m.yOff+sin(t*.3+m.phase)*40,m.base.z+sin(a)*m.orbit);
+   m.mesh.rotation.y=t*m.spin;
+  }else if(m.mesh){
+   m.mesh.rotation.y=t*m.spin;
+  }
+ }
+ for(const h of vrXe.haloRings){
+  h.g.rotation.x=t*h.ax;h.g.rotation.y=t*h.ay;h.g.rotation.z=t*h.az;
+ }
+ for(const r of vrXe.coreRings){
+  if(r.kind==="gear")r.g.rotation.y=t*r.sy;
+  else r.g.rotation.set(r.rx+t*r.sx,t*r.sy,r.rz+t*r.sz);
+ }
+ for(const a of vrXe.coreArms){
+  a.g.rotation.y=a.phase+t*a.speed;
+  a.g.rotation.x=a.tilt+sin(t*.6+a.phase)*.14;
+ }
+ if(vrXe.coreLights){
+  for(const l of vrXe.coreLights){
+   l.light.intensity=l.base*(1+.07*sin(t*7.3+l.phase)+.045*cos(t*13.2+l.phase));
+  }
+ }
+ for(const p of vrXe.phaseSpins){
+  if(p.beacon){
+   p.grp.rotation.y=t*1.5+p.phase;
+   p.grp.rotation.z=sin(t*1.1+p.phase)*.28;
+   p.grp.scale.setScalar(.9+.12*sin(t*3.6+p.phase));
+  }else{
+   p.grp.visible=!p.gate.used||state!=="race";
+   p.spin.rotation.z=t*1.15+p.phase;
+   const sc=1+.025*sin(t*4.2+p.phase);
+   p.spin.scale.setScalar(sc);
+  }
+ }
+ for(const d of vrXe.dishes){
+  d.g.rotation.y=d.baseY+sin(t*.18+d.phase)*.17;
+ }
+ if(vrXe.orbitalRings){
+  for(const r of vrXe.orbitalRings){r.g.rotation.y=t*r.speed+r.phase;}
+ }
+ vrXnTesseractUpdate(t);
+ vrXnMoversUpdate(t);
+ vrXnDronesUpdate(t);
+ // checkpoint flash + finish ring pulse
+ if(vrXe.checkpointGlowMat){
+  if(vrXe.cpFlash>0)vrXe.cpFlash=max(0,vrXe.cpFlash-dt*2.2);
+  _xnCol.setHex(VR_XN_COL.cyan).lerp(new T.Color(0xffffff),vrXe.cpFlash||0);
+  vrXe.checkpointGlowMat.color.copy(_xnCol);
+ }
+ if(vrXe.finishGlowMat){
+  vrXe.finishGlowMat.color.setHex(VR_XN_COL.gold).multiplyScalar(.82+.18*sin(t*3.4));
+ }
+}
+
+/* ---------- per-frame world update ---------- */
+function vrXnUpdate(dt){
+ const R=VR_XENO_ROUTE;if(!R||trackIndex!==VR_XENO_INDEX)return;
+ if(state!=="paused")WTclock+=dt;
+ if(vrXe.bannerT>0)vrXe.bannerT=max(0,vrXe.bannerT-dt);
+ const t=WTclock;
+ const s=state==="preview"?preview.s:(state==="garage"?0:clamp(renderPlayer.s,0,R.L));
+ vrXnApplyPalette(s,t);
+ vrXnAnimate(dt,t);
+ vrXnAuraUpdate(dt);
+ if(state==="race"||state==="countdown"){
+  const zone=vrXnZoneName(s),reg=vrXnRegionName(s);
+  const el=document.getElementById("wtSector");
+  if(el){
+   const txt=zone+" · "+reg+" · "+vrXnAltKm(s).toFixed(1)+" KM";
+   if(el.textContent!==txt)el.textContent=txt;
+  }
+  if(WTsector!==zone){
+   if(WTsector!==-1&&messageTime<=0&&elapsed>4)announce(zone,1.15,"#aaf7ff");
+   WTsector=zone;
+  }
+ }else if(state==="garage")WTsector=-1;
+ vrUpdateStuntVisuals(dt);
+}
+function vrXnReset(){vrXnResetSystems();}
+
+/* ---------- debug: route info + static corridor clearance ---------- */
+function vrXnInfo(){
+ const R=VR_XENO_ROUTE;
+ if(!R)return{ready:false};
+ const env=vrXnEnvelopeQuery(player.s,abs(player.v));
+ return{
+  ready:vrXe.ready,length:R.L,name:"XENOTHYR",
+  regions:R.regions.map(r=>({i:r.i+1,name:r.name,s0:+r.s0.toFixed(1),s1:+r.s1.toFixed(1)})),
+  zones:R.zones.map(z=>({name:z.name,s0:+z.s0.toFixed(1),s1:+z.s1.toFixed(1)})),
+  checkpoints:R.checkpoints.length,
+  phaseGates:R.phaseGates.map(g=>({id:g.id,s:g.s,exitS:g.exitS,skip:g.skip,used:!!g.used,region:g.region})),
+  core:{cx:R.core.cx,cy:R.core.cy,cz:R.core.cz,R:R.core.R,s0:+R.core.s0.toFixed(1),s1:+R.core.s1.toFixed(1),climb:R.core.climb},
+  roll:{s0:+R.roll.s0.toFixed(1),s1:+R.roll.s1.toFixed(1),len:R.roll.len,turns:R.roll.turns},
+  climb:+R.climb.toFixed(1),maxGrade:+R.maxGrade.toFixed(4),minGrade:+R.minGrade.toFixed(4),
+  maxK:+R.maxK.toFixed(5),minK:+R.minK.toFixed(5),maxBank:+R.maxBank.toFixed(4),
+  stat:vrXe.stat,marks:vrXe.marks,
+  systems:{
+   hull:+vrXe.hull.toFixed(1),g:+vrXe.g.toFixed(2),peakG:+vrXe.peakG.toFixed(2),
+   phaseT:+vrXe.phaseT.toFixed(2),shieldT:+vrXe.shieldT.toFixed(2),gravityT:+vrXe.gravityT.toFixed(2),echoT:+vrXe.echoT.toFixed(2),
+   cd:{phase:+vrXe.cd.phase.toFixed(2),shield:+vrXe.cd.shield.toFixed(2),gravity:+vrXe.cd.gravity.toFixed(2),echo:+vrXe.cd.echo.toFixed(2)},
+   phaseJumps:vrXe.phaseJumps,impacts:vrXe.impacts,reconstructions:vrXe.reconstructions,penalty:+vrXe.penalty.toFixed(1),
+   topSpeedKmh:vrXe.topSpeedKmh,boostUsed:+vrXe.boostUsed.toFixed(2),energy:+player.nitro.toFixed(1),
+   envelope:{targetKmh:+env.kmh.toFixed(1),cue:env.cue},
+   gateNear:vrXe.gateNear?vrXe.gateNear.gate.id:null,
+   region:vrXnRegionIndexAt(player.s)+1,zone:vrXnZoneName(player.s)
+  },
+  splits:{
+   run:vrXe.runSplits.map(t=>+t.toFixed(2)),
+   deltas:vrXe.splitDeltas.map(t=>t===null?null:+t.toFixed(2)),
+   best:vrXe.bestSplits?{total:+vrXe.bestSplits.total.toFixed(2),splits:vrXe.bestSplits.splits.map(t=>+t.toFixed(2))}:null
+  }
+ };
+}
+/* Deterministic 3D corridor audit. Every structure that could touch the
+   drivable volume is checked against the real frame geometry instead of a
+   full-scene raycast (which would re-test 200k decorative triangles per ray).
+   Limits: lateral 10.6 m (9.5 road + 1.0 car + 0.1 margin), overhead 9.8 m. */
+function vrXnClearance(){
+ const R=VR_XENO_ROUTE;
+ if(!R)return{hits:[],count:0,minLateral:0,minOverhead:0};
+ const LAT=10.6,OVER=9.8;
+ const hits=[];let minLat=1e9,minOver=1e9;
+ const checkL=(label,val)=>{if(val<minLat)minLat=val;if(val<LAT)hits.push({type:"lateral",label,clearance:+val.toFixed(2),need:LAT});};
+ const checkO=(label,val)=>{if(val<minOver)minOver=val;if(val<OVER)hits.push({type:"overhead",label,clearance:+val.toFixed(2),need:OVER});};
+ // gates + banners
+ for(const cp of R.checkpoints){
+  const inRoll=cp.s>R.roll.s0-10&&cp.s<R.roll.s1+10;
+  if(inRoll){checkL("checkpoint"+cp.i+" ring",14.6-.34);}
+  else{
+   checkL("checkpoint"+cp.i+" arch",13.7-.36);
+   checkL("checkpoint"+cp.i+" pylons",13.0-.625);
+   if(!cp.finish)checkO("checkpoint"+cp.i+" banner",17.4-1.175);
+  }
+ }
+ // phase gateways + destination beacons
+ for(const g of R.phaseGates){
+  checkL("phase gate "+g.id+" outer ring",15.1-.12);
+  checkL("phase gate "+g.id+" main ring",13.2-.34);
+  checkL("phase gate "+g.id+" inner ring",11.2-.09);
+  checkL("phase gate "+g.id+" pylons",15.6-.75);
+  checkO("phase gate "+g.id+" lintel",15.2-.625);
+  checkO("phase gate "+g.id+" beacon",14.2-3.5);
+ }
+ // 4D tesseracts: maximum projected radius = size*2.5*sqrt(2)/(3.6-sqrt(2)*.95)
+ for(const t of vrXe.tesseracts){
+  const maxR=t.size*2.5*1.4142/(3.6-1.4142*.95);
+  checkL("tesseract size "+t.size,t.latAbs-maxR-t.thick);
+ }
+ // start + finish gantries
+ checkL("start pylons",12.9-.575);checkO("start lintel",17.7-.65);checkO("start banner",15.2-1.525);
+ checkL("finish pylons",14.3-.75);checkL("finish ring",15.3-.42);checkO("finish lintel",21.1-.8);checkO("finish banner",17.6-1.65);
+ // dimensional fold tube
+ checkL("fold rings",15.65-.26);checkL("fold stringers",15.95-.17);checkL("fold portals",17.4-.55);
+ // megacity near towers (inner face) + skybridges
+ checkL("megacity towers",(VR_XENO.halfWidth+17)-8.5);
+ checkO("skybridges",30-.8);
+ checkL("skybridge pillars",48-.6);
+ // ocean glass shell + ribs + islands
+ checkL("ocean glass arch",13.6-1.0);checkL("ocean ribs",13.35-.17);
+ checkL("ocean islands",70-17-14);
+ // reactor armillary / drones / arms
+ checkL("core ring 152",R.core.R-(152+1.6+.3));
+ checkL("core ring 214",(214-1.5-.3)-(R.core.R+VR_XENO.halfWidth+1.0));
+ checkL("core arms",(R.core.R-VR_XENO.halfWidth-1.0)-124);
+ checkL("core inner drones",(R.core.R-VR_XENO.halfWidth-1.0)-(127+2.0));
+ checkL("core outer drones",(204-2.0)-(R.core.R+VR_XENO.halfWidth+1.0));
+ // observatory collectors / dishes / halo beacons
+ checkL("stellar collectors",(VR_XENO.halfWidth+7.6)-2.36);
+ checkL("dishes",(VR_XENO.halfWidth+50)-14.5);
+ checkL("halo beacons",26-8.2);
+ return{hits,count:hits.length,minLateral:+minLat.toFixed(2),minOverhead:+minOver.toFixed(2)};
+}
+
+
+/* ======================= XENOTHYR — HUD, MAP, CAMERA, VALIDATION (v14) ======================= */
+
+function vrXnInstallHud(){
+ document.querySelectorAll("#xnAbilities .xnAb").forEach(btn=>{
+  if(btn.dataset.xnBound)return;
+  btn.dataset.xnBound="1";
+  const name=btn.dataset.xn;
+  btn.addEventListener("click",e=>{e.preventDefault();vrXnActivate(name);});
+ });
+}
+
+/* ---------- HUD panel ---------- */
+const vrXnHudCache={};
+function vrXnHud(){
+ const on=trackIndex===VR_XENO_INDEX&&!!VR_XENO_ROUTE;
+ const panel=$("xenoHud"),banner=$("xnBanner");
+ if(on!==vrXe.hudOn){
+  vrXe.hudOn=on;
+  if(panel)panel.classList.toggle("hide",!on);
+  if(!on&&banner)banner.classList.remove("on");
+  const nt=$("notice");
+  if(nt)nt.classList.toggle("xeno",on);
+  const bl=$("boostLine");
+  if(bl&&bl.firstElementChild)bl.firstElementChild.textContent=on?"ϟ QUANTUM BOOST":"ϟ NITRO";
+  const bb=$("boostBar");
+  if(bb)bb.classList.toggle("xeno",on);
+ }
+ if(!on)return;
+ const R=VR_XENO_ROUTE,s=clamp(player.s,0,R.L);
+ const reg=vrXnRegionIndexAt(s),zone=vrXnZoneName(s);
+ vrSetText("xnRegion",String(reg+1).padStart(2,"0")+" · "+(R.regions[reg].short||R.regions[reg].name));
+ vrSetText("xnZone",zone);
+ vrSetText("xnCp","CP "+String(vrXe.cp).padStart(2,"0")+"/18");
+ const pe=$("xnProgress");if(pe)pe.style.width=clamp(s/R.L*100,0,100)+"%";
+ const ld=vrXe.lastDelta;
+ vrSetText("xnSplit",ld===null||ld===undefined?"—":(ld<=0?"-":"+")+abs(ld).toFixed(2)+"s");
+ const lde=$("xnSplit");if(lde)lde.style.color=ld===null||ld===undefined?"#8fb6d6":ld<=0?"#c8ff45":"#ff8a8a";
+ const hu=clamp(vrXe.hull,0,100);
+ vrSetText("xnHull",Math.round(hu)+"%");
+ const hf=$("xnHullFill");if(hf)hf.style.width=hu+"%";
+ const he=$("xnHull");if(he)he.style.color=hu<35?"#ff5b6e":hu<65?"#ffb45c":"#63efff";
+ const en=clamp(player.nitro,0,100);
+ vrSetText("xnEnergy",Math.round(en)+"%");
+ const ef=$("xnEnergyFill");if(ef)ef.style.width=en+"%";
+ const ee=$("xnEnergy");if(ee)ee.style.color=en<22?"#ff8a8a":"#c9a2ff";
+ vrSetText("xnG",vrXe.g.toFixed(2)+" G · PK "+vrXe.peakG.toFixed(2));
+ const ge=$("xnG");if(ge)ge.style.color=vrXe.g>3?"#ffb45c":"#63efff";
+ const env=vrXnEnvelopeQuery(s,abs(player.v));
+ vrSetText("xnLimit","TARGET "+Math.round(env.kmh)+" KM/H");
+ vrSetText("xnCue",env.cue);
+ const ce=$("xnCue");if(ce)ce.style.color=env.cue==="BRAKE NOW"?"#ff5b6e":env.cue==="EASE OFF"?"#ffb45c":"#7df6ff";
+ const cf=$("xnCueFill");if(cf)cf.style.width=clamp(abs(player.v)/max(1,env.target)*100,0,100)+"%";
+ // ability dock
+ const buttons=document.querySelectorAll("#xnAbilities .xnAb");
+ for(const btn of buttons){
+  const name=btn.dataset.xn,st=vrXnAbilityState(name),rule=VR_XN_ABILITY[name];
+  let cls="xnAb";
+  if(st.active)cls+=" active";
+  else if(st.ready)cls+=" ready";
+  else cls+=" locked";
+  if(btn.className!==cls)btn.className=cls;
+  const bar=btn.querySelector("em");
+  if(bar){
+   const pct=st.active?clamp(st.t/rule.dur*100,0,100):st.cd>0?clamp((1-st.cd/rule.cd)*100,0,100):100;
+   bar.style.width=pct+"%";
+  }
+  const sm=btn.querySelector("small");
+  if(sm){
+   const txt=st.active?st.t.toFixed(1)+"s":st.cd>0?"CD "+Math.ceil(st.cd):st.reason==="ENERGY"?"NO EN":st.reason==="NO FIELD"?"FIELD":"READY";
+   if(sm.textContent!==txt)sm.textContent=txt;
+  }
+ }
+ // phase gateway prompt
+ const pr=$("xnPrompt"),prt=$("xnPromptText");
+ if(pr&&prt){
+  const near=vrXe.gateNear;
+  const show=!!near&&!near.gate.used;
+  pr.classList.toggle("hide",!show);
+  if(show){
+   const st=vrXnAbilityState("phase");
+   pr.classList.toggle("ready",st.ready);
+   const txt=st.ready?"PHASE JUMP READY · PRESS Q / TAP PHASE":st.cd>0?"PHASE GATE · RECHARGING "+Math.ceil(st.cd)+"s":"PHASE GATE · INSUFFICIENT ENERGY";
+   if(prt.textContent!==txt)prt.textContent=txt;
+  }
+ }
+ // district banner
+ if(banner){
+  const showB=vrXe.bannerT>0;
+  banner.classList.toggle("on",showB);
+  if(showB){
+   banner.style.setProperty("--xnb",vrXe.bannerColor);
+   vrSetText("xnBannerKicker",vrXe.bannerKicker);
+   vrSetText("xnBannerTitle",vrXe.bannerTitle);
+   vrSetText("xnBannerSub",vrXe.bannerSub);
+   banner.style.opacity=clamp(vrXe.bannerT/.5,0,1);
+  }
+ }
+}
+
+/* ---------- expedition minimap ---------- */
+function vrXnDrawMap(){
+ const R=VR_XENO_ROUTE;if(!R)return;
+ const W=380;mc.clearRect(0,0,W,W);
+ mc.lineJoin="round";mc.lineCap="round";
+ let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9;
+ for(let s=0;s<=R.L;s+=8){
+  const p=R.tab[s];
+  if(p.x<minX)minX=p.x;if(p.x>maxX)maxX=p.x;
+  if(p.z<minZ)minZ=p.z;if(p.z>maxZ)maxZ=p.z;
+ }
+ const cx=(minX+maxX)*.5,cz=(minZ+maxZ)*.5;
+ // Schematic anisotropic fit: the 8 km long expedition fills the whole panel.
+ const sx=248/max(1,maxX-minX),sy=322/max(1,maxZ-minZ);
+ const mx=x=>190+(x-cx)*sx;
+ const my=z=>190-(z-cz)*sy;
+ // faint scan grid
+ mc.strokeStyle="rgba(120,170,255,.08)";mc.lineWidth=1;
+ for(let i=1;i<5;i++){mc.beginPath();mc.moveTo(24,32+i*70);mc.lineTo(356,32+i*70);mc.stroke();}
+ for(let i=1;i<5;i++){mc.beginPath();mc.moveTo(24+i*66,28);mc.lineTo(24+i*66,356);mc.stroke();}
+ // path builder
+ const path=[];const N=360;
+ for(let i=0;i<=N;i++){const s=R.L*i/N,p=R.tab[clamp(Math.round(s),0,R.L)];path.push([mx(p.x),my(p.z),s]);}
+ const strokeRange=(i0,i1,style,width,blur)=>{
+  if(i1<=i0)return;
+  mc.beginPath();
+  for(let i=i0;i<=i1;i++){if(i===i0)mc.moveTo(path[i][0],path[i][1]);else mc.lineTo(path[i][0],path[i][1]);}
+  mc.strokeStyle=style;mc.lineWidth=width;mc.shadowColor=blur||"transparent";mc.shadowBlur=blur?10:0;mc.stroke();mc.shadowBlur=0;
+ };
+ strokeRange(0,N,"rgba(6,12,28,.9)",13);
+ strokeRange(0,N,"rgba(150,170,205,.7)",7);
+ // region coloured segments
+ const cols=["#6fd8ff","#ff7ad9","#b58cff","#45f2ff","#ffb45c","#ffe08a"];
+ for(let r=0;r<6;r++){
+  const a=Math.round(R.regions[r].s0/R.L*N),b=Math.round(R.regions[r].s1/R.L*N);
+  strokeRange(a,b,cols[r],4.4,cols[r]);
+ }
+ // fold + core emphasis
+ {
+  const a=Math.round(R.roll.s0/R.L*N),b=Math.round(R.roll.s1/R.L*N);
+  strokeRange(a,b,"#e0b8ff",6.2,"#c9a2ff");
+  const c0=Math.round(R.core.s0/R.L*N),c1=Math.round(R.core.s1/R.L*N);
+  strokeRange(c0,c1,"#ffd27a",6.2,"#ffb45c");
+ }
+ // progress
+ const pi=Math.round(clamp(player.s/R.L,0,1)*N);
+ strokeRange(0,pi,"#00ecff",4.6,"#00ecff");
+ // checkpoints
+ for(const cp of R.checkpoints){
+  const i=Math.round(cp.s/R.L*N),done=cp.i<=vrXe.cp;
+  mc.fillStyle=cp.finish?"#ffd27a":done?"#c8ff45":"#ffffff";
+  mc.beginPath();mc.arc(path[i][0],path[i][1],cp.finish?4.4:done?3.2:2.6,0,TAU);mc.fill();
+ }
+ // phase gateways
+ for(const g of R.phaseGates){
+  if(g.used)continue;
+  const i=Math.round(g.s/R.L*N);
+  mc.save();mc.translate(path[i][0],path[i][1]);mc.rotate(PI/4);
+  mc.fillStyle="#d9b8ff";mc.shadowColor="#b58cff";mc.shadowBlur=9;mc.fillRect(-3.6,-3.6,7.2,7.2);mc.restore();
+ }
+ // rivals
+ for(let k=0;k<enemies.length;k++){
+  const e=enemies[k];if(e.eliminated||e.s<0||e.s>R.L)continue;
+  const p=R.tab[clamp(Math.round(e.s),0,R.L)];
+  mc.fillStyle=mode===4&&e.infected?"#ff2b55":enemyColors[k];
+  mc.beginPath();mc.arc(mx(p.x),my(p.z),3.4,0,TAU);mc.fill();
+ }
+ // player arrow
+ const p0=R.tab[clamp(Math.round(player.s),0,R.L)];
+ const px=mx(p0.x),py=my(p0.z);
+ const ang=Math.atan2(sin(p0.h)*sx,-cos(p0.h)*sy);
+ mc.save();mc.translate(px,py);mc.rotate(ang);
+ mc.fillStyle="#caff3f";mc.shadowColor="#bcff35";mc.shadowBlur=14;
+ mc.beginPath();mc.moveTo(0,-10);mc.lineTo(7.5,7.5);mc.lineTo(0,3.5);mc.lineTo(-7.5,7.5);mc.closePath();mc.fill();
+ mc.restore();
+ // region index labels
+ mc.font="900 9px Arial";mc.textAlign="center";mc.textBaseline="middle";
+ for(let r=0;r<6;r++){
+  const m=Math.round((R.regions[r].s0+R.regions[r].s1)*.5/R.L*N);
+  const q=path[clamp(m,0,N)];
+  mc.fillStyle=cols[r];mc.globalAlpha=.8;
+  mc.fillText("0"+(r+1),clamp(q[0]+34,18,362),clamp(q[1],18,362));
+  mc.globalAlpha=1;
+ }
+}
+
+/* ---------- fourth camera: Aethryn orbital tracking camera ---------- */
+function vrXnArchCamera(dt){
+ const rs=renderPlayer.s,rx=renderPlayer.x,f=vrXnFrame(rs);
+ const base=vrXnPoint(rs,rx,.85);
+ const rollW=vrXnRollWeight(rs);
+ const speed=clamp(abs(player.v)/max(1,spec.speed),0,1.3);
+ const orbit=clock*.23;
+ const sideAmt=lerp(8.2,2.2,rollW);
+ const back=lerp(12.4,5.6,rollW);
+ const lift=lerp(4.8,2.0,rollW);
+ _xnA.copy(base)
+  .addScaledVector(f.F,-back*(.82+.18*cos(orbit)))
+  .addScaledVector(f.R,sin(orbit)*sideAmt)
+  .addScaledVector(f.U,lift+sin(orbit*.7)*1.1);
+ _xnB.copy(base).addScaledVector(f.F,lerp(5.5,3.2,rollW)).addScaledVector(f.U,1.05);
+ if(snapCamera){camera.position.copy(_xnA);cameraTarget.copy(_xnB);snapCamera=false;}
+ else{
+  camera.position.lerp(_xnA,1-Math.exp(-dt*5.5));
+  cameraTarget.lerp(_xnB,1-Math.exp(-dt*8));
+ }
+ camera.up.copy(f.U);
+ camera.lookAt(cameraTarget);
+ camera.fov=smooth(camera.fov,58+speed*5.5,4.5,dt);
+ camera.updateProjectionMatrix();
+ hero.visible=true;
+}
+
+/* ---------- validation ---------- */
+function vrXnValidate(){
+ const R=VR_XENO_ROUTE;
+ if(!R)return{ok:false,error:"route missing"};
+ const checks={};
+ // 1. frame orthonormality + continuity
+ let orthoErr=0,stepErr=0,maxStep=0;
+ for(let m=0;m<=R.L;m++){
+  const p=R.tab[m];
+  orthoErr=max(orthoErr,abs(p.rx*p.fx+p.ry*p.fy+p.rz*p.fz),abs(p.rx*p.ux+p.ry*p.uy+p.rz*p.uz),abs(p.fx*p.ux+p.fy*p.uy+p.fz*p.uz));
+  orthoErr=max(orthoErr,abs(Math.hypot(p.rx,p.ry,p.rz)-1),abs(Math.hypot(p.ux,p.uy,p.uz)-1),abs(Math.hypot(p.fx,p.fy,p.fz)-1));
+  if(m>0){const q=R.tab[m-1];const d=Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z);maxStep=max(maxStep,d);stepErr=max(stepErr,abs(d-1));}
+ }
+ checks.frames={ok:orthoErr<2e-3,orthoErr:+orthoErr.toExponential(2),maxStep:+maxStep.toFixed(4),stepErr:+stepErr.toFixed(4)};
+ // 2. roll inversion
+ {
+  let uMin=1,uMax=-1;
+  for(let s=R.roll.s0;s<=R.roll.s1;s++){const u=R.tab[s].uy;if(u<uMin)uMin=u;if(u>uMax)uMax=u;}
+  const turn=R.tab[R.roll.s1].roll-R.tab[R.roll.s0].roll;
+  checks.roll={ok:uMin<-.9&&turn>6.0&&turn<6.6,s0:+R.roll.s0.toFixed(1),s1:+R.roll.s1.toFixed(1),minUy:+uMin.toFixed(3),turnDeg:+(turn*180/PI).toFixed(1)};
+ }
+ // 3. reactor helix
+ {
+  let rmin=1e9,rmax=0;
+  for(let s=R.core.s0+4;s<=R.core.s1-4;s++){const p=R.tab[s];const r=Math.hypot(p.x-R.core.cx,p.z-R.core.cz);if(r<rmin)rmin=r;if(r>rmax)rmax=r;}
+  checks.helix={ok:rmin>R.core.R-1.5&&rmax<R.core.R+1.5&&abs(R.core.climb-165)<.1&&abs(R.core.s1-R.core.s0-2*PI*R.core.R)<15,
+   rmin:+rmin.toFixed(2),rmax:+rmax.toFixed(2),len:+(R.core.s1-R.core.s0).toFixed(1),climb:+R.core.climb.toFixed(1),s0:+R.core.s0.toFixed(1),s1:+R.core.s1.toFixed(1)};
+ }
+ // 4. checkpoints + zones + regions
+ {
+  let zc=0,zOk=true;
+  for(const z of R.zones){if(abs(z.s0-zc)>1e-6)zOk=false;zc=z.s1;}
+  if(abs(zc-R.L)>1e-6)zOk=false;
+  checks.layout={ok:R.regions.length===6&&R.checkpoints.length===18&&R.checkpoints[17].finish&&zOk,
+   regions:R.regions.length,checkpoints:R.checkpoints.length,zones:R.zones.length,finishS:+R.checkpoints[17].s.toFixed(1)};
+ }
+ // 5. phase gateways never bypass a checkpoint
+ {
+  const bad=[];
+  for(const g of R.phaseGates){
+   const next=R.checkpoints.find(c=>c.s>g.s+40);
+   if(!next||g.exitS>next.s-24||g.exitS<=g.s+40)bad.push({id:g.id,s:g.s,exitS:g.exitS,nextCp:next?next.s:null});
+  }
+  checks.phaseGates={ok:bad.length===0,count:R.phaseGates.length,bad,gates:R.phaseGates.map(g=>({s:g.s,exitS:g.exitS,skip:g.skip}))};
+ }
+ // 6. self separation
+ {
+  let conflicts=0,minDy=1e9;
+  for(let i=0;i<=R.L;i+=6)for(let j=i+170;j<=R.L;j+=6){
+   const a=R.tab[i],b=R.tab[j];
+   const d=Math.hypot(a.x-b.x,a.z-b.z);
+   if(d<34){const dy=abs(a.y-b.y);if(dy<minDy)minDy=dy;if(dy<18)conflicts++;}
+  }
+  checks.separation={ok:conflicts===0,conflicts,minDy:+minDy.toFixed(1)};
+ }
+ // 7. geometry envelope + corridor clearance
+ {
+  const cl=vrXnClearance();
+  checks.clearance={ok:cl.count===0,count:cl.count,hits:cl.hits.slice(0,6)};
+ }
+ // 8. static route bounds
+ checks.bounds={
+  ok:R.maxK<.011&&R.maxBank<.341&&R.maxGrade<.165&&R.minGrade>-.09&&R.L>11000&&R.L<12500,
+  L:R.L,maxK:+R.maxK.toFixed(5),minR:+(1/R.maxK).toFixed(1),maxBank:+R.maxBank.toFixed(3),maxGrade:+R.maxGrade.toFixed(4),minGrade:+R.minGrade.toFixed(4)
+ };
+ checks.ok=Object.values(checks).every(c=>c&&c.ok!==false);
+ return checks;
+}
+function vrXnSeatScan(){
+ const R=VR_XENO_ROUTE;if(!R)return{ok:false};
+ let worst=0,worstS=0;
+ for(let s=4;s<R.L-4;s+=12){
+  const p=vrXnPoint(s,0,.012),q=R.tab[Math.round(s)];
+  const d=Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z);
+  if(d>worst){worst=d;worstS=s;}
+ }
+ return{ok:worst<.06,worst:+worst.toFixed(4),atS:worstS};
+}
+
+
 function vrSmoothstep(t){
  t=clamp(t,0,1);
  return t*t*(3-2*t);
@@ -7334,7 +10371,7 @@ function vrSplitWiden(s,w){
 }
 
 function vrRoadHalfWidthRaw(s){
- if(!vrCompiled)return vrSplitWiden(s,trackIndex===VR_SKYBOUND_INDEX?VR_SKYBOUND.halfWidth:ROAD);
+ if(!vrCompiled)return vrSplitWiden(s,trackIndex===VR_SKYBOUND_INDEX?VR_SKYBOUND.halfWidth:trackIndex===VR_XENO_INDEX?VR_XENO.halfWidth:ROAD);
  const {seg,sw}=vrFindSeg(s);
  const w=seg.width||ROAD;
  const c=vrCompiled,k=seg.idx,N=c.N;
@@ -9863,8 +12900,7 @@ function vrBuildTrackGear(){
    group.add(body,cap,ring,glow);
 
    const p=point(g.s,g.x,1.5);
-   group.position.copy(p);
-   group.rotation.y=-heading(g.s);
+   vrOrient(group,g.s,1.5,g.x);
 
    world.add(group);
 
@@ -9888,8 +12924,7 @@ function vrBuildTrackGear(){
    );
 
    const p=point(g.s,g.x,.55);
-   mesh.position.copy(p);
-   mesh.rotation.y=-heading(g.s);
+   vrOrient(mesh,g.s,.55,g.x);
 
    const lamp=new T.Mesh(
     new T.BoxGeometry(g.w||3.5,.09,.4),
@@ -9916,8 +12951,7 @@ function vrBuildTrackGear(){
    );
 
    const p=point(g.s,0,.6);
-   mesh.position.copy(p);
-   mesh.rotation.y=-heading(g.s);
+   vrOrient(mesh,g.s,.6,g.x);
 
    const lamp=new T.Mesh(
     new T.BoxGeometry(g.w||3.9,.1,.46),
@@ -9945,8 +12979,7 @@ function vrBuildTrackGear(){
    );
 
    const p=point(g.s,g.x,.62);
-   mesh.position.copy(p);
-   mesh.rotation.y=-heading(g.s);
+   vrOrient(mesh,g.s,.62,g.x);
 
    const lamp=new T.Mesh(
     new T.BoxGeometry(g.w||3,.1,.48),
@@ -10028,7 +13061,7 @@ function vrUpdateTrackGear(prevS,s,dt){
     g.cd=1.5;
     player.nitro=min(100,player.nitro+30);
     vrAddPlayerSpeed(7.5);
-    player.v=min(spec.speed+25,player.v);
+    player.v=min(trackIndex===VR_XENO_INDEX?VR_XENO.boostSpeed:spec.speed+25,player.v);
     announce("BOOST PAD",.62,"#7dfcff");
     beep(760,.1,.075);
    }
@@ -10122,8 +13155,7 @@ function vrUpdateStuntVisuals(dt){
   }else if(g.type==="hazard"){
    g.x=Math.sin(clock*(g.speed||.6)+g.phase)*g.amp;
 
-   g.mesh.position.copy(point(g.s,g.x,.6));
-   g.mesh.rotation.y=-heading(g.s);
+   vrOrient(g.mesh,g.s,.6,g.x);
 
    if(g.lamp){
     g.lamp.material.color.setHex(
@@ -10704,6 +13736,7 @@ function vrBuildStuntSupports(){
 function buildSamples(){
  // While the downtown loop is sampled, always use the city formulas: the
  // previous build's sky route must not leak into heading() for s >= VR_SKY_CUT.
+ if(trackIndex===VR_XENO_INDEX){vrXnSamples();return;}
  if(trackIndex===0){track.length=VR_CITY_LENGTH;vrSkyOff=true;}
  if(trackIndex===VR_SKYBOUND_INDEX){
   vrCompileTrack();vrPlanStuntZones();vrPlanSplitRoute();vrPlanTunnels();vrPlanEarthCore();
@@ -10990,6 +14023,7 @@ function vrCatmull(p0,p1,p2,p3,t){
 }
 
 function vrBasePointAt(s,lateral=0,height=0){
+ if(trackIndex===VR_XENO_INDEX&&VR_XENO_ROUTE)return vrXnPoint(s,lateral,height);
  if(trackIndex===VR_SKYBOUND_INDEX&&VR_SKYBOUND_ROUTE)return vrSkyboundPoint(s,lateral,height);
  const L=track.length;s=mod(s,L);
  const f=mod(s,L)/L*fineCount;
@@ -11033,6 +14067,7 @@ function vrBasePointAt(s,lateral=0,height=0){
 }
 
 function point(s,lateral=0,height=0){
+ if(trackIndex===VR_XENO_INDEX&&VR_XENO_ROUTE)return vrXnPoint(s,lateral,height);
  if(trackIndex===VR_SKYBOUND_INDEX&&VR_SKYBOUND_ROUTE)return vrSkyboundPoint(s,lateral,height);
  const L=track.length;s=mod(s,L);
  if(vrRawPoint)return vrBasePointAt(s,lateral,height);
@@ -11087,6 +14122,7 @@ function point(s,lateral=0,height=0){
    this frame from scratch, so no stale Euler/quaternion state can survive a
    jump, a spin-out or a switch between road and stunt ribbon. */
 function vrSurfaceFrame(s,pitchOverride=null){
+ if(trackIndex===VR_XENO_INDEX&&VR_XENO_ROUTE){const f=vrXnFrame(s);return{F:f.F,R:f.R,U:f.U,pitch:f.pitch,roll:f.roll};}
  s=trackIndex===VR_SKYBOUND_INDEX?clamp(s,0,track.length):mod(s,track.length);
  const stunt=vrStuntFrame(s);
  if(stunt)return stunt;
@@ -12017,6 +15053,7 @@ const vrColorTemp=new T.Color();
 function vrUpdateLighting(dt){
 
  if(trackIndex===VR_SKYBOUND_INDEX&&VR_SKYBOUND_ROUTE){vrNightAmount=.32;return;}
+ if(trackIndex===VR_XENO_INDEX&&VR_XENO_ROUTE){vrNightAmount=.25;return;}
 
  if(vrTimeMode==="auto"&&
     (state==="race"||state==="garage")){
@@ -12450,6 +15487,7 @@ function vrDrawCircuitHorizon(g,w,h,phase,random){
 
 function WTmakeSky(){
  if(trackIndex===VR_SKYBOUND_INDEX&&VR_SKYBOUND_ROUTE){vrSkyboundMakeSky();return;}
+ if(trackIndex===VR_XENO_INDEX&&VR_XENO_ROUTE){vrXnMakeSky();return;}
  if(sky){
   for(const texture of vrSkyTextures)texture.dispose();
   vrSkyTextures=[];
@@ -14980,7 +18018,7 @@ function WTroadDetails(){
 /* ======================= NIGHT ILLUMINATION ======================= */
 
 function WTnightLights(){
- if(trackIndex===VR_SKYBOUND_INDEX)return;
+ if(trackIndex===VR_SKYBOUND_INDEX||trackIndex===VR_XENO_INDEX)return;
 
  for(const item of WTlights){
 
@@ -15045,6 +18083,7 @@ function WTnightLights(){
 function WTupdate(dt){
 
  if(trackIndex===VR_SKYBOUND_INDEX&&VR_SKYBOUND_ROUTE){vrSkyboundUpdate(dt);return;}
+ if(trackIndex===VR_XENO_INDEX&&VR_XENO_ROUTE){vrXnUpdate(dt);return;}
 
  if(state!=="paused")WTclock+=dt;
 
@@ -18081,6 +21120,7 @@ function WTbuild(){
  track=tracks[trackIndex];
 
  if(trackIndex===VR_SKYBOUND_INDEX){vrSkyboundBuildWorld();return;}
+ if(trackIndex===VR_XENO_INDEX){vrXnBuildWorld();return;}
 
  buildSamples();
  camera.far=trackIndex===0?7000:1500;
@@ -18775,6 +21815,7 @@ function updateEnemies(dt){
   // Realistic corner deceleration on tight hairpins (R down to 28m)
   let target=(82*a.skill+assist)*
    (1-clamp(upcoming*22,0,.58));
+  if(trackIndex===VR_XENO_INDEX)target=(126+24*a.skill+assist*.6)*(1-clamp(upcoming*50,0,.45));
 
   if(track.rain)target*=.935;
   if(a.infected&&mode===4)target+=9;
@@ -18828,13 +21869,28 @@ function updateEnemies(dt){
 
   lane=clamp(lane,-laneMax,laneMax);
 
+  if(trackIndex===VR_XENO_INDEX){
+   // Axiom-class rivals plan with the same backward-pass envelope the player
+   // sees on the HUD, over a 1.1 km braking horizon, BEFORE deciding to brake
+   // or accelerate, so the corner limit actually governs their speed.
+   let lim=VR_XENO.boostSpeed;
+   const horizon=min(1100,a.v*a.v/14+140);
+   for(let d=0;d<=horizon;d+=16){
+    const vc=vrXnEnvelopeAt(a.s+d);
+    const vNow=Math.sqrt(vc*vc+2*9.2*d);
+    if(vNow<lim)lim=vNow;
+   }
+   target=min(target,lim);
+   target*=clamp(1-vrSkyGrade(a.s)*1.2,.72,1.1);
+  }
+
   a.brake=a.v>target+3;
 
   if(a.v<target){
    // Sky High Protocol: rivals lose drive on steep climbs just like the player's
    // power-limited car, so a 12% switchback is not a free pass for the AI.
    const skyG=vrSkyAt(a.s)?clamp(1-vrSkyGrade(a.s)*6,.34,1.16):1;
-   a.v=min(target,a.v+dt*(15.2+a.skill*2.2)*skyG);
+   a.v=min(target,a.v+dt*(trackIndex===VR_XENO_INDEX?(24+a.skill*4):(15.2+a.skill*2.2))*skyG);
   }else{
    a.v=max(target,a.v-(wrecked?18:36)*dt);
   }
@@ -19425,6 +22481,7 @@ function resetPlayer(){
  for(const p of particleData)p.life=0;
 
  vrSkyboundReset();
+ vrXnReset();
  resetKeys();
 }
 
@@ -19693,6 +22750,7 @@ function finishRace(reason){
  reward+=earnings;
  save.credits+=reward;
  vrCompleteCircuit();
+ if(trackIndex===VR_XENO_INDEX)vrXnFinishRecord();
 
  let title;
 
@@ -19721,7 +22779,7 @@ function finishRace(reason){
 
  $("results").innerHTML=
   "RACE TIME &nbsp; <b>"+formatTime(elapsed)+"</b><br>"+
-  (trackIndex===VR_SKYBOUND_INDEX?vrSkyboundResultLines():"")+
+  (trackIndex===VR_SKYBOUND_INDEX?vrSkyboundResultLines():trackIndex===VR_XENO_INDEX?vrXnResultLines():"")+
   "FASTEST LAP &nbsp; <b>"+formatTime(bestLap)+"</b><br>"+
   "TOP SPEED &nbsp; <b>"+maxSpeed+" KM/H</b><br>"+
   (vrStuntScore>0?
@@ -20308,6 +23366,10 @@ function vrResolvePlayerHits(){
    speed, so the autopilot brakes for switchback hairpins like a real driver. */
 function vrAutoSpeedLimit(s,v){
  const L=track.length;
+ if(trackIndex===VR_XENO_INDEX&&VR_XENO_ROUTE){
+  const env=vrXnEnvelopeAt(s);
+  return min(spec.speed>=VR_XENO.maxSpeed?VR_XENO.boostSpeed:VR_XENO.maxSpeed,env*1.02);
+ }
  let lim=spec.speed*.97;
  const horizon=min(560,v*v/12+90);
  for(let d=0;d<=horizon;d+=8){
@@ -20455,7 +23517,8 @@ function physics(dt){
   player.u+=vrSkyGravity(player.s)*dt;
   // Banked helix rings: gravity pulls toward the low side of the ribbon.
   const skyB=vrSkyBank(player.s);
-  if(skyB)player.w+=9.81*Math.sin(skyB)*dt;
+  if(skyB&&trackIndex!==VR_XENO_INDEX)player.w+=9.81*Math.sin(skyB)*dt;
+  if(trackIndex===VR_XENO_INDEX)vrXnLateralForce(dt);
  }
  player.u+=accel*cy*dt;
  player.w+=accel*sy*dt;
@@ -20465,7 +23528,7 @@ function physics(dt){
  }
 
  const infectedNow=mode===4&&director.infect.player;
- const maxV=spec.speed+25+(infectedNow?10:0);
+ const maxV=vrXnMaxSpeed(player.boost,infectedNow);
  const revMax=spec.speed*.42;
  vf=player.u*cy+player.w*sy;
 
@@ -20483,7 +23546,7 @@ function physics(dt){
    const ex=min(vf-spec.speed,21*dt);
    player.u-=ex*cy;player.w-=ex*sy;vf-=ex;
   }
-  player.nitro=min(100,player.nitro+3.45*dt);
+  player.nitro=min(100,player.nitro+vrXnPassiveRecharge()*dt);
  }
 
  if(infectedNow)player.nitro=100;
@@ -20491,7 +23554,7 @@ function physics(dt){
  // ---- tyre grip: damp sideways velocity in the car's own frame ----
  const gripRate=
   (player.drift?2.5:8.2)*wet*spec.grip*(grounded?1:.14)*(wrecked?.08:1)*
-  (trackIndex===VR_SKYBOUND_INDEX?vrSkyboundGripFactor():1);
+  (trackIndex===VR_SKYBOUND_INDEX?vrSkyboundGripFactor():trackIndex===VR_XENO_INDEX?vrXnGripFactor():1);
  let vlat=-player.u*sy+player.w*cy;
  vlat*=Math.exp(-gripRate*dt);
  player.u=vf*cy-vlat*sy;
@@ -20571,7 +23634,7 @@ function physics(dt){
    stuntPre.z.kind==="corkscrew"||
    stuntPre.z.kind==="loop"
   )
- )||Math.abs(skyBankNow)>.02;
+ )||Math.abs(skyBankNow)>.02||(trackIndex===VR_XENO_INDEX&&vrXnRollWeight(player.s)>.01);
 
  if(grounded&&rolledNow&&!wrecked){
   const hold=clamp(1-abs(yawErr)/.6,0,1);
@@ -20615,7 +23678,7 @@ function physics(dt){
  // fast and the front tyres scrub speed hard while the car runs wide toward
  // the outside barrier, so hairpins have to be braked for like a real road.
  const skyCorner=grounded&&vrSkyAt(player.s);
- const stressLimit=skyCorner?14:25;
+ const stressLimit=skyCorner?(trackIndex===VR_XENO_INDEX&&vrXe.gravityT>0?24:14):25;
  if(grounded&&cornerStress>stressLimit&&!player.drift){
   const over=cornerStress-stressLimit;
   const dec=min(skyCorner?17:11,over*(skyCorner?.6:.32))*dt;
@@ -20653,18 +23716,21 @@ function physics(dt){
   const sign=Math.sign(player.x)||1;
   player.x=sign*wallLimit;
 
-  if(rolledZone||trackIndex===VR_SKYBOUND_INDEX){
+  if(rolledZone||trackIndex===VR_SKYBOUND_INDEX||trackIndex===VR_XENO_INDEX){
    const sbImpact=abs(player.w);
    player.w=-sign*min(abs(player.w)*.2,1.0);
    if(player.yawVel*sign<0)player.yawVel*=.4;
    if(speedAbs>8){
     const sp=Math.hypot(player.u,player.w)||1;
-    const k=max(0,1-(dt*(trackIndex===VR_SKYBOUND_INDEX?13:2.4))/sp);
+    const k=max(0,1-(dt*(trackIndex===VR_SKYBOUND_INDEX?13:trackIndex===VR_XENO_INDEX?8:2.4))/sp);
     player.u*=k;player.w*=k;
    }
    if(trackIndex===VR_SKYBOUND_INDEX&&sbImpact>2.4&&player.cooldown<=0){
     player.cooldown=.55;crash(.9);player.u*=.9;
     vrSkyboundWallImpact(sign,sbImpact,player.s);
+   }else if(trackIndex===VR_XENO_INDEX&&sbImpact>2.4&&player.cooldown<=0){
+    player.cooldown=.55;
+    vrXnWallImpact(sign,sbImpact,player.s);
    }
   }else{
    // Only a real impact (moving INTO the barrier) bounces and kicks the car.
@@ -20902,6 +23968,8 @@ function physics(dt){
  vrUpdateTrackGear(prevS,player.s,dt);
  vrSkyboundSystems(dt);
  vrSkyboundStep(prevS,player.s,dt);
+ vrXnSystems(dt);
+ vrXnStep(prevS,player.s,dt);
 
  updateEnemies(dt);
  updateTraffic(dt);
@@ -21026,6 +24094,7 @@ function updateCamera(dt){
  }
 
  if(cameraMode===3&&trackIndex===VR_SKYBOUND_INDEX&&VR_SKYBOUND_ROUTE){vrSkyboundArchCamera(dt);return;}
+ if(cameraMode===3&&trackIndex===VR_XENO_INDEX&&VR_XENO_ROUTE){vrXnArchCamera(dt);return;}
 
  camera.clearViewOffset();
 
@@ -21035,9 +24104,23 @@ function updateCamera(dt){
  const yaw=renderPlayer.yaw||0;
  const stunt=vrStuntFrame(rs);
  const a=heading(rs);
+ const xeno=trackIndex===VR_XENO_INDEX&&!!VR_XENO_ROUTE;
+ const xf=xeno?vrXnFrame(rs):null;
 
  let forward,right;
- if(stunt){
+ if(xeno){
+  const cy=cos(yaw),sy=sin(yaw);
+  forward=V(
+   xf.F.x*cy+xf.R.x*sy,
+   xf.F.y*cy+xf.R.y*sy,
+   xf.F.z*cy+xf.R.z*sy
+  ).normalize();
+  right=V(
+   xf.R.x*cy-xf.F.x*sy,
+   xf.R.y*cy-xf.F.y*sy,
+   xf.R.z*cy-xf.F.z*sy
+  ).normalize();
+ }else if(stunt){
   const cy=cos(yaw),sy=sin(yaw);
   forward=V(
    stunt.F.x*cy+stunt.R.x*sy,
@@ -21055,7 +24138,9 @@ function updateCamera(dt){
   right=V(cos(ca),0,sin(ca));
  }
 
- const upv=stunt&&stunt.z.kind!=="loop"?
+ const upv=xeno?
+  V(xf.U.x,xf.U.y,xf.U.z):
+  stunt&&stunt.z.kind!=="loop"?
   V(stunt.U.x,stunt.U.y,stunt.U.z):
   V(0,1,0);
 
@@ -21091,6 +24176,14 @@ function updateCamera(dt){
  }
 
  distance+=cameraMode===2?0:boostEffect*.88;
+
+ // Spatial Echo chronal view: ease the camera up and back so all five
+ // trailing projections stay in frame while the ability is active.
+ if(xeno&&vrXe.echoT>0&&cameraMode!==2){
+  const ew=clamp(vrXe.echoT/.5,0,1)*(1-vrXnRollWeight(rs)*.72);
+  distance+=19.6*ew;
+  height+=3.3*ew;
+ }
 
  desiredCamera.copy(base)
   .addScaledVector(forward,-distance)
@@ -21184,7 +24277,7 @@ function updateCamera(dt){
 
  camera.up.copy(upv);
 
- if(snapCamera||cameraMode===2||stunt){
+ if(snapCamera||cameraMode===2||stunt||(xeno&&vrXnRollWeight(rs)>.01)){
   camera.position.copy(desiredCamera);
   cameraTarget.copy(desiredTarget);
   snapCamera=false;
@@ -21225,7 +24318,7 @@ function updateCamera(dt){
  // v9: never let the smoothed chase camera dip under the road surface on a
  // steep climb or over a crest. Find the closest road centre behind the car
  // and keep a real clearance above the asphalt.
- if(!inLoop&&cameraMode!==2&&!stunt){
+ if(!inLoop&&cameraMode!==2&&!stunt&&!xeno){
   let bestS=rs,bestD=1e9;
   for(let k=0;k<=6;k++){
    const cs=rs-k*1.7;
@@ -21242,7 +24335,9 @@ function updateCamera(dt){
  camera.lookAt(cameraTarget);
 
  // Derive camera roll from the same bank + lateral load source as the car body.
- if(!stunt){
+ if(xeno){
+  camera.rotateZ(clamp(renderPlayer.bodyRoll*.42,-.06,.06));
+ }else if(!stunt){
   const bankRoll=-roadBank(rs)*.65*cos(yaw);
   const loadRoll=renderPlayer.bodyRoll*.45;
   camera.rotateZ(
@@ -21313,7 +24408,15 @@ function startTrackPreview(autoStart=true){
   String(tracks.length).padStart(2,"0")+" · "+modeNames[mode];
  $("tpName").textContent=track.name;
  $("tpDesc").textContent=track.description;
- $("tpFacts").innerHTML=trackIndex===VR_SKYBOUND_INDEX&&VR_SKYBOUND_ROUTE?
+ $("tpFacts").innerHTML=trackIndex===VR_XENO_INDEX&&VR_XENO_ROUTE?
+  "<span>LENGTH <b>"+(track.length/1000).toFixed(2)+" KM</b></span>"+
+  "<span>DISTRICTS <b>6</b></span>"+
+  "<span>CHECKPOINTS <b>18</b></span>"+
+  "<span>FRAME INVERSION <b>360°</b></span>"+
+  "<span>REACTOR HELIX <b>+165 M</b></span>"+
+  "<span>ABILITIES <b>PHASE · SHIELD · GRAVITY · ECHO</b></span>"+
+  "<span>GRID <b>"+modeCarCount()+" CARS</b></span>":
+  trackIndex===VR_SKYBOUND_INDEX&&VR_SKYBOUND_ROUTE?
   "<span>LENGTH <b>"+(track.length/1000).toFixed(2)+" KM</b></span>"+
   "<span>ALTITUDE <b>12.0 → 72.4 KM</b></span>"+
   "<span>ROTATIONS <b>6</b></span>"+
@@ -21362,12 +24465,14 @@ function finishTrackPreview(goRace){
 function previewCamera(s,x,idx,lt){
  const f=vrSurfaceFrame(s);
  const stunt=vrStuntFrame(s);
+ const xeno=trackIndex===VR_XENO_INDEX&&!!VR_XENO_ROUTE;
  const base=point(s,x,1.0);
  const F=V(f.F.x,f.F.y,f.F.z).normalize();
  const R=V(f.R.x,f.R.y,f.R.z).normalize();
  const U=V(f.U.x,f.U.y,f.U.z).normalize();
  const WY=V(0,1,0);
- const UP=stunt&&(stunt.z.kind==="loop"||stunt.z.kind==="corkscrew")?U:WY;
+ const VUP=xeno?U:WY;
+ const UP=xeno?U:stunt&&(stunt.z.kind==="loop"||stunt.z.kind==="corkscrew")?U:WY;
  const side=idx%2?-1:1;
  let pos,look,fov;
 
@@ -21376,14 +24481,14 @@ function previewCamera(s,x,idx,lt){
   pos=base.clone()
    .addScaledVector(F,-lerp(30,22,lt))
    .addScaledVector(R,lerp(12,8,lt))
-   .addScaledVector(WY,lerp(16,13,lt));
-  look=base.clone().addScaledVector(F,38).addScaledVector(WY,1.5);
+   .addScaledVector(VUP,lerp(16,13,lt));
+  look=base.clone().addScaledVector(F,38).addScaledVector(VUP,1.5);
   fov=54;
  }else if(idx===1){
   // TRACKSIDE — camera waits beside the ribbon as the car sweeps past
   const ahead=lerp(34,22,lt);
   pos=point(s+ahead,side*(roadHalfWidth(s+ahead)+4.2),2.3);
-  look=base.clone().addScaledVector(WY,.4);
+  look=base.clone().addScaledVector(VUP,.4);
   fov=46;
  }else if(idx===2){
   // HELI ORBIT — circling helicopter view of the corner and scenery
@@ -21391,37 +24496,39 @@ function previewCamera(s,x,idx,lt){
   pos=base.clone()
    .addScaledVector(R,sin(ang)*42)
    .addScaledVector(F,cos(ang)*-18)
-   .addScaledVector(WY,24);
-  look=base.clone().addScaledVector(F,12).addScaledVector(WY,1);
+   .addScaledVector(VUP,24);
+  look=base.clone().addScaledVector(F,12).addScaledVector(VUP,1);
   fov=50;
  }else if(idx===3){
   // LOW FRONT — road-level reverse tracking shot, car charging at camera
   pos=base.clone()
    .addScaledVector(F,lerp(13,9,lt))
    .addScaledVector(R,-2.6*side)
-   .addScaledVector(WY,lerp(.8,1.15,lt));
-  look=base.clone().addScaledVector(F,-2).addScaledVector(WY,.6);
+   .addScaledVector(VUP,lerp(.8,1.15,lt));
+  look=base.clone().addScaledVector(F,-2).addScaledVector(VUP,.6);
   fov=60;
  }else if(idx===4){
   // HIGH SWEEP — drone sweep revealing the wider environment
   pos=base.clone()
    .addScaledVector(F,-lerp(52,42,lt))
    .addScaledVector(R,-side*lerp(20,14,lt))
-   .addScaledVector(WY,lerp(34,27,lt));
-  look=base.clone().addScaledVector(F,50).addScaledVector(WY,1);
+   .addScaledVector(VUP,lerp(34,27,lt));
+  look=base.clone().addScaledVector(F,50).addScaledVector(VUP,1);
   fov=58;
  }else{
   // CHASE PLANE — tight, fast chase shot into the final sector
   pos=base.clone()
    .addScaledVector(F,-lerp(11,8.5,lt))
    .addScaledVector(R,lerp(2.6,1.2,lt))
-   .addScaledVector(WY,lerp(4.2,3.2,lt));
-  look=base.clone().addScaledVector(F,26).addScaledVector(WY,1.2);
+   .addScaledVector(VUP,lerp(4.2,3.2,lt));
+  look=base.clone().addScaledVector(F,26).addScaledVector(VUP,1.2);
   fov=62;
  }
 
- const roadY=point(s,x,0).y;
- pos.y=max(pos.y,roadY+1.3);
+ if(!xeno){
+  const roadY=point(s,x,0).y;
+  pos.y=max(pos.y,roadY+1.3);
+ }
 
  camera.position.copy(pos);
  camera.up.copy(UP);
@@ -21474,7 +24581,7 @@ function updatePreview(dt){
 }
 
 function switchCamera(){
- const skyCam=trackIndex===VR_SKYBOUND_INDEX;
+ const skyCam=trackIndex===VR_SKYBOUND_INDEX||trackIndex===VR_XENO_INDEX;
  cameraMode=(cameraMode+1)%(skyCam?4:3);
  snapCamera=true;
 
@@ -21589,6 +24696,7 @@ function mapPoint(s){
 
 function drawMap(){
  if(trackIndex===VR_SKYBOUND_INDEX&&VR_SKYBOUND_ROUTE){vrSkyboundDrawMap();return;}
+ if(trackIndex===VR_XENO_INDEX&&VR_XENO_ROUTE){vrXnDrawMap();return;}
  mc.clearRect(0,0,380,380);
 
  mc.lineJoin="round";
@@ -21723,7 +24831,7 @@ function updateHudFast(){
  vrSetText("nitroText",Math.round(player.nitro)+"%");
 
  $("boostFill").style.width=player.nitro+"%";
- $("boostBar").classList.toggle("regen",trackIndex===VR_SKYBOUND_INDEX&&vrSb.regenPulse>0&&vrSb.regenRate>0);
+ $("boostBar").classList.toggle("regen",(trackIndex===VR_SKYBOUND_INDEX&&vrSb.regenPulse>0&&vrSb.regenRate>0)||(trackIndex===VR_XENO_INDEX&&(vrXe.phaseT>0||vrXe.shieldT>0||vrXe.gravityT>0||vrXe.echoT>0)));
  $("progressBar").style.width=
   clamp(player.s/(track.length*raceLaps)*100,0,100)+"%";
 
@@ -21746,6 +24854,7 @@ function updateHudFast(){
  if(airborne)vrSetText("airTime",player.airTime.toFixed(2));
 
  vrSkyboundHud();
+ vrXnHud();
  updateModeHud();
 }
 
@@ -21850,7 +24959,7 @@ function vrInstallMenu(){
 
  const subtitle=document.createElement("div");
  subtitle.className="vrSub";
- subtitle.textContent="WORLD TOUR / 12.0";
+ subtitle.textContent="WORLD TOUR / 14.0";
 
  const shell=document.createElement("div");
  shell.className="vrShell";
@@ -22231,6 +25340,10 @@ $("trackSelect").onchange=()=>{
   return;
  }
  trackIndex=nextIdx;
+ // Circuit 14 is the Aethryn expedition: equip the AXIOM-01 by default.
+ if(nextIdx===VR_XENO_INDEX&&save.owned[15]&&carIndex!==15){
+  carIndex=15;save.car=carIndex;persist();createHero();
+ }
  buildTrack();
  updateMenu();
  // Choosing a circuit auto-plays its cinematic track tour; SKIP jumps
@@ -22387,6 +25500,22 @@ window.addEventListener("keydown",e=>{
   case "KeyF":
    fullscreen();
    break;
+
+  case "KeyQ":
+   if(state==="race"&&trackIndex===VR_XENO_INDEX)vrXnActivate("phase");
+   break;
+
+  case "KeyE":
+   if(state==="race"&&trackIndex===VR_XENO_INDEX)vrXnActivate("shield");
+   break;
+
+  case "KeyG":
+   if(state==="race"&&trackIndex===VR_XENO_INDEX)vrXnActivate("gravity");
+   break;
+
+  case "KeyZ":
+   if(state==="race"&&trackIndex===VR_XENO_INDEX)vrXnActivate("echo");
+   break;
  }
 });
 
@@ -22442,6 +25571,7 @@ document.querySelectorAll("[data-key]").forEach(btn=>{
 buildTrack();
 createHero();
 vrInstallMenu();
+vrXnInstallHud();
 updateMenu();
 vrUpdateLighting(0);
 requestAnimationFrame(vrFitMenu);
@@ -22736,6 +25866,15 @@ window.VRDebug={
  skyboundImpact:(v=10,side=1)=>vrSkyboundWallImpact(Number(side)||1,Number(v),player.s),
  skyboundEnvelope:(s,v)=>vrSkyboundEnvelopeQuery(s===undefined?player.s:s,v===undefined?abs(player.v):Number(v)),
  skyboundHide:(n,on)=>vrSkyboundHide(n,on),
+ xenothyr:()=>vrXnInfo(),
+ xenothyrValidate:()=>vrXnValidate(),
+ xenothyrSeat:()=>vrXnSeatScan(),
+ xenothyrActivate:(n)=>vrXnActivate(String(n||"phase")),
+ xenothyrImpact:(v=10,side=1)=>vrXnWallImpact(Number(side)||1,Number(v),player.s),
+ xenothyrHide:(n,on)=>vrXnHide(n,on),
+ xenothyrClearance:()=>vrXnClearance(),
+ xenothyrReconstruct:()=>{vrXnReconstruct();return vrXnInfo().systems;},
+ xenothyrTick:(n=1)=>{for(let i=0;i<n;i++){clock+=1/60;physics(1/60);updateModels(1);vrXnAuraUpdate(1/60);}return {clock:+clock.toFixed(2),echoVisible:vrXe.echoMeshes.filter(m=>m.visible).length,hist:vrXe.history.length};},
  skyboundRayAt:(s,x0,h0,x1,h1)=>vrSkyboundRayAt(s,x0,h0,x1,h1),
  skyboundRayCam:(nx,ny)=>vrSkyboundRayCam(nx,ny),
  skyboundClearance:()=>vrSkyboundClearance(),

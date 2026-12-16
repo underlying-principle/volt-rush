@@ -1,4 +1,4 @@
-# VOLT RUSH — World Tour 13.0
+# VOLT RUSH — World Tour 14.0
 
 A browser-based 3D arcade racing game. Single HTML file, no build step, no CDN, no network calls — Three.js r160 is embedded directly in the document, so the game runs fully offline once loaded.
 
@@ -12,22 +12,24 @@ Or open `index.html` in any modern desktop or mobile browser.
 
 | | |
 |---|---|
-| Circuits | 13 — Neon Metropolitan, Azure Coast, Crimson Canyon, Alpine Pass, Midnight District, World Tour, Sakura Heights, Solar Mirage, Arctic Pulse, Emerald Monsoon, Obsidian Rift, Eclipse Protocol, Skybound Circuit |
-| Vehicles | 15 — three sculpted coupes plus twelve kit archetypes: hatch, pickup, off-roader, muscle, formula, hypercar, tuner, rally, buggy, GT3, roadster, prototype |
+| Circuits | 14 — Neon Metropolitan, Azure Coast, Crimson Canyon, Alpine Pass, Midnight District, World Tour, Sakura Heights, Solar Mirage, Arctic Pulse, Emerald Monsoon, Obsidian Rift, Eclipse Protocol, Skybound Circuit, Xenothyr |
+| Vehicles | 16 — three sculpted coupes plus thirteen kit archetypes: hatch, pickup, off-roader, muscle, formula, hypercar, tuner, rally, buggy, GT3, roadster, prototype, and the Aethryn AXIOM-01 expedition craft (522 km/h, 644.4 km/h quantum boost) |
 | Race modes | Grand Prix (1 lap, 10-car grid), Sprint (1 lap), Time Trial (solo, ghost replay), Elimination (1 lap), Infected (1 lap), Knockdown (2 min traffic targets) |
 | Time of day | Auto dynamic cycle, or lock to Day / Sunset / Night |
 | Customisation | 8 body paints, unlockable cars purchased with race earnings |
 | Track features | Slalom lane gates, raised 3D split medians, concrete tunnels with drivable/bouncing roofs, long stretched clothoid apex loops with side trusses + interior camera, 360° elevated helix corkscrews, 225° wall rides, 2 mega launch ramps (≈19 m apex), 3–4 cable-stayed sky bridges with concrete parapets, cloud seas and horizon spires per circuit, plus an Earth Core lava cavern with a real descending/ascending road after every tunnel |
-| Rendering | Three.js r160 / WebGL, blended three-phase sky shader, adaptive DPR, quality tiers, 3 camera views, cinematic track tour, 3-shot grid countdown |
+| Rendering | Three.js r160 / WebGL, blended three-phase sky shader, adaptive DPR, quality tiers, 4 camera views (chase, close chase, hood/bumper, architectural), cinematic track tour, 3-shot grid countdown |
 | Environment | Circuits 02–12: dense instanced biome towns, signature landmarks, forests and sky life, blended PBR terrain; Circuit 01 keeps its original legacy city. Every circuit runs a 3D corridor + Earth Core purge so buildings, trees, rocks and concrete never sit on or block the road, and hides the ambient sea/desert plane inside the cavern |
 | Sky High Protocol (v11, circuit 01) | 6.1 km zigzag sky district over the bay: 12% launch sweep, 4-leg ascent with 360-degree banked helix rings wrapped around supertall towers, 306 m cloud summit with cloud sea, 15% descent ladder, city return; megacolumn bents, cable-stayed pylons, front-row towers, gate portals the road drives through, slope gravity and banked-ring physics |
 | Skybound Circuit (v13, circuit 13) | 7.72 km point-to-point ascent around a 604 m megatower (12.0 → 72.4 km, compressed 1:100): 6 ascending rotations on a 210 m helix ring, 2 tower-core penetrations (150°→120°→150° S-bend at 76.87 m radius through the shaft at 24.0 km and 54.2 km), ±11.9° banked deck tuned to the 2.8 G corner target, dual-shell glass pressure vessel with 627 ribs / 157 heavy frames / glow seals, ribbed transit corridors with portal flanges, open transit galleries, 4 suspended maglev guideways with 36 moving cars, 56 cantilever arms, orbital crown + comms mast, 12 checkpoint gates, orbital sky shader (Earth limb, fbm continents, atmosphere, stars, sun) and a 4th ARCHITECTURAL camera |
 | Skybound deep systems (v13) | 12-sector pressure containment grid (integrity / pressure / temperature per sector), wall breaches with sparks + vapour, emergency sector isolation (+3 s), nanite hull repair, cabin thermal loop, ERS regenerative braking into NOS, mag-lock stability reserve wired into lateral grip, live + peak G telemetry, predictive 2.8 g corner-speed envelope with BRAKE NOW / EASE OFF / ON TARGET cue, persisted 12-sector split deltas, telemetry trace canvas, 12-cell sector strip, alert banner, 3 orbital halo rings, 8 solar wings, 4 service elevators with moving pods, 22-drone swarm, 300 crystal dust motes, 6 altitude holo-markers, emergency vessel glow lines, pulsing core-corridor ceiling strips and a cloud-sea storm flash |
 | Sky & Core engine (v10) | Cable-stayed sky pylons with fan cables, crossbeams, cyan light strips and beacons; drifting cloud sea ribbons and cloud puffs under high spans; instanced horizon peaks with snow caps; volcanic cavern shell, reinforced portal rings, industrial support rings, steel arch bridges, rock formations, animated GLSL lava river, rising magma embers, flickering point lights and automatic fog/light transitions |
-| Persistence | `localStorage` — credits, owned cars, selected paint, best laps, time-of-day preference, plus Skybound best sector splits (`voltSkySectorSplits1`) |
+| Xenothyr (v14, circuit 14) | 11.59 km point-to-point expedition across six districts of the Aethryn Eternal Machine World on a true 3D frame-table route: Arrival Expanse (crystal plains under a ringed gas giant), Endless Megacity (120 spires, rotating-halo Ascendant Spire, sky traffic), Dimensional Complex (real 4D tesseract projections and the Dimensional Fold — a 420 m, 360° road-frame inversion), Celestial Ocean (suspended glass highway over a reflective alien sea), Planetary Machine Core (exact 170 m radius helical ascent climbing 165 m around a plasma reactor), Galactic Observatory (orbital rings, six dishes, golden finish portal); 18 checkpoint gates, 5 Phase gateways, 51-ring fold tube, 70 reactor drones, 4 fabricator arms |
+| Xenothyr systems (v14) | Capacitor energy shared by Quantum Boost (522 km/h standard, 644.4 km/h boost) and four abilities: Q Phase Shift (gateway warp / phase window), E Energy Shield (absorbs wall impacts), G Gravity Override (traction lock in gravity fields and the fold), Z Spatial Echo (five real delayed projections + chronal camera). Hull integrity with nanite repair and +3 s matter reconstruction, predictive 3.0 g corner-speed envelope with BRAKE NOW / EASE OFF / ON TARGET, persisted 18-split sector timing (`voltXenoSectorSplits1`), bespoke HUD + ability dock + schematic expedition minimap + district banner, envelope-limited rival AI |
+| Persistence | `localStorage` — credits, owned cars, selected paint, best laps, time-of-day preference, plus Skybound best sector splits (`voltSkySectorSplits1`) and Xenothyr best sector splits (`voltXenoSectorSplits1`) |
 | Driving | Road-holding grip assist, smooth loose progressive steering, exact surface-pitch/roll tracking, free 360° rotation, reverse gear, backwards driving on straights and curves, 19 m mega jumps, barrel rolls, Asphalt-style pushing, takedowns and rival retaliation |
 
-## The 13 circuits
+## The 14 circuits
 
 Difficulty climbs with the circuit, not just the AI setting: later tracks have less grip, faster opponents, and higher payouts.
 
@@ -46,6 +48,7 @@ Difficulty climbs with the circuit, not just the AI setting: later tracks have l
 | 11 | Obsidian Rift | 6720 m | Volcanic canyon, lava glow |
 | 12 | Eclipse Protocol | 7320 m | Neon megastructures, final challenge |
 | 13 | Skybound Circuit | 7724 m | 72.4 km megatower: 6 ascending rotations, 2 core transits, 12 checkpoints, orbital crown, containment / ERS / mag-lock deep systems |
+| 14 | Xenothyr | 11591 m | Eternal Machine World: 6 districts, 360° Dimensional Fold, 170 m reactor helix, 5 Phase gateways, 4 abilities + AXIOM-01 |
 
 ## Controls
 
@@ -54,8 +57,9 @@ Difficulty climbs with the circuit, not just the AI setting: later tracks have l
 | Steer / throttle / brake / reverse | `W` `A` `S` `D` or arrow keys (`S` brakes, then reverses at low speed) |
 | Hold a curve | Grip assist keeps the car planted automatically; small taps change lane |
 | Rotate / U-turn / drive backwards | Hold steer — the car rotates freely, even pivoting at low speed; then drive along its nose |
-| Nitro | `Space` |
+| Nitro / Quantum Boost | `Space` (on Xenothyr this is the 644.4 km/h quantum boost, paid from the capacitor) |
 | Drift / air barrel roll | `Shift` |
+| Xenothyr abilities (circuit 14) | `Q` Phase Shift · `E` Energy Shield · `G` Gravity Override · `Z` Spatial Echo |
 | Camera view | `C` |
 | Pause | `P` or `Esc` |
 | Restart race | `R` |
@@ -78,7 +82,12 @@ volt-rush/
 │   ├── apply-volt-rush-8.js      # the 7.0 → 8.0 environment overhaul patch
 │   ├── apply-volt-rush-12.js     # the 11.0 → 12.0 Skybound Circuit (circuit 13) patch
 │   ├── apply-volt-rush-13.js     # the 12.0 → 13.0 Skybound deep-systems patch
+│   ├── apply-volt-rush-14.js     # the 13.0 → 14.0 Xenothyr (circuit 14) patch
 │   ├── snippets/skybound/        # route + world + systems + orbital sources spliced by the 12.0 / 13.0 patches
+│   ├── snippets/xenothyr/        # route + systems + world + hud sources spliced by the 14.0 patch
+│   ├── check-xenothyr.cjs        # analytic route check for Circuit 14 (no browser)
+│   ├── xenothyr-v14-regression.json  # browser regression suite for Circuit 14 v14 (21 steps)
+│   ├── xenothyr-v14-shots.json       # browser screenshot suite for Circuit 14 v14 (18 shots)
 │   ├── skybound-v13-regression.json  # browser regression suite for Circuit 13 v13
 │   ├── skybound-v13-shots.json       # browser screenshot suite for Circuit 13 v13
 │   ├── snippets/v8/              # embedded scenery sources used by the 8.0 patch

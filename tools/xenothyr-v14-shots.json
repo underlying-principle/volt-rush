@@ -1,0 +1,141 @@
+[
+ {
+  "waitFor": "window.VRDebug && VRDebug.status().state==='garage'"
+ },
+ {
+  "eval": "(()=>{VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(13,{mode:2,car:15});VRDebug.start();VRDebug.autopilot(false);VRDebug.teleport(6);VRDebug.speed(0);VRDebug.step(6);VRDebug.draw();VRDebug.hud();return {s:+VRDebug.status().s.toFixed(1),reg:document.getElementById('xnRegion').textContent}})()",
+  "label": "01-grid"
+ },
+ {
+  "shot": "../screenshots/xn14-01-grid.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(620);VRDebug.speed(95);VRDebug.step(18);VRDebug.draw();VRDebug.hud();return {s:+VRDebug.status().s.toFixed(0),reg:document.getElementById('xnRegion').textContent}})()",
+  "label": "02-arrival"
+ },
+ {
+  "shot": "../screenshots/xn14-02-arrival.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(1952);VRDebug.speed(56);VRDebug.step(18);VRDebug.draw();VRDebug.hud();return {s:+VRDebug.status().s.toFixed(0),near:VRDebug.xenothyr().systems.gateNear,prompt:document.getElementById('xnPromptText').textContent,cls:document.getElementById('xnPrompt').className}})()",
+  "label": "03-gateway-prompt"
+ },
+ {
+  "shot": "../screenshots/xn14-03-gateway-prompt.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(2450);VRDebug.speed(112);VRDebug.step(16);VRDebug.draw();VRDebug.hud();return {s:+VRDebug.status().s.toFixed(0),reg:document.getElementById('xnRegion').textContent}})()",
+  "label": "04-megacity"
+ },
+ {
+  "shot": "../screenshots/xn14-04-megacity.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(3520);VRDebug.speed(92);VRDebug.step(14);VRDebug.draw();VRDebug.hud();return {s:+VRDebug.status().s.toFixed(0),reg:document.getElementById('xnRegion').textContent}})()",
+  "label": "05-dimensional"
+ },
+ {
+  "shot": "../screenshots/xn14-05-dimensional.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(4010);VRDebug.speed(88);VRDebug.step(16);VRDebug.draw();VRDebug.hud();return {s:+VRDebug.status().s.toFixed(0),roll:VRDebug.xenothyr().systems.roll}})()",
+  "label": "06-fold"
+ },
+ {
+  "shot": "../screenshots/xn14-06-fold.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(4010);VRDebug.speed(95);VRDebug.step(6);const ok=VRDebug.xenothyrActivate('gravity');VRDebug.step(24);VRDebug.draw();VRDebug.hud();return {ok,gravityT:VRDebug.xenothyr().systems.gravityT,notice:document.getElementById('notice').textContent}})()",
+  "label": "07-gravity-fold"
+ },
+ {
+  "shot": "../screenshots/xn14-07-gravity-fold.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(5600);VRDebug.speed(112);VRDebug.step(18);VRDebug.draw();VRDebug.hud();return {s:+VRDebug.status().s.toFixed(0),reg:document.getElementById('xnRegion').textContent}})()",
+  "label": "08-ocean"
+ },
+ {
+  "shot": "../screenshots/xn14-08-ocean.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(1700);VRDebug.speed(85);VRDebug.step(8);const ok=VRDebug.xenothyrActivate('shield');VRDebug.step(8);const hit=VRDebug.xenothyrImpact(14,1);VRDebug.step(6);VRDebug.draw();VRDebug.hud();return {ok,hit}})()",
+  "label": "09-shield"
+ },
+ {
+  "shot": "../screenshots/xn14-09-shield.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.step(400);VRDebug.teleport(6070);VRDebug.speed(150);return true})()",
+  "label": "10-boost-pre"
+ },
+ {
+  "keys": "ArrowUp,Space"
+ },
+ {
+  "eval": "(()=>{VRDebug.step(42);VRDebug.draw();VRDebug.hud();return {v:+VRDebug.status().v.toFixed(1),kmh:Math.round(VRDebug.status().v*3.6),boost:VRDebug.xenothyr().systems.boostUsed>0,energy:VRDebug.xenothyr().systems.energy}})()",
+  "label": "10-boost"
+ },
+ {
+  "shot": "../screenshots/xn14-10-boost.png"
+ },
+ {
+  "keysUp": "ArrowUp,Space"
+ },
+ {
+  "eval": "(()=>{VRDebug.step(120);VRDebug.teleport(8150);VRDebug.speed(92);VRDebug.step(16);VRDebug.draw();VRDebug.hud();return {s:+VRDebug.status().s.toFixed(0),reg:document.getElementById('xnRegion').textContent,env:VRDebug.xenothyr().systems.envelope}})()",
+  "label": "11-core-helix"
+ },
+ {
+  "shot": "../screenshots/xn14-11-core-helix.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(8250);VRDebug.speed(82);VRDebug.step(14);const ok=VRDebug.xenothyrActivate('echo');const tk=VRDebug.xenothyrTick(40);VRDebug.snap();VRDebug.draw();VRDebug.hud();return {ok,tk}})()",
+  "label": "12-echo-helix"
+ },
+ {
+  "shot": "../screenshots/xn14-12-echo-helix.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(10450);VRDebug.speed(116);VRDebug.step(18);VRDebug.draw();VRDebug.hud();return {s:+VRDebug.status().s.toFixed(0),reg:document.getElementById('xnRegion').textContent}})()",
+  "label": "13-observatory"
+ },
+ {
+  "shot": "../screenshots/xn14-13-observatory.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(11390);VRDebug.speed(120);VRDebug.step(10);VRDebug.draw();VRDebug.hud();return {s:+VRDebug.status().s.toFixed(0),reg:document.getElementById('xnRegion').textContent}})()",
+  "label": "14-finish-run"
+ },
+ {
+  "shot": "../screenshots/xn14-14-finish-run.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.freeCam(60,470,-5420,-280,307,-5750,58);return true})()",
+  "label": "15-core-exterior"
+ },
+ {
+  "shot": "../screenshots/xn14-15-core-exterior.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.freeCam(230,760,-4900,-280,307,-5750,52);return true})()",
+  "label": "16-xenothyr-wide"
+ },
+ {
+  "shot": "../screenshots/xn14-16-xenothyr-wide.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.load(13,{mode:2,car:15});VRDebug.start();VRDebug.autopilot(true);for(let k=0;k<120;k++){VRDebug.step(600);if(VRDebug.status().state==='finished')break;}VRDebug.draw();VRDebug.hud();return {state:VRDebug.status().state,results:document.getElementById('results').textContent.slice(0,260)}})()",
+  "label": "17-results"
+ },
+ {
+  "shot": "../screenshots/xn14-17-results.png"
+ },
+ {
+  "eval": "(()=>{VRDebug.load(13,{mode:0,car:15});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(900);VRDebug.draw();VRDebug.hud();return {mode:VRDebug.status().mode,rank:VRDebug.status().rank,rivals:VRDebug.status().enemiesState.length,s:+VRDebug.status().s.toFixed(0)}})()",
+  "label": "18-grand-prix"
+ },
+ {
+  "shot": "../screenshots/xn14-18-grand-prix.png"
+ }
+]

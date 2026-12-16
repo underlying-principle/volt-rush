@@ -1,0 +1,81 @@
+[
+ {
+  "waitFor": "window.VRDebug && VRDebug.status().state==='garage'"
+ },
+ {
+  "eval": "(()=>{VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(13,{mode:2,car:15});VRDebug.start();VRDebug.autopilot(false);const q=VRDebug.status(),x=VRDebug.xenothyr(),v=VRDebug.xenothyrValidate(),s=VRDebug.xenothyrSeat();if(q.track!=='Xenothyr')throw Error('wrong track '+q.track);if(q.trackIndex!==13||q.mode!==2)throw Error('wrong index/mode');if(x.length!==11591)throw Error('length '+x.length);if(x.checkpoints!==18||x.phaseGates.length!==5||x.regions.length!==6)throw Error('layout '+JSON.stringify({c:x.checkpoints,g:x.phaseGates.length,r:x.regions.length}));if(!v.ok)throw Error('validate failed '+JSON.stringify(v));if(v.roll.turnDeg!==360||Math.abs(v.helix.rmin-170)>.05||v.clearance.count!==0||v.separation.conflicts!==0)throw Error('validate numbers '+JSON.stringify(v));if(!s.ok)throw Error('seat '+JSON.stringify(s));const hud=document.getElementById('xenoHud');if(hud.classList.contains('hide'))throw Error('xeno HUD hidden on circuit 14');if(document.getElementById('notice').className.indexOf('xeno')<0)throw Error('notice not styled for xenothyr');if(document.getElementById('xnRegion').textContent.indexOf('ARRIVAL EXPANSE')<0)throw Error('region label '+document.getElementById('xnRegion').textContent);if(document.querySelectorAll('#xnAbilities .xnAb').length!==4)throw Error('ability dock');return {L:x.length,regions:x.regions.length,gates:x.phaseGates.map(g=>g.id+':'+g.s+'->'+g.exitS),core:x.core,roll:x.roll,stat:x.stat,clearance:v.clearance.count,seat:s.worst,rollDeg:v.roll.turnDeg,helixR:[v.helix.rmin,v.helix.rmax]}})()",
+  "label": "build + world validation + HUD"
+ },
+ {
+  "eval": "(()=>{const h=document.getElementById('xenoHud').getBoundingClientRect();if(h.width<200||h.height<120)throw Error('hud rect '+JSON.stringify(h));return {w:Math.round(h.width),h:Math.round(h.height),top:Math.round(h.top),bottom:Math.round(h.bottom),abilities:[...document.querySelectorAll('#xnAbilities .xnAb')].map(b=>b.className+':'+b.querySelector('small').textContent)}})()",
+  "label": "HUD panel geometry + ability dock ready"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(8200);VRDebug.speed(120);VRDebug.step(2);const hi=VRDebug.xenothyr().systems.envelope;VRDebug.speed(40);VRDebug.step(2);const lo=VRDebug.xenothyr().systems.envelope;if(hi.cue!=='BRAKE NOW')throw Error('helix envelope cue '+JSON.stringify(hi));if(hi.targetKmh>270||hi.targetKmh<170)throw Error('helix target '+hi.targetKmh);if(lo.cue!=='ON TARGET')throw Error('low speed cue '+lo.cue);VRDebug.hud();const tgt=document.getElementById('xnLimit').textContent,cue=document.getElementById('xnCue').textContent;if(tgt.indexOf('TARGET')!==0||cue!=='ON TARGET')throw Error('hud envelope '+tgt+' '+cue);return {hi,lo,tgt,cue}})()",
+  "label": "predictive corner envelope (helix) + HUD target"
+ },
+ {
+  "eval": "(()=>{const g=VRDebug.xenothyr().phaseGates[0];VRDebug.teleport(g.s-30);VRDebug.speed(62);VRDebug.step(22);VRDebug.hud();const near=VRDebug.xenothyr().systems.gateNear;const pr=document.getElementById('xnPrompt');if(near!==0)throw Error('gate not near '+near);if(pr.classList.contains('hide'))throw Error('gate prompt hidden');if(!pr.classList.contains('ready'))throw Error('prompt not ready');const ptxt=document.getElementById('xnPromptText').textContent;if(ptxt.indexOf('PHASE JUMP READY')!==0)throw Error('prompt text '+ptxt);const from=VRDebug.status().s;const ok=VRDebug.xenothyrActivate('phase');if(!ok)throw Error('phase activate failed');VRDebug.step(3);const q=VRDebug.status(),x=VRDebug.xenothyr();if(Math.abs(q.s-g.exitS)>6)throw Error('jump landing '+q.s+' vs '+g.exitS);if(!x.phaseGates[0].used)throw Error('gate not marked used');if(x.systems.phaseJumps!==1)throw Error('jump count');if(x.systems.cd.phase<8)throw Error('cooldown '+x.systems.cd.phase);if(x.systems.phaseT<2.8)throw Error('phase window '+x.systems.phaseT);const again=VRDebug.xenothyrActivate('phase');if(again)throw Error('phase reused during cooldown');const nt=document.getElementById('notice').textContent;if(nt.indexOf('RECHARGING')<0)throw Error('recharge notice '+nt);VRDebug.hud();if(!document.getElementById('xnPrompt').classList.contains('hide'))throw Error('prompt still visible after jump');return {from:+from.toFixed(1),to:+q.s.toFixed(1),exit:g.exitS,jump:x.systems.phaseJumps,cd:x.systems.cd.phase,prompt:ptxt,notice:nt}})()",
+  "label": "Phase Shift gateway jump + prompt + cooldown lockout"
+ },
+ {
+  "eval": "(()=>{VRDebug.step(600);VRDebug.teleport(1700);VRDebug.speed(80);VRDebug.step(10);const ok=VRDebug.xenothyrActivate('shield');if(!ok)throw Error('shield activate');VRDebug.step(8);const a=VRDebug.xenothyrImpact(14,1);if(a.event!=='absorbed'||!a.shield||a.hull!==100)throw Error('shield absorb '+JSON.stringify(a));VRDebug.step(4);VRDebug.hud();if(document.getElementById('xnHull').textContent!=='100%')throw Error('hull text after absorb');VRDebug.step(330);const b=VRDebug.xenothyrImpact(14,-1);if(b.event!=='impact'||b.shield)throw Error('unshielded impact '+JSON.stringify(b));if(b.hull>85||b.hull<70)throw Error('impact damage '+b.hull);const out=[];for(let i=0;i<8;i++){const r=VRDebug.xenothyrImpact(12,1);out.push(r.event+':'+r.hull);if(r.event==='absorbed')throw Error('shield unexpectedly up');if(r.hull<=0)break;}const x=VRDebug.xenothyr();if(x.systems.reconstructions!==1)throw Error('reconstructions '+x.systems.reconstructions);if(Math.abs(x.systems.penalty-3)>1e-6)throw Error('penalty '+x.systems.penalty);if(Math.abs(x.systems.hull-65)>1e-6)throw Error('hull after reconstruct '+x.systems.hull);const q=VRDebug.status();if(Math.abs(q.s-(1939.8))>12&&q.s<1900)throw Error('respawn position '+q.s);const nt=document.getElementById('notice').textContent;if(nt.indexOf('MATTER RECONSTRUCTED')<0)throw Error('reconstruct notice '+nt);return {absorbed:a,firstHit:b.hull,chain:out,penalty:x.systems.penalty,hull:x.systems.hull,respawnS:+q.s.toFixed(1)}})()",
+  "label": "Energy Shield absorb, expiry, hull damage, matter reconstruction (+3 s)"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(120);VRDebug.speed(70);VRDebug.step(10);const no=VRDebug.xenothyrActivate('gravity');if(no)throw Error('gravity allowed with no field');const nt=document.getElementById('notice').textContent;if(nt.indexOf('NOT DETECTED')<0)throw Error('no-field notice '+nt);VRDebug.teleport(4050);VRDebug.speed(95);VRDebug.step(10);const ok=VRDebug.xenothyrActivate('gravity');if(!ok)throw Error('gravity in fold');const x0=VRDebug.status().x;VRDebug.step(30);const x1=VRDebug.status().x;if(Math.abs(x1-x0)>0.6)throw Error('lateral drift in fold '+x0+' -> '+x1);const x=VRDebug.xenothyr();if(x.systems.gravityT<5)throw Error('gravity timer '+x.systems.gravityT);VRDebug.hud();return {noFieldNotice:nt,fold:true,gravityT:x.systems.gravityT,drift:+(x1-x0).toFixed(3)}})()",
+  "label": "Gravity Override field gate + fold traction lock"
+ },
+ {
+  "eval": "(()=>{VRDebug.step(700);VRDebug.teleport(2300);VRDebug.speed(60);VRDebug.step(24);const ok=VRDebug.xenothyrActivate('echo');if(!ok)throw Error('echo activate');const tk=VRDebug.xenothyrTick(40);if(tk.echoVisible!==5)throw Error('echo projections visible '+tk.echoVisible);VRDebug.snap();VRDebug.draw();VRDebug.hud();const q=VRDebug.status(),x=VRDebug.xenothyr();const dist=Math.hypot(q.camera.x-q.hero.x,q.camera.y-q.hero.y,q.camera.z-q.hero.z);if(dist<17)throw Error('chronal view camera did not pull back: '+dist);if(x.systems.echoT<2.5)throw Error('echo timer '+x.systems.echoT);const bar=document.querySelector('#xnAbilities .xnAb[data-xn=echo]');if(bar.className.indexOf('active')<0)throw Error('echo dock not active: '+bar.className);return {echoT:x.systems.echoT,visible:tk.echoVisible,camDist:+dist.toFixed(1),hist:tk.hist,notice:document.getElementById('notice').textContent}})()",
+  "label": "Spatial Echo: five real projections + chronal camera view"
+ },
+ {
+  "keys": "ArrowUp,Space"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(6070);VRDebug.speed(150);VRDebug.step(60);const v1=VRDebug.status().v;if(v1<154)throw Error('boost drive too weak: '+v1);if(v1>179.05)throw Error('boost ceiling exceeded '+v1);VRDebug.teleport(6070);VRDebug.speed(200);VRDebug.step(3);const v=VRDebug.status().v,x=VRDebug.xenothyr();if(Math.abs(v-179)>.1)throw Error('boost clamp '+v);if(x.systems.boostUsed<=0)throw Error('boost not active');if(x.systems.energy>=100)throw Error('boost did not draw capacitor '+x.systems.energy);return {after1s:+v1.toFixed(2),clamped:+v.toFixed(2),kmh:Math.round(v*3.6),energy:x.systems.energy}})()",
+  "label": "quantum boost: drive + 644.4 km/h ceiling"
+ },
+ {
+  "keysUp": "ArrowUp,Space"
+ },
+ {
+  "keys": "ArrowUp"
+ },
+ {
+  "eval": "(()=>{VRDebug.teleport(6070);VRDebug.speed(200);VRDebug.step(3);const v=VRDebug.status().v;if(v>145.05||v<143)throw Error('standard clamp '+v);return {clamped:+v.toFixed(2),kmh:Math.round(v*3.6)}})()",
+  "label": "standard ceiling 522 km/h"
+ },
+ {
+  "keysUp": "ArrowUp"
+ },
+ {
+  "eval": "(()=>{VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(13,{mode:2,car:15});VRDebug.start();VRDebug.autopilot(true);let k=0;for(;k<260;k++){VRDebug.step(600);if(VRDebug.status().state==='finished')break;}const q=VRDebug.status(),x=VRDebug.xenothyr(),res=document.getElementById('results').textContent;if(q.state!=='finished')throw Error('lap did not finish '+q.state+' s='+q.s);if(x.splits.run.length!==18)throw Error('splits '+x.splits.run.length);if(!x.splits.best||x.splits.best.splits.length!==18)throw Error('best splits not persisted');if(!(x.splits.best.total>120&&x.splits.best.total<190))throw Error('lap time '+x.splits.best.total);if(res.indexOf('DISTRICTS')<0||res.indexOf('6 / 6')<0||res.indexOf('18/18 CHECKPOINTS')<0)throw Error('results lines '+res.slice(0,200));if(res.indexOf('PHASE JUMPS')<0||res.indexOf('PEAK G')<0||res.indexOf('RECONSTRUCTIONS')<0)throw Error('results telemetry missing '+res.slice(0,260));if(x.systems.topSpeedKmh>645)throw Error('top speed '+x.systems.topSpeedKmh);if(x.systems.peakG>4.2)throw Error('peak G '+x.systems.peakG);const stored=JSON.parse(localStorage.getItem('voltXenoSectorSplits1')||'null');if(!stored||stored.splits.length!==18)throw Error('localStorage splits');return {loops:k,time:+x.splits.best.total.toFixed(3),cp:x.splits.run.length,topSpeed:x.systems.topSpeedKmh,peakG:x.systems.peakG,hull:+x.systems.hull.toFixed(0),jumps:x.systems.phaseJumps,results:res.slice(0,260)}})()",
+  "label": "full autopilot expedition lap + splits + results + persistence"
+ },
+ {
+  "eval": "(()=>{VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(13,{mode:0,car:15});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(2400);const q=VRDebug.status();if(q.enemiesState.length!==9)throw Error('gp grid '+q.enemiesState.length);const en=q.enemiesState.map(a=>a.s);if(en.some(s=>s<1500))throw Error('rivals not progressing '+en.join(','));const spread=Math.max(...en)-Math.min(...en);if(spread>900)throw Error('rivals strung out '+spread);if(Math.abs(q.s-2940)>1200)throw Error('player pace '+q.s);return {mode:q.mode,playerS:+q.s.toFixed(0),rank:q.rank,rivals:en.map(s=>Math.round(s)),spread:Math.round(spread)}})()",
+  "label": "Grand Prix mode: 9 envelope-limited rivals"
+ },
+ {
+  "eval": "(()=>{VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(13,{mode:3,car:15});VRDebug.start();const n0=VRDebug.status().enemiesState.length;VRDebug.autopilot(true);VRDebug.step(1500);let q=VRDebug.status();if(n0!==7)throw Error('elimination grid '+n0);if(q.director.elimNext<=0)throw Error('elimination timer not running '+q.director.elimNext);let waited=1500;while(q.director.out<1&&q.state!=='finished'&&waited<5400){VRDebug.step(300);waited+=300;q=VRDebug.status();}if(q.director.out<1&&q.state!=='finished')throw Error('no elimination after '+waited+' steps '+JSON.stringify(q.director));return {mode:q.mode,grid:n0,alive:q.enemiesState.length,dir:q.director,rank:q.rank,s:+q.s.toFixed(0),waited,state:q.state}})()",
+  "label": "Elimination mode boots on Xenothyr"
+ },
+ {
+  "eval": "(()=>{VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(13,{mode:4,car:15});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(900);const q=VRDebug.status();if(q.enemiesState.length!==7)throw Error('infected grid '+q.enemiesState.length);if(!q.director.infectedActive)throw Error('infection not active '+JSON.stringify(q.director));if(q.director.carrier<0&&!q.director.playerInfected)throw Error('no carrier '+JSON.stringify(q.director));return {mode:q.mode,dir:q.director,s:+q.s.toFixed(0)}})()",
+  "label": "Infected mode carrier spawns on Xenothyr"
+ },
+ {
+  "eval": "(()=>{VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(13,{mode:5,car:15});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(600);const q=VRDebug.status();if(q.traffic!==18)throw Error('knockdown traffic '+q.traffic);if(q.director.kdTimer>=120||q.director.kdTimer<=0)throw Error('kd timer '+q.director.kdTimer);let k=0;for(;k<80;k++){VRDebug.step(600);if(VRDebug.status().state==='finished')break;}const f=VRDebug.status();const res=document.getElementById('results').textContent;if(f.state!=='finished')throw Error('knockdown did not finish');if(res.indexOf('KNOCKDOWNS')<0)throw Error('knockdown results '+res.slice(0,200));return {traffic:q.traffic,kdTimer:q.director.kdTimer,down:q.trafficDown,finished:f.state,results:res.slice(0,160)}})()",
+  "label": "Knockdown mode: 18 traffic targets on Xenothyr"
+ },
+ {
+  "eval": "(()=>{VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(12,{mode:2,car:15});VRDebug.start();VRDebug.autopilot(true);let k=0;for(;k<90;k++){VRDebug.step(600);if(VRDebug.status().state==='finished')break;}const q=VRDebug.status(),res=document.getElementById('results').textContent;if(q.state!=='finished')throw Error('skybound regression: '+q.state+' s='+q.s);if(res.indexOf('ALTITUDE')<0)throw Error('skybound results '+res.slice(0,120));if(!document.getElementById('xenoHud').classList.contains('hide'))throw Error('xeno HUD leaked onto Skybound');if(document.getElementById('notice').className.indexOf('xeno')>=0)throw Error('notice style leaked onto Skybound');return {track:q.track,loops:k,time:res.slice(0,80)}})()",
+  "label": "regression: Skybound Circuit (shared sky accessors) still finishes"
+ },
+ {
+  "eval": "(()=>{VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(0,{mode:2,car:0});VRDebug.start();VRDebug.autopilot(true);let k=0;for(;k<120;k++){VRDebug.step(600);if(VRDebug.status().state==='finished')break;}const q=VRDebug.status();if(q.state!=='finished')throw Error('circuit 01 regression: '+q.state);if(!document.getElementById('xenoHud').classList.contains('hide'))throw Error('xeno HUD leaked onto circuit 01');return {track:q.track,loops:k,results:document.getElementById('results').textContent.slice(0,70)}})()",
+  "label": "regression: Neon Metropolitan (base circuit) still finishes"
+ }
+]
