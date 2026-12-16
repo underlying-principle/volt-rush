@@ -1,0 +1,5956 @@
+Bro, **this is where VOLT RUSH starts becoming a completely different kind of racing game.** 🌊🔥
+
+Imagine racing at 300 km/h across a tropical coastal highway, seeing sunlight reflecting across the ocean, and suddenly the highway slopes directly into the sea. Water rushes over the camera, bubbles surround your car, and you're racing through an enormous underwater civilization with marine life swimming overhead.
+
+Then the highway descends even further into an almost pitch-black ocean trench illuminated by bioluminescent organisms.
+
+# BATCH 02 — ABYSSAL OCEAN WORLD ENGINE
+
+This batch is dedicated entirely to underwater environmental rendering and the transition between land and sea.
+
+## 🌊 01 — Ocean Surface Rendering
+
+- Animated GLSL ocean waves
+- Dynamic sunlight reflections
+- Fresnel-style water shading
+- Procedural surface highlights
+- Tropical coastal terrain
+- Underwater surface rendering
+- Seamless water-entry transition
+
+## 🐠 02 — Underwater Marine Ecosystem
+
+- Animated schools of fish
+- Giant swimming manta rays
+- Procedural branching coral reefs
+- Underwater rock formations
+- Animated marine vegetation
+- Bioluminescent organisms
+- Suspended ocean particles
+- Rising oxygen bubbles
+
+## 🏎️ 03 — Submersible Racing Highway
+
+- Four-lane underwater highway
+- Illuminated lane boundaries
+- Futuristic underwater structural arches
+- Reinforced seabed foundations
+- Suspended deep-ocean bridges
+- Transparent ocean views
+- Pressure-station structures
+- Procedurally modeled concept racing car
+
+## 💎 04 — Advanced Visual Rendering
+
+- Moving underwater caustics
+- Simulated volumetric sunlight shafts
+- Depth-dependent color absorption
+- Dynamic underwater fog
+- Animated water-entry effects
+- Cinematic ACES tone mapping
+- Physically based materials
+- GPU-instanced environmental models
+- Dynamic vehicle lighting
+- Deep-ocean atmospheric transitions
+
+## 🌌 05 — Multiple Ocean Biomes
+
+| Environment | Approximate elevation |
+|---|---:|
+| Tropical coastal highway | +12 m |
+| Ocean entry ramp | 0 m |
+| Sunlit coral reef | −38 m |
+| Open ocean highway | −55 m |
+| Midnight trench | −128 m |
+| Bioluminescent seabed | −128 m |
+| Ocean resurfacing ramp | 0 m |
+| Coastal exit highway | +14 m |
+
+The depths are intentionally compressed for racing gameplay rather than geographically accurate ocean simulation.
+
+---
+
+# COMPLETE HTML — BATCH 02
+
+**File name:** `volt-rush-ocean-batch-02.html`
+
+This is a standalone HTML rendering prototype using the same Three.js revision as Batch 01. It does not require downloaded fish models, coral models, car models, or texture files.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1.0">
+
+<title>VOLT RUSH — Abyssal Ocean Engine</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    background:#001522;
+    color:white;
+    font-family:Arial,sans-serif;
+    user-select:none;
+}
+
+canvas{
+    display:block;
+}
+
+#hud{
+    position:fixed;
+    top:24px;
+    left:26px;
+    z-index:10;
+    pointer-events:none;
+    text-shadow:0 3px 16px #00111c;
+}
+
+#logo{
+    font-weight:1000;
+    font-size:31px;
+    font-style:italic;
+    letter-spacing:5px;
+}
+
+#logo span{
+    color:#00f5ff;
+}
+
+#subtitle{
+    margin-top:6px;
+    font-size:10px;
+    letter-spacing:4px;
+    color:#bdefff;
+}
+
+#zone{
+    margin-top:25px;
+    font-size:16px;
+    letter-spacing:3px;
+    font-weight:bold;
+    color:#54ffea;
+}
+
+#telemetry{
+    font-size:12px;
+    letter-spacing:2px;
+    margin-top:12px;
+    line-height:23px;
+}
+
+#depthPanel{
+    position:fixed;
+    top:25px;
+    right:26px;
+    z-index:10;
+    text-align:right;
+    pointer-events:none;
+}
+
+#depth{
+    font-size:43px;
+    font-weight:900;
+    font-style:italic;
+    text-shadow:0 3px 16px #00111c;
+}
+
+.label{
+    color:#80edff;
+    letter-spacing:4px;
+    font-size:10px;
+}
+
+#speedPanel{
+    position:fixed;
+    bottom:30px;
+    right:30px;
+    text-align:right;
+    z-index:10;
+    pointer-events:none;
+    text-shadow:0 3px 15px black;
+}
+
+#speed{
+    font-size:79px;
+    font-weight:1000;
+    font-style:italic;
+    line-height:1;
+}
+
+#controls{
+    position:fixed;
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    bottom:25px;
+    left:25px;
+    max-width:68vw;
+    z-index:30;
+}
+
+button{
+    border:1px solid #62fff66b;
+    background:#001d32a8;
+    color:#c9ffff;
+    border-radius:6px;
+    padding:11px 14px;
+    font-weight:bold;
+    font-size:10px;
+    letter-spacing:1px;
+    cursor:pointer;
+    backdrop-filter:blur(12px);
+}
+
+button:hover{
+    color:#001523;
+    background:#2df8ff;
+}
+
+#progress{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:3px;
+    z-index:30;
+    background:#ffffff18;
+}
+
+#progressFill{
+    height:100%;
+    width:0%;
+    background:#00edff;
+    box-shadow:0 0 15px #00edff;
+}
+
+#vignette{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:3;
+    background:radial-gradient(
+        ellipse at center,
+        transparent 40%,
+        rgba(0,12,30,.55) 100%
+    );
+}
+
+#waterFX{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:4;
+    opacity:0;
+    background:radial-gradient(
+        ellipse at center,
+        rgba(0,250,255,.03),
+        rgba(0,125,195,.35)
+    );
+    backdrop-filter:blur(3px);
+}
+
+#loading{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:#001421;
+    display:grid;
+    place-items:center;
+    color:#00edff;
+    font-size:13px;
+    letter-spacing:5px;
+}
+
+@media(max-width:650px){
+
+    #logo{
+        font-size:20px;
+    }
+
+    #depth{
+        font-size:29px;
+    }
+
+    #speed{
+        font-size:46px;
+    }
+
+    #controls{
+        max-width:62vw;
+        left:12px;
+    }
+
+    button{
+        padding:8px;
+        font-size:9px;
+    }
+
+    #subtitle{
+        font-size:8px;
+    }
+
+    #zone{
+        font-size:12px;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+    GENERATING ABYSSAL WORLD...
+</div>
+
+<div id="progress">
+    <div id="progressFill"></div>
+</div>
+
+<div id="vignette"></div>
+
+<div id="waterFX"></div>
+
+<div id="hud">
+
+    <div id="logo">
+        VOLT <span>RUSH</span>
+    </div>
+
+    <div id="subtitle">
+        ABYSSAL WORLD / 02
+    </div>
+
+    <div id="zone">
+        PACIFIC COAST
+    </div>
+
+    <div id="telemetry">
+        ROUTE: <span id="route">0</span> M<br>
+        SYSTEM: <span id="system">LAND</span><br>
+        FPS: <span id="fps">60</span>
+    </div>
+
+</div>
+
+<div id="depthPanel">
+
+    <div id="depth">0 M</div>
+
+    <div class="label">OCEAN DEPTH</div>
+
+</div>
+
+<div id="speedPanel">
+
+    <div id="speed">000</div>
+
+    <div class="label">KM/H</div>
+
+</div>
+
+<div id="controls">
+
+    <button id="coast">COAST</button>
+
+    <button id="entry">DIVE</button>
+
+    <button id="reef">CORAL REEF</button>
+
+    <button id="abyss">ABYSS</button>
+
+    <button id="exit">RESURFACE</button>
+
+    <button id="cam">CAMERA</button>
+
+    <button id="pause">PAUSE</button>
+
+</div>
+
+<script type="module">
+
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+/* ==========================================================
+
+   VOLT RUSH
+   ABYSSAL OCEAN ENGINE
+   BATCH 02
+
+========================================================== */
+
+const PI=Math.PI;
+
+const TAU=PI*2;
+
+const V=THREE.Vector3;
+
+const Q=THREE.Quaternion;
+
+const UP=new V(0,1,0);
+
+const clamp=THREE.MathUtils.clamp;
+
+const lerp=THREE.MathUtils.lerp;
+
+const WORLD={
+
+    length:3000,
+
+    roadWidth:18,
+
+    seaLevel:0,
+
+    maximumDepth:128,
+
+    roadStep:2,
+
+    renderDistance:1500,
+
+    initialSpeed:52,
+
+    maxSpeed:135,
+
+    fishCount:1450,
+
+    particleCount:3800,
+
+    bubbleCount:1150
+
+};
+
+/* ==========================================================
+   PROCEDURAL RANDOMNESS
+========================================================== */
+
+let seed=937182;
+
+function random(){
+
+    seed=(Math.imul(seed,1664525)
+        +1013904223)>>>0;
+
+    return seed/4294967296;
+
+}
+
+function range(a,b){
+
+    return a+(b-a)*random();
+
+}
+
+function smooth(a,b,x){
+
+    const t=clamp((x-a)/(b-a),0,1);
+
+    return t*t*(3-2*t);
+
+}
+
+function color(hex){
+
+    return new THREE.Color(hex);
+
+}
+
+/* ==========================================================
+   WEBGL RENDERER
+========================================================== */
+
+const renderer=new THREE.WebGLRenderer({
+
+    antialias:true,
+
+    powerPreference:"high-performance"
+
+});
+
+renderer.setSize(innerWidth,innerHeight);
+
+renderer.setPixelRatio(
+
+    Math.min(devicePixelRatio,1.5)
+
+);
+
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure=1.12;
+
+document.body.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+
+scene.background=color(0x94d8fa);
+
+scene.fog=new THREE.FogExp2(
+
+    0x94d8fa,.0016
+
+);
+
+const camera=new THREE.PerspectiveCamera(
+
+    72,
+
+    innerWidth/innerHeight,
+
+    .08,
+
+    WORLD.renderDistance
+
+);
+
+const clock=new THREE.Clock();
+
+const globalTime={value:0};
+
+/* ==========================================================
+   DYNAMIC LIGHTING
+========================================================== */
+
+const hemisphere=new THREE.HemisphereLight(
+
+    0xd7f4ff,
+
+    0x6b8796,
+
+    2.1
+
+);
+
+scene.add(hemisphere);
+
+const sun=new THREE.DirectionalLight(
+
+    0xfff1d5,3.1
+
+);
+
+sun.position.set(-120,180,-100);
+
+scene.add(sun);
+
+const oceanLight=new THREE.PointLight(
+
+    0x00dfff,
+
+    0,
+
+    72,
+
+    1.65
+
+);
+
+scene.add(oceanLight);
+
+const shipLight=new THREE.PointLight(
+
+    0x6c94ff,
+
+    0,
+
+    55,
+
+    1.6
+
+);
+
+scene.add(shipLight);
+
+/* ==========================================================
+   HIGHWAY ELEVATION SYSTEM
+
+   COAST > REEF > ABYSS > SURFACE
+========================================================== */
+
+function elevation(s){
+
+    let y=12;
+
+    y-=50*smooth(180,535,s);
+
+    y-=17*smooth(700,960,s);
+
+    y-=73*smooth(1010,1500,s);
+
+    y+=73*smooth(1840,2230,s);
+
+    y+=69*smooth(2320,2750,s);
+
+    const undulation=
+
+        Math.sin(s*.018)*1.4
+
+        +Math.sin(s*.031)*.55;
+
+    return y+undulation;
+
+}
+
+function center(s){
+
+    return new V(
+
+        Math.sin(s*.0041)*57
+
+        +Math.sin(s*.009)*19,
+
+        elevation(s),
+
+        -s
+
+    );
+
+}
+
+function frame(s){
+
+    const p=center(s);
+
+    const forward=center(s+.5)
+
+        .sub(center(s-.5))
+
+        .normalize();
+
+    const right=new V()
+
+        .crossVectors(forward,UP)
+
+        .normalize();
+
+    const bend=
+
+        center(s+6).x
+
+        +center(s-6).x
+
+        -2*p.x;
+
+    const banking=clamp(
+
+        -bend*.8,-.12,.12
+
+    );
+
+    right.applyAxisAngle(
+
+        forward,banking
+
+    );
+
+    const up=new V()
+
+        .crossVectors(right,forward)
+
+        .normalize();
+
+    return {
+
+        p,
+
+        forward,
+
+        right,
+
+        up,
+
+        banking
+
+    };
+
+}
+
+function roadPoint(s,x=0,y=0){
+
+    const f=frame(s);
+
+    return f.p.clone()
+
+        .addScaledVector(f.right,x)
+
+        .addScaledVector(f.up,y);
+
+}
+
+function roadRotation(s){
+
+    const f=frame(s);
+
+    const matrix=new THREE.Matrix4();
+
+    matrix.makeBasis(
+
+        f.right,
+
+        f.up,
+
+        f.forward.clone().negate()
+
+    );
+
+    return new Q().setFromRotationMatrix(
+
+        matrix
+
+    );
+
+}
+
+/* ==========================================================
+   PROCEDURAL UNDERWATER CAUSTIC LIGHTING
+
+   INJECTED INTO STANDARD PBR MATERIALS
+========================================================== */
+
+function addCaustics(material){
+
+    material.onBeforeCompile=shader=>{
+
+        shader.uniforms.oceanTime=globalTime;
+
+        shader.vertexShader=
+
+        `
+        varying vec3 causticPosition;
+        `+
+
+        shader.vertexShader;
+
+        shader.vertexShader=
+
+        shader.vertexShader.replace(
+
+            "#include <project_vertex>",
+
+            `
+            vec4 cp=vec4(transformed,1.0);
+
+            #ifdef USE_INSTANCING
+                cp=instanceMatrix*cp;
+            #endif
+
+            causticPosition=(
+                modelMatrix*cp
+            ).xyz;
+
+            #include <project_vertex>
+            `
+
+        );
+
+        shader.fragmentShader=
+
+        `
+        varying vec3 causticPosition;
+
+        uniform float oceanTime;
+
+        float oceanCaustic(vec2 p){
+
+            float t=oceanTime*.57;
+
+            p+=vec2(
+
+                sin(p.y*1.7+t),
+
+                cos(p.x*1.3-t)
+
+            )*.36;
+
+            float a=sin(
+
+                p.x*2.15+t
+
+                +sin(p.y*2.4)
+
+            );
+
+            float b=cos(
+
+                p.y*2.35-t
+
+                +cos(p.x*1.9)
+
+            );
+
+            float c=sin(
+
+                (p.x+p.y)*1.75+t*.8
+
+            );
+
+            return pow(
+
+                max(
+
+                    0.0,
+
+                    1.0-abs(a+b+c*.46)
+
+                ),
+
+                7.0
+
+            );
+
+        }
+
+        `+shader.fragmentShader;
+
+        shader.fragmentShader=
+
+        shader.fragmentShader.replace(
+
+            "#include <opaque_fragment>",
+
+            `
+            float submerged=1.0-smoothstep(
+
+                -2.0,
+
+                1.0,
+
+                causticPosition.y
+
+            );
+
+            float depthFade=exp(
+
+                min(causticPosition.y,0.0)*.021
+
+            );
+
+            vec2 waterUV=
+
+                causticPosition.xz*.31
+
+                +causticPosition.y*.075;
+
+            float caustics=
+
+                oceanCaustic(waterUV);
+
+            outgoingLight+=
+
+                vec3(.07,.42,.54)
+
+                *caustics
+
+                *submerged
+
+                *depthFade
+
+                *1.7;
+
+            outgoingLight*=mix(
+
+                vec3(1.0),
+
+                vec3(.58,.91,1.0),
+
+                submerged*.65
+
+            );
+
+            #include <opaque_fragment>
+
+            `
+
+        );
+
+    };
+
+    material.customProgramCacheKey=()=>{
+
+        return "volt-ocean-caustics-v1";
+
+    };
+
+    return material;
+
+}
+
+/* ==========================================================
+   MATERIAL LIBRARY
+========================================================== */
+
+function standard(
+
+    c,
+
+    roughness=.72,
+
+    metalness=.06,
+
+    caustics=true
+
+){
+
+    const m=new THREE.MeshStandardMaterial({
+
+        color:c,
+
+        roughness,
+
+        metalness,
+
+        side:THREE.DoubleSide
+
+    });
+
+    return caustics ? addCaustics(m) : m;
+
+}
+
+function glow(c,intensity=2){
+
+    return new THREE.MeshStandardMaterial({
+
+        color:c,
+
+        emissive:c,
+
+        emissiveIntensity:intensity,
+
+        roughness:.32,
+
+        metalness:.25,
+
+        side:THREE.DoubleSide
+
+    });
+
+}
+
+const MAT={
+
+    road:standard(0x303e49,.74,.1),
+
+    concrete:standard(0x71858c,.92,.03),
+
+    steel:standard(0x678697,.36,.72),
+
+    blackSteel:standard(0x172d39,.42,.69),
+
+    white:standard(0xe3f3fa,.61,.1),
+
+    sand:standard(0xc4b58c,.98,0),
+
+    reef:standard(0x547c73,.97,.02),
+
+    basalt:standard(0x233e48,.95,.02),
+
+    cyan:glow(0x00f2ff,3.5),
+
+    blue:glow(0x166cff,3),
+
+    violet:glow(0x8954ff,3.2),
+
+    orange:glow(0xff6b21,2.6),
+
+    lamp:glow(0xe1ffff,4.5),
+
+    coralRed:standard(0xfa5843,.89,.01),
+
+    coralPink:standard(0xf377ae,.85,.01),
+
+    coralGold:standard(0xffaa32,.88,.01),
+
+    coralBlue:standard(0x467ace,.85,.02),
+
+    bio:glow(0x17ffd5,2.7),
+
+    kelp:standard(0x167c61,.85,.01),
+
+    leaf:standard(0x34884b,.86,.01),
+
+    trunk:standard(0x77513c,.93,.01),
+
+    rock:standard(0x718278,.95,.02)
+
+};
+
+/* ==========================================================
+   PROCEDURAL ASPHALT DETAIL
+========================================================== */
+
+function roadTexture(){
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=512;
+
+    canvas.height=512;
+
+    const ctx=canvas.getContext("2d");
+
+    const image=ctx.createImageData(512,512);
+
+    for(let i=0;i<image.data.length;i+=4){
+
+        const n=range(-20,20);
+
+        image.data[i]=79+n;
+
+        image.data[i+1]=89+n;
+
+        image.data[i+2]=98+n;
+
+        image.data[i+3]=255;
+
+    }
+
+    ctx.putImageData(image,0,0);
+
+    for(let j=0;j<4500;j++){
+
+        ctx.fillStyle=
+
+            `rgba(255,255,255,${range(.02,.16)})`;
+
+        ctx.fillRect(
+
+            random()*512,
+
+            random()*512,
+
+            range(.3,1.5),
+
+            range(.3,2.2)
+
+        );
+
+    }
+
+    for(const x of [55,94,175,215,297,337,418,458]){
+
+        const g=ctx.createLinearGradient(
+
+            x-14,0,x+14,0
+
+        );
+
+        g.addColorStop(0,"rgba(0,0,0,0)");
+
+        g.addColorStop(.5,"rgba(0,0,0,.17)");
+
+        g.addColorStop(1,"rgba(0,0,0,0)");
+
+        ctx.fillStyle=g;
+
+        ctx.fillRect(x-14,0,28,512);
+
+    }
+
+    const tex=new THREE.CanvasTexture(canvas);
+
+    tex.wrapS=THREE.RepeatWrapping;
+
+    tex.wrapT=THREE.RepeatWrapping;
+
+    tex.colorSpace=THREE.SRGBColorSpace;
+
+    tex.anisotropy=Math.min(
+
+        8,
+
+        renderer.capabilities.getMaxAnisotropy()
+
+    );
+
+    return tex;
+
+}
+
+MAT.road.map=roadTexture();
+
+MAT.road.color.set(0xffffff);
+
+/* ==========================================================
+   INSTANCED MESH GENERATOR
+========================================================== */
+
+const boxGeo=new THREE.BoxGeometry(1,1,1);
+
+const cylinderGeo=new THREE.CylinderGeometry(
+
+    1,1,1,9
+
+);
+
+const rockGeo=new THREE.DodecahedronGeometry(
+
+    1,0
+
+);
+
+const sphereGeo=new THREE.SphereGeometry(
+
+    1,10,7
+
+);
+
+const coneGeo=new THREE.ConeGeometry(
+
+    1,1,8
+
+);
+
+const batches=new Map();
+
+function instance(
+
+    geometry,
+
+    material,
+
+    position,
+
+    rotation,
+
+    scale
+
+){
+
+    const key=geometry.uuid+"_"+material.uuid;
+
+    if(!batches.has(key)){
+
+        batches.set(key,{
+
+            geometry,
+
+            material,
+
+            matrices:[]
+
+        });
+
+    }
+
+    const matrix=new THREE.Matrix4();
+
+    matrix.compose(
+
+        position,rotation,scale
+
+    );
+
+    batches.get(key).matrices.push(matrix);
+
+}
+
+function flush(){
+
+    for(const batch of batches.values()){
+
+        const mesh=new THREE.InstancedMesh(
+
+            batch.geometry,
+
+            batch.material,
+
+            batch.matrices.length
+
+        );
+
+        batch.matrices.forEach((m,i)=>{
+
+            mesh.setMatrixAt(i,m);
+
+        });
+
+        mesh.instanceMatrix.needsUpdate=true;
+
+        mesh.computeBoundingSphere();
+
+        scene.add(mesh);
+
+    }
+
+    batches.clear();
+
+}
+
+function beam(a,b,r,material,round=false){
+
+    const d=b.clone().sub(a);
+
+    const length=d.length();
+
+    if(length<.001)return;
+
+    const p=a.clone().lerp(b,.5);
+
+    const q=new Q().setFromUnitVectors(
+
+        UP,d.normalize()
+
+    );
+
+    instance(
+
+        round ? cylinderGeo : boxGeo,
+
+        material,
+
+        p,q,
+
+        new V(r,length,r)
+
+    );
+
+}
+
+function roadBox(
+
+    s,x,y,w,h,l,material
+
+){
+
+    instance(
+
+        boxGeo,
+
+        material,
+
+        roadPoint(s,x,y),
+
+        roadRotation(s),
+
+        new V(w,h,l)
+
+    );
+
+}
+
+/* ==========================================================
+   PROCEDURAL HIGHWAY RIBBONS
+========================================================== */
+
+function ribbon(
+
+    start,
+
+    end,
+
+    x1,
+
+    x2,
+
+    y1,
+
+    y2,
+
+    material
+
+){
+
+    const vertices=[];
+
+    const uvs=[];
+
+    const indices=[];
+
+    const count=Math.ceil((end-start)/2);
+
+    for(let i=0;i<=count;i++){
+
+        const s=lerp(start,end,i/count);
+
+        const a=roadPoint(s,x1,y1);
+
+        const b=roadPoint(s,x2,y2);
+
+        vertices.push(
+
+            a.x,a.y,a.z,
+
+            b.x,b.y,b.z
+
+        );
+
+        uvs.push(
+
+            0,s/15,
+
+            1,s/15
+
+        );
+
+        if(i<count){
+
+            const n=i*2;
+
+            indices.push(
+
+                n,n+1,n+2,
+
+                n+1,n+3,n+2
+
+            );
+
+        }
+
+    }
+
+    const g=new THREE.BufferGeometry();
+
+    g.setAttribute(
+
+        "position",
+
+        new THREE.Float32BufferAttribute(
+
+            vertices,3
+
+        )
+
+    );
+
+    g.setAttribute(
+
+        "uv",
+
+        new THREE.Float32BufferAttribute(
+
+            uvs,2
+
+        )
+
+    );
+
+    g.setIndex(indices);
+
+    g.computeVertexNormals();
+
+    scene.add(new THREE.Mesh(g,material));
+
+}
+
+function buildHighway(){
+
+    for(let start=0;start<WORLD.length;start+=150){
+
+        const end=Math.min(
+
+            start+150,WORLD.length
+
+        );
+
+        ribbon(
+
+            start,end,
+
+            -9,9,0,0,
+
+            MAT.road
+
+        );
+
+        ribbon(
+
+            start,end,
+
+            -9,9,-1.1,-1.1,
+
+            MAT.blackSteel
+
+        );
+
+        const deep=elevation(start+75)<-85;
+
+        const railLight=deep
+
+            ? MAT.violet
+
+            : MAT.cyan;
+
+        for(const side of [-1,1]){
+
+            const x=side*9;
+
+            ribbon(
+
+                start,end,
+
+                x,x,0,-1.1,
+
+                MAT.steel
+
+            );
+
+            ribbon(
+
+                start,end,
+
+                side*8.1-.075,
+
+                side*8.1+.075,
+
+                .025,.025,
+
+                MAT.white
+
+            );
+
+            ribbon(
+
+                start,end,
+
+                side*8.65-.06,
+
+                side*8.65+.06,
+
+                .03,.03,
+
+                railLight
+
+            );
+
+        }
+
+        for(let s=start;s<end;s+=5){
+
+            for(const side of [-1,1]){
+
+                const x=side*8.95;
+
+                roadBox(
+
+                    s,x,.61,
+
+                    .15,1.24,.2,
+
+                    MAT.steel
+
+                );
+
+                beam(
+
+                    roadPoint(s,x,.54),
+
+                    roadPoint(s+5,x,.54),
+
+                    .22,MAT.blackSteel
+
+                );
+
+                beam(
+
+                    roadPoint(s,x,1.03),
+
+                    roadPoint(s+5,x,1.03),
+
+                    .105,railLight
+
+                );
+
+                roadBox(
+
+                    s,x-side*.1,1.08,
+
+                    .1,.19,.32,
+
+                    MAT.lamp
+
+                );
+
+            }
+
+            if(s%10===0){
+
+                for(const x of [-4,0,4]){
+
+                    roadBox(
+
+                        s,x,.027,
+
+                        .14,.014,4.6,
+
+                        MAT.white
+
+                    );
+
+                }
+
+            }
+
+        }
+
+        flush();
+
+    }
+
+}
+
+buildHighway();
+
+/* ==========================================================
+   PROCEDURAL SEABED TOPOGRAPHY
+========================================================== */
+
+function seabedHeight(s,x){
+
+    const roadY=elevation(s);
+
+    const submerged=smooth(
+
+        -4,18,-roadY
+
+    );
+
+    const deep=smooth(
+
+        50,115,-roadY
+
+    );
+
+    const edge=smooth(
+
+        9,38,Math.abs(x)
+
+    );
+
+    const terrain=
+
+        Math.sin(x*.09+s*.035)*2.2
+
+        +Math.cos(x*.18-s*.018)*1.6
+
+        +Math.sin(s*.073)*.7
+
+        +Math.cos(x*.31+s*.026)*.55;
+
+    const land=
+
+        roadY-1.25
+
+        -edge*4
+
+        +terrain*edge;
+
+    const sea=
+
+        roadY-10
+
+        -deep*23
+
+        -edge*3
+
+        +terrain*(1+deep*1.5);
+
+    return lerp(land,sea,submerged);
+
+}
+
+function seabedPoint(s,x,offset=0){
+
+    const c=center(s);
+
+    return new V(
+
+        c.x+x,
+
+        seabedHeight(s,x)+offset,
+
+        -s
+
+    );
+
+}
+
+function buildSeabed(){
+
+    for(let start=-100;start<3100;start+=200){
+
+        const vertices=[];
+
+        const colors=[];
+
+        const indices=[];
+
+        const rows=50;
+
+        const cols=72;
+
+        for(let i=0;i<=rows;i++){
+
+            const s=start+i*4;
+
+            for(let j=0;j<=cols;j++){
+
+                const x=(j/cols-.5)*400;
+
+                const p=seabedPoint(s,x);
+
+                vertices.push(p.x,p.y,p.z);
+
+                const depth=Math.max(0,-p.y);
+
+                const c=color(0xc4ae7d);
+
+                c.lerp(
+
+                    color(0x527f76),
+
+                    smooth(4,48,depth)
+
+                );
+
+                c.lerp(
+
+                    color(0x172d43),
+
+                    smooth(55,135,depth)
+
+                );
+
+                c.multiplyScalar(
+
+                    .82+.13*Math.sin(s*.17+x*.24)
+
+                );
+
+                colors.push(c.r,c.g,c.b);
+
+                if(i<rows && j<cols){
+
+                    const a=i*(cols+1)+j;
+
+                    const b=a+cols+1;
+
+                    indices.push(
+
+                        a,a+1,b,
+
+                        a+1,b+1,b
+
+                    );
+
+                }
+
+            }
+
+        }
+
+        const geo=new THREE.BufferGeometry();
+
+        geo.setAttribute(
+
+            "position",
+
+            new THREE.Float32BufferAttribute(
+
+                vertices,3
+
+            )
+
+        );
+
+        geo.setAttribute(
+
+            "color",
+
+            new THREE.Float32BufferAttribute(
+
+                colors,3
+
+            )
+
+        );
+
+        geo.setIndex(indices);
+
+        geo.computeVertexNormals();
+
+        const m=addCaustics(
+
+            new THREE.MeshStandardMaterial({
+
+                vertexColors:true,
+
+                roughness:.98,
+
+                side:THREE.DoubleSide
+
+            })
+
+        );
+
+        scene.add(new THREE.Mesh(geo,m));
+
+    }
+
+}
+
+buildSeabed();
+
+/* ==========================================================
+   REINFORCED UNDERWATER BRIDGE FOUNDATIONS
+========================================================== */
+
+function buildFoundations(){
+
+    for(let s=15;s<WORLD.length;s+=30){
+
+        if(elevation(s)>-3)continue;
+
+        roadBox(
+
+            s,0,-1.55,
+
+            19.5,1.1,2.8,
+
+            MAT.steel
+
+        );
+
+        for(const side of [-1,1]){
+
+            const x=side*6.8;
+
+            const top=roadPoint(s,x,-1.5);
+
+            const bottom=top.clone();
+
+            bottom.y=seabedHeight(s,x)-2;
+
+            beam(
+
+                bottom,top,
+
+                1.12,
+
+                MAT.concrete,
+
+                true
+
+            );
+
+            instance(
+
+                boxGeo,
+
+                MAT.blackSteel,
+
+                bottom,
+
+                new Q(),
+
+                new V(5.4,3.5,5.4)
+
+            );
+
+            const brace=top.clone();
+
+            brace.y-=6;
+
+            beam(
+
+                brace,
+
+                roadPoint(s,side*9,-1.2),
+
+                .51,MAT.steel
+
+            );
+
+            beam(
+
+                brace,
+
+                roadPoint(s,side*2,-1.2),
+
+                .43,MAT.steel
+
+            );
+
+        }
+
+    }
+
+    flush();
+
+}
+
+buildFoundations();
+
+/* ==========================================================
+   FUTURISTIC OCEAN ARCHWAYS
+========================================================== */
+
+function oceanArch(s){
+
+    const deep=elevation(s)<-80;
+
+    const light=deep ? MAT.violet : MAT.cyan;
+
+    const radius=12.3;
+
+    const count=24;
+
+    for(let i=0;i<count;i++){
+
+        const a=PI*i/count;
+
+        const b=PI*(i+1)/count;
+
+        const point=(angle,r)=>roadPoint(
+
+            s,
+
+            Math.cos(angle)*r,
+
+            Math.sin(angle)*r+.6
+
+        );
+
+        beam(
+
+            point(a,radius),
+
+            point(b,radius),
+
+            .63,MAT.steel
+
+        );
+
+        beam(
+
+            point(a,radius-.42),
+
+            point(b,radius-.42),
+
+            .135,light
+
+        );
+
+        if(i%3===0){
+
+            beam(
+
+                point(a,radius+.55),
+
+                point(a,radius-.7),
+
+                .36,MAT.blackSteel
+
+            );
+
+        }
+
+    }
+
+    for(const side of [-1,1]){
+
+        roadBox(
+
+            s,side*11.8,-1.5,
+
+            1.8,5.2,3,
+
+            MAT.blackSteel
+
+        );
+
+        roadBox(
+
+            s,side*11.5,1.2,
+
+            .36,2.8,2.2,
+
+            light
+
+        );
+
+        beam(
+
+            roadPoint(s,side*12,0),
+
+            roadPoint(s,side*8,-5),
+
+            .7,MAT.steel
+
+        );
+
+    }
+
+    roadBox(
+
+        s,0,12.35,
+
+        4.8,.28,1.4,
+
+        MAT.lamp
+
+    );
+
+}
+
+for(let s=375;s<2660;s+=85){
+
+    oceanArch(s);
+
+    flush();
+
+}
+
+/* ==========================================================
+   OCEAN SURFACE GLSL
+   MULTI-FREQUENCY WAVES AND FRESNEL REFLECTION
+========================================================== */
+
+const waterUniforms={
+
+    time:globalTime,
+
+    underwater:{value:0},
+
+    deep:{value:0}
+
+};
+
+const waterMaterial=new THREE.ShaderMaterial({
+
+    side:THREE.DoubleSide,
+
+    transparent:true,
+
+    depthWrite:false,
+
+    uniforms:waterUniforms,
+
+    vertexShader:`
+
+        uniform float time;
+
+        varying vec3 vWorld;
+
+        varying float vWave;
+
+        void main(){
+
+            vec4 world=modelMatrix*vec4(position,1.0);
+
+            float x=world.x;
+
+            float z=world.z;
+
+            float wave=
+
+                sin(x*.125+z*.086+time*1.22)*.31
+
+                +cos(z*.175-x*.09+time*.83)*.24
+
+                +sin(x*.34+z*.18-time*1.73)*.11
+
+                +cos(z*.52+time*2.1)*.045;
+
+            world.y+=wave;
+
+            vWorld=world.xyz;
+
+            vWave=wave;
+
+            gl_Position=projectionMatrix
+                *viewMatrix*world;
+
+        }
+
+    `,
+
+    fragmentShader:`
+
+        uniform float time;
+
+        uniform float underwater;
+
+        uniform float deep;
+
+        varying vec3 vWorld;
+
+        varying float vWave;
+
+        float detail(vec2 p){
+
+            return
+
+                sin(p.x*1.7+time*1.9)*.06
+
+                +cos(p.y*2.1-time*1.4)*.05
+
+                +sin((p.x+p.y)*3.1+time)*.025;
+
+        }
+
+        void main(){
+
+            vec2 p=vWorld.xz;
+
+            vec3 normal=normalize(
+
+                cross(
+
+                    dFdx(vWorld),
+
+                    dFdy(vWorld)
+
+                )
+
+            );
+
+            if(normal.y<0.0){
+
+                normal=-normal;
+
+            }
+
+            normal.x+=detail(p);
+
+            normal.z+=detail(p.yx+7.3);
+
+            normal=normalize(normal);
+
+            vec3 viewDir=normalize(
+
+                cameraPosition-vWorld
+
+            );
+
+            vec3 sunDir=normalize(
+
+                vec3(-.48,.76,-.51)
+
+            );
+
+            float fresnel=pow(
+
+                1.0-clamp(
+
+                    abs(dot(viewDir,normal)),
+
+                    0.0,1.0
+
+                ),
+
+                4.0
+
+            );
+
+            vec3 reflected=reflect(
+
+                -sunDir,normal
+
+            );
+
+            float sparkle=pow(
+
+                max(dot(reflected,viewDir),0.0),
+
+                190.0
+
+            );
+
+            vec3 shallow=vec3(.013,.39,.43);
+
+            vec3 ocean=vec3(.004,.105,.21);
+
+            vec3 sky=vec3(.44,.77,1.0);
+
+            float variation=.5+.5*sin(
+
+                p.x*.022+p.y*.015+time*.15
+
+            );
+
+            vec3 surface=mix(
+
+                ocean,shallow,variation*.52
+
+            );
+
+            surface=mix(
+
+                surface,sky,fresnel*.86
+
+            );
+
+            surface+=vec3(
+
+                1.0,.91,.66
+
+            )*sparkle*4.0;
+
+            surface+=vec3(.16,.35,.42)
+
+                *smoothstep(.35,.65,vWave);
+
+            float shafts=pow(
+
+                .5+.5*sin(
+
+                    p.x*.47
+
+                    +sin(p.y*.22+time)
+
+                    +time*.52
+
+                ),
+
+                3.0
+
+            );
+
+            vec3 underside=mix(
+
+                vec3(.015,.24,.35),
+
+                vec3(.24,.81,.89),
+
+                shafts*.48+fresnel*.36
+
+            );
+
+            underside*=1.0-deep*.95;
+
+            vec3 finalColor=mix(
+
+                surface,underside,underwater
+
+            );
+
+            float alpha=mix(
+
+                .83,.66,underwater
+
+            );
+
+            gl_FragColor=vec4(
+
+                finalColor,alpha
+
+            );
+
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+
+        }
+
+    `
+
+});
+
+const oceanGeometry=new THREE.PlaneGeometry(
+
+    1150,1500,210,260
+
+);
+
+oceanGeometry.rotateX(-PI/2);
+
+const ocean=new THREE.Mesh(
+
+    oceanGeometry,waterMaterial
+
+);
+
+ocean.renderOrder=2;
+
+scene.add(ocean);
+
+/* ==========================================================
+   ATMOSPHERIC SKY DOME
+========================================================== */
+
+const skyMaterial=new THREE.ShaderMaterial({
+
+    side:THREE.BackSide,
+
+    depthWrite:false,
+
+    uniforms:{
+
+        time:globalTime
+
+    },
+
+    vertexShader:`
+
+        varying vec3 vDirection;
+
+        void main(){
+
+            vDirection=position;
+
+            gl_Position=projectionMatrix
+                *modelViewMatrix
+                *vec4(position,1.0);
+
+        }
+
+    `,
+
+    fragmentShader:`
+
+        varying vec3 vDirection;
+
+        uniform float time;
+
+        void main(){
+
+            vec3 d=normalize(vDirection);
+
+            float h=max(d.y,0.0);
+
+            vec3 c=mix(
+
+                vec3(.63,.84,1.0),
+
+                vec3(.045,.29,.72),
+
+                pow(h,.48)
+
+            );
+
+            vec3 sunDir=normalize(
+
+                vec3(-.48,.76,-.51)
+
+            );
+
+            float sun=max(
+
+                dot(d,sunDir),0.0
+
+            );
+
+            c+=vec3(1.0,.79,.5)
+
+                *pow(sun,55.0)*.7;
+
+            c+=vec3(1.0,.92,.78)
+
+                *pow(sun,1450.0)*4.0;
+
+            gl_FragColor=vec4(c,1.0);
+
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+
+        }
+
+    `
+
+});
+
+const sky=new THREE.Mesh(
+
+    new THREE.SphereGeometry(1150,48,24),
+
+    skyMaterial
+
+);
+
+sky.renderOrder=-50;
+
+scene.add(sky);
+
+/* ==========================================================
+   PROCEDURAL COASTAL PALM TREES
+========================================================== */
+
+function palmTree(s,x){
+
+    const root=seabedPoint(s,x);
+
+    const height=range(6,13);
+
+    const lean=range(-2,2);
+
+    let previous=root.clone();
+
+    for(let i=1;i<=7;i++){
+
+        const k=i/7;
+
+        const current=root.clone().add(
+
+            new V(
+
+                lean*k*k,
+
+                height*k,
+
+                Math.sin(k*2)*.6
+
+            )
+
+        );
+
+        beam(
+
+            previous,current,
+
+            .24-.07*k,
+
+            MAT.trunk,true
+
+        );
+
+        previous=current;
+
+    }
+
+    for(let j=0;j<11;j++){
+
+        const angle=TAU*j/11;
+
+        const length=range(2.7,5.2);
+
+        let a=previous.clone();
+
+        for(let k=1;k<=5;k++){
+
+            const t=k/5;
+
+            const b=previous.clone().add(
+
+                new V(
+
+                    Math.cos(angle)*length*t,
+
+                    Math.sin(t*PI)*1.25-t*.8,
+
+                    Math.sin(angle)*length*t
+
+                )
+
+            );
+
+            const middle=a.clone().lerp(b,.5);
+
+            const q=new Q().setFromUnitVectors(
+
+                UP,
+
+                b.clone().sub(a).normalize()
+
+            );
+
+            instance(
+
+                sphereGeo,
+
+                MAT.leaf,
+
+                middle,q,
+
+                new V(
+
+                    .38*(1-t*.55),
+
+                    a.distanceTo(b)*.7,
+
+                    .09
+
+                )
+
+            );
+
+            a=b;
+
+        }
+
+    }
+
+}
+
+for(let s=5;s<2950;s+=13){
+
+    if(elevation(s)<7)continue;
+
+    for(const side of [-1,1]){
+
+        if(random()>.35){
+
+            palmTree(
+
+                s,
+
+                side*range(15,30)
+
+            );
+
+        }
+
+    }
+
+}
+
+flush();
+
+/* ==========================================================
+   PROCEDURAL ROCK AND REEF TOPOGRAPHY
+========================================================== */
+
+function buildOceanRocks(){
+
+    for(let start=250;start<2700;start+=150){
+
+        for(let i=0;i<115;i++){
+
+            const s=range(start,start+150);
+
+            if(elevation(s)>-5)continue;
+
+            const side=random()<.5 ? -1 : 1;
+
+            const x=side*range(16,135);
+
+            const p=seabedPoint(s,x);
+
+            const depth=-elevation(s);
+
+            const size=range(.8,7.5);
+
+            const huge=depth>80 && random()>.77;
+
+            const h=huge
+
+                ? size*range(3.5,7)
+
+                : size*range(.6,2.5);
+
+            p.y+=h*.24;
+
+            const rotation=new Q().setFromEuler(
+
+                new THREE.Euler(
+
+                    range(-.25,.25),
+
+                    random()*TAU,
+
+                    range(-.25,.25)
+
+                )
+
+            );
+
+            instance(
+
+                rockGeo,
+
+                depth>80
+
+                    ? MAT.basalt
+
+                    : MAT.reef,
+
+                p,
+
+                rotation,
+
+                new V(size,h,size*1.2)
+
+            );
+
+        }
+
+        flush();
+
+    }
+
+}
+
+buildOceanRocks();
+
+/* ==========================================================
+   RECURSIVE BRANCHING CORAL GENERATOR
+========================================================== */
+
+const coralMaterials=[
+
+    MAT.coralPink,
+
+    MAT.coralRed,
+
+    MAT.coralGold,
+
+    MAT.coralBlue
+
+];
+
+function coralBranch(
+
+    start,
+
+    direction,
+
+    length,
+
+    thickness,
+
+    level,
+
+    material
+
+){
+
+    const end=start.clone().addScaledVector(
+
+        direction,length
+
+    );
+
+    beam(
+
+        start,end,
+
+        thickness,
+
+        material,true
+
+    );
+
+    if(level<=0){
+
+        instance(
+
+            sphereGeo,
+
+            material,
+
+            end,
+
+            new Q(),
+
+            new V(
+
+                thickness*1.5,
+
+                thickness*1.9,
+
+                thickness*1.5
+
+            )
+
+        );
+
+        return;
+
+    }
+
+    const branches=level===3 ? 3 : 2;
+
+    for(let i=0;i<branches;i++){
+
+        const angle=
+
+            TAU*i/branches+range(-.7,.7);
+
+        const d=direction.clone().add(
+
+            new V(
+
+                Math.cos(angle)*range(.45,1),
+
+                range(-.1,.4),
+
+                Math.sin(angle)*range(.45,1)
+
+            )
+
+        ).normalize();
+
+        coralBranch(
+
+            end,
+
+            d,
+
+            length*range(.62,.78),
+
+            thickness*.69,
+
+            level-1,
+
+            material
+
+        );
+
+    }
+
+}
+
+function buildCorals(){
+
+    for(let start=350;start<2650;start+=150){
+
+        for(let i=0;i<24;i++){
+
+            const s=range(start,start+150);
+
+            if(elevation(s)>-10)continue;
+
+            const side=random()<.5 ? -1 : 1;
+
+            const x=side*range(13,45);
+
+            const p=seabedPoint(s,x,-.3);
+
+            const deep=elevation(s)<-85;
+
+            const material=deep
+
+                ? MAT.bio
+
+                : coralMaterials[
+
+                    Math.floor(
+
+                        random()*coralMaterials.length
+
+                    )
+
+                ];
+
+            coralBranch(
+
+                p,
+
+                new V(
+
+                    range(-.25,.25),
+
+                    1,
+
+                    range(-.25,.25)
+
+                ).normalize(),
+
+                range(1.2,3.8),
+
+                range(.13,.31),
+
+                3,
+
+                material
+
+            );
+
+        }
+
+        flush();
+
+    }
+
+}
+
+buildCorals();
+
+/* ==========================================================
+   PROCEDURAL SWAYING SEA GRASS
+========================================================== */
+
+const kelpMaterial=new THREE.ShaderMaterial({
+
+    side:THREE.DoubleSide,
+
+    uniforms:{
+
+        time:globalTime,
+
+        fogColor:{value:scene.fog.color},
+
+        fogDensity:{value:.009}
+
+    },
+
+    vertexShader:`
+
+        uniform float time;
+
+        varying float vHeight;
+
+        varying float vDistance;
+
+        void main(){
+
+            vec4 world=instanceMatrix
+                *vec4(position,1.0);
+
+            vHeight=uv.y;
+
+            float sway=sin(
+
+                time*1.45
+
+                +world.z*.23
+
+                +world.x*.15
+
+                +uv.y*2.0
+
+            );
+
+            world.x+=sway*uv.y*uv.y*.85;
+
+            world.z+=cos(
+
+                time*.9+world.x*.22
+
+            )*uv.y*.28;
+
+            vec4 view=modelViewMatrix*world;
+
+            vDistance=length(view.xyz);
+
+            gl_Position=projectionMatrix*view;
+
+        }
+
+    `,
+
+    fragmentShader:`
+
+        varying float vHeight;
+
+        varying float vDistance;
+
+        uniform vec3 fogColor;
+
+        uniform float fogDensity;
+
+        void main(){
+
+            vec3 c=mix(
+
+                vec3(.006,.055,.04),
+
+                vec3(.035,.34,.18),
+
+                vHeight
+
+            );
+
+            float f=1.0-exp(
+
+                -pow(vDistance*fogDensity,2.0)
+
+            );
+
+            c=mix(c,fogColor,f);
+
+            gl_FragColor=vec4(c,1.0);
+
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+
+        }
+
+    `
+
+});
+
+const kelpGeometry=new THREE.PlaneGeometry(
+
+    1,1,1,7
+
+);
+
+kelpGeometry.translate(0,.5,0);
+
+for(let start=350;start<2600;start+=150){
+
+    for(let i=0;i<160;i++){
+
+        const s=range(start,start+150);
+
+        if(elevation(s)>-10)continue;
+
+        const side=random()<.5 ? -1 : 1;
+
+        const x=side*range(12,42);
+
+        const p=seabedPoint(s,x,-.25);
+
+        const q=new Q().setFromAxisAngle(
+
+            UP,random()*TAU
+
+        );
+
+        instance(
+
+            kelpGeometry,
+
+            kelpMaterial,
+
+            p,q,
+
+            new V(
+
+                range(.18,.48),
+
+                range(1,5.6),
+
+                1
+
+            )
+
+        );
+
+    }
+
+    flush();
+
+}
+
+/* ==========================================================
+   ANIMATED SCHOOLS OF FISH
+========================================================== */
+
+function createFishGeometry(){
+
+    const vertices=[];
+
+    const indices=[];
+
+    const sections=[
+
+        [-1.1,.025,.025],
+
+        [-.75,.17,.23],
+
+        [-.25,.24,.35],
+
+        [.25,.21,.29],
+
+        [.66,.08,.12],
+
+        [.83,.035,.055]
+
+    ];
+
+    const radial=9;
+
+    for(let i=0;i<sections.length;i++){
+
+        const [z,w,h]=sections[i];
+
+        for(let j=0;j<radial;j++){
+
+            const a=TAU*j/radial;
+
+            vertices.push(
+
+                Math.cos(a)*w,
+
+                Math.sin(a)*h,
+
+                z
+
+            );
+
+            if(i<sections.length-1){
+
+                const a1=i*radial+j;
+
+                const a2=i*radial+(j+1)%radial;
+
+                const b1=a1+radial;
+
+                const b2=a2+radial;
+
+                indices.push(
+
+                    a1,b1,a2,
+
+                    a2,b1,b2
+
+                );
+
+            }
+
+        }
+
+    }
+
+    const tail=vertices.length/3;
+
+    vertices.push(
+
+        0,0,.7,
+
+        0,.34,1.22,
+
+        0,0,1.06,
+
+        0,-.34,1.22
+
+    );
+
+    indices.push(
+
+        tail,tail+1,tail+2,
+
+        tail,tail+2,tail+3
+
+    );
+
+    const g=new THREE.BufferGeometry();
+
+    g.setAttribute(
+
+        "position",
+
+        new THREE.Float32BufferAttribute(
+
+            vertices,3
+
+        )
+
+    );
+
+    g.setIndex(indices);
+
+    g.computeVertexNormals();
+
+    return g;
+
+}
+
+const fishMaterial=new THREE.MeshStandardMaterial({
+
+    color:0xffffff,
+
+    metalness:.32,
+
+    roughness:.35,
+
+    side:THREE.DoubleSide
+
+});
+
+fishMaterial.onBeforeCompile=shader=>{
+
+    shader.uniforms.fishTime=globalTime;
+
+    shader.vertexShader=
+
+        "uniform float fishTime;\n"
+
+        +shader.vertexShader;
+
+    shader.vertexShader=
+
+        shader.vertexShader.replace(
+
+            "#include <begin_vertex>",
+
+            `
+            vec3 transformed=vec3(position);
+
+            float tailInfluence=
+
+                smoothstep(-.15,1.2,position.z);
+
+            transformed.x+=sin(
+
+                fishTime*8.0
+
+                +position.z*4.0
+
+                +instanceMatrix[3].x
+
+            )*.25*tailInfluence;
+            `
+
+        );
+
+};
+
+const fishMesh=new THREE.InstancedMesh(
+
+    createFishGeometry(),
+
+    fishMaterial,
+
+    WORLD.fishCount
+
+);
+
+fishMesh.instanceMatrix.setUsage(
+
+    THREE.DynamicDrawUsage
+
+);
+
+fishMesh.frustumCulled=false;
+
+scene.add(fishMesh);
+
+const fishSchools=[];
+
+const fishData=[];
+
+const fishColors=[
+
+    0x62e1ef,
+
+    0xffc951,
+
+    0x87baff,
+
+    0x9ce8de,
+
+    0xf1ad46,
+
+    0x7089dd
+
+];
+
+for(let i=0;i<29;i++){
+
+    const s=range(460,2510);
+
+    const side=random()<.5 ? -1 : 1;
+
+    const depth=Math.max(7,-elevation(s));
+
+    const height=Math.min(
+
+        range(7,29),
+
+        depth-3
+
+    );
+
+    fishSchools.push({
+
+        s,
+
+        side,
+
+        base:roadPoint(
+
+            s,
+
+            side*range(12,38),
+
+            height
+
+        ),
+
+        phase:random()*TAU,
+
+        speed:range(.12,.27),
+
+        radius:range(6,18)
+
+    });
+
+}
+
+for(let i=0;i<WORLD.fishCount;i++){
+
+    const school=i%fishSchools.length;
+
+    fishData.push({
+
+        school,
+
+        x:range(-7,7),
+
+        y:range(-3.3,3.3),
+
+        z:range(-8,8),
+
+        size:range(.28,.92),
+
+        phase:random()*TAU
+
+    });
+
+    fishMesh.setColorAt(
+
+        i,
+
+        color(
+
+            fishColors[
+
+                Math.floor(random()*fishColors.length)
+
+            ]
+
+        )
+
+    );
+
+}
+
+fishMesh.instanceColor.needsUpdate=true;
+
+const fishDummy=new THREE.Object3D();
+
+function updateFish(t,currentS){
+
+    let visibleCount=0;
+
+    for(let i=0;i<fishData.length;i++){
+
+        const d=fishData[i];
+
+        const school=fishSchools[d.school];
+
+        if(Math.abs(school.s-currentS)>260){
+
+            continue;
+
+        }
+
+        const a=t*school.speed+school.phase;
+
+        const radius=school.radius;
+
+        fishDummy.position.set(
+
+            school.base.x
+
+            +Math.cos(a)*radius
+
+            +d.x+Math.sin(t+d.phase)*.55,
+
+            school.base.y
+
+            +Math.sin(a*1.6)*1.7
+
+            +d.y+Math.sin(t*1.7+d.phase)*.32,
+
+            school.base.z
+
+            +Math.sin(a)*radius+d.z
+
+        );
+
+        fishDummy.position.y=Math.min(
+
+            -1.8,
+
+            fishDummy.position.y
+
+        );
+
+        fishDummy.rotation.set(
+
+            Math.cos(a)*.08,
+
+            PI-a,
+
+            Math.sin(t+d.phase)*.07
+
+        );
+
+        fishDummy.scale.setScalar(d.size);
+
+        fishDummy.updateMatrix();
+
+        fishMesh.setMatrixAt(
+
+            visibleCount++,
+
+            fishDummy.matrix
+
+        );
+
+    }
+
+    fishMesh.count=visibleCount;
+
+    fishMesh.instanceMatrix.needsUpdate=true;
+
+}
+
+/* ==========================================================
+   GIANT MANTA RAYS WITH DEFORMING WINGS
+========================================================== */
+
+const mantas=[];
+
+function createManta(s,offset,size){
+
+    const group=new THREE.Group();
+
+    const vertices=[];
+
+    const indices=[];
+
+    const cols=32;
+
+    const rows=12;
+
+    for(let i=0;i<=rows;i++){
+
+        const v=i/rows;
+
+        for(let j=0;j<=cols;j++){
+
+            const u=j/cols*2-1;
+
+            const x=u*5;
+
+            const edge=Math.abs(u);
+
+            const z=
+
+                (v-.5)*4.6*(1-edge*.91)
+
+                +edge*1.1;
+
+            const y=
+
+                Math.sin(v*PI)*.65
+
+                *(1-edge);
+
+            vertices.push(x,y,z);
+
+            if(i<rows && j<cols){
+
+                const a=i*(cols+1)+j;
+
+                const b=a+cols+1;
+
+                indices.push(
+
+                    a,a+1,b,
+
+                    a+1,b+1,b
+
+                );
+
+            }
+
+        }
+
+    }
+
+    const g=new THREE.BufferGeometry();
+
+    g.setAttribute(
+
+        "position",
+
+        new THREE.Float32BufferAttribute(
+
+            vertices,3
+
+        )
+
+    );
+
+    g.setIndex(indices);
+
+    g.computeVertexNormals();
+
+    const material=standard(
+
+        0x244961,.48,.12,false
+
+    );
+
+    material.onBeforeCompile=shader=>{
+
+        shader.uniforms.wingTime=globalTime;
+
+        shader.vertexShader=
+
+            "uniform float wingTime;\n"
+
+            +shader.vertexShader;
+
+        shader.vertexShader=
+
+            shader.vertexShader.replace(
+
+                "#include <begin_vertex>",
+
+                `
+                vec3 transformed=vec3(position);
+
+                float wing=abs(position.x)/5.0;
+
+                transformed.y+=sin(
+
+                    wingTime*1.45
+
+                    -wing*2.5
+
+                )*wing*wing*1.65;
+                `
+
+            );
+
+    };
+
+    group.add(new THREE.Mesh(g,material));
+
+    const body=new THREE.Mesh(
+
+        new THREE.SphereGeometry(1,20,12),
+
+        material
+
+    );
+
+    body.scale.set(.85,.45,2.2);
+
+    body.position.y=.1;
+
+    group.add(body);
+
+    const tail=new THREE.Mesh(
+
+        new THREE.ConeGeometry(.11,5,8),
+
+        material
+
+    );
+
+    tail.rotation.x=PI/2;
+
+    tail.position.z=4.1;
+
+    group.add(tail);
+
+    for(const side of [-1,1]){
+
+        const fin=new THREE.Mesh(
+
+            new THREE.SphereGeometry(1,10,7),
+
+            material
+
+        );
+
+        fin.scale.set(.22,.16,.88);
+
+        fin.position.set(side*.64,.1,-2);
+
+        fin.rotation.y=side*.25;
+
+        group.add(fin);
+
+    }
+
+    group.scale.setScalar(size);
+
+    const base=roadPoint(
+
+        s,offset,range(13,24)
+
+    );
+
+    base.y=Math.min(base.y,-5);
+
+    group.position.copy(base);
+
+    scene.add(group);
+
+    mantas.push({
+
+        group,
+
+        base,
+
+        s,
+
+        phase:random()*TAU
+
+    });
+
+}
+
+for(let i=0;i<15;i++){
+
+    createManta(
+
+        540+i*130,
+
+        range(-16,16),
+
+        range(.9,2.25)
+
+    );
+
+}
+
+function updateMantas(t,s){
+
+    for(const m of mantas){
+
+        m.group.visible=Math.abs(m.s-s)<290;
+
+        if(!m.group.visible)continue;
+
+        const a=t*.19+m.phase;
+
+        m.group.position.set(
+
+            m.base.x+Math.sin(a)*13,
+
+            m.base.y+Math.cos(a*1.6)*2.3,
+
+            m.base.z+Math.cos(a)*20
+
+        );
+
+        m.group.rotation.y=Math.atan2(
+
+            -Math.cos(a)*13,
+
+            Math.sin(a)*20
+
+        );
+
+        m.group.rotation.z=
+
+            Math.sin(a)*.12;
+
+    }
+
+}
+
+/* ==========================================================
+   DEEP SEA RESEARCH STATIONS
+========================================================== */
+
+function researchStation(s,side){
+
+    const x=side*35;
+
+    const p=seabedPoint(s,x);
+
+    const base=p.clone();
+
+    base.y+=10;
+
+    const tower=new THREE.Mesh(
+
+        new THREE.CylinderGeometry(
+
+            5.8,7,20,24
+
+        ),
+
+        MAT.blackSteel
+
+    );
+
+    tower.position.copy(base);
+
+    scene.add(tower);
+
+    const glass=new THREE.MeshPhysicalMaterial({
+
+        color:0x087bab,
+
+        transparent:true,
+
+        opacity:.62,
+
+        metalness:.18,
+
+        roughness:.13,
+
+        emissive:0x005877,
+
+        emissiveIntensity:.65,
+
+        side:THREE.DoubleSide
+
+    });
+
+    const dome=new THREE.Mesh(
+
+        new THREE.SphereGeometry(
+
+            7.5,32,18,0,TAU,0,PI/2
+
+        ),
+
+        glass
+
+    );
+
+    dome.position.copy(base);
+
+    dome.position.y+=10;
+
+    scene.add(dome);
+
+    for(let j=0;j<5;j++){
+
+        const ring=new THREE.Mesh(
+
+            new THREE.TorusGeometry(
+
+                6.45,.19,8,36
+
+            ),
+
+            j%2===0
+
+                ? MAT.cyan
+
+                : MAT.blue
+
+        );
+
+        ring.rotation.x=PI/2;
+
+        ring.position.copy(base);
+
+        ring.position.y+=j*3.7-6.8;
+
+        scene.add(ring);
+
+    }
+
+    for(let i=0;i<12;i++){
+
+        const a=TAU*i/12;
+
+        const pos=base.clone().add(
+
+            new V(
+
+                Math.cos(a)*6.13,
+
+                2.2,
+
+                Math.sin(a)*6.13
+
+            )
+
+        );
+
+        const q=new Q().setFromAxisAngle(
+
+            UP,-a
+
+        );
+
+        instance(
+
+            boxGeo,
+
+            MAT.lamp,
+
+            pos,q,
+
+            new V(.19,1.9,.78)
+
+        );
+
+    }
+
+    flush();
+
+}
+
+researchStation(720,-1);
+
+researchStation(970,1);
+
+researchStation(1320,-1);
+
+researchStation(1650,1);
+
+researchStation(1920,-1);
+
+researchStation(2240,1);
+
+/* ==========================================================
+   VOLUMETRIC-STYLE UNDERWATER SUN SHAFTS
+========================================================== */
+
+const shaftGroup=new THREE.Group();
+
+scene.add(shaftGroup);
+
+const shaftMaterial=new THREE.ShaderMaterial({
+
+    transparent:true,
+
+    depthWrite:false,
+
+    side:THREE.DoubleSide,
+
+    blending:THREE.AdditiveBlending,
+
+    uniforms:{
+
+        time:globalTime,
+
+        strength:{value:0}
+
+    },
+
+    vertexShader:`
+
+        varying vec2 vUv;
+
+        varying float vDistance;
+
+        void main(){
+
+            vUv=uv;
+
+            vec4 mv=modelViewMatrix
+                *vec4(position,1.0);
+
+            vDistance=length(mv.xyz);
+
+            gl_Position=projectionMatrix*mv;
+
+        }
+
+    `,
+
+    fragmentShader:`
+
+        varying vec2 vUv;
+
+        varying float vDistance;
+
+        uniform float strength;
+
+        uniform float time;
+
+        void main(){
+
+            float x=abs(vUv.x-.5)*2.0;
+
+            float beam=pow(
+
+                max(0.0,1.0-x),
+
+                2.4
+
+            );
+
+            float ripples=.78+.22*sin(
+
+                vUv.x*32.0
+
+                +time*.75
+
+                +vUv.y*6.0
+
+            );
+
+            float fade=smoothstep(
+
+                .0,.23,vUv.y
+
+            );
+
+            float distanceFade=1.0-smoothstep(
+
+                65.0,230.0,vDistance
+
+            );
+
+            float alpha=
+
+                beam*fade*ripples
+
+                *strength
+
+                *distanceFade*.115;
+
+            gl_FragColor=vec4(
+
+                .18,.78,1.0,alpha
+
+            );
+
+        }
+
+    `
+
+});
+
+const shaftGeo=new THREE.PlaneGeometry(
+
+    1,1
+
+);
+
+for(let i=0;i<120;i++){
+
+    const mesh=new THREE.Mesh(
+
+        shaftGeo,shaftMaterial
+
+    );
+
+    mesh.scale.set(
+
+        range(4,19),
+
+        range(49,115),
+
+        1
+
+    );
+
+    mesh.position.set(
+
+        range(-85,85),
+
+        range(-48,-25),
+
+        range(-175,65)
+
+    );
+
+    mesh.rotation.z=range(.15,.39);
+
+    mesh.rotation.y=range(-.6,.6);
+
+    shaftGroup.add(mesh);
+
+}
+
+/* ==========================================================
+   UNDERWATER PARTICLE TEXTURES
+========================================================== */
+
+function particleTexture(bubble=false){
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=64;
+
+    canvas.height=64;
+
+    const ctx=canvas.getContext("2d");
+
+    if(bubble){
+
+        ctx.strokeStyle="rgba(190,245,255,.85)";
+
+        ctx.lineWidth=2;
+
+        ctx.beginPath();
+
+        ctx.arc(32,32,25,0,TAU);
+
+        ctx.stroke();
+
+        ctx.fillStyle="rgba(255,255,255,.9)";
+
+        ctx.beginPath();
+
+        ctx.arc(23,21,4,0,TAU);
+
+        ctx.fill();
+
+        const g=ctx.createRadialGradient(
+
+            32,32,0,32,32,27
+
+        );
+
+        g.addColorStop(0,"rgba(120,230,255,0)");
+
+        g.addColorStop(.8,"rgba(120,230,255,.06)");
+
+        g.addColorStop(1,"rgba(180,255,255,.45)");
+
+        ctx.fillStyle=g;
+
+        ctx.fillRect(0,0,64,64);
+
+    }else{
+
+        const g=ctx.createRadialGradient(
+
+            32,32,0,32,32,32
+
+        );
+
+        g.addColorStop(0,"rgba(255,255,255,1)");
+
+        g.addColorStop(.2,"rgba(180,235,255,.85)");
+
+        g.addColorStop(1,"rgba(100,200,255,0)");
+
+        ctx.fillStyle=g;
+
+        ctx.fillRect(0,0,64,64);
+
+    }
+
+    return new THREE.CanvasTexture(canvas);
+
+}
+
+/* ==========================================================
+   SUSPENDED OCEAN PLANKTON
+========================================================== */
+
+const planktonPositions=new Float32Array(
+
+    WORLD.particleCount*3
+
+);
+
+for(let i=0;i<WORLD.particleCount;i++){
+
+    planktonPositions[i*3]=range(-75,75);
+
+    planktonPositions[i*3+1]=range(-36,48);
+
+    planktonPositions[i*3+2]=range(-105,44);
+
+}
+
+const planktonGeometry=new THREE.BufferGeometry();
+
+planktonGeometry.setAttribute(
+
+    "position",
+
+    new THREE.BufferAttribute(
+
+        planktonPositions,3
+
+    )
+
+);
+
+const planktonMaterial=new THREE.PointsMaterial({
+
+    color:0xaceaff,
+
+    size:.145,
+
+    map:particleTexture(),
+
+    transparent:true,
+
+    depthWrite:false,
+
+    blending:THREE.AdditiveBlending,
+
+    opacity:.55
+
+});
+
+const plankton=new THREE.Points(
+
+    planktonGeometry,planktonMaterial
+
+);
+
+plankton.frustumCulled=false;
+
+scene.add(plankton);
+
+/* ==========================================================
+   DYNAMIC CAR BUBBLE TRAIL
+========================================================== */
+
+const bubblePositions=new Float32Array(
+
+    WORLD.bubbleCount*3
+
+);
+
+const bubbleData=[];
+
+for(let i=0;i<WORLD.bubbleCount;i++){
+
+    bubbleData.push({
+
+        offset:random(),
+
+        x:range(-1.4,1.4),
+
+        rise:range(.7,4.5),
+
+        speed:range(.25,.65),
+
+        wave:random()*TAU
+
+    });
+
+}
+
+const bubbleGeometry=new THREE.BufferGeometry();
+
+const bubbleAttribute=new THREE.BufferAttribute(
+
+    bubblePositions,3
+
+);
+
+bubbleAttribute.setUsage(
+
+    THREE.DynamicDrawUsage
+
+);
+
+bubbleGeometry.setAttribute(
+
+    "position",bubbleAttribute
+
+);
+
+const bubbleMaterial=new THREE.PointsMaterial({
+
+    color:0xd5f9ff,
+
+    size:.16,
+
+    map:particleTexture(true),
+
+    transparent:true,
+
+    opacity:.67,
+
+    depthWrite:false
+
+});
+
+const bubbles=new THREE.Points(
+
+    bubbleGeometry,bubbleMaterial
+
+);
+
+bubbles.frustumCulled=false;
+
+scene.add(bubbles);
+
+function updateBubbles(t,s,lateral){
+
+    for(let i=0;i<WORLD.bubbleCount;i++){
+
+        const d=bubbleData[i];
+
+        const age=(t*d.speed+d.offset)%1;
+
+        const trail=age*29;
+
+        const p=roadPoint(
+
+            s-2-trail,
+
+            lateral+d.x*(1+age*2),
+
+            .65+age*age*d.rise*3
+
+        );
+
+        bubblePositions[i*3]=
+
+            p.x+Math.sin(t*3+d.wave)*age;
+
+        bubblePositions[i*3+1]=
+
+            Math.min(-.03,p.y);
+
+        bubblePositions[i*3+2]=p.z;
+
+    }
+
+    bubbleAttribute.needsUpdate=true;
+
+}
+
+/* ==========================================================
+   PROCEDURAL CONCEPT RACING CAR
+
+   SEALED ELECTRIC SUBMERSIBLE DESIGN
+========================================================== */
+
+const car=new THREE.Group();
+
+scene.add(car);
+
+const paint=new THREE.MeshPhysicalMaterial({
+
+    color:0xff5b0b,
+
+    metalness:.52,
+
+    roughness:.23,
+
+    clearcoat:1,
+
+    clearcoatRoughness:.14,
+
+    side:THREE.DoubleSide
+
+});
+
+addCaustics(paint);
+
+const carbon=standard(
+
+    0x101c27,.36,.48
+
+);
+
+const tireMaterial=standard(
+
+    0x101418,.86,.04
+
+);
+
+const rimMaterial=standard(
+
+    0x9bb6c7,.23,.83
+
+);
+
+const canopyMaterial=new THREE.MeshPhysicalMaterial({
+
+    color:0x08253a,
+
+    roughness:.12,
+
+    metalness:.38,
+
+    clearcoat:1,
+
+    clearcoatRoughness:.09,
+
+    side:THREE.DoubleSide
+
+});
+
+const tailMaterial=glow(
+
+    0xff1208,4.8
+
+);
+
+const carLED=glow(
+
+    0xadfaff,4.5
+
+);
+
+function carMesh(geo,mat,x,y,z){
+
+    const mesh=new THREE.Mesh(geo,mat);
+
+    mesh.position.set(x,y,z);
+
+    car.add(mesh);
+
+    return mesh;
+
+}
+
+function carBox(
+
+    x,y,z,w,h,l,material
+
+){
+
+    return carMesh(
+
+        new THREE.BoxGeometry(w,h,l),
+
+        material,x,y,z
+
+    );
+
+}
+
+/* ==========================================================
+   CUSTOM LOFTED BODYWORK
+========================================================== */
+
+function loftBody(sections,material){
+
+    const vertices=[];
+
+    const indices=[];
+
+    const radial=24;
+
+    for(let i=0;i<sections.length;i++){
+
+        const [z,width,bottom,top]=sections[i];
+
+        for(let j=0;j<radial;j++){
+
+            const a=TAU*j/radial;
+
+            const cx=Math.cos(a);
+
+            const sy=Math.sin(a);
+
+            const x=Math.sign(cx)
+
+                *Math.pow(Math.abs(cx),.62)
+
+                *width;
+
+            const y=(bottom+top)*.5
+
+                +Math.sign(sy)
+
+                *Math.pow(Math.abs(sy),.65)
+
+                *(top-bottom)*.5;
+
+            vertices.push(x,y,z);
+
+            if(i<sections.length-1){
+
+                const a1=i*radial+j;
+
+                const a2=i*radial+(j+1)%radial;
+
+                const b1=a1+radial;
+
+                const b2=a2+radial;
+
+                indices.push(
+
+                    a1,a2,b1,
+
+                    a2,b2,b1
+
+                );
+
+            }
+
+        }
+
+    }
+
+    for(const end of [0,sections.length-1]){
+
+        const [z,w,b,t]=sections[end];
+
+        const midpoint=vertices.length/3;
+
+        vertices.push(0,(b+t)*.5,z);
+
+        for(let j=0;j<radial;j++){
+
+            const a=end*radial+j;
+
+            const b=end*radial+(j+1)%radial;
+
+            if(end===0){
+
+                indices.push(midpoint,b,a);
+
+            }else{
+
+                indices.push(midpoint,a,b);
+
+            }
+
+        }
+
+    }
+
+    const geometry=new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+
+        "position",
+
+        new THREE.Float32BufferAttribute(
+
+            vertices,3
+
+        )
+
+    );
+
+    geometry.setIndex(indices);
+
+    geometry.computeVertexNormals();
+
+    const mesh=new THREE.Mesh(
+
+        geometry,material
+
+    );
+
+    car.add(mesh);
+
+    return mesh;
+
+}
+
+// Main aerodynamic body.
+
+loftBody([
+
+    [-2.46,.69,.25,.49],
+
+    [-2.28,.98,.17,.61],
+
+    [-1.83,1.08,.15,.77],
+
+    [-1.38,1.10,.14,.82],
+
+    [-.85,1.025,.14,.88],
+
+    [0,1.01,.14,.85],
+
+    [.76,1.075,.14,.87],
+
+    [1.38,1.13,.16,.96],
+
+    [1.95,1.08,.22,.91],
+
+    [2.25,.96,.28,.78]
+
+],paint);
+
+// Sealed panoramic glass canopy.
+
+loftBody([
+
+    [-1.24,.76,.76,.81],
+
+    [-.85,.81,.77,1.04],
+
+    [-.35,.79,.79,1.26],
+
+    [.24,.77,.8,1.36],
+
+    [.67,.74,.8,1.31],
+
+    [1.09,.69,.81,1.1],
+
+    [1.45,.62,.84,.91]
+
+],canopyMaterial);
+
+// Lower carbon undertray.
+
+carBox(
+
+    0,.17,0,
+
+    1.96,.15,4.25,
+
+    carbon
+
+);
+
+// Front splitter.
+
+carBox(
+
+    0,.175,-2.32,
+
+    2.08,.085,.38,
+
+    carbon
+
+);
+
+// Rear diffuser.
+
+carBox(
+
+    0,.29,2.17,
+
+    1.94,.23,.23,
+
+    carbon
+
+);
+
+// Rear light signature.
+
+carBox(
+
+    0,.74,2.262,
+
+    1.83,.054,.047,
+
+    tailMaterial
+
+);
+
+carBox(
+
+    0,.65,2.274,
+
+    1.31,.024,.045,
+
+    tailMaterial
+
+);
+
+for(const side of [-1,1]){
+
+    carBox(
+
+        side*.72,.59,-2.27,
+
+        .45,.065,.16,
+
+        carLED
+
+    );
+
+    carBox(
+
+        side*1.025,.31,.08,
+
+        .105,.23,2.15,
+
+        carbon
+
+    );
+
+    carBox(
+
+        side*1.083,.34,.05,
+
+        .028,.045,1.88,
+
+        MAT.cyan
+
+    );
+
+    carBox(
+
+        side*.71,.93,1.93,
+
+        .075,.39,.19,
+
+        carbon
+
+    );
+
+    for(let j=0;j<4;j++){
+
+        carBox(
+
+            side*(.18+j*.19),
+
+            .21,2.24,
+
+            .045,.22,.35,
+
+            carbon
+
+        );
+
+    }
+
+    // Rear underwater propulsion housings.
+
+    const housing=carMesh(
+
+        new THREE.CylinderGeometry(
+
+            .18,.2,.26,24
+
+        ),
+
+        carbon,
+
+        side*.68,.465,2.25
+
+    );
+
+    housing.rotation.x=PI/2;
+
+    const turbine=carMesh(
+
+        new THREE.TorusGeometry(
+
+            .135,.028,8,24
+
+        ),
+
+        MAT.cyan,
+
+        side*.68,.465,2.395
+
+    );
+
+}
+
+// Rear wing.
+
+carBox(
+
+    0,1.13,1.98,
+
+    2.22,.07,.34,
+
+    carbon
+
+);
+
+for(const side of [-1,1]){
+
+    carBox(
+
+        side*1.08,1.12,1.98,
+
+        .055,.24,.43,
+
+        paint
+
+    );
+
+}
+
+/* ==========================================================
+   DETAILED ROTATING WHEELS AND RIMS
+========================================================== */
+
+const wheels=[];
+
+for(const side of [-1,1]){
+
+    for(const z of [-1.48,1.48]){
+
+        const wheel=new THREE.Group();
+
+        wheel.position.set(
+
+            side*1.025,.37,z
+
+        );
+
+        const tire=new THREE.Mesh(
+
+            new THREE.CylinderGeometry(
+
+                .37,.37,.29,32
+
+            ),
+
+            tireMaterial
+
+        );
+
+        tire.rotation.z=PI/2;
+
+        wheel.add(tire);
+
+        const rim=new THREE.Mesh(
+
+            new THREE.CylinderGeometry(
+
+                .272,.272,.302,28
+
+            ),
+
+            rimMaterial
+
+        );
+
+        rim.rotation.z=PI/2;
+
+        wheel.add(rim);
+
+        const hub=new THREE.Mesh(
+
+            new THREE.CylinderGeometry(
+
+                .18,.18,.315,24
+
+            ),
+
+            carbon
+
+        );
+
+        hub.rotation.z=PI/2;
+
+        wheel.add(hub);
+
+        for(let j=0;j<7;j++){
+
+            const a=TAU*j/7;
+
+            const spoke=new THREE.Mesh(
+
+                new THREE.BoxGeometry(
+
+                    .025,.235,.038
+
+                ),
+
+                rimMaterial
+
+            );
+
+            spoke.position.set(
+
+                side*.166,
+
+                Math.cos(a)*.123,
+
+                Math.sin(a)*.123
+
+            );
+
+            spoke.rotation.x=a;
+
+            wheel.add(spoke);
+
+        }
+
+        car.add(wheel);
+
+        wheels.push(wheel);
+
+    }
+
+}
+
+/* ==========================================================
+   CAR CONTACT SHADOW
+========================================================== */
+
+function shadowTexture(){
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=128;
+
+    canvas.height=128;
+
+    const ctx=canvas.getContext("2d");
+
+    const g=ctx.createRadialGradient(
+
+        64,64,5,64,64,64
+
+    );
+
+    g.addColorStop(0,"rgba(0,0,0,.9)");
+
+    g.addColorStop(.58,"rgba(0,0,0,.65)");
+
+    g.addColorStop(1,"rgba(0,0,0,0)");
+
+    ctx.fillStyle=g;
+
+    ctx.fillRect(0,0,128,128);
+
+    return new THREE.CanvasTexture(canvas);
+
+}
+
+const carShadow=new THREE.Mesh(
+
+    new THREE.PlaneGeometry(3.45,6.2),
+
+    new THREE.MeshBasicMaterial({
+
+        map:shadowTexture(),
+
+        transparent:true,
+
+        depthWrite:false,
+
+        opacity:.83
+
+    })
+
+);
+
+carShadow.rotation.x=-PI/2;
+
+carShadow.position.y=.045;
+
+car.add(carShadow);
+
+/* ==========================================================
+   DYNAMIC VEHICLE HEADLIGHTS
+========================================================== */
+
+const headlights=[];
+
+for(const side of [-1,1]){
+
+    const light=new THREE.SpotLight(
+
+        0xc6f6ff,
+
+        160,
+
+        65,
+
+        .34,
+
+        .65,
+
+        1.45
+
+    );
+
+    light.position.set(
+
+        side*.74,.65,-2.2
+
+    );
+
+    const target=new THREE.Object3D();
+
+    target.position.set(
+
+        side*1.1,-.6,-31
+
+    );
+
+    car.add(target);
+
+    light.target=target;
+
+    car.add(light);
+
+    headlights.push(light);
+
+}
+
+/* ==========================================================
+   ENVIRONMENT TRANSITION ENGINE
+========================================================== */
+
+const skyFog=color(0xa2d9f1);
+
+const reefFog=color(0x087d96);
+
+const deepFog=color(0x02172f);
+
+const nightFog=color(0x020b20);
+
+const normalSky=color(0xdaf5ff);
+
+const reefSky=color(0x6fdbff);
+
+const abyssSky=color(0x315788);
+
+const normalGround=color(0x7a8a87);
+
+const reefGround=color(0x175466);
+
+const abyssGround=color(0x17183c);
+
+let underwater=0;
+
+let abyss=0;
+
+let waterImpact=0;
+
+let previousSubmerged=false;
+
+function updateEnvironment(s,t,dt){
+
+    const depth=Math.max(
+
+        0,-camera.position.y
+
+    );
+
+    underwater=1-smooth(
+
+        -1.6,1.6,camera.position.y
+
+    );
+
+    abyss=smooth(58,121,depth);
+
+    const submerged=camera.position.y<0;
+
+    if(submerged!==previousSubmerged){
+
+        waterImpact=1;
+
+        previousSubmerged=submerged;
+
+    }
+
+    waterImpact=Math.max(
+
+        0,waterImpact-dt*1.75
+
+    );
+
+    document.getElementById(
+
+        "waterFX"
+
+    ).style.opacity=waterImpact*.88;
+
+    scene.fog.color.copy(skyFog);
+
+    scene.fog.color.lerp(
+
+        reefFog,underwater
+
+    );
+
+    scene.fog.color.lerp(
+
+        deepFog,abyss
+
+    );
+
+    scene.fog.color.lerp(
+
+        nightFog,
+
+        smooth(105,130,depth)*.55
+
+    );
+
+    scene.fog.density=lerp(
+
+        .00155,.0105,underwater
+
+    );
+
+    scene.fog.density=lerp(
+
+        scene.fog.density,
+
+        .0165,abyss
+
+    );
+
+    scene.background.copy(scene.fog.color);
+
+    sky.visible=camera.position.y>-.3;
+
+    sky.position.copy(camera.position);
+
+    waterUniforms.underwater.value=underwater;
+
+    waterUniforms.deep.value=abyss;
+
+    // Snap water patch to its own grid spacing.
+
+    ocean.position.x=
+
+        Math.round(camera.position.x/(1150/210))
+
+        *(1150/210);
+
+    ocean.position.z=
+
+        Math.round(camera.position.z/(1500/260))
+
+        *(1500/260);
+
+    hemisphere.color.copy(normalSky);
+
+    hemisphere.color.lerp(
+
+        reefSky,underwater
+
+    );
+
+    hemisphere.color.lerp(
+
+        abyssSky,abyss
+
+    );
+
+    hemisphere.groundColor.copy(normalGround);
+
+    hemisphere.groundColor.lerp(
+
+        reefGround,underwater
+
+    );
+
+    hemisphere.groundColor.lerp(
+
+        abyssGround,abyss
+
+    );
+
+    hemisphere.intensity=lerp(
+
+        2.15,1.65,underwater
+
+    );
+
+    hemisphere.intensity=lerp(
+
+        hemisphere.intensity,
+
+        .55,abyss
+
+    );
+
+    sun.intensity=lerp(
+
+        3.15,1.3,underwater
+
+    );
+
+    sun.intensity=lerp(
+
+        sun.intensity,.1,abyss
+
+    );
+
+    oceanLight.intensity=
+
+        underwater*(320+abyss*230);
+
+    oceanLight.position.copy(
+
+        roadPoint(s+15,0,6)
+
+    );
+
+    shipLight.intensity=abyss*580;
+
+    shipLight.position.copy(
+
+        roadPoint(s-3,3,4)
+
+    );
+
+    for(const light of headlights){
+
+        light.intensity=
+
+            28+underwater*170+abyss*280;
+
+    }
+
+    renderer.toneMappingExposure=lerp(
+
+        1.12,1.29,underwater
+
+    );
+
+    shaftGroup.visible=
+
+        underwater>.02 && abyss<.96;
+
+    shaftGroup.position.set(
+
+        camera.position.x,
+
+        0,
+
+        camera.position.z
+
+    );
+
+    shaftMaterial.uniforms.strength.value=
+
+        underwater*(1-abyss);
+
+    kelpMaterial.uniforms.fogDensity.value=
+
+        scene.fog.density;
+
+    plankton.visible=underwater>.02;
+
+    planktonMaterial.opacity=
+
+        underwater*(.44+abyss*.28);
+
+    plankton.position.set(
+
+        camera.position.x
+            +Math.sin(t*.09)*2,
+
+        camera.position.y
+            +Math.sin(t*.19)*1.5,
+
+        camera.position.z
+            +Math.sin(t*.12)*4
+
+    );
+
+    plankton.rotation.y=Math.sin(t*.09)*.13;
+
+    bubbles.visible=elevation(s)<-.45;
+
+    bubbleMaterial.opacity=
+
+        .48+waterImpact*.48;
+
+    if(bubbles.visible){
+
+        updateBubbles(t,s,state.lateral);
+
+    }
+
+    updateFish(t,s);
+
+    updateMantas(t,s);
+
+}
+
+/* ==========================================================
+   DRIVE STATE
+========================================================== */
+
+const state={
+
+    distance:35,
+
+    speed:WORLD.initialSpeed,
+
+    lateral:0,
+
+    targetLateral:0,
+
+    elapsed:0,
+
+    paused:false,
+
+    cameraMode:0,
+
+    travel:0
+
+};
+
+const keys={};
+
+let initialized=false;
+
+const cameraLook=new V();
+
+/* ==========================================================
+   CAR AND CAMERA MOVEMENT
+========================================================== */
+
+function updateCar(dt){
+
+    const s=state.distance;
+
+    car.position.copy(
+
+        roadPoint(s,state.lateral,.012)
+
+    );
+
+    car.quaternion.copy(
+
+        roadRotation(s)
+
+    );
+
+    const steer=clamp(
+
+        (state.targetLateral-state.lateral)*.075,
+
+        -.12,.12
+
+    );
+
+    car.rotateY(-steer);
+
+    for(const wheel of wheels){
+
+        wheel.rotation.x-=
+
+            state.speed*dt/.37;
+
+    }
+
+}
+
+function updateCamera(dt){
+
+    const s=state.distance;
+
+    const lane=state.lateral;
+
+    const f=frame(s);
+
+    let desired;
+
+    let target;
+
+    switch(state.cameraMode){
+
+        case 0:
+
+            desired=roadPoint(
+
+                s-8.3,
+
+                lane*.96,
+
+                3.35
+
+            );
+
+            target=roadPoint(
+
+                s+12,
+
+                lane*.78,
+
+                1.1
+
+            );
+
+            break;
+
+        case 1:
+
+            desired=roadPoint(
+
+                s-14,
+
+                lane*.8+4.5,
+
+                6.3
+
+            );
+
+            target=roadPoint(
+
+                s+16,
+
+                lane*.75,
+
+                1.5
+
+            );
+
+            break;
+
+        case 2:
+
+            desired=roadPoint(
+
+                s+1.85,
+
+                lane,
+
+                1.03
+
+            );
+
+            target=roadPoint(
+
+                s+38,
+
+                lane,
+
+                1
+
+            );
+
+            break;
+
+        case 3:
+
+            desired=roadPoint(
+
+                s-24,
+
+                -4.8,
+
+                8.9
+
+            );
+
+            target=roadPoint(
+
+                s+32,
+
+                0,2.5
+
+            );
+
+            break;
+
+    }
+
+    if(!initialized){
+
+        camera.position.copy(desired);
+
+        cameraLook.copy(target);
+
+        initialized=true;
+
+    }else{
+
+        const smoothCamera=
+
+            1-Math.exp(-18*dt);
+
+        camera.position.lerp(
+
+            desired,smoothCamera
+
+        );
+
+        cameraLook.lerp(
+
+            target,smoothCamera
+
+        );
+
+    }
+
+    camera.up.copy(f.up);
+
+    camera.lookAt(cameraLook);
+
+    camera.fov=lerp(
+
+        camera.fov,
+
+        67+state.speed*.083,
+
+        1-Math.exp(-5*dt)
+
+    );
+
+    camera.updateProjectionMatrix();
+
+}
+
+/* ==========================================================
+   ARCADE PREVIEW MOVEMENT
+========================================================== */
+
+function updateMovement(dt){
+
+    if(keys.KeyW || keys.ArrowUp){
+
+        state.speed+=27*dt;
+
+    }
+
+    if(keys.KeyS || keys.ArrowDown){
+
+        state.speed-=39*dt;
+
+    }
+
+    if(keys.KeyA || keys.ArrowLeft){
+
+        state.targetLateral-=9*dt;
+
+    }
+
+    if(keys.KeyD || keys.ArrowRight){
+
+        state.targetLateral+=9*dt;
+
+    }
+
+    state.speed=clamp(
+
+        state.speed,0,WORLD.maxSpeed
+
+    );
+
+    state.targetLateral=clamp(
+
+        state.targetLateral,-7.15,7.15
+
+    );
+
+    state.lateral=lerp(
+
+        state.lateral,
+
+        state.targetLateral,
+
+        1-Math.exp(-8*dt)
+
+    );
+
+    const length=center(state.distance+.5)
+
+        .distanceTo(center(state.distance-.5));
+
+    const travel=state.speed*dt;
+
+    state.travel+=travel;
+
+    state.distance+=travel/
+
+        Math.max(.01,length);
+
+    if(state.distance>WORLD.length-45){
+
+        jumpTo(35);
+
+    }
+
+}
+
+/* ==========================================================
+   CAMERA AND ENVIRONMENT SELECTORS
+========================================================== */
+
+function jumpTo(s){
+
+    state.distance=s;
+
+    state.lateral=0;
+
+    state.targetLateral=0;
+
+    initialized=false;
+
+    updateCar(0);
+
+    updateCamera(0);
+
+    previousSubmerged=camera.position.y<0;
+
+    waterImpact=0;
+
+    updateEnvironment(
+
+        state.distance,
+
+        state.elapsed,
+
+        0
+
+    );
+
+}
+
+function changeCamera(){
+
+    state.cameraMode=(
+
+        state.cameraMode+1
+
+    )%4;
+
+    initialized=false;
+
+    updateCamera(0);
+
+}
+
+function pause(){
+
+    state.paused=!state.paused;
+
+    document.getElementById(
+
+        "pause"
+
+    ).textContent=state.paused
+
+        ? "RESUME"
+
+        : "PAUSE";
+
+}
+
+window.addEventListener("keydown",e=>{
+
+    keys[e.code]=true;
+
+    if(e.repeat)return;
+
+    if(e.code==="KeyC")changeCamera();
+
+    if(e.code==="Space"){
+
+        e.preventDefault();
+
+        pause();
+
+    }
+
+    if(e.code==="Digit1")jumpTo(35);
+
+    if(e.code==="Digit2")jumpTo(230);
+
+    if(e.code==="Digit3")jumpTo(570);
+
+    if(e.code==="Digit4")jumpTo(1450);
+
+    if(e.code==="Digit5")jumpTo(2460);
+
+    if(e.code==="KeyR")jumpTo(35);
+
+});
+
+window.addEventListener("keyup",e=>{
+
+    keys[e.code]=false;
+
+});
+
+window.addEventListener("blur",()=>{
+
+    for(const key in keys){
+
+        keys[key]=false;
+
+    }
+
+});
+
+document.getElementById(
+
+    "coast"
+
+).onclick=()=>jumpTo(35);
+
+document.getElementById(
+
+    "entry"
+
+).onclick=()=>jumpTo(230);
+
+document.getElementById(
+
+    "reef"
+
+).onclick=()=>jumpTo(570);
+
+document.getElementById(
+
+    "abyss"
+
+).onclick=()=>jumpTo(1450);
+
+document.getElementById(
+
+    "exit"
+
+).onclick=()=>jumpTo(2460);
+
+document.getElementById(
+
+    "cam"
+
+).onclick=changeCamera;
+
+document.getElementById(
+
+    "pause"
+
+).onclick=pause;
+
+/* ==========================================================
+   HUD AND ROUTE TELEMETRY
+========================================================== */
+
+const hud={
+
+    speed:document.getElementById("speed"),
+
+    depth:document.getElementById("depth"),
+
+    zone:document.getElementById("zone"),
+
+    route:document.getElementById("route"),
+
+    system:document.getElementById("system"),
+
+    fps:document.getElementById("fps"),
+
+    progress:document.getElementById("progressFill")
+
+};
+
+let fpsFrames=0;
+
+let fpsTime=0;
+
+function updateHUD(dt){
+
+    const s=state.distance;
+
+    const depth=Math.max(
+
+        0,-elevation(s)
+
+    );
+
+    let name="PACIFIC COAST";
+
+    let tint="#53ffe9";
+
+    if(s<210){
+
+        name="PACIFIC COAST";
+
+    }else if(s<440){
+
+        name="OCEAN ENTRY";
+
+        tint="#00eaff";
+
+    }else if(s<850){
+
+        name="TROPICAL CORAL REEF";
+
+    }else if(s<1100){
+
+        name="PELAGIC HIGHWAY";
+
+        tint="#55baff";
+
+    }else if(s<1450){
+
+        name="MIDNIGHT DESCENT";
+
+        tint="#8f9bff";
+
+    }else if(s<1900){
+
+        name="BIOLUMINESCENT ABYSS";
+
+        tint="#bd77ff";
+
+    }else if(s<2310){
+
+        name="DEEP SEA ASCENSION";
+
+        tint="#649bff";
+
+    }else if(s<2720){
+
+        name="SURFACE RECOVERY";
+
+        tint="#4cfff1";
+
+    }else{
+
+        name="COASTAL EXIT";
+
+    }
+
+    hud.zone.textContent=name;
+
+    hud.zone.style.color=tint;
+
+    hud.system.textContent=
+
+        depth>80
+
+        ? "ABYSSAL"
+
+        : depth>0
+
+        ? "SUBMERGED"
+
+        : "LAND";
+
+    hud.depth.textContent=
+
+        Math.round(depth)+" M";
+
+    hud.speed.textContent=String(
+
+        Math.round(state.speed*3.6)
+
+    ).padStart(3,"0");
+
+    hud.route.textContent=Math.round(s);
+
+    hud.progress.style.width=
+
+        (s/WORLD.length*100)+"%";
+
+    hud.progress.style.background=tint;
+
+    fpsTime+=dt;
+
+    fpsFrames++;
+
+    if(fpsTime>=.5){
+
+        hud.fps.textContent=Math.round(
+
+            fpsFrames/fpsTime
+
+        );
+
+        fpsTime=0;
+
+        fpsFrames=0;
+
+    }
+
+}
+
+/* ==========================================================
+   RESPONSIVE OUTPUT
+========================================================== */
+
+window.addEventListener("resize",()=>{
+
+    camera.aspect=innerWidth/innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(innerWidth,innerHeight);
+
+    renderer.setPixelRatio(
+
+        Math.min(devicePixelRatio,1.5)
+
+    );
+
+});
+
+/* ==========================================================
+   INTEGRATION INTERFACE
+========================================================== */
+
+window.VoltRushOcean={
+
+    scene,
+
+    renderer,
+
+    camera,
+
+    car,
+
+    ocean,
+
+    WORLD,
+
+    MAT,
+
+    state,
+
+    center,
+
+    elevation,
+
+    frame,
+
+    roadPoint,
+
+    roadRotation,
+
+    seabedHeight,
+
+    updateEnvironment,
+
+    updateCar,
+
+    updateCamera,
+
+    updateMovement,
+
+    updateFish,
+
+    updateMantas,
+
+    jumpTo,
+
+    changeCamera,
+
+    pause
+
+};
+
+/* ==========================================================
+   MAIN RENDER LOOP
+========================================================== */
+
+function animate(){
+
+    requestAnimationFrame(animate);
+
+    const rawDelta=clock.getDelta();
+
+    const dt=Math.min(rawDelta,.05);
+
+    if(!state.paused){
+
+        state.elapsed+=dt;
+
+        globalTime.value=state.elapsed;
+
+        updateMovement(dt);
+
+        updateCar(dt);
+
+        updateCamera(dt);
+
+        updateEnvironment(
+
+            state.distance,
+
+            state.elapsed,
+
+            dt
+
+        );
+
+    }
+
+    updateHUD(rawDelta);
+
+    renderer.render(scene,camera);
+
+}
+
+/* ==========================================================
+   INITIALIZE ABYSSAL WORLD
+========================================================== */
+
+jumpTo(35);
+
+renderer.render(scene,camera);
+
+document.getElementById(
+
+    "loading"
+
+).style.display="none";
+
+animate();
+
+</script>
+
+</body>
+</html>
+```
+
+---
+
+# 🎮 Controls
+
+| Keyboard | Action |
+|---|---|
+| **W / ↑** | Accelerate |
+| **S / ↓** | Brake |
+| **A / ←** | Steer left |
+| **D / →** | Steer right |
+| **C** | Change camera perspective |
+| **1** | Tropical coastal highway |
+| **2** | Ocean dive entrance |
+| **3** | Underwater coral reef |
+| **4** | Deep ocean abyss |
+| **5** | Resurfacing highway |
+| **Space** | Pause / Resume |
+| **R** | Restart adventure |
+
+The car automatically advances so you can inspect the environmental rendering without constantly holding the accelerator.
+
+# Ocean Adventure Layout
+
+```text
+                       ☀ SUNLIGHT
+               CLOUDS             CLOUDS
+
+    PALM TREES
+       🌴 🌴
+       __________
+ ROAD /          \
+_____/            \                         ______
+                   \                       /
+~~~~~~~~~~~~~~~~~~~~\~~~~~~~~~~~~~~~~~~~~~/~~~~~~~~
+                     \                   /
+  OCEAN SURFACE       \    🐟 🐟        /
+                       \               /
+   -20 M                \             /
+                         \___________/
+                         CORAL REEF
+                          🪸 🪸 🪸
+   -40 M                     \
+                              \
+                MANTA RAYS     \
+                                \
+   -60 M                         \            /
+                                  \          /
+                     DEEP SEA      \        /
+                                    \      /
+   -90 M                             \    /
+                                      \  /
+                    RESEARCH           \/
+                    STATIONS           ||
+                                       ||
+   -128 M      ________________________||
+              /                         \
+             /  BIOLUMINESCENT HIGHWAY   \
+            /_____________________________\
+
+         GLOWING CORALS     OCEAN TRENCH
+```
+
+# What makes this different from a basic underwater map?
+
+## 1. Moving underwater caustics
+
+Instead of simply making the environment blue, the shader generates moving patterns of concentrated light across submerged geometry.
+
+These affect:
+
+- Road asphalt
+- Bridge supports
+- Concrete pillars
+- Coral branches
+- Ocean rocks
+- Vehicle bodywork
+- Underwater structures
+
+The effect diminishes as the vehicle descends.
+
+## 2. Actual modeled marine life
+
+The fish aren't static textures or flat images. Their bodies are constructed from custom 3D geometry with deforming tails.
+
+The manta rays also have custom wing deformation.
+
+The system includes:
+
+- 1,450 procedurally distributed fish
+- 29 independent schools
+- 15 giant manta rays
+- 3,800 suspended particles
+- 1,150 bubble particles
+- 120 simulated underwater sunlight shafts
+
+## 3. Environmental color absorption
+
+The lighting progressively changes with depth.
+
+```text
+SURFACE
+████████████████████  Sunlight
+████████████████████  Color visibility
+
+CORAL REEF
+██████████████░░░░░░  Sunlight
+███████████████░░░░░  Color visibility
+
+DEEP OCEAN
+██████░░░░░░░░░░░░░░  Sunlight
+████████░░░░░░░░░░░░  Color visibility
+
+ABYSS
+█░░░░░░░░░░░░░░░░░░░  Sunlight
+███░░░░░░░░░░░░░░░░░  Color visibility
+```
+
+This is a cinematic approximation rather than a physical underwater light-transport simulation.
+
+## 4. Original submersible concept car
+
+I also included a standalone concept car specifically for this environment, featuring:
+
+- Custom lofted aerodynamic bodywork
+- Sealed panoramic windshield
+- Metallic orange exterior
+- Carbon-style lower body
+- Rear aerodynamic wing
+- Detailed rotating wheels
+- Seven-spoke rims
+- Illuminated rear turbines
+- LED tail lights
+- Dynamic headlights
+- Bubble trail
+- Contact shadow
+
+You can replace this model with your existing VOLT RUSH vehicle later.
+
+---
+
+# Integration with your existing VOLT RUSH
+
+Since your existing `underlying-principle/volt-rush` game already has a large `index.html`, maintain Batch 01 and Batch 02 as separate testing files for now.
+
+**Do not simply paste both complete HTML files into your existing `index.html`.** Each standalone prototype creates its own renderer, camera, scene and animation loop.
+
+The eventual combined architecture should look like this:
+
+```text
+VOLT RUSH
+│
+├── Main Game Engine
+│   ├── WebGL Renderer
+│   ├── Main Camera
+│   ├── Vehicle Physics
+│   ├── Collision System
+│   └── Game Loop
+│
+├── BATCH 01
+│   ├── Sky Highway
+│   ├── Suspension Bridges
+│   ├── Underground Tunnels
+│   ├── Earth Core
+│   └── Magma Environment
+│
+├── BATCH 02
+│   ├── Coastal Highway
+│   ├── Ocean Surface
+│   ├── Underwater Highway
+│   ├── Marine Ecosystem
+│   ├── Coral Reef
+│   ├── Deep Ocean Trench
+│   └── Underwater Research Stations
+│
+└── Shared Rendering Systems
+    ├── Lighting
+    ├── Materials
+    ├── Post-processing
+    ├── Environment Transitions
+    ├── Geometry Streaming
+    └── Performance Management
+```
+
+The ocean world exposes its road geometry through:
+
+```javascript
+const oceanWorld=window.VoltRushOcean;
+
+const position=oceanWorld.roadPoint(
+
+    850,  // Distance along route
+
+    2.2,  // Lane offset
+
+    .05   // Vehicle height adjustment
+
+);
+
+playerCar.position.copy(position);
+
+playerCar.quaternion.copy(
+
+    oceanWorld.roadRotation(850)
+
+);
+```
+
+This integration example assumes your existing vehicle faces local negative Z and uses compatible dimensions.
+
+---
+
+# Performance configuration
+
+If the environment is too demanding for a particular device, adjust these values inside `WORLD`.
+
+### Lower-end devices
+
+```javascript
+fishCount:420,
+
+particleCount:1000,
+
+bubbleCount:320
+```
+
+### Balanced graphics
+
+```javascript
+fishCount:900,
+
+particleCount:2400,
+
+bubbleCount:650
+```
+
+### High graphics — current configuration
+
+```javascript
+fishCount:1450,
+
+particleCount:3800,
+
+bubbleCount:1150
+```
+
+### Experimental ultra graphics
+
+```javascript
+fishCount:2800,
+
+particleCount:7500,
+
+bubbleCount:2200
+```
+
+Higher particle counts will not necessarily produce more realistic graphics, and actual frame rates need to be benchmarked.
+
+---
+
+# Batch 02 — Implementation Status
+
+| Rendering system | Status |
+|---|---|
+| Procedural ocean surface | ✅ Included |
+| Animated ocean waves | ✅ Included |
+| Sunlight reflection shader | ✅ Included |
+| Underwater caustics | ✅ Included |
+| Water-entry transition | ✅ Included |
+| Underwater highway | ✅ Included |
+| Dynamic ocean depth | ✅ Included |
+| Coral reef generation | ✅ Included |
+| Animated marine vegetation | ✅ Included |
+| Swimming fish schools | ✅ Included |
+| Giant manta rays | ✅ Included |
+| Deep-sea research stations | ✅ Included |
+| Bioluminescent environments | ✅ Included |
+| Underwater light shafts | ✅ Included |
+| Bubble trails | ✅ Included |
+| Procedural concept car | ✅ Included |
+| Dynamic headlights | ✅ Included |
+| Camera modes | ✅ Included |
+| Ocean resurfacing | ✅ Included |
+| True volumetric ray marching | Future upgrade |
+| Screen-space water refraction | Future upgrade |
+| Physically simulated water displacement | Future upgrade |
+| Production collision physics | Future integration |
+| Combined Batch 01 + 02 world | Future integration |
+
+**Important:** This is an ambitious procedural rendering prototype, not a verified photorealistic production build. I haven't executed or visually benchmarked the HTML here, or inspected your existing game's source during this turn. The shaders, geometry, performance, transitions and integration still need browser testing.
+
+But the foundation is now designed around three completely different racing environments:
+
+**☁️ ABOVE THE CLOUDS → 🌋 DEEP WITHIN THE EARTH → 🌊 BENEATH THE OCEAN.**
+
+I'll stop here at **Batch 02 — Abyssal Ocean World Engine** so the next batch can have its own dedicated code without mixing everything together or risking truncation.

@@ -1,0 +1,17 @@
+[
+ {"waitFor":"window.VRDebug && VRDebug.status().state==='garage'"},
+ {"eval":"VRDebug.freeze(true); VRDebug.setAutoRender(false); VRDebug.load(0,{mode:2}); VRDebug.start(); VRDebug.autopilot(true); (()=>{for(let k=0;k<80;k++){VRDebug.step(500);if(VRDebug.status().state==='finished')break;}const q=VRDebug.status();if(q.state!=='finished')throw Error('Full lap did not finish');return {state:q.state,length:q.length,s:Math.round(q.s),stuntScore:q.stuntScore}})()","label":"Full city + zigzag sky lap"},
+ {"eval":"VRDebug.load(0,{mode:2}); VRDebug.start(); VRDebug.autopilot(false); const r=VRDebug.skyRoute(); VRDebug.teleport(r.cut+r.legs[1].s0+40); VRDebug.speed(60)","label":"Prepare uphill coast"},
+ {"eval":"VRDebug.step(60); ({v:+VRDebug.status().v.toFixed(1),d:Math.round(VRDebug.status().s-VRDebug.skyRoute().cut),y:+VRDebug.pose().y.toFixed(1)})","label":"Uphill coast"},
+ {"eval":"const r=VRDebug.skyRoute(); VRDebug.teleport(r.cut+r.legs[5].s0+40); VRDebug.speed(60); VRDebug.step(60); ({v:+VRDebug.status().v.toFixed(1),d:Math.round(VRDebug.status().s-r.cut),y:+VRDebug.pose().y.toFixed(1)})","label":"Downhill coast"},
+ {"eval":"const r=VRDebug.skyRoute(); VRDebug.teleport(r.cut+r.legs[1].s0+40); VRDebug.speed(20)","label":"Prepare throttle"},
+ {"keys":"KeyW"},
+ {"eval":"const r=VRDebug.skyRoute(); VRDebug.step(120); (()=>{const q=VRDebug.status();if(q.s<=r.cut+r.legs[1].s0+40||q.v<=20)throw Error('Throttle input failed');return {d:Math.round(q.s-r.cut-r.legs[1].s0-40),v:+q.v.toFixed(1)}})()","label":"Real throttle input uphill"},
+ {"keysUp":"KeyW"},
+ {"eval":"const r=VRDebug.skyRoute(); VRDebug.teleport(r.cut+r.hairpins[0].s0-60); VRDebug.speed(30); true","label":"Prepare hairpin"},
+ {"keys":"KeyD"},
+ {"eval":"const r=VRDebug.skyRoute(); VRDebug.step(20); ({x:+VRDebug.status().x.toFixed(2),yaw:+VRDebug.status().yaw.toFixed(3),d:Math.round(VRDebug.status().s-r.cut)})","label":"Real steering input on sky"},
+ {"keysUp":"KeyD"},
+ {"eval":"const r=VRDebug.skyRoute(); VRDebug.teleport(r.cut+r.summit.s-25); VRDebug.speed(14); VRDebug.step(2); VRDebug.draw(); VRDebug.hud(); ({gc:VRDebug.groundClearance(),pose:VRDebug.pose()})","label":"Summit pose"},
+ {"shot":"screenshots/sky-summit.png"}
+]

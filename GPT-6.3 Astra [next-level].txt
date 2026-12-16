@@ -1,0 +1,4325 @@
+Bro, let's upgrade **VOLT RUSH** from a normal racing highway into a cinematic, futuristic, extreme-elevation racing environment. 🔥
+
+For this first batch, I'm focusing entirely on **3D highway modeling, bridge engineering, elevation, underground environments, and rendering quality** rather than car physics or gameplay mechanics.
+
+# BATCH 01 — SKY HIGHWAY & EARTH CORE ENGINE
+
+### ☁️ Sky Highway
+- Massive elevated suspension bridges
+- Procedurally curved highway geometry
+- Realistic bridge support pillars
+- Steel suspension cables
+- Illuminated roadside barriers
+- Roads ascending above the clouds
+- Atmospheric distance fog
+- Procedural mountain ranges
+- Banking roads during turns
+
+### 🌋 Underground Earth Core
+- Seamless descending highway
+- Reinforced underground tunnel entrances
+- Industrial tunnel support rings
+- Volcanic underground caverns
+- Animated procedural molten lava
+- Glowing magma particles
+- Underground highway bridges
+- Dynamic environmental lighting
+- Rock formations and cavern ceilings
+
+### ⚡ Rendering Engine
+- Three.js WebGL rendering
+- Physically based materials
+- ACES cinematic tone mapping
+- Procedural asphalt textures
+- Custom GLSL lava shaders
+- Instanced structural geometry
+- Smooth elevation-based camera
+- Automatic environment transitions
+- No external 3D model downloads required
+
+**Save the following as `volt-rush-world-batch-01.html`.**
+
+This is a standalone, interactive rendering prototype designed to be integrated into your existing game's rendering system later. It uses a fictional, compressed representation of the Earth's interior so the entire journey is playable within a few minutes.
+
+---
+
+## COMPLETE HTML — BATCH 01
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>VOLT RUSH — Sky & Core World Engine</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    background:#050911;
+    font-family:Arial,sans-serif;
+    user-select:none;
+}
+
+canvas{
+    display:block;
+}
+
+#hud{
+    position:fixed;
+    top:24px;
+    left:24px;
+    z-index:10;
+    color:white;
+    pointer-events:none;
+    text-shadow:0 2px 12px #000;
+}
+
+#logo{
+    font-size:29px;
+    font-weight:1000;
+    letter-spacing:5px;
+    font-style:italic;
+}
+
+#logo span{
+    color:#00eaff;
+}
+
+#subtitle{
+    font-size:10px;
+    letter-spacing:4px;
+    margin-top:6px;
+    color:#b8d7ed;
+}
+
+#zone{
+    margin-top:26px;
+    font-size:17px;
+    font-weight:bold;
+    letter-spacing:3px;
+    color:#00eeff;
+}
+
+#stats{
+    margin-top:10px;
+    font-size:12px;
+    line-height:23px;
+    letter-spacing:2px;
+}
+
+#speedPanel{
+    position:fixed;
+    bottom:32px;
+    right:35px;
+    color:white;
+    text-align:right;
+    pointer-events:none;
+    text-shadow:0 3px 15px #000;
+}
+
+#speed{
+    font-size:78px;
+    font-style:italic;
+    font-weight:900;
+    line-height:1;
+}
+
+#unit{
+    font-size:14px;
+    letter-spacing:6px;
+    color:#00eeff;
+}
+
+#controls{
+    position:fixed;
+    bottom:25px;
+    left:25px;
+    z-index:20;
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    max-width:65vw;
+}
+
+button{
+    background:rgba(5,15,30,.68);
+    border:1px solid rgba(100,220,255,.45);
+    color:#e4faff;
+    padding:11px 14px;
+    border-radius:5px;
+    font-size:10px;
+    letter-spacing:1px;
+    font-weight:bold;
+    cursor:pointer;
+    backdrop-filter:blur(12px);
+}
+
+button:hover{
+    background:#00d9ff;
+    color:#00121c;
+}
+
+#progress{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:3px;
+    background:#ffffff13;
+    z-index:20;
+}
+
+#progressFill{
+    width:0%;
+    height:100%;
+    background:#00eaff;
+    box-shadow:0 0 12px #00eaff;
+}
+
+#loading{
+    position:fixed;
+    inset:0;
+    display:grid;
+    place-items:center;
+    background:#050911;
+    color:#00eaff;
+    font-weight:bold;
+    letter-spacing:6px;
+    font-size:14px;
+    z-index:100;
+}
+
+@media(max-width:650px){
+    #speed{
+        font-size:42px;
+    }
+
+    #logo{
+        font-size:20px;
+    }
+
+    #controls{
+        max-width:60%;
+    }
+
+    button{
+        padding:8px;
+        font-size:9px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+    INITIALIZING WORLD ENGINE...
+</div>
+
+<div id="progress">
+    <div id="progressFill"></div>
+</div>
+
+<div id="hud">
+    <div id="logo">VOLT <span>RUSH</span></div>
+
+    <div id="subtitle">
+        WORLD ENGINE / 01
+    </div>
+
+    <div id="zone">SKY HIGHWAY</div>
+
+    <div id="stats">
+        ALTITUDE: <span id="altitude">0</span> M<br>
+        ROUTE: <span id="distance">0</span> M<br>
+        FPS: <span id="fps">60</span>
+    </div>
+</div>
+
+<div id="speedPanel">
+    <div id="speed">000</div>
+    <div id="unit">KM/H</div>
+</div>
+
+<div id="controls">
+    <button id="skyButton">SKY BRIDGE</button>
+    <button id="tunnelButton">TUNNEL</button>
+    <button id="coreButton">EARTH CORE</button>
+    <button id="cameraButton">CAMERA</button>
+    <button id="pauseButton">PAUSE</button>
+</div>
+
+<script type="module">
+
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+/* ==========================================================
+   VOLT RUSH
+   ADVANCED PROCEDURAL WORLD ENGINE
+   BATCH 01
+========================================================== */
+
+const PI = Math.PI;
+const TAU = PI * 2;
+
+const clamp = THREE.MathUtils.clamp;
+const lerp = THREE.MathUtils.lerp;
+
+const V3 = THREE.Vector3;
+
+const UP = new V3(0,1,0);
+
+const WORLD = {
+
+    length:4800,
+
+    roadWidth:22,
+
+    laneWidth:4.5,
+
+    roadThickness:1.5,
+
+    segmentLength:3,
+
+    tunnelStart:2160,
+
+    cavernStart:2640,
+
+    cavernEnd:3840,
+
+    tunnelEnd:4320,
+
+    initialSpeed:68,
+
+    maxSpeed:145,
+
+    minimumSpeed:8,
+
+    renderDistance:1800
+
+};
+
+/* ==========================================================
+   SEEDED PROCEDURAL RANDOMNESS
+========================================================== */
+
+let seed = 872391;
+
+function random(){
+
+    seed = (Math.imul(seed,1664525)
+          + 1013904223) >>> 0;
+
+    return seed / 4294967296;
+
+}
+
+function range(min,max){
+
+    return min + random() * (max-min);
+
+}
+
+function smooth(a,b,x){
+
+    const t = clamp((x-a)/(b-a),0,1);
+
+    return t*t*(3-2*t);
+
+}
+
+/* ==========================================================
+   RENDERER
+========================================================== */
+
+const renderer = new THREE.WebGLRenderer({
+
+    antialias:true,
+
+    powerPreference:"high-performance",
+
+    alpha:false
+
+});
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio,1.6)
+);
+
+renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+);
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure = 1.15;
+
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x94c7ed);
+
+scene.fog = new THREE.FogExp2(
+    0xa9d4ef,
+    0.00165
+);
+
+const camera = new THREE.PerspectiveCamera(
+
+    73,
+
+    window.innerWidth / window.innerHeight,
+
+    0.12,
+
+    WORLD.renderDistance
+
+);
+
+const clock = new THREE.Clock();
+
+/* ==========================================================
+   LIGHTING SYSTEM
+========================================================== */
+
+const skyLight = new THREE.HemisphereLight(
+
+    0xd9efff,
+
+    0x68717c,
+
+    2.2
+
+);
+
+scene.add(skyLight);
+
+const sun = new THREE.DirectionalLight(
+
+    0xffeed2,
+
+    3.1
+
+);
+
+sun.position.set(-260,430,180);
+
+scene.add(sun);
+
+const coreLight = new THREE.PointLight(
+
+    0xff4705,
+
+    0,
+
+    105,
+
+    1.5
+
+);
+
+scene.add(coreLight);
+
+const tunnelLight = new THREE.PointLight(
+
+    0x83deff,
+
+    0,
+
+    58,
+
+    1.65
+
+);
+
+scene.add(tunnelLight);
+
+/* ==========================================================
+   CENTRAL HIGHWAY PATH
+   ALL STRUCTURES FOLLOW THIS PARAMETRIC PATH
+========================================================== */
+
+function elevation(s){
+
+    return (
+
+        245 * Math.sin(PI*s/2160)
+
+        + 13 * Math.sin(TAU*s/720)
+
+        + 5 * Math.sin(TAU*s/1200)
+
+    );
+
+}
+
+function trackCenter(s){
+
+    const x =
+
+          95 * Math.sin(s*0.0041)
+
+        + 42 * Math.sin(s*0.0082)
+
+        + 18 * Math.sin(s*0.012);
+
+    return new V3(
+
+        x,
+
+        elevation(s),
+
+        -s
+
+    );
+
+}
+
+/* ==========================================================
+   LOCAL ROAD COORDINATE SYSTEM
+   INCLUDES BANKING, PITCH AND CURVATURE
+========================================================== */
+
+function trackFrame(s){
+
+    const center = trackCenter(s);
+
+    const forward = trackCenter(s+0.5)
+
+        .sub(trackCenter(s-0.5))
+
+        .normalize();
+
+    const right = new V3()
+
+        .crossVectors(forward,UP)
+
+        .normalize();
+
+    const next = trackCenter(s+10);
+
+    const previous = trackCenter(s-10);
+
+    const curvature =
+
+        next.x + previous.x - 2*center.x;
+
+    const bank = clamp(
+
+        -curvature*0.24,
+
+        -0.15,
+
+        0.15
+
+    );
+
+    right.applyAxisAngle(forward,bank);
+
+    const up = new V3()
+
+        .crossVectors(right,forward)
+
+        .normalize();
+
+    return {
+
+        center,
+
+        forward,
+
+        right,
+
+        up,
+
+        bank
+
+    };
+
+}
+
+function trackPoint(s,x=0,y=0){
+
+    const f = trackFrame(s);
+
+    return f.center.clone()
+
+        .addScaledVector(f.right,x)
+
+        .addScaledVector(f.up,y);
+
+}
+
+/* ==========================================================
+   PROCEDURAL ASPHALT PBR TEXTURE
+========================================================== */
+
+function createAsphaltTexture(){
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = 1024;
+    canvas.height = 1024;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#373b43";
+
+    ctx.fillRect(0,0,1024,1024);
+
+    const image = ctx.getImageData(0,0,1024,1024);
+
+    const data = image.data;
+
+    for(let i=0;i<data.length;i+=4){
+
+        const noise = (random()-0.5)*28;
+
+        data[i]   += noise;
+        data[i+1] += noise;
+        data[i+2] += noise;
+
+    }
+
+    ctx.putImageData(image,0,0);
+
+    // Aggregate and small asphalt stones.
+
+    for(let i=0;i<20000;i++){
+
+        const a = range(0.02,0.15);
+
+        ctx.fillStyle =
+            `rgba(255,255,255,${a})`;
+
+        ctx.fillRect(
+
+            random()*1024,
+
+            random()*1024,
+
+            range(0.3,1.9),
+
+            range(0.4,2.7)
+
+        );
+
+    }
+
+    // Subtle tire wear marks.
+
+    for(const x of [150,238,360,450,575,665,790,875]){
+
+        const g = ctx.createLinearGradient(
+
+            x-32,0,x+32,0
+
+        );
+
+        g.addColorStop(0,"rgba(0,0,0,0)");
+
+        g.addColorStop(.5,"rgba(0,0,0,.17)");
+
+        g.addColorStop(1,"rgba(0,0,0,0)");
+
+        ctx.fillStyle = g;
+
+        ctx.fillRect(x-32,0,64,1024);
+
+    }
+
+    // Surface micro cracks.
+
+    for(let i=0;i<42;i++){
+
+        let x = random()*1024;
+
+        let y = random()*1024;
+
+        ctx.beginPath();
+
+        ctx.moveTo(x,y);
+
+        for(let j=0;j<7;j++){
+
+            x += range(-12,12);
+
+            y += range(-5,13);
+
+            ctx.lineTo(x,y);
+
+        }
+
+        ctx.strokeStyle = "rgba(8,10,14,.24)";
+
+        ctx.lineWidth = range(.4,1.3);
+
+        ctx.stroke();
+
+    }
+
+    const texture = new THREE.CanvasTexture(canvas);
+
+    texture.wrapS = THREE.RepeatWrapping;
+
+    texture.wrapT = THREE.RepeatWrapping;
+
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    texture.anisotropy = Math.min(
+
+        8,
+
+        renderer.capabilities.getMaxAnisotropy()
+
+    );
+
+    return texture;
+
+}
+
+/* ==========================================================
+   MATERIAL LIBRARY
+========================================================== */
+
+function standard(color,roughness=.7,metalness=.1){
+
+    return new THREE.MeshStandardMaterial({
+
+        color,
+
+        roughness,
+
+        metalness,
+
+        side:THREE.DoubleSide
+
+    });
+
+}
+
+function glow(color,intensity=2){
+
+    return new THREE.MeshStandardMaterial({
+
+        color,
+
+        emissive:color,
+
+        emissiveIntensity:intensity,
+
+        roughness:.35,
+
+        metalness:.3,
+
+        side:THREE.DoubleSide
+
+    });
+
+}
+
+const MAT = {
+
+    asphalt:new THREE.MeshStandardMaterial({
+
+        map:createAsphaltTexture(),
+
+        roughness:.86,
+
+        metalness:.035,
+
+        side:THREE.DoubleSide
+
+    }),
+
+    concrete:standard(0x77818e,.92,.03),
+
+    darkConcrete:standard(0x39414d,.94,.03),
+
+    steel:standard(0x657589,.37,.72),
+
+    darkSteel:standard(0x263441,.43,.69),
+
+    aluminum:standard(0xb7c9d4,.3,.68),
+
+    white:standard(0xf1f5ea,.65,.04),
+
+    yellow:glow(0xffbb21,.42),
+
+    cyan:glow(0x00dfff,3.3),
+
+    whiteLight:glow(0xe8faff,4),
+
+    orange:glow(0xff4d08,3.8),
+
+    red:glow(0xff2100,3),
+
+    tunnel:standard(0x485057,.83,.16),
+
+    basalt:standard(0x30201f,.96,.02),
+
+    volcanic:standard(0x44251e,.95,.035),
+
+    mountain:standard(0x536d7b,.95,.01),
+
+    snow:standard(0xdfeaf2,.9,.01)
+
+};
+
+/* ==========================================================
+   INSTANCED GEOMETRY BATCHER
+   REUSES STRUCTURAL MESHES
+========================================================== */
+
+const unitBox = new THREE.BoxGeometry(1,1,1);
+
+const unitCylinder = new THREE.CylinderGeometry(
+
+    1,1,1,8
+
+);
+
+const unitRock = new THREE.DodecahedronGeometry(1,0);
+
+const unitCone = new THREE.ConeGeometry(1,1,7);
+
+const batches = new Map();
+
+function addInstance(
+
+    geometry,
+
+    material,
+
+    position,
+
+    quaternion,
+
+    scale
+
+){
+
+    const key = geometry.uuid+"_"+material.uuid;
+
+    if(!batches.has(key)){
+
+        batches.set(key,{
+
+            geometry,
+
+            material,
+
+            matrices:[]
+
+        });
+
+    }
+
+    const matrix = new THREE.Matrix4();
+
+    matrix.compose(position,quaternion,scale);
+
+    batches.get(key).matrices.push(matrix);
+
+}
+
+function flushInstances(){
+
+    for(const batch of batches.values()){
+
+        if(!batch.matrices.length) continue;
+
+        const mesh = new THREE.InstancedMesh(
+
+            batch.geometry,
+
+            batch.material,
+
+            batch.matrices.length
+
+        );
+
+        batch.matrices.forEach((m,i)=>{
+
+            mesh.setMatrixAt(i,m);
+
+        });
+
+        mesh.instanceMatrix.needsUpdate = true;
+
+        mesh.computeBoundingSphere();
+
+        scene.add(mesh);
+
+    }
+
+    batches.clear();
+
+}
+
+/* ==========================================================
+   STRUCTURAL MODELING HELPERS
+========================================================== */
+
+function roadQuaternion(s){
+
+    const f = trackFrame(s);
+
+    const matrix = new THREE.Matrix4();
+
+    matrix.makeBasis(
+
+        f.right,
+
+        f.up,
+
+        f.forward.clone().negate()
+
+    );
+
+    return new THREE.Quaternion()
+
+        .setFromRotationMatrix(matrix);
+
+}
+
+function roadBox(
+
+    s,x,y,
+
+    width,height,length,
+
+    material
+
+){
+
+    addInstance(
+
+        unitBox,
+
+        material,
+
+        trackPoint(s,x,y),
+
+        roadQuaternion(s),
+
+        new V3(width,height,length)
+
+    );
+
+}
+
+function beam(a,b,width,material,round=false){
+
+    const direction = b.clone().sub(a);
+
+    const length = direction.length();
+
+    if(length<0.0001) return;
+
+    direction.normalize();
+
+    const center = a.clone().lerp(b,.5);
+
+    const rotation = new THREE.Quaternion()
+
+        .setFromUnitVectors(UP,direction);
+
+    addInstance(
+
+        round ? unitCylinder : unitBox,
+
+        material,
+
+        center,
+
+        rotation,
+
+        new V3(width,length,width)
+
+    );
+
+}
+
+/* ==========================================================
+   PROCEDURAL CONTINUOUS ROAD SURFACE
+========================================================== */
+
+function createRibbon(
+
+    start,
+
+    end,
+
+    left,
+
+    right,
+
+    height,
+
+    material,
+
+    step=3,
+
+    textureLength=18
+
+){
+
+    const vertices = [];
+
+    const uvs = [];
+
+    const indices = [];
+
+    const count = Math.ceil((end-start)/step);
+
+    for(let i=0;i<=count;i++){
+
+        const s = lerp(start,end,i/count);
+
+        const f = trackFrame(s);
+
+        const A = f.center.clone()
+
+            .addScaledVector(f.right,left)
+
+            .addScaledVector(f.up,height);
+
+        const B = f.center.clone()
+
+            .addScaledVector(f.right,right)
+
+            .addScaledVector(f.up,height);
+
+        vertices.push(
+
+            A.x,A.y,A.z,
+
+            B.x,B.y,B.z
+
+        );
+
+        uvs.push(
+
+            0,s/textureLength,
+
+            1,s/textureLength
+
+        );
+
+        if(i<count){
+
+            const n=i*2;
+
+            indices.push(
+
+                n,n+1,n+2,
+
+                n+1,n+3,n+2
+
+            );
+
+        }
+
+    }
+
+    const geometry = new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+
+        "position",
+
+        new THREE.Float32BufferAttribute(vertices,3)
+
+    );
+
+    geometry.setAttribute(
+
+        "uv",
+
+        new THREE.Float32BufferAttribute(uvs,2)
+
+    );
+
+    geometry.setIndex(indices);
+
+    geometry.computeVertexNormals();
+
+    geometry.computeBoundingSphere();
+
+    const mesh = new THREE.Mesh(geometry,material);
+
+    scene.add(mesh);
+
+    return mesh;
+
+}
+
+/* ==========================================================
+   HIGHWAY DECK SIDE WALLS
+========================================================== */
+
+function createDeckWall(start,end,x){
+
+    const vertices = [];
+
+    const indices = [];
+
+    let row=0;
+
+    for(let s=start;s<=end;s+=3){
+
+        const top = trackPoint(s,x,0);
+
+        const bottom = trackPoint(
+
+            s,x,-WORLD.roadThickness
+
+        );
+
+        vertices.push(
+
+            top.x,top.y,top.z,
+
+            bottom.x,bottom.y,bottom.z
+
+        );
+
+        if(row>0){
+
+            const n=(row-1)*2;
+
+            indices.push(
+
+                n,n+1,n+2,
+
+                n+1,n+3,n+2
+
+            );
+
+        }
+
+        row++;
+
+    }
+
+    const geometry = new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+
+        "position",
+
+        new THREE.Float32BufferAttribute(vertices,3)
+
+    );
+
+    geometry.setIndex(indices);
+
+    geometry.computeVertexNormals();
+
+    scene.add(
+
+        new THREE.Mesh(geometry,MAT.concrete)
+
+    );
+
+}
+
+/* ==========================================================
+   FOUR-LANE HIGHWAY GENERATOR
+========================================================== */
+
+function buildHighway(){
+
+    const half = WORLD.roadWidth/2;
+
+    for(let start=0;start<WORLD.length;start+=240){
+
+        const end = Math.min(start+240,WORLD.length);
+
+        // Main asphalt.
+
+        createRibbon(
+
+            start,end,
+
+            -half,half,
+
+            0,
+
+            MAT.asphalt
+
+        );
+
+        // Structural underside.
+
+        createRibbon(
+
+            start,end,
+
+            -half,half,
+
+            -WORLD.roadThickness,
+
+            MAT.darkConcrete
+
+        );
+
+        createDeckWall(start,end,-half);
+
+        createDeckWall(start,end,half);
+
+        // Road shoulders.
+
+        for(const side of [-1,1]){
+
+            const x=side*9.6;
+
+            createRibbon(
+
+                start,end,
+
+                x-.105,x+.105,
+
+                .024,
+
+                MAT.white
+
+            );
+
+            const edge=side*10.48;
+
+            createRibbon(
+
+                start,end,
+
+                edge-.075,edge+.075,
+
+                .027,
+
+                MAT.yellow
+
+            );
+
+        }
+
+        // Dashed lane dividers.
+
+        for(let s=start+5;s<end;s+=12){
+
+            for(const x of [-4.5,0,4.5]){
+
+                roadBox(
+
+                    s,x,.029,
+
+                    .17,.018,5.4,
+
+                    MAT.white
+
+                );
+
+            }
+
+        }
+
+        flushInstances();
+
+    }
+
+}
+
+buildHighway();
+
+/* ==========================================================
+   MULTI-LAYER CRASH BARRIERS
+========================================================== */
+
+function buildGuardRails(){
+
+    for(let start=0;start<WORLD.length;start+=240){
+
+        const end=Math.min(start+240,WORLD.length);
+
+        for(let s=start;s<end;s+=6){
+
+            const next=Math.min(s+6,end);
+
+            const underground =
+
+                s>=WORLD.tunnelStart &&
+
+                s<WORLD.tunnelEnd;
+
+            const neon = underground
+
+                ? MAT.orange : MAT.cyan;
+
+            for(const side of [-1,1]){
+
+                const x=side*10.85;
+
+                // Lower barrier.
+
+                beam(
+
+                    trackPoint(s,x,.38),
+
+                    trackPoint(next,x,.38),
+
+                    .48,
+
+                    MAT.concrete
+
+                );
+
+                // Steel rails.
+
+                beam(
+
+                    trackPoint(s,x,.9),
+
+                    trackPoint(next,x,.9),
+
+                    .16,
+
+                    MAT.aluminum
+
+                );
+
+                beam(
+
+                    trackPoint(s,x,1.25),
+
+                    trackPoint(next,x,1.25),
+
+                    .13,
+
+                    MAT.steel
+
+                );
+
+                // Illuminated race guide.
+
+                beam(
+
+                    trackPoint(s,x-side*.11,1.06),
+
+                    trackPoint(next,x-side*.11,1.06),
+
+                    .065,
+
+                    neon
+
+                );
+
+                // Vertical posts.
+
+                roadBox(
+
+                    s,x,.79,
+
+                    .19,1.48,.22,
+
+                    MAT.darkSteel
+
+                );
+
+                // Reflectors.
+
+                roadBox(
+
+                    s,x-side*.15,1.3,
+
+                    .08,.18,.23,
+
+                    MAT.whiteLight
+
+                );
+
+            }
+
+        }
+
+        flushInstances();
+
+    }
+
+}
+
+buildGuardRails();
+
+/* ==========================================================
+   MASSIVE BRIDGE SUPPORT PILLARS
+========================================================== */
+
+function buildBridgePillars(){
+
+    for(let s=48;s<WORLD.length;s+=48){
+
+        const cavern =
+
+            s>=WORLD.cavernStart &&
+
+            s<=WORLD.cavernEnd;
+
+        const tunnel =
+
+            s>=WORLD.tunnelStart &&
+
+            s<=WORLD.tunnelEnd;
+
+        if(tunnel && !cavern) continue;
+
+        const f=trackFrame(s);
+
+        const floorHeight = cavern
+
+            ? f.center.y-72
+
+            : -95;
+
+        const material = cavern
+
+            ? MAT.darkSteel : MAT.concrete;
+
+        // Transverse bridge foundation.
+
+        roadBox(
+
+            s,0,-2.1,
+
+            23.5,1.7,3.8,
+
+            material
+
+        );
+
+        for(const side of [-1,1]){
+
+            const top=trackPoint(
+
+                s,side*7.3,-2.2
+
+            );
+
+            const bottom=new V3(
+
+                top.x,
+
+                floorHeight,
+
+                top.z
+
+            );
+
+            beam(bottom,top,2.8,material);
+
+            // Foundation block.
+
+            addInstance(
+
+                unitBox,
+
+                MAT.darkConcrete,
+
+                bottom,
+
+                new THREE.Quaternion(),
+
+                new V3(8,4.5,8)
+
+            );
+
+            // Diagonal structural bracing.
+
+            const lower=top.clone();
+
+            lower.y-=15;
+
+            beam(
+
+                lower,
+
+                trackPoint(s,side*10.7,-1.6),
+
+                1.1,
+
+                MAT.steel
+
+            );
+
+            beam(
+
+                lower,
+
+                trackPoint(s,side*2.4,-1.6),
+
+                .85,
+
+                MAT.steel
+
+            );
+
+        }
+
+        // Under-deck X structure.
+
+        beam(
+
+            trackPoint(s,-7,-3),
+
+            trackPoint(s,7,-12),
+
+            .65,
+
+            MAT.darkSteel
+
+        );
+
+        beam(
+
+            trackPoint(s,7,-3),
+
+            trackPoint(s,-7,-12),
+
+            .65,
+
+            MAT.darkSteel
+
+        );
+
+    }
+
+    flushInstances();
+
+}
+
+buildBridgePillars();
+
+/* ==========================================================
+   ADVANCED CABLE-STAYED SKY BRIDGE
+========================================================== */
+
+function buildSkyTower(s){
+
+    const towerHeight=49;
+
+    for(const side of [-1,1]){
+
+        const base=trackPoint(s,side*13,-4);
+
+        const top=trackPoint(s,side*8.8,towerHeight);
+
+        beam(base,top,2.15,MAT.aluminum);
+
+        // Secondary structural tower spine.
+
+        beam(
+
+            trackPoint(s,side*14,-4),
+
+            trackPoint(s,side*9.9,towerHeight),
+
+            .72,
+
+            MAT.darkSteel
+
+        );
+
+        // Tower edge lighting.
+
+        beam(
+
+            trackPoint(s,side*11.85,1),
+
+            trackPoint(s,side*7.75,towerHeight),
+
+            .17,
+
+            MAT.cyan
+
+        );
+
+        // Aircraft warning beacon.
+
+        roadBox(
+
+            s,side*8.8,towerHeight+.45,
+
+            .55,.8,.55,
+
+            MAT.red
+
+        );
+
+        // Cable fan system.
+
+        for(const direction of [-1,1]){
+
+            for(let i=1;i<=11;i++){
+
+                const targetS =
+
+                    s+direction*(i*7.5+7);
+
+                if(targetS<0) continue;
+
+                if(targetS>WORLD.tunnelStart) continue;
+
+                const anchor = trackPoint(
+
+                    s,
+
+                    side*(8.9+i*.105),
+
+                    towerHeight-i*1.3
+
+                );
+
+                const deck = trackPoint(
+
+                    targetS,
+
+                    side*11.4,
+
+                    .17
+
+                );
+
+                beam(
+
+                    anchor,
+
+                    deck,
+
+                    .075,
+
+                    MAT.aluminum,
+
+                    true
+
+                );
+
+            }
+
+        }
+
+    }
+
+    // Upper tower crossbeam.
+
+    beam(
+
+        trackPoint(s,-8.95,towerHeight-2),
+
+        trackPoint(s,8.95,towerHeight-2),
+
+        1.9,
+
+        MAT.steel
+
+    );
+
+    // Secondary crossbeam.
+
+    beam(
+
+        trackPoint(s,-10,31),
+
+        trackPoint(s,10,31),
+
+        1.1,
+
+        MAT.darkSteel
+
+    );
+
+    // Illuminated overhead line.
+
+    beam(
+
+        trackPoint(s,-9.6,29.9),
+
+        trackPoint(s,9.6,29.9),
+
+        .24,
+
+        MAT.cyan
+
+    );
+
+}
+
+for(let s=150;s<2070;s+=195){
+
+    buildSkyTower(s);
+
+    flushInstances();
+
+}
+
+/* ==========================================================
+   HIGHWAY LIGHT POLES
+========================================================== */
+
+function buildHighwayLights(){
+
+    for(let s=18;s<WORLD.length;s+=36){
+
+        const isTunnel =
+
+            s>=WORLD.tunnelStart &&
+
+            s<=WORLD.tunnelEnd;
+
+        if(isTunnel) continue;
+
+        for(const side of [-1,1]){
+
+            const outer=side*11.8;
+
+            const inner=side*8.6;
+
+            beam(
+
+                trackPoint(s,outer,0),
+
+                trackPoint(s,outer,8),
+
+                .135,
+
+                MAT.steel,
+
+                true
+
+            );
+
+            beam(
+
+                trackPoint(s,outer,8),
+
+                trackPoint(s,inner,8.9),
+
+                .115,
+
+                MAT.steel,
+
+                true
+
+            );
+
+            roadBox(
+
+                s,inner,8.8,
+
+                1.9,.12,.6,
+
+                MAT.whiteLight
+
+            );
+
+        }
+
+    }
+
+    flushInstances();
+
+}
+
+buildHighwayLights();
+
+/* ==========================================================
+   SKY ATMOSPHERE SHADER
+========================================================== */
+
+const skyGeometry = new THREE.SphereGeometry(
+
+    1400,48,24
+
+);
+
+const skyMaterial = new THREE.ShaderMaterial({
+
+    side:THREE.BackSide,
+
+    depthWrite:false,
+
+    uniforms:{
+
+        sunDirection:{
+
+            value:new V3(-.55,.37,-.73).normalize()
+
+        },
+
+        horizon:{
+
+            value:new THREE.Color(0xb5d9f4)
+
+        },
+
+        zenith:{
+
+            value:new THREE.Color(0x1766b7)
+
+        }
+
+    },
+
+    vertexShader:`
+
+        varying vec3 vDirection;
+
+        void main(){
+
+            vDirection=position;
+
+            gl_Position=projectionMatrix
+                *modelViewMatrix
+                *vec4(position,1.0);
+
+        }
+
+    `,
+
+    fragmentShader:`
+
+        varying vec3 vDirection;
+
+        uniform vec3 sunDirection;
+
+        uniform vec3 horizon;
+
+        uniform vec3 zenith;
+
+        void main(){
+
+            vec3 d=normalize(vDirection);
+
+            float h=max(d.y,0.0);
+
+            vec3 color=mix(
+
+                horizon,
+
+                zenith,
+
+                pow(h,0.48)
+
+            );
+
+            float sun=max(
+
+                dot(d,sunDirection),0.0
+
+            );
+
+            color+=vec3(1.0,.73,.4)
+                *pow(sun,65.0)*.65;
+
+            color+=vec3(1.0,.94,.81)
+                *pow(sun,1600.0)*3.0;
+
+            gl_FragColor=vec4(color,1.0);
+
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+
+        }
+
+    `
+
+});
+
+const sky = new THREE.Mesh(
+
+    skyGeometry,
+
+    skyMaterial
+
+);
+
+sky.renderOrder=-100;
+
+scene.add(sky);
+
+/* ==========================================================
+   PROCEDURAL CLOUD FIELD
+========================================================== */
+
+function cloudTexture(){
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=256;
+    canvas.height=256;
+
+    const ctx=canvas.getContext("2d");
+
+    for(let i=0;i<55;i++){
+
+        const x=range(55,201);
+
+        const y=range(85,171);
+
+        const r=range(16,51);
+
+        const gradient=ctx.createRadialGradient(
+
+            x,y,0,x,y,r
+
+        );
+
+        gradient.addColorStop(
+
+            0,"rgba(255,255,255,.21)"
+
+        );
+
+        gradient.addColorStop(
+
+            .5,"rgba(248,251,255,.13)"
+
+        );
+
+        gradient.addColorStop(
+
+            1,"rgba(255,255,255,0)"
+
+        );
+
+        ctx.fillStyle=gradient;
+
+        ctx.fillRect(x-r,y-r,r*2,r*2);
+
+    }
+
+    const texture=new THREE.CanvasTexture(canvas);
+
+    texture.colorSpace=THREE.SRGBColorSpace;
+
+    return texture;
+
+}
+
+const clouds=new THREE.Group();
+
+const cloudMap=cloudTexture();
+
+const cloudMaterial=new THREE.SpriteMaterial({
+
+    map:cloudMap,
+
+    transparent:true,
+
+    opacity:.64,
+
+    depthWrite:false,
+
+    fog:true
+
+});
+
+for(let i=0;i<240;i++){
+
+    const cloud=new THREE.Sprite(cloudMaterial);
+
+    const s=range(-200,2450);
+
+    const center=trackCenter(s);
+
+    const side=random()<.5 ? -1 : 1;
+
+    const lateral=side*range(65,760);
+
+    cloud.position.set(
+
+        center.x+lateral,
+
+        range(48,180),
+
+        -s
+
+    );
+
+    const size=range(105,310);
+
+    cloud.scale.set(
+
+        size*1.6,
+
+        size*.58,
+
+        1
+
+    );
+
+    clouds.add(cloud);
+
+}
+
+scene.add(clouds);
+
+/* ==========================================================
+   MOUNTAIN RANGE AND LOWLAND ENVIRONMENT
+========================================================== */
+
+function buildMountains(){
+
+    for(let i=0;i<180;i++){
+
+        const s=range(-500,5000);
+
+        const center=trackCenter(s);
+
+        const side=random()<.5 ? -1 : 1;
+
+        const height=range(100,480);
+
+        const radius=range(75,200);
+
+        const x=center.x+side*range(350,1050);
+
+        const z=-s;
+
+        const rotation=new THREE.Quaternion()
+
+            .setFromAxisAngle(UP,random()*TAU);
+
+        addInstance(
+
+            unitCone,
+
+            MAT.mountain,
+
+            new V3(x,-95+height*.5,z),
+
+            rotation,
+
+            new V3(radius,height,radius*.9)
+
+        );
+
+        if(height>300){
+
+            addInstance(
+
+                unitCone,
+
+                MAT.snow,
+
+                new V3(x,-95+height*.875,z),
+
+                rotation,
+
+                new V3(
+
+                    radius*.252,
+
+                    height*.251,
+
+                    radius*.227
+
+                )
+
+            );
+
+        }
+
+    }
+
+    flushInstances();
+
+}
+
+buildMountains();
+
+/* ==========================================================
+   LOWLAND WATER SURFACE
+   LIMITED TO OUTDOOR REGIONS
+========================================================== */
+
+function createWater(start,end){
+
+    const geometry=new THREE.PlaneGeometry(
+
+        3200,
+
+        end-start,
+
+        32,32
+
+    );
+
+    const material=new THREE.MeshStandardMaterial({
+
+        color:0x246783,
+
+        roughness:.28,
+
+        metalness:.22,
+
+        side:THREE.DoubleSide
+
+    });
+
+    const water=new THREE.Mesh(geometry,material);
+
+    water.rotation.x=-PI/2;
+
+    water.position.set(
+
+        0,-83,-(start+end)*.5
+
+    );
+
+    scene.add(water);
+
+}
+
+createWater(-1000,2150);
+
+createWater(4320,6200);
+
+/* ==========================================================
+   ADVANCED UNDERGROUND TUNNEL GEOMETRY
+========================================================== */
+
+function tunnelRadius(s){
+
+    const entranceExpansion=smooth(
+
+        2470,2690,s
+
+    );
+
+    const exitContraction=1-smooth(
+
+        3790,3980,s
+
+    );
+
+    return 17+Math.min(
+
+        entranceExpansion,
+
+        exitContraction
+
+    )*73;
+
+}
+
+function tunnelSurfacePoint(s,angle,offset=0){
+
+    const r=tunnelRadius(s)+offset;
+
+    return trackPoint(
+
+        s,
+
+        Math.cos(angle)*r,
+
+        Math.sin(angle)*r+4
+
+    );
+
+}
+
+function buildTunnelShell(start,end){
+
+    const vertices=[];
+
+    const indices=[];
+
+    const colors=[];
+
+    const radialSegments=40;
+
+    const longitudinalSegments=
+
+        Math.ceil((end-start)/5);
+
+    for(let i=0;i<=longitudinalSegments;i++){
+
+        const s=lerp(
+
+            start,end,
+
+            i/longitudinalSegments
+
+        );
+
+        const cavernAmount=clamp(
+
+            (tunnelRadius(s)-17)/73,
+
+            0,1
+
+        );
+
+        for(let j=0;j<=radialSegments;j++){
+
+            const angle=TAU*j/radialSegments;
+
+            // Uneven rock surface in cavern regions.
+
+            const roughness=(
+
+                Math.sin(angle*7+s*.023)*4
+
+                +Math.cos(angle*13-s*.017)*3
+
+                +Math.sin(angle*23+s*.041)*2
+
+            )*cavernAmount;
+
+            const p=tunnelSurfacePoint(
+
+                s,angle,roughness
+
+            );
+
+            vertices.push(p.x,p.y,p.z);
+
+            const factor=
+
+                .82+.14*Math.sin(s*.062+angle*11);
+
+            const grey=new THREE.Color(0x65717a);
+
+            const rock=new THREE.Color(0x4c2925);
+
+            grey.lerp(rock,cavernAmount);
+
+            grey.multiplyScalar(factor);
+
+            colors.push(grey.r,grey.g,grey.b);
+
+            if(i<longitudinalSegments &&
+               j<radialSegments){
+
+                const a=i*(radialSegments+1)+j;
+
+                const b=a+radialSegments+1;
+
+                indices.push(
+
+                    a,b,a+1,
+
+                    b,b+1,a+1
+
+                );
+
+            }
+
+        }
+
+    }
+
+    const geometry=new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+
+        "position",
+
+        new THREE.Float32BufferAttribute(vertices,3)
+
+    );
+
+    geometry.setAttribute(
+
+        "color",
+
+        new THREE.Float32BufferAttribute(colors,3)
+
+    );
+
+    geometry.setIndex(indices);
+
+    geometry.computeVertexNormals();
+
+    const material=new THREE.MeshStandardMaterial({
+
+        vertexColors:true,
+
+        side:THREE.DoubleSide,
+
+        roughness:.92,
+
+        metalness:.08
+
+    });
+
+    const shell=new THREE.Mesh(
+
+        geometry,material
+
+    );
+
+    scene.add(shell);
+
+}
+
+for(let s=2160;s<4320;s+=180){
+
+    buildTunnelShell(
+
+        s,
+
+        Math.min(s+180,4320)
+
+    );
+
+}
+
+/* ==========================================================
+   TUNNEL STRUCTURAL RINGS
+========================================================== */
+
+function buildTunnelRing(s,heavy=false){
+
+    const count=28;
+
+    const r=tunnelRadius(s);
+
+    for(let j=0;j<count;j++){
+
+        const a=TAU*j/count;
+
+        const b=TAU*(j+1)/count;
+
+        const A=trackPoint(
+
+            s,
+
+            Math.cos(a)*(r-.32),
+
+            Math.sin(a)*(r-.32)+4
+
+        );
+
+        const B=trackPoint(
+
+            s,
+
+            Math.cos(b)*(r-.32),
+
+            Math.sin(b)*(r-.32)+4
+
+        );
+
+        beam(
+
+            A,B,
+
+            heavy ? 1.15 : .52,
+
+            heavy ? MAT.steel : MAT.darkSteel
+
+        );
+
+        // Alternating ceiling lighting.
+
+        if(j>=4 && j<=9){
+
+            const C=trackPoint(
+
+                s,
+
+                Math.cos(a)*(r-.72),
+
+                Math.sin(a)*(r-.72)+4
+
+            );
+
+            const D=trackPoint(
+
+                s,
+
+                Math.cos(b)*(r-.72),
+
+                Math.sin(b)*(r-.72)+4
+
+            );
+
+            beam(
+
+                C,D,
+
+                heavy ? .24 : .13,
+
+                heavy ? MAT.orange : MAT.whiteLight
+
+            );
+
+        }
+
+    }
+
+}
+
+for(let s=2160;s<=4320;s+=12){
+
+    if(s>2610 && s<3870) continue;
+
+    buildTunnelRing(
+
+        s,
+
+        (s-2160)%60===0
+
+    );
+
+    if((s-2160)%120===0){
+
+        flushInstances();
+
+    }
+
+}
+
+flushInstances();
+
+/* ==========================================================
+   MASSIVE TUNNEL PORTALS
+========================================================== */
+
+function buildPortal(s){
+
+    const f=trackFrame(s);
+
+    const geometry=new THREE.RingGeometry(
+
+        16.6,78,64,5
+
+    );
+
+    const portal=new THREE.Mesh(
+
+        geometry,MAT.darkConcrete
+
+    );
+
+    portal.position.copy(
+
+        trackPoint(s,0,4)
+
+    );
+
+    portal.quaternion.copy(
+
+        roadQuaternion(s)
+
+    );
+
+    scene.add(portal);
+
+    // Reinforced entrance framing.
+
+    for(const side of [-1,1]){
+
+        roadBox(
+
+            s,side*16.6,5,
+
+            3.2,20,4,
+
+            MAT.concrete
+
+        );
+
+        roadBox(
+
+            s,side*14.9,5,
+
+            .28,18,4.2,
+
+            MAT.orange
+
+        );
+
+        // Industrial hazard indicators.
+
+        for(let j=0;j<7;j++){
+
+            roadBox(
+
+                s,
+
+                side*13.3,
+
+                1.5+j*1.4,
+
+                .48,.65,1.3,
+
+                j%2===0 ? MAT.yellow : MAT.darkSteel
+
+            );
+
+        }
+
+    }
+
+    // Entrance canopy.
+
+    roadBox(
+
+        s,0,19.9,
+
+        35,3,4,
+
+        MAT.steel
+
+    );
+
+    roadBox(
+
+        s,0,18.2,
+
+        28,.32,4.2,
+
+        MAT.orange
+
+    );
+
+    // Rocky exterior around entrance.
+
+    for(let i=0;i<80;i++){
+
+        const a=random()*TAU;
+
+        const radius=range(31,81);
+
+        const p=f.center.clone()
+
+            .addScaledVector(
+
+                f.right,
+
+                Math.cos(a)*radius
+
+            )
+
+            .addScaledVector(
+
+                f.up,
+
+                4+Math.sin(a)*radius
+
+            );
+
+        const size=range(5,13);
+
+        const q=new THREE.Quaternion()
+
+            .setFromEuler(
+
+                new THREE.Euler(
+
+                    random()*PI,
+
+                    random()*PI,
+
+                    random()*PI
+
+                )
+
+            );
+
+        addInstance(
+
+            unitRock,
+
+            MAT.mountain,
+
+            p,q,
+
+            new V3(size,size*1.2,size)
+
+        );
+
+    }
+
+    flushInstances();
+
+}
+
+buildPortal(WORLD.tunnelStart);
+
+buildPortal(WORLD.tunnelEnd);
+
+/* ==========================================================
+   TUNNEL CONDUITS AND SERVICE PIPES
+========================================================== */
+
+function buildTunnelUtilities(){
+
+    for(let s=2160;s<4320;s+=8){
+
+        if(s>2540 && s<3940) continue;
+
+        for(const side of [-1,1]){
+
+            for(let j=0;j<3;j++){
+
+                const x=side*(13.2+j*.65);
+
+                const y=5+j*.5;
+
+                beam(
+
+                    trackPoint(s,x,y),
+
+                    trackPoint(s+8,x,y),
+
+                    .16,
+
+                    j===1 ? MAT.orange : MAT.steel,
+
+                    true
+
+                );
+
+            }
+
+            roadBox(
+
+                s,side*12.6,2.6,
+
+                .19,.7,2.2,
+
+                MAT.whiteLight
+
+            );
+
+        }
+
+    }
+
+    flushInstances();
+
+}
+
+buildTunnelUtilities();
+
+/* ==========================================================
+   EARTH CORE VOLCANIC ROCK FORMATIONS
+========================================================== */
+
+function buildVolcanicRocks(){
+
+    for(let start=2640;start<3840;start+=200){
+
+        for(let i=0;i<105;i++){
+
+            const s=range(
+
+                start,
+
+                Math.min(start+200,3840)
+
+            );
+
+            const angle=random()*TAU;
+
+            const radius=tunnelRadius(s);
+
+            const size=range(4,16);
+
+            const r=radius-range(5,14);
+
+            const p=trackPoint(
+
+                s,
+
+                Math.cos(angle)*r,
+
+                Math.sin(angle)*r+4
+
+            );
+
+            const q=new THREE.Quaternion()
+
+                .setFromEuler(
+
+                    new THREE.Euler(
+
+                        random()*PI,
+
+                        random()*PI,
+
+                        random()*PI
+
+                    )
+
+                );
+
+            addInstance(
+
+                unitRock,
+
+                random()>.45
+
+                    ? MAT.basalt
+
+                    : MAT.volcanic,
+
+                p,q,
+
+                new V3(
+
+                    size,
+
+                    size*range(.7,2.1),
+
+                    size*range(.8,1.7)
+
+                )
+
+            );
+
+        }
+
+        flushInstances();
+
+    }
+
+}
+
+buildVolcanicRocks();
+
+/* ==========================================================
+   CUSTOM ANIMATED GLSL MAGMA SHADER
+========================================================== */
+
+const lavaMaterial=new THREE.ShaderMaterial({
+
+    side:THREE.DoubleSide,
+
+    uniforms:{
+
+        uTime:{value:0}
+
+    },
+
+    vertexShader:`
+
+        uniform float uTime;
+
+        varying vec2 vUv;
+
+        varying float vHeat;
+
+        void main(){
+
+            vUv=uv;
+
+            vec3 p=position;
+
+            float wave=
+
+                sin(p.x*.23+uTime*1.7)*.38
+
+                +cos(p.z*.14-uTime*1.3)*.29
+
+                +sin((p.x+p.z)*.31+uTime)*.16;
+
+            p.y+=wave;
+
+            vHeat=wave;
+
+            gl_Position=projectionMatrix
+                *modelViewMatrix
+                *vec4(p,1.0);
+
+        }
+
+    `,
+
+    fragmentShader:`
+
+        uniform float uTime;
+
+        varying vec2 vUv;
+
+        varying float vHeat;
+
+        float hash(vec2 p){
+
+            p=fract(p*vec2(123.34,456.21));
+
+            p+=dot(p,p+45.32);
+
+            return fract(p.x*p.y);
+
+        }
+
+        float noise(vec2 p){
+
+            vec2 i=floor(p);
+
+            vec2 f=fract(p);
+
+            f=f*f*(3.0-2.0*f);
+
+            return mix(
+
+                mix(
+
+                    hash(i),
+
+                    hash(i+vec2(1,0)),
+
+                    f.x
+
+                ),
+
+                mix(
+
+                    hash(i+vec2(0,1)),
+
+                    hash(i+vec2(1,1)),
+
+                    f.x
+
+                ),
+
+                f.y
+
+            );
+
+        }
+
+        float fbm(vec2 p){
+
+            float v=0.0;
+
+            float a=.5;
+
+            for(int i=0;i<5;i++){
+
+                v+=a*noise(p);
+
+                p=p*2.03+vec2(4.2,9.1);
+
+                a*=.5;
+
+            }
+
+            return v;
+
+        }
+
+        void main(){
+
+            vec2 p=vUv*vec2(12.0,85.0);
+
+            float t=uTime*.14;
+
+            vec2 warp=vec2(
+
+                fbm(p*.65+vec2(t,-t)),
+
+                fbm(p*.71+vec2(-t,t))
+
+            );
+
+            float n=fbm(
+
+                p+warp*3.2+vec2(t,t*.4)
+
+            );
+
+            float cracks=1.0-smoothstep(
+
+                .015,
+
+                .095,
+
+                abs(n-.49)
+
+            );
+
+            float heat=smoothstep(
+
+                .32,.72,n
+
+            );
+
+            vec3 crust=vec3(
+
+                .045,.008,.004
+
+            );
+
+            vec3 red=vec3(
+
+                .65,.027,.002
+
+            );
+
+            vec3 orange=vec3(
+
+                2.4,.24,.008
+
+            );
+
+            vec3 yellow=vec3(
+
+                4.6,1.35,.12
+
+            );
+
+            vec3 color=mix(
+
+                crust,
+
+                red,
+
+                smoothstep(.22,.52,n)
+
+            );
+
+            color=mix(
+
+                color,
+
+                orange,
+
+                heat
+
+            );
+
+            color+=yellow*cracks*1.15;
+
+            color*=1.0+vHeat*.08;
+
+            gl_FragColor=vec4(color,1.0);
+
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+
+        }
+
+    `
+
+});
+
+/* ==========================================================
+   LAVA RIVER FOLLOWING THE UNDERGROUND BRIDGE
+========================================================== */
+
+function buildLavaRiver(){
+
+    const vertices=[];
+
+    const uvs=[];
+
+    const indices=[];
+
+    const rows=300;
+
+    const columns=40;
+
+    for(let i=0;i<=rows;i++){
+
+        const s=lerp(
+
+            2640,3840,i/rows
+
+        );
+
+        const f=trackFrame(s);
+
+        const radius=tunnelRadius(s);
+
+        for(let j=0;j<=columns;j++){
+
+            const x=(j/columns-.5)*radius*1.65;
+
+            const p=f.center.clone()
+
+                .addScaledVector(f.right,x)
+
+                .addScaledVector(f.up,-34);
+
+            vertices.push(p.x,p.y,p.z);
+
+            uvs.push(j/columns,i/rows);
+
+            if(i<rows && j<columns){
+
+                const a=i*(columns+1)+j;
+
+                const b=a+columns+1;
+
+                indices.push(
+
+                    a,a+1,b,
+
+                    a+1,b+1,b
+
+                );
+
+            }
+
+        }
+
+    }
+
+    const geometry=new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+
+        "position",
+
+        new THREE.Float32BufferAttribute(vertices,3)
+
+    );
+
+    geometry.setAttribute(
+
+        "uv",
+
+        new THREE.Float32BufferAttribute(uvs,2)
+
+    );
+
+    geometry.setIndex(indices);
+
+    geometry.computeBoundingSphere();
+
+    const mesh=new THREE.Mesh(
+
+        geometry,lavaMaterial
+
+    );
+
+    scene.add(mesh);
+
+}
+
+buildLavaRiver();
+
+/* ==========================================================
+   UNDERGROUND INDUSTRIAL ARCH BRIDGES
+========================================================== */
+
+function buildCoreArch(s){
+
+    const segments=22;
+
+    const radius=20;
+
+    for(let i=0;i<segments;i++){
+
+        const a=PI*i/segments;
+
+        const b=PI*(i+1)/segments;
+
+        const A=trackPoint(
+
+            s,
+
+            Math.cos(a)*radius,
+
+            Math.sin(a)*radius+1
+
+        );
+
+        const B=trackPoint(
+
+            s,
+
+            Math.cos(b)*radius,
+
+            Math.sin(b)*radius+1
+
+        );
+
+        beam(A,B,1.1,MAT.darkSteel);
+
+        const C=trackPoint(
+
+            s,
+
+            Math.cos(a)*(radius-.75),
+
+            Math.sin(a)*(radius-.75)+1
+
+        );
+
+        const D=trackPoint(
+
+            s,
+
+            Math.cos(b)*(radius-.75),
+
+            Math.sin(b)*(radius-.75)+1
+
+        );
+
+        beam(C,D,.16,MAT.orange);
+
+    }
+
+    for(const side of [-1,1]){
+
+        beam(
+
+            trackPoint(s,side*20,1),
+
+            trackPoint(s,side*20,-39),
+
+            1.8,
+
+            MAT.darkSteel
+
+        );
+
+        beam(
+
+            trackPoint(s,side*19.5,-10),
+
+            trackPoint(s,side*10.3,-1.3),
+
+            .92,
+
+            MAT.steel
+
+        );
+
+        // Suspended deck cables.
+
+        for(let i=0;i<5;i++){
+
+            const x=side*(10.9+i*.43);
+
+            const height=
+
+                Math.sqrt(radius*radius-x*x)+1;
+
+            beam(
+
+                trackPoint(s,x,height),
+
+                trackPoint(s+i*3,x,0),
+
+                .11,
+
+                MAT.aluminum,
+
+                true
+
+            );
+
+        }
+
+    }
+
+}
+
+for(let s=2700;s<3790;s+=75){
+
+    buildCoreArch(s);
+
+    flushInstances();
+
+}
+
+/* ==========================================================
+   FLOATING VOLCANIC EMBERS
+========================================================== */
+
+function createEmberTexture(){
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=64;
+    canvas.height=64;
+
+    const ctx=canvas.getContext("2d");
+
+    const gradient=ctx.createRadialGradient(
+
+        32,32,0,32,32,32
+
+    );
+
+    gradient.addColorStop(
+
+        0,"rgba(255,255,205,1)"
+
+    );
+
+    gradient.addColorStop(
+
+        .18,"rgba(255,180,30,.95)"
+
+    );
+
+    gradient.addColorStop(
+
+        .5,"rgba(255,60,0,.5)"
+
+    );
+
+    gradient.addColorStop(
+
+        1,"rgba(255,20,0,0)"
+
+    );
+
+    ctx.fillStyle=gradient;
+
+    ctx.fillRect(0,0,64,64);
+
+    return new THREE.CanvasTexture(canvas);
+
+}
+
+const EMBER_COUNT=3800;
+
+const emberPositions=new Float32Array(
+
+    EMBER_COUNT*3
+
+);
+
+const emberBase=new Float32Array(
+
+    EMBER_COUNT*3
+
+);
+
+const emberSpeed=new Float32Array(
+
+    EMBER_COUNT
+
+);
+
+const emberPhase=new Float32Array(
+
+    EMBER_COUNT
+
+);
+
+for(let i=0;i<EMBER_COUNT;i++){
+
+    const s=range(2660,3820);
+
+    const side=random()<.5 ? -1 : 1;
+
+    const p=trackPoint(
+
+        s,
+
+        side*range(14,60),
+
+        -31
+
+    );
+
+    emberBase[i*3]=p.x;
+
+    emberBase[i*3+1]=p.y;
+
+    emberBase[i*3+2]=p.z;
+
+    emberSpeed[i]=range(1.5,7);
+
+    emberPhase[i]=range(0,63);
+
+}
+
+const emberGeometry=new THREE.BufferGeometry();
+
+const emberAttribute=new THREE.BufferAttribute(
+
+    emberPositions,3
+
+);
+
+emberAttribute.setUsage(
+
+    THREE.DynamicDrawUsage
+
+);
+
+emberGeometry.setAttribute(
+
+    "position",
+
+    emberAttribute
+
+);
+
+const emberMaterial=new THREE.PointsMaterial({
+
+    size:.83,
+
+    map:createEmberTexture(),
+
+    transparent:true,
+
+    opacity:.92,
+
+    depthWrite:false,
+
+    blending:THREE.AdditiveBlending,
+
+    color:0xff8429,
+
+    sizeAttenuation:true
+
+});
+
+const embers=new THREE.Points(
+
+    emberGeometry,
+
+    emberMaterial
+
+);
+
+embers.frustumCulled=false;
+
+scene.add(embers);
+
+function updateEmbers(time){
+
+    for(let i=0;i<EMBER_COUNT;i++){
+
+        const k=i*3;
+
+        const rise=(
+
+            time*emberSpeed[i]+emberPhase[i]
+
+        )%63;
+
+        emberPositions[k]=
+
+            emberBase[k]+Math.sin(
+
+                time*.7+i
+
+            )*1.5;
+
+        emberPositions[k+1]=
+
+            emberBase[k+1]+rise;
+
+        emberPositions[k+2]=
+
+            emberBase[k+2]+Math.cos(
+
+                time*.52+i
+
+            )*1.7;
+
+    }
+
+    emberAttribute.needsUpdate=true;
+
+}
+
+/* ==========================================================
+   DYNAMIC ENVIRONMENT TRANSITION SYSTEM
+========================================================== */
+
+const outsideFog=new THREE.Color(0xa8d2ed);
+
+const tunnelFog=new THREE.Color(0x182532);
+
+const coreFog=new THREE.Color(0x481811);
+
+const outsideSky=new THREE.Color(0xcceaff);
+
+const undergroundSky=new THREE.Color(0x647987);
+
+const hotSky=new THREE.Color(0xff7237);
+
+const normalGround=new THREE.Color(0x66717e);
+
+const hotGround=new THREE.Color(0xa92908);
+
+let undergroundAmount=0;
+
+let coreAmount=0;
+
+function updateEnvironment(s,time){
+
+    const entering=smooth(2070,2200,s);
+
+    const leaving=1-smooth(4250,4400,s);
+
+    undergroundAmount=entering*leaving;
+
+    coreAmount=
+
+        smooth(2500,2730,s)
+
+        *(1-smooth(3750,3990,s));
+
+    scene.fog.color.copy(outsideFog);
+
+    scene.fog.color.lerp(
+
+        tunnelFog,
+
+        undergroundAmount
+
+    );
+
+    scene.fog.color.lerp(
+
+        coreFog,
+
+        coreAmount
+
+    );
+
+    scene.fog.density=lerp(
+
+        .00165,
+
+        .007,
+
+        undergroundAmount
+
+    );
+
+    scene.fog.density=lerp(
+
+        scene.fog.density,
+
+        .0052,
+
+        coreAmount
+
+    );
+
+    scene.background.copy(scene.fog.color);
+
+    sky.visible=undergroundAmount<.99;
+
+    clouds.visible=undergroundAmount<.85;
+
+    cloudMaterial.opacity=.64*(
+
+        1-undergroundAmount
+
+    );
+
+    sun.intensity=lerp(
+
+        3.1,.055,
+
+        undergroundAmount
+
+    );
+
+    skyLight.color.copy(outsideSky);
+
+    skyLight.color.lerp(
+
+        undergroundSky,
+
+        undergroundAmount
+
+    );
+
+    skyLight.color.lerp(
+
+        hotSky,
+
+        coreAmount
+
+    );
+
+    skyLight.groundColor.copy(normalGround);
+
+    skyLight.groundColor.lerp(
+
+        hotGround,
+
+        coreAmount
+
+    );
+
+    skyLight.intensity=lerp(
+
+        2.2,.72,
+
+        undergroundAmount
+
+    );
+
+    skyLight.intensity=lerp(
+
+        skyLight.intensity,
+
+        .95,
+
+        coreAmount
+
+    );
+
+    const flicker=
+
+        1
+
+        +Math.sin(time*7.3)*.055
+
+        +Math.cos(time*13.2)*.035;
+
+    coreLight.intensity=
+
+        coreAmount*1250*flicker;
+
+    coreLight.position.copy(
+
+        trackPoint(s+18,0,-7)
+
+    );
+
+    tunnelLight.intensity=
+
+        undergroundAmount
+
+        *(1-coreAmount)*490;
+
+    tunnelLight.position.copy(
+
+        trackPoint(s+15,0,6.5)
+
+    );
+
+    renderer.toneMappingExposure=lerp(
+
+        1.15,
+
+        1.32,
+
+        undergroundAmount
+
+    );
+
+    embers.visible=coreAmount>.01;
+
+    if(embers.visible){
+
+        updateEmbers(time);
+
+    }
+
+    lavaMaterial.uniforms.uTime.value=time;
+
+}
+
+/* ==========================================================
+   CAMERA AND ROUTE PREVIEW
+========================================================== */
+
+const state={
+
+    distance:35,
+
+    speed:WORLD.initialSpeed,
+
+    lateral:0,
+
+    targetLateral:0,
+
+    paused:false,
+
+    cameraMode:0,
+
+    elapsed:0
+
+};
+
+const keys={};
+
+const cameraTarget=new V3();
+
+let cameraInitialized=false;
+
+function updateCamera(dt){
+
+    const s=state.distance;
+
+    const f=trackFrame(s);
+
+    let desiredPosition;
+
+    let desiredTarget;
+
+    const outside=1-undergroundAmount;
+
+    switch(state.cameraMode){
+
+        // Racing camera.
+        case 0:
+
+            desiredPosition=trackPoint(
+
+                s-5,
+
+                state.lateral,
+
+                2.75
+
+            );
+
+            desiredTarget=trackPoint(
+
+                s+37,
+
+                state.lateral*.72,
+
+                1.3
+
+            );
+
+            break;
+
+        // Cinematic elevated camera.
+        case 1:
+
+            desiredPosition=trackPoint(
+
+                s-23,
+
+                state.lateral*.4+5*outside,
+
+                7+outside*8
+
+            );
+
+            desiredTarget=trackPoint(
+
+                s+45,
+
+                state.lateral,
+
+                1.5
+
+            );
+
+            break;
+
+        // Low bumper camera.
+        case 2:
+
+            desiredPosition=trackPoint(
+
+                s,
+
+                state.lateral,
+
+                .78
+
+            );
+
+            desiredTarget=trackPoint(
+
+                s+42,
+
+                state.lateral,
+
+                1
+
+            );
+
+            break;
+
+        // Aerial bridge inspection camera.
+        case 3:
+
+            desiredPosition=trackPoint(
+
+                s-32,
+
+                7+34*outside,
+
+                8+27*outside
+
+            );
+
+            desiredTarget=trackPoint(
+
+                s+36,
+
+                0,
+
+                0
+
+            );
+
+            break;
+
+    }
+
+    const smoothing=1-Math.exp(-11*dt);
+
+    if(!cameraInitialized){
+
+        camera.position.copy(desiredPosition);
+
+        cameraTarget.copy(desiredTarget);
+
+        cameraInitialized=true;
+
+    }else{
+
+        camera.position.lerp(
+
+            desiredPosition,smoothing
+
+        );
+
+        cameraTarget.lerp(
+
+            desiredTarget,smoothing
+
+        );
+
+    }
+
+    camera.up.copy(f.up);
+
+    camera.lookAt(cameraTarget);
+
+    const targetFOV=
+
+        state.cameraMode===3
+
+        ? 69
+
+        : 69+state.speed*.075;
+
+    camera.fov=lerp(
+
+        camera.fov,
+
+        targetFOV,
+
+        1-Math.exp(-5*dt)
+
+    );
+
+    camera.updateProjectionMatrix();
+
+    sky.position.copy(camera.position);
+
+}
+
+/* ==========================================================
+   INPUT CONTROLS
+========================================================== */
+
+function jumpTo(s){
+
+    state.distance=s;
+
+    state.lateral=0;
+
+    state.targetLateral=0;
+
+    cameraInitialized=false;
+
+    updateEnvironment(
+
+        state.distance,state.elapsed
+
+    );
+
+    updateCamera(0);
+
+}
+
+function changeCamera(){
+
+    state.cameraMode=(
+
+        state.cameraMode+1
+
+    )%4;
+
+    cameraInitialized=false;
+
+}
+
+function togglePause(){
+
+    state.paused=!state.paused;
+
+    document.getElementById(
+
+        "pauseButton"
+
+    ).textContent=state.paused
+
+        ? "RESUME"
+
+        : "PAUSE";
+
+}
+
+window.addEventListener("keydown",e=>{
+
+    keys[e.code]=true;
+
+    if(e.repeat) return;
+
+    if(e.code==="KeyC"){
+
+        changeCamera();
+
+    }
+
+    if(e.code==="Space"){
+
+        e.preventDefault();
+
+        togglePause();
+
+    }
+
+    if(e.code==="Digit1") jumpTo(110);
+
+    if(e.code==="Digit2") jumpTo(2050);
+
+    if(e.code==="Digit3") jumpTo(2750);
+
+    if(e.code==="KeyR") jumpTo(35);
+
+});
+
+window.addEventListener("keyup",e=>{
+
+    keys[e.code]=false;
+
+});
+
+window.addEventListener("blur",()=>{
+
+    for(const key in keys){
+
+        keys[key]=false;
+
+    }
+
+});
+
+document.getElementById(
+
+    "skyButton"
+
+).onclick=()=>jumpTo(110);
+
+document.getElementById(
+
+    "tunnelButton"
+
+).onclick=()=>jumpTo(2050);
+
+document.getElementById(
+
+    "coreButton"
+
+).onclick=()=>jumpTo(2750);
+
+document.getElementById(
+
+    "cameraButton"
+
+).onclick=changeCamera;
+
+document.getElementById(
+
+    "pauseButton"
+
+).onclick=togglePause;
+
+/* ==========================================================
+   ROUTE MOVEMENT
+========================================================== */
+
+function updateMovement(dt){
+
+    if(keys.KeyW || keys.ArrowUp){
+
+        state.speed+=32*dt;
+
+    }
+
+    if(keys.KeyS || keys.ArrowDown){
+
+        state.speed-=44*dt;
+
+    }
+
+    state.speed=clamp(
+
+        state.speed,
+
+        WORLD.minimumSpeed,
+
+        WORLD.maxSpeed
+
+    );
+
+    if(keys.KeyA || keys.ArrowLeft){
+
+        state.targetLateral-=8*dt;
+
+    }
+
+    if(keys.KeyD || keys.ArrowRight){
+
+        state.targetLateral+=8*dt;
+
+    }
+
+    state.targetLateral=clamp(
+
+        state.targetLateral,
+
+        -8.7,8.7
+
+    );
+
+    state.lateral=lerp(
+
+        state.lateral,
+
+        state.targetLateral,
+
+        1-Math.exp(-8*dt)
+
+    );
+
+    // Account for slopes and horizontal curvature.
+
+    const ds=trackCenter(state.distance+.5)
+
+        .distanceTo(
+
+            trackCenter(state.distance-.5)
+
+        );
+
+    state.distance+=state.speed*dt/
+
+        Math.max(ds,.001);
+
+    if(state.distance>WORLD.length-50){
+
+        jumpTo(35);
+
+    }
+
+}
+
+/* ==========================================================
+   TELEMETRY AND HUD
+========================================================== */
+
+const hud={
+
+    zone:document.getElementById("zone"),
+
+    speed:document.getElementById("speed"),
+
+    altitude:document.getElementById("altitude"),
+
+    distance:document.getElementById("distance"),
+
+    fps:document.getElementById("fps"),
+
+    progress:document.getElementById("progressFill")
+
+};
+
+let fpsTimer=0;
+
+let fpsFrames=0;
+
+function updateHUD(dt){
+
+    const s=state.distance;
+
+    let zone="SKY HIGHWAY";
+
+    let color="#00eaff";
+
+    if(s<450){
+
+        zone="SKY ASCENSION";
+
+    }else if(s<1250){
+
+        zone="CLOUDLINE BRIDGE";
+
+    }else if(s<2070){
+
+        zone="STRATOSPHERE DESCENT";
+
+    }else if(s<2640){
+
+        zone="UNDERGROUND ACCESS";
+
+        color="#ffae37";
+
+    }else if(s<3840){
+
+        zone="EARTH CORE";
+
+        color="#ff521b";
+
+    }else if(s<4320){
+
+        zone="MAGMA EXTRACTION TUNNEL";
+
+        color="#ffae37";
+
+    }else{
+
+        zone="SURFACE RE-ENTRY";
+
+    }
+
+    hud.zone.textContent=zone;
+
+    hud.zone.style.color=color;
+
+    hud.speed.textContent=String(
+
+        Math.round(state.speed*3.6)
+
+    ).padStart(3,"0");
+
+    hud.altitude.textContent=Math.round(
+
+        elevation(s)
+
+    );
+
+    hud.distance.textContent=Math.round(s);
+
+    hud.progress.style.width=
+
+        (s/WORLD.length*100)+"%";
+
+    hud.progress.style.background=color;
+
+    fpsTimer+=dt;
+
+    fpsFrames++;
+
+    if(fpsTimer>=.5){
+
+        hud.fps.textContent=Math.round(
+
+            fpsFrames/fpsTimer
+
+        );
+
+        fpsTimer=0;
+
+        fpsFrames=0;
+
+    }
+
+}
+
+/* ==========================================================
+   RESPONSIVE RENDERING
+========================================================== */
+
+window.addEventListener("resize",()=>{
+
+    camera.aspect=
+
+        window.innerWidth/window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+
+        window.innerWidth,
+
+        window.innerHeight
+
+    );
+
+    renderer.setPixelRatio(
+
+        Math.min(window.devicePixelRatio,1.6)
+
+    );
+
+});
+
+/* ==========================================================
+   MAIN RENDER LOOP
+========================================================== */
+
+function animate(){
+
+    requestAnimationFrame(animate);
+
+    const rawDelta=clock.getDelta();
+
+    const dt=Math.min(rawDelta,.05);
+
+    if(!state.paused){
+
+        state.elapsed+=dt;
+
+        updateMovement(dt);
+
+        updateEnvironment(
+
+            state.distance,
+
+            state.elapsed
+
+        );
+
+    }
+
+    updateCamera(dt);
+
+    updateHUD(rawDelta);
+
+    renderer.render(scene,camera);
+
+}
+
+/* ==========================================================
+   INTEGRATION INTERFACE
+   ACCESSIBLE FROM YOUR EXISTING GAME
+========================================================== */
+
+window.VoltRushWorld={
+
+    scene,
+
+    camera,
+
+    renderer,
+
+    WORLD,
+
+    state,
+
+    trackCenter,
+
+    trackFrame,
+
+    trackPoint,
+
+    roadQuaternion,
+
+    elevation,
+
+    updateEnvironment,
+
+    updateCamera,
+
+    jumpTo,
+
+    changeCamera,
+
+    togglePause
+
+};
+
+/* ==========================================================
+   INITIALIZATION
+========================================================== */
+
+updateEnvironment(
+
+    state.distance,0
+
+);
+
+updateCamera(0);
+
+renderer.render(scene,camera);
+
+document.getElementById(
+
+    "loading"
+
+).style.display="none";
+
+animate();
+
+</script>
+
+</body>
+</html>
+```
+
+---
+
+# Controls
+
+| Key | Function |
+|---|---|
+| **W / ↑** | Accelerate |
+| **S / ↓** | Decelerate |
+| **A / ←** | Move left |
+| **D / →** | Move right |
+| **C** | Switch camera |
+| **1** | Jump to sky bridge |
+| **2** | Jump to underground entrance |
+| **3** | Jump to Earth core |
+| **Space** | Pause / Resume |
+| **R** | Restart preview |
+
+There are also clickable environment-selection buttons for mobile users.
+
+# How the highway progresses
+
+```text
+                         ☀ SUN
+
+                 SKY HIGHWAY
+                 ___________
+               /             \
+              /   +245 M      \
+       ______/                 \______
+      /                               \
+     /      SUSPENSION BRIDGES         \
+    /                                   \
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                SURFACE LEVEL            \
+                                          \
+                                   TUNNEL  \
+                                            \
+                                             \
+                  VOLCANIC CAVERN             \
+                                               \
+                         _______________________\
+                        /                       /
+                       /    EARTH CORE BRIDGE  /
+                      /_______________________/
+                             -245 M
+
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~
+                        ANIMATED MAGMA
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~
+```
+
+# How to run it
+
+Save the HTML file and open it in a modern WebGL-capable browser with an internet connection for the Three.js dependency.
+
+For local development, you can also launch a server inside the file's directory:
+
+```bash
+python -m http.server 8080
+```
+
+Then open:
+
+```text
+http://localhost:8080/volt-rush-world-batch-01.html
+```
+
+# Integration with your existing VOLT RUSH game
+
+Since your existing `underlying-principle/volt-rush` repository already has a large `index.html`, **don't replace your existing game with this file.**
+
+I've exposed the world-generation functions through a dedicated interface so the existing car can eventually follow the new road geometry.
+
+For example:
+
+```javascript
+const world = window.VoltRushWorld;
+
+const roadDistance = 850;
+
+const laneOffset = 2.25;
+
+const carHeight = 0.55;
+
+const position = world.trackPoint(
+
+    roadDistance,
+
+    laneOffset,
+
+    carHeight
+
+);
+
+playerCar.position.copy(position);
+
+playerCar.quaternion.copy(
+
+    world.roadQuaternion(roadDistance)
+
+);
+```
+
+This assumes your car model faces local negative Z and uses compatible world units.
+
+The important part is that your car will be able to follow:
+
+- Road elevation
+- Uphill acceleration sections
+- Downhill sections
+- Horizontal curvature
+- Banking angles
+- Underground descents
+- Elevated bridge geometry
+
+Rather than moving on an artificially flat ground plane.
+
+## Batch 01 Status
+
+| System | Implementation |
+|---|---|
+| Procedural 3D highway | ✅ Included |
+| Sky bridges | ✅ Included |
+| Cable-stayed towers | ✅ Included |
+| Structural bridge pillars | ✅ Included |
+| Underground tunnels | ✅ Included |
+| Earth core cavern | ✅ Included |
+| Animated lava shaders | ✅ Included |
+| Volcanic particles | ✅ Included |
+| Dynamic atmospheric lighting | ✅ Included |
+| Road banking | ✅ Included |
+| Asphalt texture generation | ✅ Included |
+| Instanced geometry | ✅ Included |
+| Four camera modes | ✅ Included |
+| Existing car physics integration | Reserved |
+| Collision system | Reserved |
+| Advanced post-processing | Reserved |
+
+**Note:** This is generated, untested prototype code. I haven't executed it in a browser or inspected your existing game's source during this turn, so compatibility, performance, and visual alignment still need testing.
+
+I'll stop here at **Batch 01**, exactly as requested, so we can dedicate the next response to another major rendering upgrade without cutting the code short.

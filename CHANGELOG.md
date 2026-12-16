@@ -3,6 +3,15 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## Circuit 01 Sky Extension — 2026-12-16
+
+- Preserves the original 4 km Neon Metropolitan road and feature planning, then appends an 8 km bridge excursion (12 km total).
+- The new road climbs smoothly from ground level to 245 m, with a maximum 11.5% grade, then descends to the original start/finish.
+- Reuses the prototype-derived cable-stayed towers, illuminated barriers and cloud layers; piers extend to ground rather than floating with the road. No new underground systems were imported.
+- Adds tangent gravity and slope-distance correction on the extension for player and rivals. Existing arcade grip, nitro and stunt handling remain; this is not a full vehicle simulation.
+- Sky distance wraps consistently for repeated traversal. Original city scenery generation stays limited to the original 4 km.
+- Checks: `node volt-rush/tools/check-sky.cjs`; browser regression scenarios in `tools/sky-regression.json` and `tools/sky-steps.json`.
+
 ## [10.0.0] — 2026-12-16
 
 **WORLD TOUR 10.0 — SKY HIGHWAY & EARTH CORE ENGINE WIRED INTO ALL 12 CIRCUITS.** Ports the standalone Batch 01 rendering prototype into the existing game's ribbon system. Every existing circuit keeps its route, stunts, modes and physics, and gains a cable-stayed sky highway layer plus a playable volcanic Earth Core descent after its concrete tunnel.

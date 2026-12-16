@@ -1,0 +1,15 @@
+[
+ {"waitFor":"window.VRDebug && VRDebug.status().state==='garage'"},
+ {"eval":"VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(0,{mode:2});VRDebug.start();VRDebug.autopilot(true);(()=>{const r=VRDebug.skyRoute();return{cut:r.cut,sky:r.length,total:r.total,summit:r.summit,lanes:r.lanes,legs:r.legs.length,hairpins:r.hairpins.length}})()","label":"Circuit 1 zigzag sky route"},
+ {"eval":"(()=>{const r=VRDebug.skyRoute(),C=r.cut;const out=[];for(const d of [0,300,646,1110,1165,1697,2284,2934,3476,4186,5237,5900,6250,6307])out.push({d,...VRDebug.frameAt(C+d).p,...VRDebug.curveAt(C+d)});return out})()","label":"Route junctions and grade"},
+ {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+900);VRDebug.speed(45);VRDebug.step(20);VRDebug.draw();VRDebug.hud();({status:{s:Math.round(VRDebug.status().s),v:Math.round(VRDebug.status().v)},pose:VRDebug.pose(),gc:VRDebug.groundClearance()})","label":"Climb leg 0"},
+ {"shot":"screenshots/sky-climb.png"},
+ {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.summit.s-25);VRDebug.speed(16);VRDebug.step(4);VRDebug.draw();VRDebug.hud();({pose:VRDebug.pose(),gc:VRDebug.groundClearance()})","label":"Summit hairpin"},
+ {"shot":"screenshots/sky-summit.png"},
+ {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.legs[5].s0+120);VRDebug.speed(40);VRDebug.step(20);VRDebug.draw();VRDebug.hud();({pose:VRDebug.pose(),gc:VRDebug.groundClearance()})","label":"Descent leg 5"},
+ {"shot":"screenshots/sky-descent.png"},
+ {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.length-140);VRDebug.speed(40);VRDebug.step(40);VRDebug.draw();VRDebug.hud();({status:{s:Math.round(VRDebug.status().s),v:Math.round(VRDebug.status().v)},gc:VRDebug.groundClearance()})","label":"Return viaduct"},
+ {"shot":"screenshots/sky-return.png"},
+ {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.length-24);VRDebug.speed(45);VRDebug.step(120);VRDebug.status().s<40||VRDebug.status().s>80?({s:VRDebug.status().s,state:VRDebug.status().state}):(()=>{throw Error('Did not land back on city start straight: s='+VRDebug.status().s)})()","label":"Lands onto city start/finish"},
+ {"eval":"VRDebug.load(1,{mode:2});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(120);({track:VRDebug.status().track,len:VRDebug.status().length,sky:VRDebug.skyRoute()})","label":"Circuit 2 unchanged smoke"}
+]
