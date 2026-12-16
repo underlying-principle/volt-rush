@@ -1,15 +1,199 @@
 [
- {"waitFor":"window.VRDebug && VRDebug.status().state==='garage'"},
- {"eval":"VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(0,{mode:2});VRDebug.start();VRDebug.autopilot(true);(()=>{const r=VRDebug.skyRoute();return{cut:r.cut,sky:r.length,total:r.total,summit:r.summit,lanes:r.lanes,legs:r.legs.length,hairpins:r.hairpins.length}})()","label":"Circuit 1 zigzag sky route"},
- {"eval":"(()=>{const r=VRDebug.skyRoute(),C=r.cut;const out=[];for(const d of [0,300,646,1110,1165,1697,2284,2934,3476,4186,5237,5900,6250,6307])out.push({d,...VRDebug.frameAt(C+d).p,...VRDebug.curveAt(C+d)});return out})()","label":"Route junctions and grade"},
- {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+900);VRDebug.speed(45);VRDebug.step(20);VRDebug.draw();VRDebug.hud();({status:{s:Math.round(VRDebug.status().s),v:Math.round(VRDebug.status().v)},pose:VRDebug.pose(),gc:VRDebug.groundClearance()})","label":"Climb leg 0"},
- {"shot":"screenshots/sky-climb.png"},
- {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.summit.s-25);VRDebug.speed(16);VRDebug.step(4);VRDebug.draw();VRDebug.hud();({pose:VRDebug.pose(),gc:VRDebug.groundClearance()})","label":"Summit hairpin"},
- {"shot":"screenshots/sky-summit.png"},
- {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.legs[5].s0+120);VRDebug.speed(40);VRDebug.step(20);VRDebug.draw();VRDebug.hud();({pose:VRDebug.pose(),gc:VRDebug.groundClearance()})","label":"Descent leg 5"},
- {"shot":"screenshots/sky-descent.png"},
- {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.length-140);VRDebug.speed(40);VRDebug.step(40);VRDebug.draw();VRDebug.hud();({status:{s:Math.round(VRDebug.status().s),v:Math.round(VRDebug.status().v)},gc:VRDebug.groundClearance()})","label":"Return viaduct"},
- {"shot":"screenshots/sky-return.png"},
- {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.length-24);VRDebug.speed(45);VRDebug.step(120);VRDebug.status().s<40||VRDebug.status().s>80?({s:VRDebug.status().s,state:VRDebug.status().state}):(()=>{throw Error('Did not land back on city start straight: s='+VRDebug.status().s)})()","label":"Lands onto city start/finish"},
- {"eval":"VRDebug.load(1,{mode:2});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(120);({track:VRDebug.status().track,len:VRDebug.status().length,sky:VRDebug.skyRoute()})","label":"Circuit 2 unchanged smoke"}
+ {
+  "waitFor": "window.VRDebug && VRDebug.status().state==='garage'"
+ },
+ {
+  "eval": "VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(0,{mode:2});VRDebug.start();VRDebug.autopilot(false);(()=>{const r=VRDebug.skyRoute();return {cut:r.cut,length:r.length,total:VRDebug.status().length,maxY:r.maxY,maxGrade:r.maxGrade,rings:r.rings.length,gates:r.gates.length,summit:r.summit}})()",
+  "label": "Circuit 1 sky route"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();const out=[];for(const d of [0,234,560,1300,2500,3213,3481,3543,5000,6117])out.push({d,...VRDebug.frameAt(r.cut+d).p,grade:VRDebug.curveAt(r.cut+d).grade});return out})()",
+  "label": "Key points along the sky route"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+70);VRDebug.speed(26);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:70,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "01-launch"
+ },
+ {
+  "shot": "screenshots/sky-01-launch.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+190);VRDebug.speed(28);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:190,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "02-skygate"
+ },
+ {
+  "shot": "screenshots/sky-02-skygate.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+455);VRDebug.speed(34);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:455,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "03-laneA"
+ },
+ {
+  "shot": "screenshots/sky-03-laneA.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+690);VRDebug.speed(26);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:690,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "04-ring1"
+ },
+ {
+  "shot": "screenshots/sky-04-ring1.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+900);VRDebug.speed(36);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:900,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "05-laneA2"
+ },
+ {
+  "shot": "screenshots/sky-05-laneA2.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+1110);VRDebug.speed(22);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:1110,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "06-hp1"
+ },
+ {
+  "shot": "screenshots/sky-06-hp1.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+1420);VRDebug.speed(26);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:1420,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "07-ring2"
+ },
+ {
+  "shot": "screenshots/sky-07-ring2.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+1790);VRDebug.speed(22);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:1790,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "08-hp2"
+ },
+ {
+  "shot": "screenshots/sky-08-hp2.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+2095);VRDebug.speed(26);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:2095,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "09-ring3"
+ },
+ {
+  "shot": "screenshots/sky-09-ring3.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+2520);VRDebug.speed(22);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:2520,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "10-hp3"
+ },
+ {
+  "shot": "screenshots/sky-10-hp3.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+2880);VRDebug.speed(26);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:2880,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "11-ring4"
+ },
+ {
+  "shot": "screenshots/sky-11-ring4.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+3345);VRDebug.speed(26);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:3345,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "12-summit"
+ },
+ {
+  "shot": "screenshots/sky-12-summit.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+3612);VRDebug.speed(34);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:3612,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "13-zenith-arch"
+ },
+ {
+  "shot": "screenshots/sky-13-zenith-arch.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+3078);VRDebug.speed(34);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:3078,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "14-helix-gate"
+ },
+ {
+  "shot": "screenshots/sky-14-helix-gate.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+4020);VRDebug.speed(22);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:4020,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "15-hp4"
+ },
+ {
+  "shot": "screenshots/sky-15-hp4.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+4385);VRDebug.speed(26);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:4385,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "16-ring6"
+ },
+ {
+  "shot": "screenshots/sky-16-ring6.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+4950);VRDebug.speed(26);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:4950,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "17-ring7"
+ },
+ {
+  "shot": "screenshots/sky-17-ring7.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+5340);VRDebug.speed(36);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:5340,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "18-retwest"
+ },
+ {
+  "shot": "screenshots/sky-18-retwest.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+5518);VRDebug.speed(32);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:5518,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "19-gate5"
+ },
+ {
+  "shot": "screenshots/sky-19-gate5.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+6060);VRDebug.speed(26);VRDebug.step(6);VRDebug.draw();VRDebug.hud();const g=VRDebug.groundClearance();const p=VRDebug.pose();return {d:6060,roadY:p.roadY,gap:g.gap,above:g.above,v:Math.round(VRDebug.status().v)}})()",
+  "label": "20-landing"
+ },
+ {
+  "shot": "screenshots/sky-20-landing.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(150,360,430,420,140,-150,62);true",
+  "label": "a1-bay-north"
+ },
+ {
+  "shot": "screenshots/sky-a1-bay-north.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(170,380,-470,440,110,100,62);true",
+  "label": "a2-bay-south"
+ },
+ {
+  "shot": "screenshots/sky-a2-bay-south.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(640,380,-140,514,280,-40,55);true",
+  "label": "a3-summit"
+ },
+ {
+  "shot": "screenshots/sky-a3-summit.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(-430,300,330,380,110,0,60);true",
+  "label": "a4-west"
+ },
+ {
+  "shot": "screenshots/sky-a4-west.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(430,640,780,400,60,0,62);true",
+  "label": "a5-city-over"
+ },
+ {
+  "shot": "screenshots/sky-a5-city-over.png"
+ },
+ {
+  "eval": "VRDebug.freeCam(200,120,240,120,10,20,62);true",
+  "label": "a6-launch"
+ },
+ {
+  "shot": "screenshots/sky-a6-launch.png"
+ },
+ {
+  "eval": "({render:VRDebug.renderInfo(),env:VRDebug.env()})",
+  "label": "Render cost and lighting at the last view"
+ }
 ]

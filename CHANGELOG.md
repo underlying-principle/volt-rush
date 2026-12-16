@@ -3,14 +3,46 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
-## Circuit 01 Sky Extension — 2026-12-16
+## [11.0.0] — 2026-12-16
 
-- Preserves the original 4 km Neon Metropolitan road and feature planning, then appends an 8 km bridge excursion (12 km total).
-- The new road climbs smoothly from ground level to 245 m, with a maximum 11.5% grade, then descends to the original start/finish.
-- Reuses the prototype-derived cable-stayed towers, illuminated barriers and cloud layers; piers extend to ground rather than floating with the road. No new underground systems were imported.
-- Adds tangent gravity and slope-distance correction on the extension for player and rivals. Existing arcade grip, nitro and stunt handling remain; this is not a full vehicle simulation.
-- Sky distance wraps consistently for repeated traversal. Original city scenery generation stays limited to the original 4 km.
-- Checks: `node volt-rush/tools/check-sky.cjs`; browser regression scenarios in `tools/sky-regression.json` and `tools/sky-steps.json`.
+**WORLD TOUR 11.0 — SKY HIGH PROTOCOL REBUILT FOR CIRCUIT 01.** Circuit 01 (Neon Metropolitan) keeps its 4 km downtown loop and replaces the unfinished sky extension with a 6.1 km elevated sky district built over the bay: a steep zigzag switchback ladder that climbs through twelve supertall neon towers wrapped by 360-degree helix rings, reaches a 306 m (90-storey) cloud summit, then descends a second ladder of helix rings and sweeps back around the city to land on the start/finish line. Total lap: 9,983 m.
+
+### Added
+
+- **New Sky High Protocol route** — authored as exact line/arc moves with smoothstep grade transitions: a 12% launch sweep out of downtown, 4 staggered ascent legs (12% climb) joined by tower hairpins and full 360-degree helix rings, a crown ring at 305.7 m (90 storeys, 2.5x the 50-storey minimum), a second descent ladder (up to -15%) and a city return that lands on the start/finish line from the west. Max climb 12.0%, max descent 15.0%.
+- **Twelve helix towers (7 full 360-degree rings + 5 tower hairpins)** — every ring is a 42 m-radius circle wrapped around a supertall tower whose facade stands ~2 m inside the inner parapet, so the track visibly spirals around the buildings. Radial outrigger struts cantilever each ring deck off the tower core. Every tower rises at least 176 m (52 storeys); the crown tower tops out at ~390 m plus a 64 m spire, halo rings and a beacon.
+- **Five gate megastructures** — SKY GATE (launch), ZENITH SPIRE (230 m), HELIX GATE (272 m), ZENITH ARCH (286 m) and DOWNTOWN PORTAL (65 m): twin facade piers + lintel form a 23.4 m x 11 m portal the road threads straight through, with neon jambs, ceiling ribs, approach sign and crown strips.
+- **Front-row towers and bay skyline** — 3-6 m outside the parapet of every straight leg (placed only when a full 3D corridor test passes), plus background towers filling the bay around the ladder.
+- **Banked helix rings** — rings carry a baked 14-degree bank profile (9.7-degree on hairpins) with 28 m ease-in/out; physics adds lateral gravity along the bank, a line-holding force, and corner grip limited by the bank angle, so a 360-degree ring is a real velodrome turn: arrive too fast and the front tyres scrub speed.
+- **Megacolumn viaduct bents** — twin columns, cap beams, cross ties and X-bracing from bay floor to deck under every straight and return sweep, with neon accent strips; cable-stayed pylons on the longest legs (clearance-checked against rings and gates).
+- **Cloud sea and summit banks** — four patchy, noise-masked cloud layers (176-240 m) that part around the road and the crown tower, plus sea, summit-ring and high-wisp cloud banks and drifting cloud sprites. The summit sits above the cloud deck.
+- **Sky pickups** — 8 boost pads, 12 nitro cells inside the rings and 2 smash barriers on the descent and return.
+- **Night neon identity for Circuit 01** — the automatic time-of-day cycle for Neon Metropolitan now runs 1800 s and starts at night (phase 0.62), so the whole city + sky lap keeps the neon night look; altitude fog thins to 16% and the sky route is drawn in violet on the minimap.
+- **Debug hooks** — VRDebug.skyRoute() reports legs, rings, gates and zones; skyClearance() casts a corridor sweep plus low-overhead rays; groundClearance() reports the surface hit; env()/renderInfo() expose lighting and render cost.
+
+### Changed
+
+- **Real slope physics on the sky route** — gravity acts along the 3D tangent (cars roll back on climbs, gain speed on descents), drive is power- and grip-limited, braking is tyre-limited, rolling/aerodynamic drag apply, rivals lose drive on steep grades, and autopilot/AI corner speeds account for ring bank.
+- **Grade integration corrected** — the transition altitude curve now integrates the smoothstep grade exactly (it previously overshot by up to half the grade step), so chassis pitch matches the road slope everywhere.
+- **Seam fixes** — the city loop is always sampled with city formulas while the sky route is appended (no stale sky heading leaking into the downtown loop on rebuilds), point()/vrSurfaceFrame() normalise s at the track seam, and city heading/elevation/curvature are periodic. This removes the parapet quad that used to cut across the landing merge.
+- **Boost pads** follow the real road surface frame (pitch + bank) and sit in their own lane instead of the centreline.
+- **Sky bridges** no longer use the generic cloud deck; the sky district owns its clouds.
+- **Terrain** no longer dips under the old approach straight; the launch climbs above it.
+- **Title, subtitle and export filename** read WORLD TOUR 11.0 / Volt-Rush-World-Tour-11.0.html.
+
+### Fixed
+
+- Buildings, towers, pylons and megacolumns no longer intersect the sky road: corridor sweep over all 6.1 km finds zero obstructions (only the five gate lintels at ~10.5 m above the road).
+- The car no longer sinks into the high-altitude road: a seat scan over 765 samples of the sky route measures a gap of -0.042 m (pad decal) to +0.062 m, with the tyres on the surface on 12% climbs, 15% descents and 14-degree banked rings.
+- The landing merge no longer has a concrete parapet across the road.
+- Rivals and the autopilot complete the full 12-tower lap; a 9-rival Grand Prix finishes with zero console errors.
+
+### Verified
+
+- `node volt-rush/tools/check-sky.cjs`: closure 0.0000 m, summit 305.7 m (90 storeys), 12 towers (7 rings + 5 hairpins), min tower spacing 101 m, continuous heading/grade/altitude/bank, zero self-conflicts, 5 gates clear of rings, frictionless climb conserves energy (3449.2 vs 3449.1 J/kg), unpowered rollback -2.05 m/s after 2 s.
+- Browser (headless Chrome, file://): zero console errors. Autopilot Time Trial finishes (9,983 m); 9-rival Grand Prix finishes. Rollback on a 10.5% climb (-2.11 m/s after 2.5 s), real throttle uphill (52.6 m in 2 s), gravity gain on -15% descent (40 -> 46.2 m/s in 1.5 s), over-speed ring entry scrubs 55 -> 35 m/s, banked ring R3 holds the lane at 30 m/s.
+- Corridor sweep: 10 hits, all gate portal ceilings at 10.3-10.9 m. Render cost 187-522 draw calls and 0.63-0.67 M triangles per sampled view.
+- Screenshots: `screenshots/sky-01-launch.png` ... `screenshots/sky-20-landing.png`, `sky-a1` ... `sky-a6`, `sky-summit.png`, `sky-climb.png`, `sky-descent.png`.
 
 ## [10.0.0] — 2026-12-16
 

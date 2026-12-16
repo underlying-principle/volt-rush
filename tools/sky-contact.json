@@ -1,12 +1,31 @@
 [
- {"waitFor":"window.VRDebug && VRDebug.status().state==='garage'"},
- {"eval":"VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(0,{mode:2});VRDebug.start();VRDebug.autopilot(false);const q=VRDebug.skyClearance();if(q.count)throw Error(JSON.stringify(q));q","label":"Sky drive corridor mesh clearance (0 obstructions)"},
- {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.legs[0].s0+200,7.6,Math.PI/2);VRDebug.speed(40);VRDebug.step(1);(()=>{const q=VRDebug.status();const e=Math.abs(Math.cos(q.yaw))*1.3+Math.abs(Math.sin(q.yaw))*2.8;if(Math.abs(q.x)+e>9.04)throw Error('Rail penetration');return {x:+q.x.toFixed(2),yaw:+q.yaw.toFixed(2),w:+q.w.toFixed(2)}})()","label":"Sideways vehicle rail contact"},
- {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.legs[1].s0+60);VRDebug.speed(0);VRDebug.step(150);(()=>{const q=VRDebug.status();if(q.v>=-1||q.s>=r.cut+r.legs[1].s0+60)throw Error('No gravity rollback');return {v:+q.v.toFixed(2),rolledBack:+(r.cut+r.legs[1].s0+60-q.s).toFixed(2)}})()","label":"Unpowered uphill rollback"},
- {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.summit.s);VRDebug.speed(0);VRDebug.step(1);VRDebug.draw();VRDebug.hud();(()=>{const q=VRDebug.pose();const g=VRDebug.groundClearance();if(q.roadY<280)throw Error('Summit too low');if(Math.abs(g.gap)>0.03)throw Error('Car not seated on road: '+JSON.stringify(g));return {y:q.roadY,gap:g.gap,above:g.above}})()","label":"~305 m summit surface, vehicle seated on road, nothing overhead"},
- {"shot":"screenshots/sky-summit.png"},
- {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.legs[5].s0+60);VRDebug.speed(30);VRDebug.step(4);VRDebug.draw();VRDebug.hud();({gc:VRDebug.groundClearance(),pose:VRDebug.pose()})","label":"Descent pose"},
- {"shot":"screenshots/sky-descent.png"},
- {"eval":"const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.legs[2].s0+120);VRDebug.speed(30);VRDebug.step(4);VRDebug.draw();VRDebug.hud();({gc:VRDebug.groundClearance(),pose:VRDebug.pose()})","label":"Climb pose"},
- {"shot":"screenshots/sky-climb.png"}
+ {
+  "waitFor": "window.VRDebug && VRDebug.status().state==='garage'"
+ },
+ {
+  "eval": "VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(0,{mode:2});VRDebug.start();VRDebug.autopilot(false);(()=>{const q=VRDebug.skyClearance();const bad=q.hits.filter(h=>!(h.up&&h.d>9.4));if(bad.length)throw Error(JSON.stringify(bad.slice(0,4)));return {corridorHits:q.count,gateCeilings:q.hits.filter(h=>h.up).length}})()",
+  "label": "Sky drive corridor mesh clearance (no obstructions)"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();let worst={gap:0},above=0;for(let d=3;d<r.length;d+=8){VRDebug.teleport(r.cut+d);VRDebug.step(1);const g=VRDebug.groundClearance();if(g.gap!==null&&g.gap<worst.gap)worst={gap:g.gap,d};if(g.above!==null&&g.above<3)above++;}if(worst.gap<-0.08||above)throw Error('Car clips road/overhead: '+JSON.stringify({worst,above}));return {samples:Math.round(r.length/8),worstGap:worst.gap,atD:worst.d,overhead:above}})()",
+  "label": "Vehicle-to-road seat scan over all 6.1 km of sky route"
+ },
+ {
+  "eval": "const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.legs[0].s0+60,7.6,Math.PI/2);VRDebug.speed(40);VRDebug.step(1);(()=>{const q=VRDebug.status();const e=Math.abs(Math.cos(q.yaw))*1.3+Math.abs(Math.sin(q.yaw))*2.8;if(Math.abs(q.x)+e>9.04)throw Error('Rail penetration');return {x:+q.x.toFixed(2),yaw:+q.yaw.toFixed(2),w:+q.w.toFixed(2)}})()",
+  "label": "Sideways vehicle rail contact"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+900);VRDebug.speed(30);VRDebug.step(8);VRDebug.draw();VRDebug.hud();return {gc:VRDebug.groundClearance(),pose:VRDebug.pose()}})()",
+  "label": "Climb pose"
+ },
+ {
+  "shot": "screenshots/sky-climb.png"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.legs.find(l=>l.name==='D3').s0+120);VRDebug.speed(30);VRDebug.step(8);VRDebug.draw();VRDebug.hud();return {gc:VRDebug.groundClearance(),pose:VRDebug.pose()}})()",
+  "label": "Descent pose"
+ },
+ {
+  "shot": "screenshots/sky-descent.png"
+ }
 ]

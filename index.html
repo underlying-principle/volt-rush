@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>VOLT RUSH — WORLD TOUR 10.0</title>
+<title>VOLT RUSH — WORLD TOUR 11.0</title>
 <link rel="icon" href="data:,">
 
 <style>
@@ -2172,7 +2172,7 @@ const tracks=[
     "asphalt": 4475484,
     "rail": 2158079,
     "rain": false,
-    "description": "Original downtown · zigzag sky viaduct · 304 m cloud summit"
+    "description": "Original downtown · 12-tower sky helix · 306 m cloud summit"
   },
   {
     "name": "Azure Coast",
@@ -4610,7 +4610,7 @@ function vrSkyIntegrate(cmds,x0,z0,y0,h0,res=1){
    const t=i/n,d=len*t,hh=H0+ANG*t;
    const px=k===0?x+Math.sin(H0)*d:x+(Math.cos(H0)-Math.cos(hh))/k;
    const pz=k===0?z-Math.cos(H0)*d:z+(Math.sin(H0)-Math.sin(hh))/k;
-   const py=y+len*(c.ga*t+(c.gb-c.ga)*(t*t*t-t*t*t/2));
+   const py=y+len*(c.ga*t+(c.gb-c.ga)*(t*t*t-t*t*t*t/2));
    out.push({x:px,z:pz,y:py,h:hh,s:s+d});
   }
   x=k===0?x+Math.sin(H0)*len:x+(Math.cos(H0)-Math.cos(H0+ANG))/k;
@@ -4625,8 +4625,8 @@ function vrSkyIntegrate(cmds,x0,z0,y0,h0,res=1){
 function vrSkyBuildRoute(x0,z0,y0,h0,g0){
  const DEG=PI/180,R_ARC=42;
  const G={
-  dep0:.05,depArc:.055,depLine:.065,depArc2:.095,
-  legUp:.11,ringUp:.085,hpUp:.05,
+  dep0:.08,depArc:.12,depLine:.105,depArc2:.10,
+  legUp:.105,ringUp:.08,hpUp:.05,
   legDn:-.15,ringDn:-.11,hpDn:-.07,connDn:-.12,sweepDn:-.13,
   retLine:-.10,retArc:-.10,landArc:-.12
  };
@@ -4647,7 +4647,7 @@ function vrSkyBuildRoute(x0,z0,y0,h0,g0){
  // right (side=+1) or left (side=-1) of travel; returns to the same lane.
  const ring=(name,zc,side,turns,g)=>arc(name,R_ARC,side*turns,g,g,{kind:"ring",zc,turns});
  // 180-degree tower hairpin: flips direction and shifts one lane (84 m).
- const hp=(name,zc,side,g)=>arc(name,R_ARC,side*180,g,g,{kind:"hp",zc});
+ const hp=(name,zc,side,g)=>arc(name,R_ARC,side*180,g,g,{kind:"hp",zc,turns:side*180});
 
  // ---- departure: sweep east out of downtown and out over the bay ----
  const h0n=((h0/DEG)%360+360)%360;
@@ -4694,11 +4694,22 @@ function vrSkyBuildRoute(x0,z0,y0,h0,g0){
   prevEnd=c.gb;
  }
  // Solve the return-line grade so the route lands exactly on the start line.
+ // The arc that follows gets a matching 14 m grade transition from the solved
+ // value, so there is no pitch pop where the return line meets the corner.
  const west=cmds.find(c=>c.name==="ret-west");
- const endY=ge=>{west.gb=ge;return vrSkyIntegrate(cmds,x0,z0,y0,h0,1).pop().y;};
+ const wi=cmds.indexOf(west),nx=cmds[wi+1];
+ let tr=null;
+ if(nx&&nx.len>40){
+  const oLen=nx.len,oAng=nx.ang||0;
+  tr={name:nx.name+"-in",type:nx.type,r:nx.r,len:14,ga:west.gb,gb:nx.ga,ang:oAng*14/oLen};
+  cmds.splice(wi+1,0,tr);
+  nx.len=oLen-14;nx.ang=oAng*(1-14/oLen);
+ }
+ const endY=ge=>{west.gb=ge;if(tr)tr.ga=ge;return vrSkyIntegrate(cmds,x0,z0,y0,h0,1).pop().y;};
  let lo=-.30,hi=.20;
  for(let i=0;i<48;i++){const mid=(lo+hi)*.5;if(endY(mid)>0.05)hi=mid;else lo=mid;}
  west.gb=(lo+hi)*.5;
+ if(tr)tr.ga=west.gb;
 
  // Exact analytic evaluation at every metre.
  let acc=0;
@@ -4709,7 +4720,7 @@ function vrSkyBuildRoute(x0,z0,y0,h0,g0){
   const hh=c.h0+ANG*t;
   const px=k===0?c.x0+Math.sin(c.h0)*d:c.x0+(Math.cos(c.h0)-Math.cos(hh))/k;
   const pz=k===0?c.z0-Math.cos(c.h0)*d:c.z0+(Math.sin(c.h0)-Math.sin(hh))/k;
-  const py=c.y0+c.len*(c.ga*t+(c.gb-c.ga)*(t*t*t-t*t*t/2));
+  const py=c.y0+c.len*(c.ga*t+(c.gb-c.ga)*(t*t*t-t*t*t*t/2));
   const gg=c.ga+(c.gb-c.ga)*(t*t*(3-2*t));
   return{x:px,z:pz,y:py,h:hh,g:gg,k};
  };
@@ -4765,7 +4776,7 @@ function vrSkyBuildRoute(x0,z0,y0,h0,g0){
   {name:"G1",s:at(168,28),title:"SKY GATE",sub:"SKY HIGH PROTOCOL · LAUNCH",color:"#7dfcff",depth:20,half:17.5,top:60},
   {name:"G2",s:legS("D1",-348),title:"ZENITH SPIRE",sub:"SKY DISTRICT · 228 M",color:"#ff6fd0",depth:22,half:18,top:70},
   {name:"G3",s:legS("D3",120),title:"ZENITH ARCH",sub:"CLOUD LEVEL · 288 M",color:"#7dfcff",depth:24,half:18.5,top:78},
-  {name:"G4",s:legS("C1",-152),title:"HELIX GATE",sub:"TWIN RING PASSAGE",color:"#b58cff",depth:20,half:17.5,top:66},
+  {name:"G4",s:legS("D2",-150),title:"HELIX GATE",sub:"TOWER DISTRICT · 274 M",color:"#b58cff",depth:22,half:17.5,top:68},
   {name:"G5",s:at(90,380),title:"DOWNTOWN PORTAL",sub:"CITY RETURN · LANDING",color:"#7dfcff",depth:22,half:18,top:58}
  ];
  const zA=legs.find(l=>l.name==="A1").s0,zH2=rings.find(r=>r.name==="H2").s1,zR5=rings.find(r=>r.name==="R5").s0;
@@ -4970,7 +4981,11 @@ function heading(s){
   else if(seg.type==="chicane")h+=(seg.direction==="right"?1:-1)*(seg.length/seg.radius)*vrChicaneInt(u);
   return h-vrCompiled.hErr*(sw/vrCompiled.L);
  }
- const a=TAU*s/(trackIndex===0?4000:track.length);
+ // The downtown loop is periodic in 4 km; wrap s so a call at the sky-route
+ // seam (s = track.length) evaluates the same heading as s = 0 instead of an
+ // unwrapped multiple of the loop angle.
+ const L0=trackIndex===0?4000:track.length;
+ const a=TAU*mod(s,L0)/L0;
  const profiles=[[-.42,-.23,-.09,.055],[-.34,.19,-.12,.081],[.41,-.27,.14,-.078],[-.37,-.25,.13,.064],[-.47,.21,-.11,.087],[-.43,-.26,.12,.082]];
  const p=track.route||profiles[trackIndex];
  return a+p[0]*sin(2*a)+p[1]*sin(4*a)+p[2]*sin(6*a)+p[3]*sin(10*a)+(p[4]||0)*sin(14*a);
@@ -4983,7 +4998,7 @@ function elevation(s){
   const Y=vrCompiled.Y,m=vrCompiled.m;
   return (2*t3-3*t2+1)*Y[k]+(t3-2*t2+t)*len*m[k]+(-2*t3+3*t2)*Y[k+1]+(t3-t2)*len*m[k+1];
  }
- const L=trackIndex===0?4000:track.length,a=TAU*s/L;
+ const L=trackIndex===0?4000:track.length,a=TAU*mod(s,L)/L;
  const nearest=min(mod(s,L),L-mod(s,L));
  const t=clamp((nearest-65)/123,0,1),blend=t*t*(3-2*t);
  if(track.hills){const h=track.hills;return (h[0]*sin(2*a)+h[1]*sin(6*a)+h[2]*sin(10*a)+(trackIndex-5)*.27*sin(14*a))*blend;}
@@ -5006,7 +5021,7 @@ function curvature(s){
   if(seg.type==="chicane")return (seg.direction==="right"?1:-1)*vrChicaneEnv(u)/seg.radius;
   return 0;
  }
- const L=trackIndex===0?4000:track.length,a=TAU*s/L;
+ const L=trackIndex===0?4000:track.length,a=TAU*mod(s,L)/L;
  const profiles=[[-.42,-.23,-.09,.055],[-.34,.19,-.12,.081],[.41,-.27,.14,-.078],[-.37,-.25,.13,.064],[-.47,.21,-.11,.087],[-.43,-.26,.12,.082]];
  const p=track.route||profiles[trackIndex];
  return (1+2*p[0]*cos(2*a)+4*p[1]*cos(4*a)+6*p[2]*cos(6*a)+10*p[3]*cos(10*a)+14*(p[4]||0)*cos(14*a))*TAU/L;
@@ -5968,14 +5983,17 @@ function vrPadTexture(){
  return vrPadTex;
 }
 
-function vrOrient(mesh,s,height=0){
- const p=point(s,0,height);
- const a=heading(s);
+function vrOrient(mesh,s,height=0,lateral=0){
+ // Align the decal with the real road surface frame (pitch + bank), so pads on
+ // steep climbs or banked helix rings lie flat on the asphalt instead of
+ // floating on their uphill edge.
+ const p=point(s,lateral,height);
+ const f=vrSurfaceFrame(s);
 
  const m=new T.Matrix4().makeBasis(
-  new T.Vector3(cos(a),0,sin(a)),
-  new T.Vector3(0,1,0),
-  new T.Vector3(-sin(a),0,cos(a))
+  new T.Vector3(f.R.x,f.R.y,f.R.z),
+  new T.Vector3(f.U.x,f.U.y,f.U.z),
+  new T.Vector3(-f.F.x,-f.F.y,-f.F.z)
  );
 
  mesh.quaternion.setFromRotationMatrix(m);
@@ -6604,7 +6622,7 @@ function vrBuildSkyHighway(){
   const pad=arc?18:14;
   for(let d=c.s0+pad;d<=c.s1-pad+0.01;d+=step){
    // keep megacolumns out of the helix decks, their towers and gate portals
-   if(R.rings.some(r=>d>r.s0-36&&d<r.s1+36))continue;
+   if(R.rings.some(r=>d>r.s0-84&&d<r.s1+32))continue;
    if(R.gates.some(g=>abs(d-g.s)<g.depth*.5+7))continue;
    const p=at(d);
    const top=p.y-1.75;
@@ -6638,18 +6656,31 @@ function vrBuildSkyHighway(){
  instances(new T.BoxGeometry(),matBeacon,bentBeacons,false);
  mergeParts(braceGroup);world.add(braceGroup);
 
- // cable-stayed pylon groups on the longest straight legs
+ // cable-stayed pylon groups on the longest straight legs (only where the
+ // fan of cables and the twin masts stay clear of helix rings and gate portals)
  const pylonGroup=new T.Group();
  const pylonMats={steel:matSteel,dark:matDark,cable:matCable,glow:matCyan,beacon:matBeacon};
+ const pylonOK=d=>{
+  const p=at(d);
+  if(R.rings.some(r=>Math.hypot(p.x-r.cx,p.z-r.cz)<r.r+76))return false;
+  if(R.gates.some(g=>abs(d-g.s)<g.depth*.5+34))return false;
+  return true;
+ };
  for(const name of ["D3","C2","A2","B2","D2"]){
   const l=R.legs.find(q=>q.name===name);
   if(!l||l.s1-l.s0<150)continue;
-  const fr=l.s1-l.s0>300?[.26,.62]:[.5];
-  for(const f of fr)vrBuildSkyTowerAt(pylonGroup,{sky:true},A+lerp(l.s0,l.s1,f),A+l.s0+6,A+l.s1-6,pylonMats);
+  const fr=l.s1-l.s0>300?[.24,.38,.62,.76]:[.36,.64];
+  for(const f of fr){
+   const d=lerp(l.s0,l.s1,f);
+   if(pylonOK(d))vrBuildSkyTowerAt(pylonGroup,{sky:true},A+d,A+l.s0+6,A+l.s1-6,pylonMats);
+  }
  }
  {
   const rw=R.cmds.find(c=>c.name==="ret-west");
-  for(const f of [.3,.68])vrBuildSkyTowerAt(pylonGroup,{sky:true},A+rw.s0+rw.len*f,A+rw.s0+6,A+rw.s1-6,pylonMats);
+  for(const f of [.2,.46]){
+   const d=rw.s0+rw.len*f;
+   if(pylonOK(d))vrBuildSkyTowerAt(pylonGroup,{sky:true},A+d,A+rw.s0+6,A+rw.s1-6,pylonMats);
+  }
  }
  mergeParts(pylonGroup);world.add(pylonGroup);
 
@@ -6878,7 +6909,7 @@ function vrBuildSkyHighway(){
   {y:176,op:.24,hole:13,th:.56,seed:3.1},
   {y:196,op:.30,hole:14,th:.47,seed:7.4},
   {y:216,op:.26,hole:14,th:.49,seed:11.8},
-  {y:240,op:.20,hole:16,th:.52,seed:16.2}
+  {y:240,op:.14,hole:16,th:.54,seed:16.2}
  ];
  const cx0=118,cx1=700,cz0=-600,cz1=600,step=26;
  const cols=Math.round((cx1-cx0)/step),rows=Math.round((cz1-cz0)/step);
@@ -6939,15 +6970,15 @@ function vrBuildSkyHighway(){
  for(let i=0;i<520;i++){
   const a=rnd()*TAU,rad=50+rnd()*170;
   const x=sm.x+Math.cos(a)*rad,z=sm.z+Math.sin(a)*rad;
-  const y=sm.y-70+rnd()*74;
+  const y=sm.y-86+rnd()*72;
   if(nearRoute(x,z,y,20,12))continue;
   const sh=.9+rnd()*.1;
   sumPuffs.push({x,y,z,r:sh*.96,g:sh*.98,b:sh});
  }
  for(let i=0;i<140;i++){
-  const a=rnd()*TAU,rad=130+rnd()*240;
+  const a=rnd()*TAU,rad=170+rnd()*260;
   const x=sm.x+Math.cos(a)*rad,z=sm.z+Math.sin(a)*rad;
-  const y=sm.y+14+rnd()*46;
+  const y=sm.y+16+rnd()*44;
   if(nearRoute(x,z,y,26,16))continue;
   highPuffs.push({x,y,z,r:.95,g:.97,b:1});
  }
@@ -7493,7 +7524,7 @@ function vrBuildTrackGear(){
     mat
    );
 
-   vrOrient(mesh,g.s,.035);
+   vrOrient(mesh,g.s,.035,g.x||0);
 
    // Lift the quad so it lies flat on the road's local surface.
    mesh.rotateX(-PI/2);
@@ -8680,7 +8711,7 @@ function vrCatmull(p0,p1,p2,p3,t){
 }
 
 function vrBasePointAt(s,lateral=0,height=0){
- const L=track.length;
+ const L=track.length;s=mod(s,L);
  const f=mod(s,L)/L*fineCount;
  const i=Math.floor(f);
  const t=f-i;
@@ -8722,9 +8753,9 @@ function vrBasePointAt(s,lateral=0,height=0){
 }
 
 function point(s,lateral=0,height=0){
+ const L=track.length;s=mod(s,L);
  if(vrRawPoint)return vrBasePointAt(s,lateral,height);
 
- const L=track.length;
  const f=mod(s,L)/L*fineCount;
  const i=Math.floor(f);
  const t=f-i;
@@ -8775,6 +8806,7 @@ function point(s,lateral=0,height=0){
    this frame from scratch, so no stale Euler/quaternion state can survive a
    jump, a spin-out or a switch between road and stunt ribbon. */
 function vrSurfaceFrame(s,pitchOverride=null){
+ s=mod(s,track.length);
  const stunt=vrStuntFrame(s);
  if(stunt)return stunt;
 
@@ -16510,7 +16542,10 @@ function updateEnemies(dt){
   a.brake=a.v>target+3;
 
   if(a.v<target){
-   a.v=min(target,a.v+dt*(15.2+a.skill*2.2));
+   // Sky High Protocol: rivals lose drive on steep climbs just like the player's
+   // power-limited car, so a 12% switchback is not a free pass for the AI.
+   const skyG=vrSkyAt(a.s)?clamp(1-vrSkyGrade(a.s)*6,.34,1.16):1;
+   a.v=min(target,a.v+dt*(15.2+a.skill*2.2)*skyG);
   }else{
    a.v=max(target,a.v-(wrecked?18:36)*dt);
   }
@@ -16522,8 +16557,8 @@ function updateEnemies(dt){
    for(let d=0;d<=420;d+=12){
     const c=abs(curvature(a.s+d));
     if(c<2e-4)continue;
-    const vc=Math.sqrt((10.4+9.81*Math.abs(vrSkyBank(a.s+d)))/c);
-    const vNow=Math.sqrt(vc*vc+2*7.6*d);
+    const vc=Math.sqrt((9.3+9.81*Math.abs(vrSkyBank(a.s+d)))/c);
+    const vNow=Math.sqrt(vc*vc+2*6.2*d);
     if(vNow<lim)lim=vNow;
    }
    target=min(target,lim);
@@ -19269,6 +19304,21 @@ function drawMap(){
  mc.lineWidth=10;
  mc.stroke();
 
+ // Circuit 01: highlight the Sky High Protocol extension so the helix ladder
+ // and the bay return read clearly on the minimap.
+ if(VR_SKY_ROUTE&&trackIndex===0){
+  mc.beginPath();
+  let pen=false;
+  for(let i=0;i<sampleCount;i+=2){
+   const p=samples[i];
+   if(p.s<VR_SKY_CUT)continue;
+   const x=190+(p.x-mapBounds.x)*mapBounds.scale;
+   const y=190+(p.z-mapBounds.z)*mapBounds.scale;
+   if(!pen){mc.moveTo(x,y);pen=true;}else mc.lineTo(x,y);
+  }
+  if(pen){mc.strokeStyle="#7d7cff";mc.lineWidth=7;mc.stroke();}
+ }
+
  const start=mapPoint(0);
 
  mc.fillStyle="#fff";
@@ -19487,7 +19537,7 @@ function vrInstallMenu(){
 
  const subtitle=document.createElement("div");
  subtitle.className="vrSub";
- subtitle.textContent="WORLD TOUR / 10.0";
+ subtitle.textContent="WORLD TOUR / 11.0";
 
  const shell=document.createElement("div");
  shell.className="vrShell";
@@ -19954,7 +20004,7 @@ $("export").onclick=async()=>{
 
   const a=document.createElement("a");
   a.href=url;
-  a.download="Volt-Rush-World-Tour-10.0.html";
+  a.download="Volt-Rush-World-Tour-11.0.html";
 
   document.body.appendChild(a);
   a.click();
@@ -20308,7 +20358,40 @@ function vrAltitudeStats(){
 }
 
 window.VRDebug={
+ renderInfo:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),
  env:()=>({timeMode:vrTimeMode,clock:+vrDayClock.toFixed(1),weights:vrWeights().map(v=>+v.toFixed(2)),fog:"#"+scene.fog.color.getHexString(),density:+scene.fog.density.toFixed(5),camY:+camera.position.y.toFixed(1)}),
+ matMeshes:(hex)=>{
+  const out=[];world.updateMatrixWorld(true);
+  world.traverse(o=>{
+   if(!o.isMesh||o.isInstancedMesh)return;
+   const m=o.material;if(!m||!m.color||m.color.getHexString()!==hex)return;
+   const g=o.geometry,pos=g.attributes.position;
+   out.push({oId:o.id,tris:Math.round((g.index?g.index.count:pos.count)/3),bb:g.boundingBox?[+g.boundingBox.min.x.toFixed(1),+g.boundingBox.max.x.toFixed(1),+g.boundingBox.min.z.toFixed(1),+g.boundingBox.max.z.toFixed(1)]:null});
+  });
+  return out;
+ },
+ findTris:(x,y,z,r,hex)=>{
+  const out=[];world.updateMatrixWorld(true);
+  const v=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+  world.traverse(o=>{
+   if(!o.isMesh||o.isInstancedMesh||!o.visible)return;
+   const m=o.material;if(!m||!m.color||m.color.getHexString()!==hex)return;
+   const g=o.geometry,pos=g.attributes.position;if(!pos)return;
+   const idx=g.index;
+   const n=idx?idx.count/3:pos.count/3;
+   let found=0;
+   for(let t=0;t<n;t++){
+    const i0=idx?idx.getX(t*3):t*3,i1=idx?idx.getX(t*3+1):t*3+1,i2=idx?idx.getX(t*3+2):t*3+2;
+    a.fromBufferAttribute(pos,i0).applyMatrix4(o.matrixWorld);
+    b.fromBufferAttribute(pos,i1).applyMatrix4(o.matrixWorld);
+    c.fromBufferAttribute(pos,i2).applyMatrix4(o.matrixWorld);
+    v.copy(a).add(b).add(c).multiplyScalar(1/3);
+    const dmin=Math.min(Math.hypot(v.x-x,v.y-y,v.z-z),Math.hypot(a.x-x,a.y-y,a.z-z),Math.hypot(b.x-x,b.y-y,b.z-z),Math.hypot(c.x-x,c.y-y,c.z-z));
+    if(dmin<r&&found<6){found++;out.push({t,tris:n,oId:o.id,d:+dmin.toFixed(2),v:[+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2)],a:[+a.x.toFixed(2),+a.y.toFixed(2),+a.z.toFixed(2)],b:[+b.x.toFixed(2),+b.y.toFixed(2),+b.z.toFixed(2)],c:[+c.x.toFixed(2),+c.y.toFixed(2),+c.z.toFixed(2)]});}
+   }
+  });
+  return out.slice(0,10);
+ },
  probeBox:(x,z,r=60)=>{
   const out=[];world.updateMatrixWorld(true);
   world.traverse(o=>{
@@ -20354,15 +20437,28 @@ window.VRDebug={
   rc.camera=camera;
   const R=VR_SKY_ROUTE;if(!R)return{hits:[],count:0};
   const L=track.length;
-  for(let s=R.A+6;s<L-2;s+=8){
+  const info=(hit,extra)=>{
+   const o=hit.object,g=o.geometry;
+   return {d:+hit.distance.toFixed(2),v:g&&g.attributes.position?g.attributes.position.count:0,geo:g?g.type:"-",
+    inst:o.isInstancedMesh?o.count:0,mat:o.material&&o.material.color?o.material.color.getHexString():"",
+    pt:[+hit.point.x.toFixed(1),+hit.point.y.toFixed(1),+hit.point.z.toFixed(1)],...extra};
+  };
+  for(let s=R.A+3;s<L-3;s+=6){
    const f=vrSurfaceFrame(s),dir=V(f.F.x,f.F.y,f.F.z);
-   for(const x of [-7,0,7]){
-    const p=point(s,x,1.1);rc.set(p,dir);rc.near=.05;rc.far=4;
-    const hit=rc.intersectObject(world,true).find(h=>h.object.visible&&!h.object.isSprite);
-    if(hit)hits.push({s,x,d:+hit.distance.toFixed(2),v:hit.object.geometry&&hit.object.geometry.attributes.position?hit.object.geometry.attributes.position.count:0});
+   for(const x of [-7.4,0,7.4]){
+    for(const h of [.85]){
+     const p=point(s,x,h);rc.set(p,dir);rc.near=.05;rc.far=5.4;
+     const hit=rc.intersectObject(world,true).find(o=>o.object.visible&&!o.object.isSprite);
+     if(hit)hits.push(info(hit,{s,x,h}));
+    }
    }
+   // low overhead obstructions (portal ceilings must stay above 11 m)
+   const up=new T.Raycaster(point(s,0,.4),new T.Vector3(0,1,0),.05,10.5);
+   up.camera=camera;
+   const uh=up.intersectObject(world,true).find(o=>o.object.visible&&!o.object.isSprite);
+   if(uh)hits.push(info(uh,{s,x:0,up:true}));
   }
-  return {hits:hits.slice(0,24),count:hits.length};
+  return {hits:hits.slice(0,60),count:hits.length};
  },
  groundClearance:()=>{
   // Verifies the car sits ON the rendered road: cast down at the hero position
@@ -20374,7 +20470,8 @@ window.VRDebug={
   const up=new T.Raycaster(new T.Vector3(p.x,p.y+0.05,p.z),new T.Vector3(0,1,0),0,6);
   up.camera=camera;
   const above=up.intersectObject(world,true).find(h=>h.object.visible&&!h.object.isSprite);
-  return{heroY:+p.y.toFixed(3),roadY:hit?+hit.point.y.toFixed(3):null,gap:hit?+(p.y-hit.point.y).toFixed(3):null,above:above?+above.distance.toFixed(2):null};
+  const desc=h=>h?{geo:h.object.geometry?h.object.geometry.type:"-",mat:h.object.material&&h.object.material.color?h.object.material.color.getHexString():"",v:h.object.geometry&&h.object.geometry.attributes.position?h.object.geometry.attributes.position.count:0,pt:[+h.point.x.toFixed(1),+h.point.y.toFixed(1),+h.point.z.toFixed(1)]}:null;
+  return{heroY:+p.y.toFixed(3),roadY:hit?+hit.point.y.toFixed(3):null,gap:hit?+(p.y-hit.point.y).toFixed(3):null,above:above?+above.distance.toFixed(2):null,down:desc(hit),up:desc(above)};
  },
  setQuality:(q)=>{quality=clamp(q|0,0,2);resize();return quality;},
  setAutoRender:(v)=>{vrNoAutoRender=!v;return vrNoAutoRender;},

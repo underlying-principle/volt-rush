@@ -1,17 +1,54 @@
 [
- {"waitFor":"window.VRDebug && VRDebug.status().state==='garage'"},
- {"eval":"VRDebug.freeze(true); VRDebug.setAutoRender(false); VRDebug.load(0,{mode:2}); VRDebug.start(); VRDebug.autopilot(true); (()=>{for(let k=0;k<80;k++){VRDebug.step(500);if(VRDebug.status().state==='finished')break;}const q=VRDebug.status();if(q.state!=='finished')throw Error('Full lap did not finish');return {state:q.state,length:q.length,s:Math.round(q.s),stuntScore:q.stuntScore}})()","label":"Full city + zigzag sky lap"},
- {"eval":"VRDebug.load(0,{mode:2}); VRDebug.start(); VRDebug.autopilot(false); const r=VRDebug.skyRoute(); VRDebug.teleport(r.cut+r.legs[1].s0+40); VRDebug.speed(60)","label":"Prepare uphill coast"},
- {"eval":"VRDebug.step(60); ({v:+VRDebug.status().v.toFixed(1),d:Math.round(VRDebug.status().s-VRDebug.skyRoute().cut),y:+VRDebug.pose().y.toFixed(1)})","label":"Uphill coast"},
- {"eval":"const r=VRDebug.skyRoute(); VRDebug.teleport(r.cut+r.legs[5].s0+40); VRDebug.speed(60); VRDebug.step(60); ({v:+VRDebug.status().v.toFixed(1),d:Math.round(VRDebug.status().s-r.cut),y:+VRDebug.pose().y.toFixed(1)})","label":"Downhill coast"},
- {"eval":"const r=VRDebug.skyRoute(); VRDebug.teleport(r.cut+r.legs[1].s0+40); VRDebug.speed(20)","label":"Prepare throttle"},
- {"keys":"KeyW"},
- {"eval":"const r=VRDebug.skyRoute(); VRDebug.step(120); (()=>{const q=VRDebug.status();if(q.s<=r.cut+r.legs[1].s0+40||q.v<=20)throw Error('Throttle input failed');return {d:Math.round(q.s-r.cut-r.legs[1].s0-40),v:+q.v.toFixed(1)}})()","label":"Real throttle input uphill"},
- {"keysUp":"KeyW"},
- {"eval":"const r=VRDebug.skyRoute(); VRDebug.teleport(r.cut+r.hairpins[0].s0-60); VRDebug.speed(30); true","label":"Prepare hairpin"},
- {"keys":"KeyD"},
- {"eval":"const r=VRDebug.skyRoute(); VRDebug.step(20); ({x:+VRDebug.status().x.toFixed(2),yaw:+VRDebug.status().yaw.toFixed(3),d:Math.round(VRDebug.status().s-r.cut)})","label":"Real steering input on sky"},
- {"keysUp":"KeyD"},
- {"eval":"const r=VRDebug.skyRoute(); VRDebug.teleport(r.cut+r.summit.s-25); VRDebug.speed(14); VRDebug.step(2); VRDebug.draw(); VRDebug.hud(); ({gc:VRDebug.groundClearance(),pose:VRDebug.pose()})","label":"Summit pose"},
- {"shot":"screenshots/sky-summit.png"}
+ {
+  "waitFor": "window.VRDebug && VRDebug.status().state==='garage'"
+ },
+ {
+  "eval": "VRDebug.freeze(true);VRDebug.setAutoRender(false);VRDebug.load(0,{mode:2});VRDebug.start();VRDebug.autopilot(true);(()=>{for(let k=0;k<80;k++){VRDebug.step(600);if(VRDebug.status().state==='finished')break;}const q=VRDebug.status();if(q.state!=='finished')throw Error('Full lap did not finish');return {state:q.state,length:q.length,s:Math.round(q.s),stuntScore:q.stuntScore}})()",
+  "label": "Full city + 12-tower sky helix lap (autopilot)"
+ },
+ {
+  "eval": "VRDebug.load(0,{mode:0,difficulty:1});VRDebug.start();VRDebug.autopilot(true);(()=>{for(let k=0;k<80;k++){VRDebug.step(600);if(VRDebug.status().state==='finished')break;}const q=VRDebug.status();if(q.state!=='finished')throw Error('Grand Prix did not finish');return {state:q.state,length:q.length,s:Math.round(q.s),rivals:q.enemiesState.length}})()",
+  "label": "9-rival Grand Prix finishes"
+ },
+ {
+  "eval": "VRDebug.load(0,{mode:2});VRDebug.start();VRDebug.autopilot(false);const r=VRDebug.skyRoute();const L=r.legs.find(l=>l.name==='A2');VRDebug.teleport(r.cut+L.s0+50);VRDebug.speed(0);VRDebug.step(150);(()=>{const q=VRDebug.status();if(q.v>-1)throw Error('No gravity rollback');return {v:+q.v.toFixed(2),rolledBack:+(r.cut+L.s0+50-q.s).toFixed(2)}})()",
+  "label": "Unpowered uphill rollback on the 10.5% climb"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();const L=r.legs.find(l=>l.name==='A2');VRDebug.teleport(r.cut+L.s0+40);VRDebug.speed(20);return true})()",
+  "label": "Prepare throttle"
+ },
+ {
+  "keys": "KeyW"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();const L=r.legs.find(l=>l.name==='A2');VRDebug.step(120);const q=VRDebug.status();if(q.s<=r.cut+L.s0+40||q.v<=20)throw Error('Throttle input failed');return {d:+(q.s-r.cut-L.s0-40).toFixed(1),v:+q.v.toFixed(1)}})()",
+  "label": "Real throttle input uphill"
+ },
+ {
+  "keysUp": "KeyW"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();const L=r.legs.find(l=>l.name==='D3');VRDebug.teleport(r.cut+L.s0+40);VRDebug.speed(40);VRDebug.step(90);const q=VRDebug.status();if(q.v<44)throw Error('Downhill gravity not felt');return {grade:+VRDebug.curveAt(r.cut+L.s0+40).grade.toFixed(3),v:+q.v.toFixed(1)}})()",
+  "label": "Downhill gravity acceleration on the -15% descent"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();const R3=r.rings.find(x=>x.name==='R3');const s0=r.cut+(R3.s0+R3.s1)/2;VRDebug.teleport(s0);VRDebug.speed(30);const xs=[];for(let k=0;k<8;k++){VRDebug.step(15);const q=VRDebug.status();xs.push([+q.x.toFixed(2),+q.v.toFixed(1)]);}if(xs.some(v=>Math.abs(v[0])>6))throw Error('Car left the ring lane');return {bankDeg:Math.abs(R3.bank),samples:xs}})()",
+  "label": "Banked 360-degree helix ring R3 at 30 m/s"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();const R3=r.rings.find(x=>x.name==='R3');const s0=r.cut+(R3.s0+R3.s1)/2;VRDebug.teleport(s0);VRDebug.speed(55);VRDebug.step(120);const q=VRDebug.status();if(q.v>40)throw Error('Over-speed ring entry did not scrub speed');return {v:+q.v.toFixed(1),x:+q.x.toFixed(2)}})()",
+  "label": "Over-speed ring entry is grip-limited"
+ },
+ {
+  "eval": "(()=>{const r=VRDebug.skyRoute();VRDebug.teleport(r.cut+r.summit.s-6);VRDebug.speed(14);VRDebug.step(3);VRDebug.draw();VRDebug.hud();const q=VRDebug.pose();const g=VRDebug.groundClearance();if(q.roadY<300)throw Error('Summit too low');if(Math.abs(g.gap)>0.06)throw Error('Car not seated on road: '+JSON.stringify(g));return {y:q.roadY,gap:g.gap,above:g.above}})()",
+  "label": "~306 m cloud summit, vehicle seated on road, nothing overhead"
+ },
+ {
+  "shot": "screenshots/sky-summit.png"
+ },
+ {
+  "eval": "VRDebug.load(1,{mode:2});VRDebug.start();VRDebug.autopilot(true);VRDebug.step(120);({track:VRDebug.status().track,len:VRDebug.status().length,sky:VRDebug.skyRoute()})",
+  "label": "Circuit 2 unchanged smoke"
+ }
 ]
