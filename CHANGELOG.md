@@ -3,6 +3,27 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [14.1.0] — 2026-12-17
+
+**WORLD TOUR 14.1 — NO SLOPE SPEED LIMIT, AND THE PUBLISHED SITE CATCHES UP TO 14.0.** Two player-reported issues fixed: the Circuit 01 start grid countdown was blocked by scenery on the published GitHub Pages build (which still served the pre-v11 `sky-high` snapshot), and climbing the Sky High towers (and every other slope on any circuit) bled speed because sky physics capped drive by tyre load and pulled the car back with tangent gravity.
+
+### Fixed
+
+- **Circuit 01 start grid obstruction (published build).** GitHub Pages served `f49cf75` ("sky-high", pre-v11), whose start-grid countdown camera (FRONT LOW / GRID SIDE / CRANE SWEEP) framed the car through a legacy 27k-vertex concrete structure 6–17 m from the lens. v11–v14 already rebuilt the Circuit 01 sky district and moved the start gantry legs outside the viaduct parapets, so publishing them removes the obstruction: the countdown sight ray from camera to car now hits nothing (0 hits vs. a 27,486-vertex mesh at 6.4 m on `f49cf75`).
+- **Slope speed limit removed globally (`VR_NO_SLOPE_LIMIT`).** On Sky High (Circuit 01 sky viaduct), Skybound (Circuit 13) and Xenothyr (Circuit 14) the sky physics no longer caps drive by tyre load (`gripLimit`), no longer adds slope drag or gravity along the ribbon tangent (`vrSkyGravity()` now returns 0), and no longer scrubs overspeed only off-sky. Coast drag applies on every surface. Rivals lose the grade-based drive penalty (`skyG`), the sky grade target reduction and the Xenothyr grade target reduction; they accelerate at the flat rate on all circuits. Lateral forces (banked-ring load, Xenothyr helix lateral force) are unchanged, and so are circuits 02–12.
+
+### Changed
+
+- Title reads `VOLT RUSH — WORLD TOUR 14.1`.
+- `tools/apply-volt-rush-14-1.js` — reproducible, idempotent patch (guard `VR_NO_SLOPE_LIMIT`) from 14.0 → 14.1.
+
+### Verified
+
+- Speed probe (real key events, headless Chrome): tower climb from 78 m/s holds 82.0 m/s (295 km/h) instead of bleeding to 45 m/s; climb from 30 m/s accelerates freely 30 → 62.2 m/s in 2.4 s; tower descent holds 81.6 m/s instead of scrubbing to 49.7; boost 107.0 m/s; Xenothyr reactor climb 82.0 m/s (was 73.8); flat city ceiling unchanged at 82.0 m/s.
+- 100 m climb buckets s 4700–5100: 82–87 / 78–84 / 66–77 / 67–78 / 54–79 m/s (before: 78–85 / 74–84 / 44–71 / 45–47).
+- `node tools/check-xenothyr.cjs` all PASS; `node tools/check-skybound.cjs` PASS; `tools/xenothyr-v14-regression.json` 21 steps pass with zero console errors (boost clamp 179 m/s, standard ceiling 145 m/s, autopilot lap 136.7 s 18/18 checkpoints, Skybound 02:01.333, Neon Metropolitan 04:20.166 / 316 km/h).
+- Start-grid probe on 14.1 (1280×720 and 1080×520): sight ray 0 hits across all countdown frames, car unobstructed.
+
 ## [14.0.0] — 2026-12-17
 
 **WORLD TOUR 14.0 — XENOTHYR: THE ETERNAL MACHINE WORLD (CIRCUIT 14).** Batch 04 ships as a first-class 14th circuit: an 11.59 km point-to-point expedition across six connected districts of the Aethryn planetary machine on a true 3D frame-table route, with a 420 m 360° road-frame inversion, an exact 170 m / 165 m helical ascent around a reactor core, real 4D tesseract projections, the Aethryn AXIOM-01 (16th vehicle), a shared capacitor powering quantum boost and four active abilities, and a bespoke HUD. Circuits 01–13 are untouched.

@@ -1,4 +1,4 @@
-# VOLT RUSH — World Tour 14.0
+# VOLT RUSH — World Tour 14.1
 
 A browser-based 3D arcade racing game. Single HTML file, no build step, no CDN, no network calls — Three.js r160 is embedded directly in the document, so the game runs fully offline once loaded.
 
@@ -27,6 +27,7 @@ Or open `index.html` in any modern desktop or mobile browser.
 | Xenothyr (v14, circuit 14) | 11.59 km point-to-point expedition across six districts of the Aethryn Eternal Machine World on a true 3D frame-table route: Arrival Expanse (crystal plains under a ringed gas giant), Endless Megacity (120 spires, rotating-halo Ascendant Spire, sky traffic), Dimensional Complex (real 4D tesseract projections and the Dimensional Fold — a 420 m, 360° road-frame inversion), Celestial Ocean (suspended glass highway over a reflective alien sea), Planetary Machine Core (exact 170 m radius helical ascent climbing 165 m around a plasma reactor), Galactic Observatory (orbital rings, six dishes, golden finish portal); 18 checkpoint gates, 5 Phase gateways, 51-ring fold tube, 70 reactor drones, 4 fabricator arms |
 | Xenothyr systems (v14) | Capacitor energy shared by Quantum Boost (522 km/h standard, 644.4 km/h boost) and four abilities: Q Phase Shift (gateway warp / phase window), E Energy Shield (absorbs wall impacts), G Gravity Override (traction lock in gravity fields and the fold), Z Spatial Echo (five real delayed projections + chronal camera). Hull integrity with nanite repair and +3 s matter reconstruction, predictive 3.0 g corner-speed envelope with BRAKE NOW / EASE OFF / ON TARGET, persisted 18-split sector timing (`voltXenoSectorSplits1`), bespoke HUD + ability dock + schematic expedition minimap + district banner, envelope-limited rival AI |
 | Persistence | `localStorage` — credits, owned cars, selected paint, best laps, time-of-day preference, plus Skybound best sector splits (`voltSkySectorSplits1`) and Xenothyr best sector splits (`voltXenoSectorSplits1`) |
+| Slope physics (v14.1) | No slope speed limit anywhere: Sky High, Skybound and Xenothyr physics no longer cap drive by tyre load, add slope drag or pull the car back with gravity along the ribbon tangent (`VR_NO_SLOPE_LIMIT`); rivals accelerate at the flat rate on every grade. Lateral banked-ring and helix forces are unchanged |
 | Driving | Road-holding grip assist, smooth loose progressive steering, exact surface-pitch/roll tracking, free 360° rotation, reverse gear, backwards driving on straights and curves, 19 m mega jumps, barrel rolls, Asphalt-style pushing, takedowns and rival retaliation |
 
 ## The 14 circuits
@@ -83,6 +84,7 @@ volt-rush/
 │   ├── apply-volt-rush-12.js     # the 11.0 → 12.0 Skybound Circuit (circuit 13) patch
 │   ├── apply-volt-rush-13.js     # the 12.0 → 13.0 Skybound deep-systems patch
 │   ├── apply-volt-rush-14.js     # the 13.0 → 14.0 Xenothyr (circuit 14) patch
+│   ├── apply-volt-rush-14-1.js   # the 14.0 → 14.1 no-slope-speed-limit patch (VR_NO_SLOPE_LIMIT)
 │   ├── snippets/skybound/        # route + world + systems + orbital sources spliced by the 12.0 / 13.0 patches
 │   ├── snippets/xenothyr/        # route + systems + world + hud sources spliced by the 14.0 patch
 │   ├── check-xenothyr.cjs        # analytic route check for Circuit 14 (no browser)

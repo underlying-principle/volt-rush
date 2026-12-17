@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>VOLT RUSH — WORLD TOUR 14.0</title>
+<title>VOLT RUSH — WORLD TOUR 14.1</title>
 <link rel="icon" href="data:,">
 
 <style>
@@ -4920,10 +4920,11 @@ function removeCar(car){
    The centreline is authored as exact line/arc commands with smoothstep grade
    ramps and evaluated analytically at every metre, so heading, grade, curvature
    and altitude are continuous, the loop closes on the origin to millimetres,
-   and physics can use the real slope (gravity along the tangent, power-limited
-   drive, tyre-limited braking, banked-ring lateral load) instead of arcade
-   approximations. Ring sections carry a baked bank profile so the helix lanes
-   lean into the turn like a velodrome. */
+   and the banked-ring lateral load is real. v14.1 (VR_NO_SLOPE_LIMIT) removed
+   the slope-dependent longitudinal model on every circuit: climbs and descents
+   no longer slow the car (no tangent gravity, no power-limited drive, no slope
+   drag). Ring sections carry a baked bank profile so the helix lanes lean into
+   the turn like a velodrome. */
 const VR_CITY_LENGTH=4000;
 const VR_SKY_CUT=3866;
 let VR_SKY_ROUTE=null;
@@ -4959,7 +4960,9 @@ function vrSkyHeight(s){const R=vrSkyCur(),{i,t}=vrSkyIdx(s),a=R.tab[i],b=R.tab[
 function vrSkyGrade(s){const R=vrSkyCur(),{i,t}=vrSkyIdx(s),a=R.tab[i],b=R.tab[i+1]||a;return a.g+(b.g-a.g)*t;}
 function vrSkyCurvature(s){const R=vrSkyCur(),{i,t}=vrSkyIdx(s),a=R.tab[i],b=R.tab[i+1]||a;return a.k+(b.k-a.k)*t;}
 function vrSkyMetric(s){return vrSkyAt(s)?Math.hypot(1,vrSkyGrade(s)):1;}
-function vrSkyGravity(s){const g=vrSkyAt(s)?vrSkyGrade(s):0;return -9.81*g/Math.hypot(1,g);}
+/* VR_NO_SLOPE_LIMIT (v14.1): gravity along the ribbon tangent is disabled on
+   every circuit — climbs and descents never slow or speed up the car. */
+function vrSkyGravity(s){return 0;}
 function vrSkyBank(s){
  if(!vrSkyAt(s))return 0;
  const R=vrSkyCur(),{i,t}=vrSkyIdx(s),a=R.tab[i],b=R.tab[i+1]||a;
@@ -21881,16 +21884,15 @@ function updateEnemies(dt){
     if(vNow<lim)lim=vNow;
    }
    target=min(target,lim);
-   target*=clamp(1-vrSkyGrade(a.s)*1.2,.72,1.1);
+   /* VR_NO_SLOPE_LIMIT: no climb speed penalty for rivals. */
   }
 
   a.brake=a.v>target+3;
 
   if(a.v<target){
-   // Sky High Protocol: rivals lose drive on steep climbs just like the player's
-   // power-limited car, so a 12% switchback is not a free pass for the AI.
-   const skyG=vrSkyAt(a.s)?clamp(1-vrSkyGrade(a.s)*6,.34,1.16):1;
-   a.v=min(target,a.v+dt*(trackIndex===VR_XENO_INDEX?(24+a.skill*4):(15.2+a.skill*2.2))*skyG);
+   // VR_NO_SLOPE_LIMIT: rivals keep full drive on climbs, matching the player's
+   // slope-free arcade model on every circuit.
+   a.v=min(target,a.v+dt*(trackIndex===VR_XENO_INDEX?(24+a.skill*4):(15.2+a.skill*2.2)));
   }else{
    a.v=max(target,a.v-(wrecked?18:36)*dt);
   }
@@ -21907,9 +21909,8 @@ function updateEnemies(dt){
     if(vNow<lim)lim=vNow;
    }
    target=min(target,lim);
-   target*=clamp(1-vrSkyGrade(a.s)*1.45,.6,1.14);
   }
-  if(!a.air)a.v=max(0,a.v+vrSkyGravity(a.s)*dt);
+  /* VR_NO_SLOPE_LIMIT: no climb target penalty and no tangent gravity on rivals. */
   const desired=clamp((lane-a.x)*1.45,-5.2,5.2);
   if(wrecked){
    // Keep sliding on the knock-back impulse; only light tyre recovery.
@@ -23481,7 +23482,8 @@ function physics(dt){
   const force=spec.acceleration*(1-.67*ratio*ratio);
   accel+=max(0,force)*gas;
  }else{
-  if(!vrSkyAt(player.s))accel-=(3.4+.052*abs(vf))*Math.sign(vf||0);
+  /* VR_NO_SLOPE_LIMIT: coasting drag is the same on city and sky surfaces. */
+  accel-=(3.4+.052*abs(vf))*Math.sign(vf||0);
  }
 
  if(!grounded)accel*=.1;
@@ -23496,25 +23498,11 @@ function physics(dt){
  }
 
  if(grounded&&vrSkyAt(player.s)){
-  // Sky High Protocol runs a real longitudinal model instead of the arcade curve:
-  //  - drive is limited by tyre load on the driven axle and by engine power (P/v),
-  //    so the car visibly loses speed on the 11.5% switchback climbs;
-  //  - braking is tyre-limited (about 1 g dry), so hairpins must be braked for;
-  //  - rolling resistance, aerodynamic drag and engine braking act on their own;
-  //  - gravity acts along the 3D tangent, so a stopped car rolls back downhill.
-  const g=vrSkyGrade(player.s),normal=9.81/Math.hypot(1,g);
-  const gripLimit=normal*wet*spec.grip;
-  const v0=spec.speed;
-  const power=v0*(.014*normal+.00034*v0*v0);
-  if(accel>0){
-   let drive=player.boost?26:min(gripLimit,power/max(abs(vf),4.0))*clamp(accel/max(spec.acceleration,1e-3),0,1.35);
-   accel=min(drive,gripLimit*1.15);
-  }else if(accel<0){
-   accel=max(accel,-gripLimit*1.06);
-  }
-  const resist=(.014*normal+.00034*vf*vf)*Math.sign(vf||0)+(gas<.05&&!player.boost?.04*vf:0);
-  accel-=resist;
-  player.u+=vrSkyGravity(player.s)*dt;
+  /* VR_NO_SLOPE_LIMIT (v14.1): Sky High Protocol keeps its banked-ring lateral
+     forces, but the slope-dependent longitudinal model is gone on every circuit:
+     no power-limited drive, no tyre-load cap, no slope drag, no gravity along
+     the tangent. Climbs and descents use the same arcade drive model as the
+     city, so the car holds its full rated speed uphill, downhill and on the flat. */
   // Banked helix rings: gravity pulls toward the low side of the ribbon.
   const skyB=vrSkyBank(player.s);
   if(skyB&&trackIndex!==VR_XENO_INDEX)player.w+=9.81*Math.sin(skyB)*dt;
@@ -23542,7 +23530,8 @@ function physics(dt){
  }
 
  if(!player.boost){
-  if(vf>spec.speed&&!vrSkyAt(player.s)){
+  /* VR_NO_SLOPE_LIMIT: the rated top speed is identical on every surface. */
+  if(vf>spec.speed){
    const ex=min(vf-spec.speed,21*dt);
    player.u-=ex*cy;player.w-=ex*sy;vf-=ex;
   }
@@ -24959,7 +24948,7 @@ function vrInstallMenu(){
 
  const subtitle=document.createElement("div");
  subtitle.className="vrSub";
- subtitle.textContent="WORLD TOUR / 14.0";
+ subtitle.textContent="WORLD TOUR / 14.1";
 
  const shell=document.createElement("div");
  shell.className="vrShell";
