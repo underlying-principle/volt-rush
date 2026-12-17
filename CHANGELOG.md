@@ -3,6 +3,31 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [14.2.0] — 2026-12-17
+
+**WORLD TOUR 14.2 — FULL DRIVER CONTROL, OPEN-EDGE BRIDGES, NO GRIP LIMIT, VISIBLE CONTROLS.** Four player-reported fixes shipped to the public build: the corner-speed grip scrub (and its `GRIP LIMIT · BRAKE FOR THE HAIRPIN` banner) is gone on every circuit, the car no longer steers itself on high-elevation roads, bridges and sky routes are open-edged so leaving the lane makes the car fall, and the controls are visible to a new player from the first second.
+
+### Fixed
+
+- **No grip limit anywhere (`VR_MANUAL_STEER`).** The corner-stress block in `physics()` is deleted, so nothing scrubs speed for an upcoming bend — no `GRIP LIMIT` banner, no automatic braking, on any circuit (city, Sky High, Skybound, Xenothyr helix and fold). The only speed limits left are the vehicle's rated top speed and the player's own brakes.
+- **No automatic steering at elevation.** Removed the self-aligning grip assist (caster look-ahead + road-rotation feed into the rack), the banked-ring gravity push (`player.w += 9.81·sin(skyB)·dt`), the rolled-ribbon lateral centring on elevated spans, and the Xenothyr magnetic centring / lateral pull (`vrXnLateralForce`). Steering is now purely the player's input: with the wheel centred the car keeps its world heading and drives straight, so every bend must be steered. Rolled centring remains only on flat city roads (`!vrElevatedAt`).
+- **Open-edge bridges and sky routes (all circuits).** On elevated spans (`vrElevatedAt(s)` = sky route or raised bridge deck via `vrBridgeDeckAt(s)`) the invisible wall barriers and airborne guardrail are disabled. Leaving the lane past the deck edge (`roadHalfWidth − 0.12 m`) launches the car into a free-fall (`player.fall`): gravity 26 m/s², lateral momentum clamped, tunnel roof / barrel-roll / landing logic bypassed; once it is 12 m below the deck (or 7 s in the air) `vrRecoverFromFall()` puts it back on the track at the same station with a 1.1 s cooldown (`FELL OFF THE BRIDGE · RECOVERED TO TRACK`); Xenothyr routes through matter reconstruction (`+3.0 s`). Deck geometry was rebuilt to match: bridge parapet blocks and the continuous edge rails/kerbs are removed on elevated spans, the shoulder strip narrows to 0.06 m, the deck slab is cut to `±(roadHalfWidth + 0.28)`, girders/fascia/cross-beams and tower legs pulled in to the deck edge, and the light strip moved onto the deck lip. Flat city circuits keep their concrete barriers and `BARRIER CONTACT` bounce.
+- **Controls visible to new players.** The menu gains a **CONTROLS** tab (four tabs: RACE · CONTROLS · GARAGE · SETTINGS) listing every binding — W A S D / arrows drive-steer, SPACE nitro, SHIFT drift / air barrel roll, S / ↓ brake-reverse, C camera, P / ESC pause, Q E G Z Xenothyr abilities, drag to rotate the garage — plus a note that there is no auto-steer and that bridge edges are open. The RACE tab carries a compact control strip, and a new in-race `#ctrlHint` bar appears under the HUD for the first 12 s of every race (touch layout shows `◀ ▶ STEER · GAS / BRAKE · DRIFT · NOS`).
+
+### Changed
+
+- Title reads `VOLT RUSH — WORLD TOUR 14.2`; menu subtitle `WORLD TOUR / 14.2`.
+- Test autopilot (`VRDebug.autopilot`) now steers through the same rack as player input: the rack update was moved after the autopilot block, and the autopilot feeds road-rotation feed-forward plus yaw feedback through the steering map. Test-only; player physics untouched.
+- `VRDebug.status()` adds `steer`, `lat`, `fall`; new `VRDebug.bridges()`, `elevatedAt(s)`, `deckAt(s)`.
+- `tools/apply-volt-rush-14-2.js` — reproducible, idempotent patch (guard `VR_MANUAL_STEER`) from 14.1 → 14.2.
+- `tools/xenothyr-v14-regression.json` updated for manual steering (idle waits use `speed(0)`, fold traction check settles the autopilot before measuring drift).
+
+### Verified
+
+- `tools/check-xenothyr.cjs` and `tools/check-skybound.cjs` pass.
+- `tools/xenothyr-v14-regression.json` — all 21 steps pass with zero console errors (Xenothyr autopilot lap 136.77 s, 18/18 checkpoints, hull 100, 0 reconstructions; boost clamp 179 m/s, standard 145 m/s; Skybound 02:02.583, Neon Metropolitan 04:29.216; GP/Elimination/Infected/Knockdown all boot).
+- 14.2 feature probe (`marketing-research/_cine/probe_142.mjs`) — ALL PASS: no-input test on the Circuit 01 sky hairpin drifts 0.001 rad in world heading, reaches the deck edge and falls (`FELL OFF THE BRIDGE · RECOVERED TO TRACK`); manual steering turns the car and it does not self-straighten; grip probe on a hairpin accelerates 45.9 → 50.2 m/s with no `GRIP LIMIT` notice; bridge falls verified on Circuits 01, 04 and 06 (free-fall to −11.94 m, recovery at the same station ±90 m); city barrier intact (`BARRIER CONTACT`, not elevated); Xenothyr fall → `MATTER RECONSTRUCTED · +3.0 SEC`; UI has 4 tabs, 9-row controls pane, quick strip and visible race hint.
+
 ## [14.1.0] — 2026-12-17
 
 **WORLD TOUR 14.1 — NO SLOPE SPEED LIMIT, AND THE PUBLISHED SITE CATCHES UP TO 14.0.** Two player-reported issues fixed: the Circuit 01 start grid countdown was blocked by scenery on the published GitHub Pages build (which still served the pre-v11 `sky-high` snapshot), and climbing the Sky High towers (and every other slope on any circuit) bled speed because sky physics capped drive by tyre load and pulled the car back with tangent gravity.

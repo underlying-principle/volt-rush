@@ -1,4 +1,4 @@
-# VOLT RUSH — World Tour 14.1
+# VOLT RUSH — World Tour 14.2
 
 A browser-based 3D arcade racing game. Single HTML file, no build step, no CDN, no network calls — Three.js r160 is embedded directly in the document, so the game runs fully offline once loaded.
 
@@ -17,7 +17,7 @@ Or open `index.html` in any modern desktop or mobile browser.
 | Race modes | Grand Prix (1 lap, 10-car grid), Sprint (1 lap), Time Trial (solo, ghost replay), Elimination (1 lap), Infected (1 lap), Knockdown (2 min traffic targets) |
 | Time of day | Auto dynamic cycle, or lock to Day / Sunset / Night |
 | Customisation | 8 body paints, unlockable cars purchased with race earnings |
-| Track features | Slalom lane gates, raised 3D split medians, concrete tunnels with drivable/bouncing roofs, long stretched clothoid apex loops with side trusses + interior camera, 360° elevated helix corkscrews, 225° wall rides, 2 mega launch ramps (≈19 m apex), 3–4 cable-stayed sky bridges with concrete parapets, cloud seas and horizon spires per circuit, plus an Earth Core lava cavern with a real descending/ascending road after every tunnel |
+| Track features | Slalom lane gates, raised 3D split medians, concrete tunnels with drivable/bouncing roofs, long stretched clothoid apex loops with side trusses + interior camera, 360° elevated helix corkscrews, 225° wall rides, 2 mega launch ramps (≈19 m apex), 3–4 cable-stayed sky bridges with open decks, cloud seas and horizon spires per circuit, plus an Earth Core lava cavern with a real descending/ascending road after every tunnel |
 | Rendering | Three.js r160 / WebGL, blended three-phase sky shader, adaptive DPR, quality tiers, 4 camera views (chase, close chase, hood/bumper, architectural), cinematic track tour, 3-shot grid countdown |
 | Environment | Circuits 02–12: dense instanced biome towns, signature landmarks, forests and sky life, blended PBR terrain; Circuit 01 keeps its original legacy city. Every circuit runs a 3D corridor + Earth Core purge so buildings, trees, rocks and concrete never sit on or block the road, and hides the ambient sea/desert plane inside the cavern |
 | Sky High Protocol (v11, circuit 01) | 6.1 km zigzag sky district over the bay: 12% launch sweep, 4-leg ascent with 360-degree banked helix rings wrapped around supertall towers, 306 m cloud summit with cloud sea, 15% descent ladder, city return; megacolumn bents, cable-stayed pylons, front-row towers, gate portals the road drives through, slope gravity and banked-ring physics |
@@ -28,7 +28,8 @@ Or open `index.html` in any modern desktop or mobile browser.
 | Xenothyr systems (v14) | Capacitor energy shared by Quantum Boost (522 km/h standard, 644.4 km/h boost) and four abilities: Q Phase Shift (gateway warp / phase window), E Energy Shield (absorbs wall impacts), G Gravity Override (traction lock in gravity fields and the fold), Z Spatial Echo (five real delayed projections + chronal camera). Hull integrity with nanite repair and +3 s matter reconstruction, predictive 3.0 g corner-speed envelope with BRAKE NOW / EASE OFF / ON TARGET, persisted 18-split sector timing (`voltXenoSectorSplits1`), bespoke HUD + ability dock + schematic expedition minimap + district banner, envelope-limited rival AI |
 | Persistence | `localStorage` — credits, owned cars, selected paint, best laps, time-of-day preference, plus Skybound best sector splits (`voltSkySectorSplits1`) and Xenothyr best sector splits (`voltXenoSectorSplits1`) |
 | Slope physics (v14.1) | No slope speed limit anywhere: Sky High, Skybound and Xenothyr physics no longer cap drive by tyre load, add slope drag or pull the car back with gravity along the ribbon tangent (`VR_NO_SLOPE_LIMIT`); rivals accelerate at the flat rate on every grade. Lateral banked-ring and helix forces are unchanged |
-| Driving | Road-holding grip assist, smooth loose progressive steering, exact surface-pitch/roll tracking, free 360° rotation, reverse gear, backwards driving on straights and curves, 19 m mega jumps, barrel rolls, Asphalt-style pushing, takedowns and rival retaliation |
+| Driver control & open edges (v14.2) | No grip limit and no corner-speed scrub on any circuit; no automatic steering at elevation (no self-aligning assist, banked-ring push, magnetic or rolled-ribbon centring) — the car goes straight unless you steer it. Bridges and sky routes are open-edged: leave the lane and the car free-falls (26 m/s²), then recovers onto the track (Xenothyr reconstructs, +3 s). City circuits keep their concrete barriers. CONTROLS tab + RACE control strip + 12 s in-race control hint for new players |
+| Driving | Manual steering only (smooth loose progressive rack, no auto-steer, no grip-limit scrub), exact surface-pitch/roll tracking, free 360° rotation, reverse gear, backwards driving on straights and curves, 19 m mega jumps, barrel rolls, Asphalt-style pushing, takedowns and rival retaliation |
 
 ## The 14 circuits
 
@@ -85,6 +86,7 @@ volt-rush/
 │   ├── apply-volt-rush-13.js     # the 12.0 → 13.0 Skybound deep-systems patch
 │   ├── apply-volt-rush-14.js     # the 13.0 → 14.0 Xenothyr (circuit 14) patch
 │   ├── apply-volt-rush-14-1.js   # the 14.0 → 14.1 no-slope-speed-limit patch (VR_NO_SLOPE_LIMIT)
+│   ├── apply-volt-rush-14-2.js   # the 14.1 → 14.2 manual steering, open-edge bridges, no grip limit, controls UI patch (VR_MANUAL_STEER)
 │   ├── snippets/skybound/        # route + world + systems + orbital sources spliced by the 12.0 / 13.0 patches
 │   ├── snippets/xenothyr/        # route + systems + world + hud sources spliced by the 14.0 patch
 │   ├── check-xenothyr.cjs        # analytic route check for Circuit 14 (no browser)
