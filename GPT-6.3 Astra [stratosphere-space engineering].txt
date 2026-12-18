@@ -1,0 +1,6933 @@
+create a full new separate level so circuit 13 with this ensure it is engineered on the dot [i need it to be overengineered as much as possible]: # VOLT RUSH — BATCH 03
+## SKYBOUND CIRCUIT · THE 72.4 KM MEGATOWER 🌍
+
+Bro, this is a major expansion of the game world. Your two references establish a particularly strong architectural direction: the first gives us the enclosed metallic racing highway and atmospheric lighting, while the second gives us the enormous vertical scale, orbital infrastructure, and central megatower.
+
+I'm combining those into a **playable ascending racing level**, rather than another automatic environment preview.
+
+### Important integration note
+
+I have the earlier HTML implementations from our conversation, which use Three.js r170. However, I couldn't retrieve your actual 2.1 MB repository entry point for inspection. I also cannot execute a browser build in this conversation. Consequently, I won't falsely claim that I've modified your repository, verified compatibility, or completed browser testing.
+
+Instead, I'm providing the level as a reusable game module with a standalone HTML launcher. This allows it to be tested independently and subsequently connected to your existing renderer without replacing your working game.
+
+---
+
+## Level specification
+
+| Feature | Implementation |
+|---|---|
+| Level name | SKYBOUND CIRCUIT |
+| Starting atmospheric altitude | 12 km |
+| Maximum atmospheric altitude | 72.4 km |
+| Ascending rotations | 6 |
+| Main tower penetrations | 2 |
+| Road width | 18 m |
+| Vehicle | APEX-X1 magnetic supercar |
+| Normal cornering target | 2.8 G |
+| Checkpoints | 12 |
+| Containment | Segmented transparent pressure vessel |
+| Transportation | Independent suspended maglev trains |
+| Driving modes | Normal acceleration, braking, boost |
+| Camera modes | Chase, pursuit, bumper, architectural |
+| Environmental progression | Stratosphere → mesosphere → near-space |
+
+The geographical altitude progression is compressed relative to the playable geometry. Otherwise, a 60 km vertical ascent with gentle gradients would require hundreds of kilometres of racing surface. The local road geometry still physically ascends, and its actual slopes and curvature are used for vehicle movement.
+
+---
+
+# PART 1 — HTML GAME LAUNCHER
+
+Create a folder:
+
+```text
+volt-rush/
+│
+├── index.html
+│
+└── levels/
+    └── skybound/
+        ├── skybound.html
+        └── skybound.js
+```
+
+Save the following as **`skybound.html`**.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1.0,
+maximum-scale=1.0,user-scalable=no">
+
+<title>VOLT RUSH — SKYBOUND CIRCUIT</title>
+
+<style>
+
+:root{
+    --cyan:#63efff;
+    --purple:#bd89ff;
+    --white:#e9f6ff;
+    --panel:rgba(5,13,28,.68);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    background:#020711;
+    color:var(--white);
+    font-family:Arial,Helvetica,sans-serif;
+    user-select:none;
+    touch-action:none;
+}
+
+canvas{
+    display:block;
+    width:100%;
+    height:100%;
+}
+
+#ui{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:5;
+}
+
+#vignette{
+    position:absolute;
+    inset:0;
+    background:radial-gradient(
+        ellipse at center,
+        transparent 48%,
+        rgba(0,5,18,.36) 100%
+    );
+}
+
+#top{
+    position:absolute;
+    left:28px;
+    top:25px;
+}
+
+.logo{
+    font-size:27px;
+    font-weight:1000;
+    font-style:italic;
+    letter-spacing:5px;
+}
+
+.logo span{
+    color:var(--cyan);
+}
+
+.level{
+    margin-top:8px;
+    letter-spacing:4px;
+    font-size:11px;
+    font-weight:bold;
+}
+
+#zone{
+    margin-top:20px;
+    font-size:13px;
+    letter-spacing:2px;
+    color:var(--cyan);
+}
+
+#time{
+    margin-top:10px;
+    font-size:22px;
+    font-weight:bold;
+    font-variant-numeric:tabular-nums;
+}
+
+#altitudePanel{
+    position:absolute;
+    right:28px;
+    top:28px;
+    text-align:right;
+}
+
+.small{
+    font-size:10px;
+    letter-spacing:3px;
+    color:#98dcec;
+}
+
+#altitude{
+    font-size:44px;
+    font-weight:900;
+    font-style:italic;
+    line-height:1.15;
+    font-variant-numeric:tabular-nums;
+}
+
+#altitude span{
+    color:var(--cyan);
+    font-size:17px;
+}
+
+#altitudeBar{
+    width:175px;
+    height:3px;
+    margin-top:10px;
+    margin-left:auto;
+    background:#ffffff22;
+}
+
+#altitudeFill{
+    height:100%;
+    width:0;
+    background:var(--cyan);
+    box-shadow:0 0 10px var(--cyan);
+}
+
+#telemetry{
+    position:absolute;
+    bottom:33px;
+    left:28px;
+    padding:16px;
+    width:264px;
+    border-left:2px solid #57edff88;
+    background:linear-gradient(
+        90deg,
+        var(--panel),
+        transparent
+    );
+}
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    font-size:10px;
+    letter-spacing:1px;
+    line-height:23px;
+    font-weight:bold;
+}
+
+.row output{
+    color:var(--cyan);
+}
+
+#speedBox{
+    position:absolute;
+    right:32px;
+    bottom:33px;
+    text-align:right;
+}
+
+#speed{
+    font-size:80px;
+    line-height:.95;
+    font-weight:1000;
+    letter-spacing:-4px;
+    font-style:italic;
+    font-variant-numeric:tabular-nums;
+}
+
+#speedUnit{
+    margin-top:7px;
+    font-size:12px;
+    color:var(--cyan);
+    letter-spacing:5px;
+}
+
+#boostBar{
+    margin-top:13px;
+    width:165px;
+    height:5px;
+    background:#ffffff20;
+}
+
+#boostFill{
+    height:100%;
+    background:linear-gradient(
+        90deg,
+        #405fff,
+        #00efff
+    );
+    box-shadow:0 0 10px #00eaff;
+}
+
+#gforce{
+    color:var(--cyan);
+    margin-top:12px;
+    font-weight:bold;
+    font-size:16px;
+    letter-spacing:2px;
+}
+
+#raceProgress{
+    position:absolute;
+    top:0;
+    width:100%;
+    height:3px;
+    background:#ffffff15;
+}
+
+#raceFill{
+    height:100%;
+    width:0;
+    background:linear-gradient(
+        90deg,
+        #004cff,
+        #00f5ff,
+        #b783ff
+    );
+    box-shadow:0 0 15px #00efff;
+}
+
+#checkpoint{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    top:27px;
+    padding:10px 19px;
+    border:1px solid #86dff438;
+    background:#06152880;
+    backdrop-filter:blur(9px);
+    font-size:11px;
+    font-weight:bold;
+    letter-spacing:3px;
+    white-space:nowrap;
+}
+
+#message{
+    position:absolute;
+    top:26%;
+    width:100%;
+    text-align:center;
+    font-size:22px;
+    letter-spacing:7px;
+    font-style:italic;
+    font-weight:900;
+    color:var(--cyan);
+    text-shadow:0 0 20px #00dfff;
+}
+
+#hint{
+    position:absolute;
+    left:50%;
+    bottom:36px;
+    transform:translateX(-50%);
+    font-size:11px;
+    letter-spacing:2px;
+    text-align:center;
+    white-space:nowrap;
+    opacity:.78;
+}
+
+#flash{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    opacity:0;
+    box-shadow:inset 0 0 120px #ff3f26;
+}
+
+#loading{
+    position:fixed;
+    inset:0;
+    display:grid;
+    place-items:center;
+    z-index:100;
+    background:#020711;
+    text-align:center;
+}
+
+#loading strong{
+    font-size:22px;
+    letter-spacing:6px;
+    color:var(--cyan);
+}
+
+#loading p{
+    margin-top:15px;
+    color:#81b8ce;
+    font-size:11px;
+    letter-spacing:3px;
+}
+
+#finish{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#020716b8;
+    backdrop-filter:blur(9px);
+    z-index:40;
+    place-items:center;
+    text-align:center;
+}
+
+#finish h1{
+    color:var(--cyan);
+    font-size:42px;
+    letter-spacing:5px;
+    font-style:italic;
+}
+
+#finish p{
+    margin-top:16px;
+    font-size:18px;
+    letter-spacing:3px;
+}
+
+button{
+    pointer-events:auto;
+    border:1px solid #63efff88;
+    color:white;
+    background:#05283ec9;
+    border-radius:6px;
+    padding:14px 20px;
+    cursor:pointer;
+    font-weight:bold;
+    letter-spacing:2px;
+    touch-action:none;
+}
+
+button:hover{
+    background:#00d9ff;
+    color:#001527;
+}
+
+#restart{
+    margin-top:25px;
+}
+
+#mobile{
+    display:none;
+    position:fixed;
+    bottom:15px;
+    width:100%;
+    justify-content:space-between;
+    padding:0 14px;
+    z-index:20;
+}
+
+#mobile div{
+    display:flex;
+    gap:7px;
+}
+
+#mobile button{
+    min-width:51px;
+    min-height:53px;
+    padding:9px;
+}
+
+@media(pointer:coarse){
+
+    #mobile{
+        display:flex;
+    }
+
+    #hint{
+        display:none;
+    }
+
+    #speedBox{
+        bottom:88px;
+        right:15px;
+    }
+
+    #telemetry{
+        bottom:86px;
+        left:12px;
+        width:201px;
+        padding:8px;
+    }
+
+    .row{
+        font-size:8px;
+        line-height:17px;
+    }
+
+    #speed{
+        font-size:47px;
+    }
+
+    #boostBar{
+        width:100px;
+    }
+
+    #altitude{
+        font-size:28px;
+    }
+
+    #altitudePanel{
+        top:16px;
+        right:12px;
+    }
+
+    #top{
+        left:12px;
+        top:16px;
+    }
+
+    .logo{
+        font-size:18px;
+    }
+
+    .level{
+        font-size:8px;
+    }
+
+    #checkpoint{
+        top:90px;
+    }
+
+    #message{
+        font-size:14px;
+    }
+
+}
+
+</style>
+
+<script type="importmap">
+{
+    "imports":{
+        "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+}
+</script>
+
+</head>
+
+<body>
+
+<div id="loading">
+    <div>
+        <strong>SKYBOUND</strong>
+        <p>INITIALIZING ORBITAL INFRASTRUCTURE</p>
+    </div>
+</div>
+
+<div id="ui">
+
+    <div id="vignette"></div>
+
+    <div id="raceProgress">
+        <div id="raceFill"></div>
+    </div>
+
+    <div id="top">
+
+        <div class="logo">
+            VOLT <span>RUSH</span>
+        </div>
+
+        <div class="level">
+            SKYBOUND CIRCUIT
+        </div>
+
+        <div id="zone">
+            LOWER STRATOSPHERE
+        </div>
+
+        <div id="time">
+            00:00.000
+        </div>
+
+    </div>
+
+    <div id="checkpoint">
+        CHECKPOINT 00 / 12
+    </div>
+
+    <div id="altitudePanel">
+
+        <div class="small">
+            ALTITUDE
+        </div>
+
+        <div id="altitude">
+            12.0 <span>KM</span>
+        </div>
+
+        <div id="altitudeBar">
+            <div id="altitudeFill"></div>
+        </div>
+
+    </div>
+
+    <div id="telemetry">
+
+        <div class="row">
+            STABILITY
+            <output id="stability">100%</output>
+        </div>
+
+        <div class="row">
+            MAGNETIC TRACTION
+            <output id="magnetic">ACTIVE</output>
+        </div>
+
+        <div class="row">
+            COCKPIT
+            <output id="cockpit">SEALED</output>
+        </div>
+
+        <div class="row">
+            CONTAINMENT
+            <output id="integrity">100%</output>
+        </div>
+
+        <div class="row">
+            THERMAL SYSTEM
+            <output id="thermal">NOMINAL</output>
+        </div>
+
+        <div class="row">
+            SECTOR
+            <output id="sector">01</output>
+        </div>
+
+        <div class="row">
+            G LIMIT
+            <output>2.80 G</output>
+        </div>
+
+    </div>
+
+    <div id="speedBox">
+
+        <div id="speed">000</div>
+
+        <div id="speedUnit">KM/H</div>
+
+        <div id="boostBar">
+            <div id="boostFill"></div>
+        </div>
+
+        <div id="gforce">0.00 G</div>
+
+    </div>
+
+    <div id="message">
+        PRESS W TO LAUNCH
+    </div>
+
+    <div id="hint">
+        WASD · SHIFT BOOST · C CAMERA · R RECOVER · P PAUSE
+    </div>
+
+    <div id="flash"></div>
+
+</div>
+
+<div id="mobile">
+
+    <div>
+        <button data-key="KeyA">◀</button>
+        <button data-key="KeyD">▶</button>
+        <button data-key="KeyC">CAM</button>
+    </div>
+
+    <div>
+        <button data-key="ShiftLeft">⚡</button>
+        <button data-key="KeyS">BRAKE</button>
+        <button data-key="KeyW">GO</button>
+    </div>
+
+</div>
+
+<div id="finish">
+
+    <div>
+
+        <h1>SUMMIT REACHED</h1>
+
+        <p>ALTITUDE 72.4 KM</p>
+
+        <p id="finishTime"></p>
+
+        <p id="finishStats"></p>
+
+        <button id="restart">RACE AGAIN</button>
+
+    </div>
+
+</div>
+
+<script type="module">
+
+import * as THREE from "three";
+
+const loading=document.getElementById("loading");
+
+try{
+
+    const {createSkyboundLevel}=await import("./skybound.js");
+
+    const renderer=new THREE.WebGLRenderer({
+
+        antialias:true,
+
+        powerPreference:"high-performance"
+
+    });
+
+    renderer.setPixelRatio(
+
+        Math.min(devicePixelRatio,1.5)
+
+    );
+
+    renderer.setSize(innerWidth,innerHeight);
+
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+
+    renderer.toneMappingExposure=1.18;
+
+    document.body.appendChild(renderer.domElement);
+
+    const camera=new THREE.PerspectiveCamera(
+
+        72,
+
+        innerWidth/innerHeight,
+
+        .1,
+
+        6500
+
+    );
+
+    const level=createSkyboundLevel({
+
+        THREE,
+
+        renderer,
+
+        camera,
+
+        hud:document
+
+    });
+
+    window.Skybound=level;
+
+    const clock=new THREE.Clock();
+
+    const activeKeys=new Set();
+
+    function press(code){
+
+        if(code==="KeyC")level.changeCamera();
+
+        if(code==="KeyR")level.recover();
+
+        if(code==="KeyP")level.togglePause();
+
+        if(code==="Enter" && level.state.finished){
+
+            level.restart();
+
+        }
+
+        activeKeys.add(code);
+
+    }
+
+    window.addEventListener("keydown",e=>{
+
+        if([
+
+            "ArrowUp","ArrowDown",
+
+            "ArrowLeft","ArrowRight",
+
+            "Space"
+
+        ].includes(e.code)){
+
+            e.preventDefault();
+
+        }
+
+        if(!e.repeat)press(e.code);
+
+    });
+
+    window.addEventListener("keyup",e=>{
+
+        activeKeys.delete(e.code);
+
+    });
+
+    window.addEventListener("blur",()=>{
+
+        activeKeys.clear();
+
+        if(level.state.started &&
+           !level.state.paused &&
+           !level.state.finished){
+
+            level.togglePause();
+
+        }
+
+    });
+
+    document.querySelectorAll("[data-key]").forEach(button=>{
+
+        const key=button.dataset.key;
+
+        button.addEventListener("pointerdown",e=>{
+
+            button.setPointerCapture(e.pointerId);
+
+            press(key);
+
+        });
+
+        const release=()=>activeKeys.delete(key);
+
+        button.addEventListener("pointerup",release);
+
+        button.addEventListener("pointercancel",release);
+
+        button.addEventListener("lostpointercapture",release);
+
+    });
+
+    document.getElementById("restart").onclick=()=>{
+
+        level.restart();
+
+    };
+
+    window.addEventListener("resize",()=>{
+
+        renderer.setSize(innerWidth,innerHeight);
+
+        camera.aspect=innerWidth/innerHeight;
+
+        camera.updateProjectionMatrix();
+
+    });
+
+    function frame(){
+
+        requestAnimationFrame(frame);
+
+        const dt=Math.min(clock.getDelta(),.05);
+
+        const held=(...codes)=>codes.some(
+
+            code=>activeKeys.has(code)
+
+        );
+
+        level.update(dt,{
+
+            throttle:held("KeyW","ArrowUp"),
+
+            brake:held("KeyS","ArrowDown"),
+
+            left:held("KeyA","ArrowLeft"),
+
+            right:held("KeyD","ArrowRight"),
+
+            boost:held("ShiftLeft","ShiftRight")
+
+        });
+
+        renderer.render(level.scene,camera);
+
+    }
+
+    loading.remove();
+
+    frame();
+
+}catch(error){
+
+    console.error(error);
+
+    loading.innerHTML="";
+
+    const message=document.createElement("pre");
+
+    message.style.whiteSpace="pre-wrap";
+
+    message.textContent=
+
+        "SKYBOUND INITIALIZATION ERROR\n\n"+error.message;
+
+    loading.appendChild(message);
+
+}
+
+</script>
+
+</body>
+</html>
+```
+
+---
+
+# PART 2 — COMPLETE 3D GAME LEVEL MODULE
+
+Save the following as **`skybound.js`** in the same folder.
+
+This is the main implementation. It contains the 3D architecture, custom track generation, gameplay physics, car, containment vessel, maglev system, atmosphere, and race state.
+
+```javascript
+export function createSkyboundLevel({
+
+    THREE:T,
+
+    renderer,
+
+    camera,
+
+    hud=document
+
+}){
+
+"use strict";
+
+/* ==========================================================
+   VOLT RUSH
+   SKYBOUND CIRCUIT
+   BATCH 03
+========================================================== */
+
+const PI=Math.PI;
+
+const TAU=PI*2;
+
+const V=T.Vector3;
+
+const Q=T.Quaternion;
+
+const M=T.Matrix4;
+
+const UP=new V(0,1,0);
+
+const clamp=T.MathUtils.clamp;
+
+const lerp=T.MathUtils.lerp;
+
+const scene=new T.Scene();
+
+const root=new T.Group();
+
+scene.add(root);
+
+const C={
+
+    turns:6,
+
+    radius:210,
+
+    pitch:108,
+
+    roadWidth:18,
+
+    halfWidth:9,
+
+    wallLimit:7.42,
+
+    vehicleHalfWidth:1.08,
+
+    startAltitude:12000,
+
+    finishAltitude:72400,
+
+    maxG:2.8,
+
+    gravity:9.81,
+
+    sampleStep:2,
+
+    maxSpeed:128,
+
+    boostMaxSpeed:148,
+
+    checkpointCount:12,
+
+    tunnelRadius:10.5,
+
+    towerRadius:46,
+
+    fixedStep:1/120
+
+};
+
+const color=x=>new T.Color(x);
+
+function smooth(a,b,x){
+
+    const t=clamp((x-a)/(b-a),0,1);
+
+    return t*t*(3-2*t);
+
+}
+
+let randomSeed=734531;
+
+function random(){
+
+    randomSeed=(
+
+        Math.imul(randomSeed,1664525)
+
+        +1013904223
+
+    )>>>0;
+
+    return randomSeed/4294967296;
+
+}
+
+function range(a,b){
+
+    return a+(b-a)*random();
+
+}
+
+function pad(n){
+
+    return String(n).padStart(2,"0");
+
+}
+
+function timeText(seconds){
+
+    const minutes=Math.floor(seconds/60);
+
+    const remainder=seconds-minutes*60;
+
+    return pad(minutes)+":"+
+
+        remainder.toFixed(3).padStart(6,"0");
+
+}
+
+/* ==========================================================
+   LIGHTING
+========================================================== */
+
+scene.background=color(0x153761);
+
+scene.fog=new T.FogExp2(
+
+    0x729fc2,.00083
+
+);
+
+const hemisphere=new T.HemisphereLight(
+
+    0xd6eaff,
+
+    0x41526e,
+
+    2.1
+
+);
+
+scene.add(hemisphere);
+
+const solar=new T.DirectionalLight(
+
+    0xffebd1,
+
+    3.4
+
+);
+
+solar.position.set(-300,240,-100);
+
+scene.add(solar);
+
+const rimLight=new T.DirectionalLight(
+
+    0x548aff,
+
+    1.55
+
+);
+
+rimLight.position.set(150,80,120);
+
+scene.add(rimLight);
+
+const interiorLight=new T.PointLight(
+
+    0x55d9ff,
+
+    0,
+
+    55,
+
+    1.65
+
+);
+
+scene.add(interiorLight);
+
+const carLight=new T.PointLight(
+
+    0x1e85ff,
+
+    40,
+
+    14,
+
+    1.7
+
+);
+
+scene.add(carLight);
+
+/* ==========================================================
+   PROCEDURAL ENVIRONMENT REFLECTION MAP
+========================================================== */
+
+function environmentMap(){
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=1024;
+
+    canvas.height=512;
+
+    const ctx=canvas.getContext("2d");
+
+    const gradient=ctx.createLinearGradient(
+
+        0,0,0,512
+
+    );
+
+    gradient.addColorStop(0,"#06132b");
+
+    gradient.addColorStop(.35,"#194477");
+
+    gradient.addColorStop(.49,"#c6e9ff");
+
+    gradient.addColorStop(.54,"#4679a3");
+
+    gradient.addColorStop(.75,"#102039");
+
+    gradient.addColorStop(1,"#030913");
+
+    ctx.fillStyle=gradient;
+
+    ctx.fillRect(0,0,1024,512);
+
+    for(let i=0;i<26;i++){
+
+        ctx.fillStyle=
+
+            `rgba(180,225,255,${range(.06,.35)})`;
+
+        ctx.fillRect(
+
+            range(0,1024),
+
+            range(155,335),
+
+            range(3,30),
+
+            range(2,9)
+
+        );
+
+    }
+
+    const tex=new T.CanvasTexture(canvas);
+
+    tex.mapping=T.EquirectangularReflectionMapping;
+
+    tex.colorSpace=T.SRGBColorSpace;
+
+    return tex;
+
+}
+
+const envMap=environmentMap();
+
+scene.environment=envMap;
+
+scene.environmentIntensity=1.05;
+
+/* ==========================================================
+   MATERIAL LIBRARY
+========================================================== */
+
+function metal(c,r=.35,m=.75){
+
+    return new T.MeshStandardMaterial({
+
+        color:c,
+
+        roughness:r,
+
+        metalness:m,
+
+        side:T.DoubleSide
+
+    });
+
+}
+
+function glow(c,power=2){
+
+    return new T.MeshStandardMaterial({
+
+        color:c,
+
+        emissive:c,
+
+        emissiveIntensity:power,
+
+        roughness:.24,
+
+        metalness:.25,
+
+        side:T.DoubleSide
+
+    });
+
+}
+
+function clearPanel(c,opacity){
+
+    return new T.MeshPhysicalMaterial({
+
+        color:c,
+
+        roughness:.12,
+
+        metalness:.12,
+
+        clearcoat:.9,
+
+        clearcoatRoughness:.07,
+
+        transparent:true,
+
+        opacity,
+
+        side:T.DoubleSide,
+
+        depthWrite:false,
+
+        envMapIntensity:.85
+
+    });
+
+}
+
+const mat={
+
+    tower:metal(0x17283b,.27,.86),
+
+    graphite:metal(0x0b1828,.36,.76),
+
+    titanium:metal(0x91a8bd,.24,.85),
+
+    steel:metal(0x425a76,.31,.79),
+
+    silver:metal(0x9badc2,.22,.81),
+
+    dark:metal(0x101827,.49,.68),
+
+    carbon:metal(0x0b101c,.42,.42),
+
+    asphalt:metal(0x26364a,.39,.38),
+
+    white:metal(0xd9edff,.46,.24),
+
+    cyan:glow(0x22e7ff,3.1),
+
+    blue:glow(0x1775ff,3.4),
+
+    violet:glow(0x9450ff,3.4),
+
+    lamp:glow(0xd8f7ff,4.2),
+
+    gold:glow(0xffbd5b,1.9),
+
+    red:glow(0xff264e,3.6),
+
+    glass:clearPanel(0x77cfff,.105),
+
+    ceramic:clearPanel(0x83bfff,.055),
+
+    observation:clearPanel(0x087ed4,.44),
+
+    window:glow(0x75dfff,1.45),
+
+    interior:metal(0x1a3249,.47,.55)
+
+};
+
+/* ==========================================================
+   ROAD MATERIAL MICRODETAIL
+========================================================== */
+
+function createRoadMap(){
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=512;
+
+    canvas.height=512;
+
+    const ctx=canvas.getContext("2d");
+
+    const image=ctx.createImageData(512,512);
+
+    for(let i=0;i<image.data.length;i+=4){
+
+        const n=range(-8,8);
+
+        image.data[i]=49+n;
+
+        image.data[i+1]=63+n;
+
+        image.data[i+2]=81+n;
+
+        image.data[i+3]=255;
+
+    }
+
+    ctx.putImageData(image,0,0);
+
+    for(const x of [73,126,224,284,386,439]){
+
+        const g=ctx.createLinearGradient(
+
+            x-15,0,x+15,0
+
+        );
+
+        g.addColorStop(0,"rgba(0,0,0,0)");
+
+        g.addColorStop(.5,"rgba(0,0,0,.23)");
+
+        g.addColorStop(1,"rgba(0,0,0,0)");
+
+        ctx.fillStyle=g;
+
+        ctx.fillRect(x-15,0,30,512);
+
+    }
+
+    ctx.fillStyle="rgba(175,207,240,.14)";
+
+    ctx.fillRect(0,0,512,2);
+
+    ctx.fillRect(255,0,1,512);
+
+    const map=new T.CanvasTexture(canvas);
+
+    map.wrapS=T.RepeatWrapping;
+
+    map.wrapT=T.RepeatWrapping;
+
+    map.colorSpace=T.SRGBColorSpace;
+
+    map.anisotropy=Math.min(
+
+        8,
+
+        renderer.capabilities.getMaxAnisotropy()
+
+    );
+
+    return map;
+
+}
+
+mat.asphalt.map=createRoadMap();
+
+mat.asphalt.color.set(0xffffff);
+
+/* ==========================================================
+   INSTANCED STRUCTURAL GEOMETRY
+========================================================== */
+
+const boxGeometry=new T.BoxGeometry(1,1,1);
+
+const cylinderGeometry=new T.CylinderGeometry(
+
+    1,1,1,12
+
+);
+
+const sphereGeometry=new T.SphereGeometry(
+
+    1,12,8
+
+);
+
+const batches=new Map();
+
+function instance(
+
+    geometry,
+
+    material,
+
+    position,
+
+    rotation,
+
+    scale
+
+){
+
+    const key=geometry.uuid+"_"+material.uuid;
+
+    if(!batches.has(key)){
+
+        batches.set(key,{
+
+            geometry,
+
+            material,
+
+            matrices:[]
+
+        });
+
+    }
+
+    const matrix=new M();
+
+    matrix.compose(
+
+        position,
+
+        rotation,
+
+        scale
+
+    );
+
+    batches.get(key).matrices.push(matrix);
+
+}
+
+function flush(parent=root){
+
+    for(const b of batches.values()){
+
+        if(!b.matrices.length)continue;
+
+        const mesh=new T.InstancedMesh(
+
+            b.geometry,
+
+            b.material,
+
+            b.matrices.length
+
+        );
+
+        b.matrices.forEach((m,i)=>{
+
+            mesh.setMatrixAt(i,m);
+
+        });
+
+        mesh.instanceMatrix.needsUpdate=true;
+
+        mesh.computeBoundingSphere();
+
+        parent.add(mesh);
+
+    }
+
+    batches.clear();
+
+}
+
+function box(p,w,h,l,material,q=new Q()){
+
+    instance(
+
+        boxGeometry,
+
+        material,
+
+        p,
+
+        q,
+
+        new V(w,h,l)
+
+    );
+
+}
+
+function beam(a,b,r,material,round=false){
+
+    const direction=b.clone().sub(a);
+
+    const length=direction.length();
+
+    if(length<.001)return;
+
+    const position=a.clone().lerp(b,.5);
+
+    const rotation=new Q()
+
+        .setFromUnitVectors(
+
+            UP,
+
+            direction.normalize()
+
+        );
+
+    instance(
+
+        round ? cylinderGeometry : boxGeometry,
+
+        material,
+
+        position,
+
+        rotation,
+
+        new V(r,length,r)
+
+    );
+
+}
+
+function ring(
+
+    radius,
+
+    tube,
+
+    y,
+
+    material,
+
+    segments=72,
+
+    parent=root
+
+){
+
+    const geometry=new T.TorusGeometry(
+
+        radius,tube,8,segments
+
+    );
+
+    const mesh=new T.Mesh(geometry,material);
+
+    mesh.rotation.x=PI/2;
+
+    mesh.position.y=y;
+
+    parent.add(mesh);
+
+    return mesh;
+
+}
+
+/* ==========================================================
+   CONTINUOUS SPLINE-BASED ASCENDING TRACK
+========================================================== */
+
+const crossingTurns=[1,4];
+
+const towerCrossings=crossingTurns.map(
+
+    turn=>(turn+.25)*C.pitch
+
+);
+
+function rawTrack(turn){
+
+    const theta=turn*TAU;
+
+    const local=turn-Math.floor(turn);
+
+    const index=Math.floor(turn);
+
+    const sine=Math.sin(theta);
+
+    const cosine=Math.cos(theta);
+
+    let x=C.radius*cosine;
+
+    let z=C.radius*sine;
+
+    // Replace part of an outer spiral with a smooth
+    // center-crossing route through the megatower.
+
+    if(crossingTurns.includes(index) &&
+       local<=.5){
+
+        z=C.radius*sine*cosine*cosine;
+
+    }
+
+    // Monotonic climb with varying local gradient.
+
+    const y=C.pitch*(
+
+        turn-.36*Math.sin(theta)/TAU
+
+    );
+
+    return new V(x,y,z);
+
+}
+
+const controlPoints=[];
+
+const controlCount=C.turns*128;
+
+for(let i=0;i<=controlCount;i++){
+
+    controlPoints.push(
+
+        rawTrack(i/128)
+
+    );
+
+}
+
+const spline=new T.CatmullRomCurve3(
+
+    controlPoints,
+
+    false,
+
+    "centripetal"
+
+);
+
+spline.arcLengthDivisions=16000;
+
+spline.updateArcLengths();
+
+const length=spline.getLength();
+
+const sampleCount=Math.ceil(
+
+    length/C.sampleStep
+
+);
+
+const spacing=length/sampleCount;
+
+const samples=[];
+
+/* ==========================================================
+   PRECOMPUTED TRACK FRAMES AND CURVATURE
+========================================================== */
+
+for(let i=0;i<=sampleCount;i++){
+
+    const u=i/sampleCount;
+
+    const p=spline.getPointAt(u);
+
+    const f=spline.getTangentAt(u).normalize();
+
+    const previous=spline.getTangentAt(
+
+        clamp(u-7/length,0,1)
+
+    );
+
+    const next=spline.getTangentAt(
+
+        clamp(u+7/length,0,1)
+
+    );
+
+    const baseRight=new V()
+
+        .crossVectors(f,UP)
+
+        .normalize();
+
+    const curvatureVector=next.clone()
+
+        .sub(previous)
+
+        .multiplyScalar(1/14);
+
+    const curvature=curvatureVector.length();
+
+    const signedCurvature=
+
+        curvatureVector.dot(baseRight);
+
+    const bank=clamp(
+
+        signedCurvature*32,
+
+        -.48,.48
+
+    );
+
+    const right=baseRight.clone()
+
+        .applyAxisAngle(f,bank);
+
+    const up=new V()
+
+        .crossVectors(right,f)
+
+        .normalize();
+
+    const matrix=new M();
+
+    matrix.makeBasis(
+
+        right,
+
+        up,
+
+        f.clone().negate()
+
+    );
+
+    const q=new Q().setFromRotationMatrix(matrix);
+
+    const radial=Math.hypot(p.x,p.z);
+
+    const interior=1-smooth(43,64,radial);
+
+    const altitude=lerp(
+
+        C.startAltitude,
+
+        C.finishAltitude,
+
+        clamp(p.y/(C.turns*C.pitch),0,1)
+
+    );
+
+    const curveLimit=Math.sqrt(
+
+        C.maxG*C.gravity/
+
+        Math.max(curvature,.00001)
+
+    );
+
+    samples.push({
+
+        p,
+
+        f,
+
+        right,
+
+        up,
+
+        q,
+
+        bank,
+
+        curvature,
+
+        signedCurvature,
+
+        interior,
+
+        altitude,
+
+        radial,
+
+        speedLimit:Math.min(
+
+            C.boostMaxSpeed,
+
+            curveLimit*.965
+
+        )
+
+    });
+
+}
+
+/* ==========================================================
+   PREDICTIVE BRAKING ENVELOPE
+
+   Cars brake before entering high-curvature sections.
+========================================================== */
+
+const controlledBrake=15.5;
+
+for(let i=sampleCount-1;i>=0;i--){
+
+    const nextSpeed=samples[i+1].speedLimit;
+
+    const allowed=Math.sqrt(
+
+        nextSpeed*nextSpeed
+
+        +2*controlledBrake*spacing
+
+    );
+
+    samples[i].speedLimit=Math.min(
+
+        samples[i].speedLimit,
+
+        allowed
+
+    );
+
+}
+
+function frame(s){
+
+    const coordinate=clamp(
+
+        s/spacing,0,sampleCount
+
+    );
+
+    const i=Math.min(
+
+        sampleCount-1,
+
+        Math.floor(coordinate)
+
+    );
+
+    const t=coordinate-i;
+
+    const a=samples[i];
+
+    const b=samples[i+1];
+
+    const q=a.q.clone().slerp(b.q,t);
+
+    const p=a.p.clone().lerp(b.p,t);
+
+    return {
+
+        p,
+
+        q,
+
+        right:new V(1,0,0).applyQuaternion(q),
+
+        up:new V(0,1,0).applyQuaternion(q),
+
+        f:new V(0,0,-1).applyQuaternion(q),
+
+        curvature:lerp(
+
+            a.curvature,b.curvature,t
+
+        ),
+
+        signedCurvature:lerp(
+
+            a.signedCurvature,
+
+            b.signedCurvature,t
+
+        ),
+
+        bank:lerp(a.bank,b.bank,t),
+
+        interior:lerp(
+
+            a.interior,b.interior,t
+
+        ),
+
+        speedLimit:lerp(
+
+            a.speedLimit,b.speedLimit,t
+
+        ),
+
+        altitude:lerp(
+
+            a.altitude,b.altitude,t
+
+        )
+
+    };
+
+}
+
+function offsetPoint(f,x=0,y=0){
+
+    return f.p.clone()
+
+        .addScaledVector(f.right,x)
+
+        .addScaledVector(f.up,y);
+
+}
+
+function roadPoint(s,x=0,y=0){
+
+    return offsetPoint(frame(s),x,y);
+
+}
+
+function roadBox(s,x,y,w,h,l,material){
+
+    const f=frame(s);
+
+    box(
+
+        offsetPoint(f,x,y),
+
+        w,h,l,
+
+        material,
+
+        f.q
+
+    );
+
+}
+
+/* ==========================================================
+   CENTRAL MEGATOWER
+========================================================== */
+
+function centralCylinder(
+
+    bottom,top,
+
+    lowerRadius,upperRadius,
+
+    material,
+
+    sides=32
+
+){
+
+    if(top<=bottom)return;
+
+    const geometry=new T.CylinderGeometry(
+
+        upperRadius,
+
+        lowerRadius,
+
+        top-bottom,
+
+        sides
+
+    );
+
+    const mesh=new T.Mesh(
+
+        geometry,material
+
+    );
+
+    mesh.position.y=(bottom+top)*.5;
+
+    root.add(mesh);
+
+}
+
+function towerOpening(y){
+
+    return towerCrossings.some(
+
+        c=>Math.abs(c-y)<27
+
+    );
+
+}
+
+function buildTower(){
+
+    const overallHeight=C.turns*C.pitch+135;
+
+    const openings=towerCrossings.slice().sort(
+
+        (a,b)=>a-b
+
+    );
+
+    let previous=-410;
+
+    // Separate architectural volumes leave real,
+    // unobstructed openings at the racing passages.
+
+    for(const y of openings){
+
+        centralCylinder(
+
+            previous,y-27,
+
+            40,38,
+
+            mat.tower,32
+
+        );
+
+        previous=y+27;
+
+    }
+
+    centralCylinder(
+
+        previous,
+
+        overallHeight,
+
+        39,29,
+
+        mat.tower,32
+
+    );
+
+    // Exterior faceted armor.
+
+    for(let y=-150;y<overallHeight-20;y+=18){
+
+        if(towerOpening(y) ||
+           towerOpening(y+18))continue;
+
+        const radius=43+Math.cos(y*.035)*2.5;
+
+        for(let j=0;j<24;j++){
+
+            const a=TAU*j/24;
+
+            const q=new Q().setFromAxisAngle(
+
+                UP,PI/2-a
+
+            );
+
+            const p=new V(
+
+                Math.cos(a)*radius,
+
+                y+9,
+
+                Math.sin(a)*radius
+
+            );
+
+            box(
+
+                p,
+
+                9.4,
+
+                17.2,
+
+                2.5,
+
+                j%4===0
+
+                    ? mat.graphite
+
+                    : mat.steel,
+
+                q
+
+            );
+
+            const strip=new V(
+
+                Math.cos(a)*(radius+1.45),
+
+                y+9,
+
+                Math.sin(a)*(radius+1.45)
+
+            );
+
+            box(
+
+                strip,
+
+                .18,
+
+                16.5,
+
+                .15,
+
+                j%5===0
+
+                    ? mat.violet
+
+                    : mat.cyan,
+
+                q
+
+            );
+
+            if(j%3!==0){
+
+                for(let k=0;k<4;k++){
+
+                    const wp=new V(
+
+                        Math.cos(a)*(radius+1.35),
+
+                        y+3+k*3.3,
+
+                        Math.sin(a)*(radius+1.35)
+
+                    );
+
+                    box(
+
+                        wp,
+
+                        6.2,
+
+                        .8,
+
+                        .22,
+
+                        random()>.22
+
+                            ? mat.window
+
+                            : mat.graphite,
+
+                        q
+
+                    );
+
+                }
+
+            }
+
+        }
+
+    }
+
+    flush();
+
+    // Large external vertical backbone structures.
+
+    for(let j=0;j<12;j++){
+
+        const a=TAU*j/12;
+
+        const radius=49;
+
+        const x=Math.cos(a)*radius;
+
+        const z=Math.sin(a)*radius;
+
+        let bottom=-220;
+
+        for(const y of openings){
+
+            beam(
+
+                new V(x,bottom,z),
+
+                new V(x,y-27,z),
+
+                3.6,
+
+                mat.titanium
+
+            );
+
+            bottom=y+27;
+
+        }
+
+        beam(
+
+            new V(x,bottom,z),
+
+            new V(x,overallHeight-25,z),
+
+            3.6,mat.titanium
+
+        );
+
+    }
+
+    flush();
+
+    // Glass observation decks and mechanical collars.
+
+    for(let y=-90;y<overallHeight-45;y+=54){
+
+        if(towerOpening(y) ||
+           towerOpening(y+8))continue;
+
+        centralCylinder(
+
+            y,y+8,
+
+            50,50,
+
+            mat.observation,
+
+            48
+
+        );
+
+        ring(51,1.5,y,mat.titanium);
+
+        ring(51,1.3,y+8,mat.graphite);
+
+        ring(52,.22,y+7.5,mat.cyan);
+
+        ring(48,.3,y+1,mat.violet);
+
+    }
+
+    // Reinforced architectural passage piers.
+
+    for(const y of openings){
+
+        for(const side of [-1,1]){
+
+            box(
+
+                new V(0,y,side*39),
+
+                58,58,16,
+
+                mat.tower
+
+            );
+
+            box(
+
+                new V(0,y,side*30.5),
+
+                53,52,.75,
+
+                mat.cyan
+
+            );
+
+            for(let k=-2;k<=2;k++){
+
+                box(
+
+                    new V(k*12,y,side*47),
+
+                    3.2,57,4,
+
+                    mat.titanium
+
+                );
+
+            }
+
+        }
+
+        box(
+
+            new V(0,y+26,0),
+
+            92,3,92,
+
+            mat.graphite
+
+        );
+
+        box(
+
+            new V(0,y-26,0),
+
+            92,3,92,
+
+            mat.graphite
+
+        );
+
+        ring(48,1.8,y-25,mat.steel);
+
+        ring(48,1.8,y+25,mat.steel);
+
+    }
+
+    flush();
+
+    // Upper spaceport crown.
+
+    const crownY=C.turns*C.pitch+68;
+
+    centralCylinder(
+
+        crownY-12,
+
+        crownY,
+
+        42,82,
+
+        mat.graphite,
+
+        48
+
+    );
+
+    centralCylinder(
+
+        crownY,
+
+        crownY+14,
+
+        82,80,
+
+        mat.steel,
+
+        64
+
+    );
+
+    ring(82,2.3,crownY,mat.titanium,96);
+
+    ring(82,.65,crownY+8,mat.cyan,96);
+
+    ring(80,.5,crownY+14,mat.violet,96);
+
+    ring(112,2.2,crownY+2,mat.graphite,112);
+
+    ring(112,.42,crownY+4,mat.blue,112);
+
+    for(let j=0;j<18;j++){
+
+        const a=TAU*j/18;
+
+        beam(
+
+            new V(
+
+                Math.cos(a)*76,
+
+                crownY+1,
+
+                Math.sin(a)*76
+
+            ),
+
+            new V(
+
+                Math.cos(a)*112,
+
+                crownY+1,
+
+                Math.sin(a)*112
+
+            ),
+
+            2.2,
+
+            mat.titanium
+
+        );
+
+        const p=new V(
+
+            Math.cos(a)*64,
+
+            crownY+19,
+
+            Math.sin(a)*64
+
+        );
+
+        box(
+
+            p,
+
+            7,9,12,
+
+            mat.graphite,
+
+            new Q().setFromAxisAngle(UP,-a)
+
+        );
+
+    }
+
+    flush();
+
+    // Communication mast.
+
+    centralCylinder(
+
+        crownY+14,
+
+        crownY+65,
+
+        28,21,
+
+        mat.tower
+
+    );
+
+    centralCylinder(
+
+        crownY+65,
+
+        crownY+115,
+
+        6,2,
+
+        mat.titanium
+
+    );
+
+    ring(24,.65,crownY+62,mat.cyan);
+
+    ring(6,.4,crownY+92,mat.violet);
+
+    box(
+
+        new V(0,crownY+116,0),
+
+        2,2,2,
+
+        mat.red
+
+    );
+
+    flush();
+
+}
+
+buildTower();
+
+/* ==========================================================
+   ARCHITECTURAL SUPPORT ARMS
+
+   Only generated on ordinary orbital portions.
+========================================================== */
+
+function buildSupportArms(){
+
+    for(let i=0;i<C.turns;i++){
+
+        for(let j=0;j<7;j++){
+
+            const t=i+(j+.13)/7;
+
+            const p=rawTrack(t);
+
+            const r=Math.hypot(p.x,p.z);
+
+            if(r<180)continue;
+
+            if(towerOpening(p.y-10))continue;
+
+            const radial=new V(p.x,0,p.z).normalize();
+
+            const center=radial.clone()
+
+                .multiplyScalar(48);
+
+            center.y=p.y-22;
+
+            const deck=p.clone();
+
+            deck.y-=3.2;
+
+            const base=center.clone();
+
+            base.y-=10;
+
+            beam(
+
+                center,deck,
+
+                2.9,
+
+                mat.steel
+
+            );
+
+            beam(
+
+                base,deck,
+
+                1.4,
+
+                mat.graphite
+
+            );
+
+            const near=deck.clone()
+
+                .addScaledVector(radial,-12);
+
+            near.y-=3;
+
+            beam(
+
+                near,deck,
+
+                .3,
+
+                mat.blue
+
+            );
+
+        }
+
+    }
+
+    flush();
+
+}
+
+buildSupportArms();
+
+/* ==========================================================
+   SWEPT MESH GENERATOR
+
+   All road and containment surfaces use the same
+   precomputed frames as the vehicle.
+========================================================== */
+
+function sweep(
+
+    start,end,
+
+    profile,
+
+    material,
+
+    parent=root,
+
+    textureScale=12
+
+){
+
+    const vertices=[];
+
+    const indices=[];
+
+    const uvs=[];
+
+    const width=profile.length;
+
+    for(let i=start;i<=end;i++){
+
+        const f=samples[i];
+
+        for(let j=0;j<width;j++){
+
+            const [x,y]=profile[j];
+
+            const p=offsetPoint(f,x,y);
+
+            vertices.push(p.x,p.y,p.z);
+
+            uvs.push(
+
+                j/(width-1),
+
+                i*spacing/textureScale
+
+            );
+
+            if(i<end && j<width-1){
+
+                const a=(i-start)*width+j;
+
+                const b=a+width;
+
+                indices.push(
+
+                    a,a+1,b,
+
+                    a+1,b+1,b
+
+                );
+
+            }
+
+        }
+
+    }
+
+    const geometry=new T.BufferGeometry();
+
+    geometry.setAttribute(
+
+        "position",
+
+        new T.Float32BufferAttribute(vertices,3)
+
+    );
+
+    geometry.setAttribute(
+
+        "uv",
+
+        new T.Float32BufferAttribute(uvs,2)
+
+    );
+
+    geometry.setIndex(indices);
+
+    geometry.computeVertexNormals();
+
+    geometry.computeBoundingSphere();
+
+    const mesh=new T.Mesh(geometry,material);
+
+    parent.add(mesh);
+
+    return mesh;
+
+}
+
+/* ==========================================================
+   TRANSPARENT AEROSPACE CONTAINMENT PROFILE
+========================================================== */
+
+function archProfile(radius,segments=14){
+
+    const points=[];
+
+    for(let j=0;j<=segments;j++){
+
+        const a=PI*j/segments;
+
+        points.push([
+
+            -Math.cos(a)*radius,
+
+            Math.sin(a)*radius+1.0
+
+        ]);
+
+    }
+
+    return points;
+
+}
+
+const outerProfile=archProfile(10.65,16);
+
+const innerProfile=archProfile(10.46,16);
+
+const roadChunks=[];
+
+function buildTrack(){
+
+    const chunkSamples=110;
+
+    for(let start=0;start<sampleCount;start+=chunkSamples){
+
+        const end=Math.min(
+
+            start+chunkSamples,
+
+            sampleCount
+
+        );
+
+        const section=new T.Group();
+
+        const details=new T.Group();
+
+        section.add(details);
+
+        root.add(section);
+
+        roadChunks.push({
+
+            group:section,
+
+            details,
+
+            center:samples[
+
+                Math.floor((start+end)*.5)
+
+            ].p.clone()
+
+        });
+
+        // Continuous road deck.
+
+        sweep(
+
+            start,end,
+
+            [[-9,0],[9,0]],
+
+            mat.asphalt,section
+
+        );
+
+        // Structural underside and edge cover.
+
+        sweep(
+
+            start,end,
+
+            [
+
+                [-9,0],
+
+                [-9.4,-.5],
+
+                [-9,-1.55],
+
+                [9,-1.55],
+
+                [9.4,-.5],
+
+                [9,0]
+
+            ],
+
+            mat.graphite,section
+
+        );
+
+        // Continuous multilayer pressure containment.
+
+        sweep(
+
+            start,end,
+
+            outerProfile,
+
+            mat.glass,
+
+            section
+
+        );
+
+        sweep(
+
+            start,end,
+
+            innerProfile,
+
+            mat.ceramic,
+
+            details
+
+        );
+
+        for(const side of [-1,1]){
+
+            const x=side*8.94;
+
+            // Titanium crash barrier.
+
+            sweep(
+
+                start,end,
+
+                [
+
+                    [x-side*.17,0],
+
+                    [x-side*.17,.68],
+
+                    [x,.86],
+
+                    [x+side*.25,.86],
+
+                    [x+side*.25,0]
+
+                ],
+
+                mat.steel,section
+
+            );
+
+            // Pressure-vessel lower side panels.
+
+            sweep(
+
+                start,end,
+
+                [
+
+                    [side*9,-.35],
+
+                    [side*10.65,1.0]
+
+                ],
+
+                mat.graphite,section
+
+            );
+
+            // Energy conduit.
+
+            sweep(
+
+                start,end,
+
+                [
+
+                    [side*8.65,.79],
+
+                    [side*8.65,.89]
+
+                ],
+
+                mat.cyan,section
+
+            );
+
+            // Edge seal.
+
+            sweep(
+
+                start,end,
+
+                [
+
+                    [side*8.4,.024],
+
+                    [side*8.28,.024]
+
+                ],
+
+                mat.white,section
+
+            );
+
+            // Outer maintenance illumination.
+
+            sweep(
+
+                start,end,
+
+                [
+
+                    [side*9.36,-.42],
+
+                    [side*9.36,-.54]
+
+                ],
+
+                mat.violet,section
+
+            );
+
+            // Carbon reinforcement strips on the roof.
+
+            for(const angle of [.38,1.03]){
+
+                const a=side*angle;
+
+                const xx=Math.sin(a)*10.55;
+
+                const yy=Math.cos(a)*10.55+1;
+
+                sweep(
+
+                    start,end,
+
+                    [
+
+                        [xx-.058,yy],
+
+                        [xx+.058,yy]
+
+                    ],
+
+                    mat.steel,details
+
+                );
+
+            }
+
+        }
+
+        // Embedded electromagnetic guide strips.
+
+        for(const x of [-2.7,2.7]){
+
+            sweep(
+
+                start,end,
+
+                [
+
+                    [x-.045,.018],
+
+                    [x+.045,.018]
+
+                ],
+
+                mat.blue,section
+
+            );
+
+        }
+
+        for(let i=start;i<end;i++){
+
+            if(i%6===0){
+
+                const s=i*spacing;
+
+                for(const x of [-5.4,0,5.4]){
+
+                    roadBox(
+
+                        s,x,.025,
+
+                        .115,.015,4.6,
+
+                        mat.white
+
+                    );
+
+                }
+
+            }
+
+            if(i%8===0){
+
+                const f=samples[i];
+
+                const heavy=i%40===0;
+
+                const seal=heavy
+
+                    ? mat.violet
+
+                    : mat.cyan;
+
+                const count=14;
+
+                for(let j=0;j<count;j++){
+
+                    const a=PI*j/count;
+
+                    const b=PI*(j+1)/count;
+
+                    const at=(angle,r)=>offsetPoint(
+
+                        f,
+
+                        -Math.cos(angle)*r,
+
+                        Math.sin(angle)*r+1
+
+                    );
+
+                    beam(
+
+                        at(a,10.48),
+
+                        at(b,10.48),
+
+                        heavy ? .38 : .16,
+
+                        heavy
+
+                            ? mat.graphite
+
+                            : mat.titanium
+
+                    );
+
+                    if(heavy || j%4===0){
+
+                        beam(
+
+                            at(a,10.26),
+
+                            at(b,10.26),
+
+                            heavy ? .082 : .044,
+
+                            seal
+
+                        );
+
+                    }
+
+                }
+
+                for(const side of [-1,1]){
+
+                    roadBox(
+
+                        i*spacing,
+
+                        side*9.12,
+
+                        .45,
+
+                        .58,1.45,.58,
+
+                        mat.graphite
+
+                    );
+
+                    if(heavy){
+
+                        roadBox(
+
+                            i*spacing,
+
+                            side*9.3,
+
+                            1.5,
+
+                            .72,1.2,1.1,
+
+                            mat.titanium
+
+                        );
+
+                        roadBox(
+
+                            i*spacing,
+
+                            side*8.92,
+
+                            1.58,
+
+                            .1,.65,.5,
+
+                            mat.cyan
+
+                        );
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        flush(details);
+
+    }
+
+}
+
+buildTrack();
+
+/* ==========================================================
+   REAL INTERIOR TOWER CORRIDORS
+========================================================== */
+
+function buildInteriorCorridors(){
+
+    let start=-1;
+
+    for(let i=0;i<=sampleCount;i++){
+
+        const interior=samples[i].radial<63;
+
+        if(interior && start<0){
+
+            start=i;
+
+        }
+
+        if(!interior && start>=0){
+
+            const end=i;
+
+            // Opaque external structural hull.
+            // Racing enclosure runs inside it.
+
+            const profile=archProfile(12.5,20);
+
+            sweep(
+
+                start,end,
+
+                profile,
+
+                mat.interior
+
+            );
+
+            for(const side of [-1,1]){
+
+                sweep(
+
+                    start,end,
+
+                    [
+
+                        [side*12.5,1],
+
+                        [side*12.5,-4]
+
+                    ],
+
+                    mat.graphite
+
+                );
+
+                sweep(
+
+                    start,end,
+
+                    [
+
+                        [side*10.8,3.85],
+
+                        [side*10.8,4.18]
+
+                    ],
+
+                    mat.blue
+
+                );
+
+            }
+
+            for(let k=start;k<end;k+=4){
+
+                const f=samples[k];
+
+                for(let j=0;j<14;j++){
+
+                    const a=PI*j/14;
+
+                    const b=PI*(j+1)/14;
+
+                    const point=angle=>offsetPoint(
+
+                        f,
+
+                        Math.cos(angle)*11.8,
+
+                        Math.sin(angle)*11.8+1
+
+                    );
+
+                    beam(
+
+                        point(a),
+
+                        point(b),
+
+                        .49,
+
+                        mat.steel
+
+                    );
+
+                }
+
+                roadBox(
+
+                    k*spacing,
+
+                    0,11.92,
+
+                    4.2,.16,1,
+
+                    mat.lamp
+
+                );
+
+                for(const side of [-1,1]){
+
+                    roadBox(
+
+                        k*spacing,
+
+                        side*10.85,
+
+                        2.8,
+
+                        .32,3.4,.8,
+
+                        mat.violet
+
+                    );
+
+                }
+
+            }
+
+            flush();
+
+            start=-1;
+
+        }
+
+    }
+
+}
+
+buildInteriorCorridors();
+
+/* ==========================================================
+   CHECKPOINTS AND ARCHITECTURAL COLLIDERS
+========================================================== */
+
+const checkpoints=[];
+
+const obstacles=[];
+
+function checkpointGate(s,index){
+
+    const f=frame(s);
+
+    const finish=index===C.checkpointCount;
+
+    const light=finish ? mat.gold : mat.cyan;
+
+    const count=20;
+
+    for(let j=0;j<count;j++){
+
+        const a=PI*j/count;
+
+        const b=PI*(j+1)/count;
+
+        const point=angle=>offsetPoint(
+
+            f,
+
+            Math.cos(angle)*9.78,
+
+            Math.sin(angle)*9.78+1
+
+        );
+
+        beam(
+
+            point(a),
+
+            point(b),
+
+            .24,
+
+            light
+
+        );
+
+    }
+
+    for(const side of [-1,1]){
+
+        roadBox(
+
+            s,side*8.25,1.5,
+
+            .65,3,.86,
+
+            mat.titanium
+
+        );
+
+        roadBox(
+
+            s,side*7.89,1.8,
+
+            .1,2.1,.56,
+
+            light
+
+        );
+
+        obstacles.push({
+
+            start:s-.6,
+
+            end:s+.6,
+
+            side,
+
+            innerEdge:7.84
+
+        });
+
+    }
+
+    for(let j=0;j<18;j++){
+
+        roadBox(
+
+            s,
+
+            -8.5+j,
+
+            .038,
+
+            .95,.025,.72,
+
+            j%2===0
+
+                ? light
+
+                : mat.graphite
+
+        );
+
+    }
+
+    flush();
+
+}
+
+for(let i=1;i<=C.checkpointCount;i++){
+
+    const s=length*i/C.checkpointCount;
+
+    checkpoints.push(s);
+
+    checkpointGate(s,i);
+
+}
+
+/* ==========================================================
+   INDEPENDENT INVERTED MAGLEV NETWORK
+========================================================== */
+
+const trainSystems=[];
+
+function createTrainCar(){
+
+    const group=new T.Group();
+
+    function component(w,h,l,x,y,z,material){
+
+        const mesh=new T.Mesh(
+
+            new T.BoxGeometry(w,h,l),
+
+            material
+
+        );
+
+        mesh.position.set(x,y,z);
+
+        group.add(mesh);
+
+        return mesh;
+
+    }
+
+    component(
+
+        4.1,3.4,10.8,
+
+        0,-3.9,0,
+
+        mat.silver
+
+    );
+
+    component(
+
+        4.18,1.58,10.4,
+
+        0,-3.57,0,
+
+        mat.graphite
+
+    );
+
+    component(
+
+        3.72,.44,10.2,
+
+        0,-5.66,0,
+
+        mat.blue
+
+    );
+
+    for(const side of [-1,1]){
+
+        component(
+
+            .12,.16,10.3,
+
+            side*2.12,-4.73,0,
+
+            mat.cyan
+
+        );
+
+        for(let j=0;j<6;j++){
+
+            component(
+
+                .09,.88,1.17,
+
+                side*2.12,
+
+                -3.52,
+
+                -4.15+j*1.65,
+
+                mat.window
+
+            );
+
+        }
+
+    }
+
+    for(const z of [-3.45,3.45]){
+
+        component(
+
+            1.05,2.2,1.08,
+
+            0,-1.5,z,
+
+            mat.titanium
+
+        );
+
+        component(
+
+            2.7,.64,1.9,
+
+            0,-.49,z,
+
+            mat.graphite
+
+        );
+
+        component(
+
+            2.5,.14,1.8,
+
+            0,-.12,z,
+
+            mat.blue
+
+        );
+
+    }
+
+    return group;
+
+}
+
+function createMaglev(radius,y,speed,phase){
+
+    // Separate circular guideway, outside the road radius.
+
+    ring(radius,.92,y,mat.graphite,170);
+
+    ring(radius-1.25,.22,y,mat.titanium,170);
+
+    ring(radius+1.25,.22,y,mat.titanium,170);
+
+    ring(radius,.18,y-.65,mat.blue,170);
+
+    // Distinct overhead rail reinforcement pylons.
+
+    for(let i=0;i<24;i++){
+
+        const a=TAU*i/24;
+
+        const x=Math.cos(a);
+
+        const z=Math.sin(a);
+
+        const p=new V(
+
+            x*radius,y,z*radius
+
+        );
+
+        const outer=new V(
+
+            x*(radius+16),
+
+            y+10,
+
+            z*(radius+16)
+
+        );
+
+        const lower=outer.clone();
+
+        lower.y-=51;
+
+        beam(p,outer,1.14,mat.steel);
+
+        beam(outer,lower,1.25,mat.graphite);
+
+        const lowerRail=new V(
+
+            x*(radius+16),
+
+            y-41,
+
+            z*(radius+16)
+
+        );
+
+        beam(
+
+            lowerRail,
+
+            p,
+
+            .57,
+
+            mat.titanium
+
+        );
+
+    }
+
+    ring(radius+16,.82,y-41,mat.steel,160);
+
+    flush();
+
+    const cars=[];
+
+    const prototype=createTrainCar();
+
+    for(let i=0;i<9;i++){
+
+        const carriage=i===0
+
+            ? prototype
+
+            : prototype.clone();
+
+        root.add(carriage);
+
+        cars.push(carriage);
+
+    }
+
+    trainSystems.push({
+
+        radius,y,speed,phase,cars
+
+    });
+
+}
+
+createMaglev(245,74,.19,.6);
+
+createMaglev(254,247,-.21,2.1);
+
+createMaglev(243,417,.18,4.2);
+
+createMaglev(257,582,-.23,.1);
+
+function updateTrains(t){
+
+    for(const train of trainSystems){
+
+        const direction=Math.sign(train.speed);
+
+        for(let i=0;i<train.cars.length;i++){
+
+            const a=
+
+                train.phase
+
+                +t*train.speed
+
+                -direction*i*11.55/train.radius;
+
+            const car=train.cars[i];
+
+            car.position.set(
+
+                Math.cos(a)*train.radius,
+
+                train.y,
+
+                Math.sin(a)*train.radius
+
+            );
+
+            const tangent=new V(
+
+                -Math.sin(a)*direction,
+
+                0,
+
+                Math.cos(a)*direction
+
+            );
+
+            car.quaternion.setFromUnitVectors(
+
+                new V(0,0,-1),
+
+                tangent
+
+            );
+
+        }
+
+    }
+
+}
+
+/* ==========================================================
+   EARTH, NEAR-SPACE AND ATMOSPHERIC SHADER
+========================================================== */
+
+const skyUniforms={
+
+    altitude:{value:0},
+
+    time:{value:0},
+
+    sunDirection:{
+
+        value:new V(-.75,.2,-.64).normalize()
+
+    }
+
+};
+
+const skyMaterial=new T.ShaderMaterial({
+
+    uniforms:skyUniforms,
+
+    side:T.BackSide,
+
+    depthWrite:false,
+
+    vertexShader:`
+
+        varying vec3 vDirection;
+
+        void main(){
+
+            vDirection=position;
+
+            gl_Position=projectionMatrix
+                *modelViewMatrix
+                *vec4(position,1.0);
+
+        }
+
+    `,
+
+    fragmentShader:`
+
+        uniform float altitude;
+
+        uniform float time;
+
+        uniform vec3 sunDirection;
+
+        varying vec3 vDirection;
+
+        float hash(vec2 p){
+
+            p=fract(p*vec2(123.34,456.21));
+
+            p+=dot(p,p+45.32);
+
+            return fract(p.x*p.y);
+
+        }
+
+        float noise(vec2 p){
+
+            vec2 i=floor(p);
+
+            vec2 f=fract(p);
+
+            f=f*f*(3.0-2.0*f);
+
+            return mix(
+
+                mix(
+
+                    hash(i),
+
+                    hash(i+vec2(1,0)),
+
+                    f.x
+
+                ),
+
+                mix(
+
+                    hash(i+vec2(0,1)),
+
+                    hash(i+vec2(1,1)),
+
+                    f.x
+
+                ),
+
+                f.y
+
+            );
+
+        }
+
+        float fbm(vec2 p){
+
+            float sum=0.0;
+
+            float amplitude=.5;
+
+            for(int i=0;i<5;i++){
+
+                sum+=noise(p)*amplitude;
+
+                p=p*2.05+vec2(3.9,9.3);
+
+                amplitude*=.5;
+
+            }
+
+            return sum;
+
+        }
+
+        void main(){
+
+            vec3 d=normalize(vDirection);
+
+            float h=altitude;
+
+            // Horizon dip from a spherical Earth.
+
+            float earthRadius=6371000.0;
+
+            float height=mix(
+
+                12000.0,72400.0,h
+
+            );
+
+            float dist=earthRadius+height;
+
+            float horizon=-sqrt(
+
+                max(
+
+                    0.0,
+
+                    1.0-
+
+                    earthRadius*earthRadius/
+
+                    (dist*dist)
+
+                )
+
+            );
+
+            float above=d.y-horizon;
+
+            float zenith=max(d.y,0.0);
+
+            vec3 lowSky=mix(
+
+                vec3(.23,.48,.78),
+
+                vec3(.015,.08,.28),
+
+                pow(zenith,.47)
+
+            );
+
+            vec3 highSky=mix(
+
+                vec3(.003,.012,.041),
+
+                vec3(.0003,.0007,.003),
+
+                smoothstep(-.13,.38,d.y)
+
+            );
+
+            vec3 sky=mix(
+
+                lowSky,
+
+                highSky,
+
+                smoothstep(.05,.88,h)
+
+            );
+
+            // Spherical star field.
+
+            vec2 starsUV=vec2(
+
+                atan(d.z,d.x),
+
+                asin(clamp(d.y,-1.0,1.0))
+
+            )*430.0;
+
+            vec2 cell=floor(starsUV);
+
+            vec2 sf=fract(starsUV)-.5;
+
+            float star=hash(cell);
+
+            float sparkle=
+
+                smoothstep(.996,1.0,star)
+
+                *(1.0-smoothstep(
+
+                    .0,.17,length(sf)
+
+                ));
+
+            sky+=vec3(.75,.86,1.0)
+
+                *sparkle
+
+                *smoothstep(.34,.92,h)
+
+                *smoothstep(.0,.12,above);
+
+            float solar=max(
+
+                dot(d,sunDirection),0.0
+
+            );
+
+            sky+=vec3(1.0,.61,.31)
+
+                *pow(solar,100.0)*.7;
+
+            sky+=vec3(1.0,.85,.6)
+
+                *pow(solar,1500.0)*3.1;
+
+            sky+=vec3(1.0,.97,.9)
+
+                *pow(solar,9000.0)*7.0;
+
+            // Ray/sphere intersection with Earth.
+
+            float b=dist*d.y;
+
+            float disc=b*b-
+
+                (dist*dist-earthRadius*earthRadius);
+
+            float ray=-b-sqrt(max(disc,0.0));
+
+            vec3 surface=vec3(
+
+                0.0,dist,0.0
+
+            )+d*max(ray,0.0);
+
+            vec3 geo=normalize(surface);
+
+            vec2 uv=geo.xz*62.0;
+
+            uv+=vec2(time*.00065,0.0);
+
+            float continents=fbm(uv*.55);
+
+            float terrain=fbm(uv*4.1);
+
+            float land=smoothstep(
+
+                .48,.57,continents
+
+            );
+
+            vec3 sea=mix(
+
+                vec3(.008,.036,.105),
+
+                vec3(.025,.16,.29),
+
+                terrain
+
+            );
+
+            vec3 continent=mix(
+
+                vec3(.115,.18,.14),
+
+                vec3(.37,.34,.23),
+
+                terrain
+
+            );
+
+            vec3 planet=mix(
+
+                sea,continent,land
+
+            );
+
+            float clouds=fbm(
+
+                uv*3.7+fbm(uv*1.6)*2.1
+
+            );
+
+            float cloudMask=smoothstep(
+
+                .41,.68,clouds
+
+            );
+
+            vec3 cloudColor=mix(
+
+                vec3(.34,.48,.68),
+
+                vec3(1.0,.96,.89),
+
+                clouds
+
+            );
+
+            planet=mix(
+
+                planet,
+
+                cloudColor,
+
+                cloudMask*.91
+
+            );
+
+            float horizonHaze=exp(
+
+                -abs(above)*12.0
+
+            );
+
+            planet=mix(
+
+                planet,
+
+                vec3(.25,.49,.83),
+
+                horizonHaze*.65
+
+            );
+
+            float earthMask=1.0-smoothstep(
+
+                -.002,.002,above
+
+            );
+
+            vec3 result=mix(
+
+                sky,planet,earthMask
+
+            );
+
+            float atmosphere=exp(
+
+                -abs(above)*mix(16.0,75.0,h)
+
+            );
+
+            result+=vec3(.13,.46,1.0)
+
+                *atmosphere
+
+                *mix(.38,1.35,h);
+
+            result+=vec3(.76,.88,1.0)
+
+                *exp(-abs(above)*150.0)*.48;
+
+            gl_FragColor=vec4(result,1.0);
+
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+
+        }
+
+    `
+
+});
+
+const sky=new T.Mesh(
+
+    new T.SphereGeometry(4100,48,32),
+
+    skyMaterial
+
+);
+
+sky.renderOrder=-100;
+
+sky.frustumCulled=false;
+
+scene.add(sky);
+
+/* ==========================================================
+   LOWER ATMOSPHERIC CLOUD BANKS
+========================================================== */
+
+function cloudTexture(){
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=256;
+
+    canvas.height=256;
+
+    const ctx=canvas.getContext("2d");
+
+    for(let i=0;i<75;i++){
+
+        const x=range(47,209);
+
+        const y=range(82,174);
+
+        const r=range(18,47);
+
+        const g=ctx.createRadialGradient(
+
+            x,y,0,x,y,r
+
+        );
+
+        g.addColorStop(
+
+            0,"rgba(255,255,255,.18)"
+
+        );
+
+        g.addColorStop(
+
+            .5,"rgba(210,230,255,.11)"
+
+        );
+
+        g.addColorStop(
+
+            1,"rgba(180,215,255,0)"
+
+        );
+
+        ctx.fillStyle=g;
+
+        ctx.fillRect(x-r,y-r,r*2,r*2);
+
+    }
+
+    const tex=new T.CanvasTexture(canvas);
+
+    tex.colorSpace=T.SRGBColorSpace;
+
+    return tex;
+
+}
+
+const cloudGroup=new T.Group();
+
+root.add(cloudGroup);
+
+const cloudsMaterial=new T.SpriteMaterial({
+
+    map:cloudTexture(),
+
+    opacity:.84,
+
+    transparent:true,
+
+    depthWrite:false,
+
+    fog:true
+
+});
+
+for(let i=0;i<175;i++){
+
+    const cloud=new T.Sprite(cloudsMaterial);
+
+    const angle=random()*TAU;
+
+    const radius=range(100,1450);
+
+    cloud.position.set(
+
+        Math.cos(angle)*radius,
+
+        range(-160,-42),
+
+        Math.sin(angle)*radius
+
+    );
+
+    const size=range(140,410);
+
+    cloud.scale.set(size*1.5,size*.62,1);
+
+    cloudGroup.add(cloud);
+
+}
+
+/* ==========================================================
+   APEX-X1 ORIGINAL SUPER-CAR MODEL
+========================================================== */
+
+const vehicle=new T.Group();
+
+root.add(vehicle);
+
+const paint=new T.MeshPhysicalMaterial({
+
+    color:0x233952,
+
+    roughness:.19,
+
+    metalness:.84,
+
+    clearcoat:1,
+
+    clearcoatRoughness:.08,
+
+    envMapIntensity:1.5,
+
+    side:T.DoubleSide
+
+});
+
+const cockpit=new T.MeshPhysicalMaterial({
+
+    color:0x061a30,
+
+    roughness:.09,
+
+    metalness:.44,
+
+    clearcoat:1,
+
+    clearcoatRoughness:.055,
+
+    envMapIntensity:1.8,
+
+    side:T.DoubleSide
+
+});
+
+const tire=metal(0x090e15,.82,.06);
+
+const engineGlow=glow(0x28cfff,5);
+
+function vehicleMesh(
+
+    geometry,material,x=0,y=0,z=0
+
+){
+
+    const mesh=new T.Mesh(geometry,material);
+
+    mesh.position.set(x,y,z);
+
+    vehicle.add(mesh);
+
+    return mesh;
+
+}
+
+function vehicleBox(
+
+    x,y,z,w,h,l,material
+
+){
+
+    return vehicleMesh(
+
+        new T.BoxGeometry(w,h,l),
+
+        material,x,y,z
+
+    );
+
+}
+
+/* Custom aerodynamic loft surface. */
+
+function vehicleLoft(sections,material){
+
+    const vertices=[];
+
+    const indices=[];
+
+    const radial=28;
+
+    for(let i=0;i<sections.length;i++){
+
+        const [z,w,bottom,top]=sections[i];
+
+        for(let j=0;j<radial;j++){
+
+            const a=TAU*j/radial;
+
+            const x=Math.cos(a);
+
+            const y=Math.sin(a);
+
+            vertices.push(
+
+                Math.sign(x)
+
+                    *Math.pow(Math.abs(x),.64)*w,
+
+                (bottom+top)*.5
+
+                    +Math.sign(y)
+
+                    *Math.pow(Math.abs(y),.67)
+
+                    *(top-bottom)*.5,
+
+                z
+
+            );
+
+            if(i<sections.length-1){
+
+                const a1=i*radial+j;
+
+                const a2=i*radial+(j+1)%radial;
+
+                const b1=a1+radial;
+
+                const b2=a2+radial;
+
+                indices.push(
+
+                    a1,a2,b1,
+
+                    a2,b2,b1
+
+                );
+
+            }
+
+        }
+
+    }
+
+    for(const end of [0,sections.length-1]){
+
+        const [z,w,b,t]=sections[end];
+
+        const middle=vertices.length/3;
+
+        vertices.push(0,(b+t)*.5,z);
+
+        for(let j=0;j<radial;j++){
+
+            const a=end*radial+j;
+
+            const b=end*radial+(j+1)%radial;
+
+            if(end===0){
+
+                indices.push(middle,b,a);
+
+            }else{
+
+                indices.push(middle,a,b);
+
+            }
+
+        }
+
+    }
+
+    const geometry=new T.BufferGeometry();
+
+    geometry.setAttribute(
+
+        "position",
+
+        new T.Float32BufferAttribute(vertices,3)
+
+    );
+
+    geometry.setIndex(indices);
+
+    geometry.computeVertexNormals();
+
+    return vehicleMesh(geometry,material);
+
+}
+
+vehicleLoft([
+
+    [-2.53,.63,.22,.42],
+
+    [-2.32,.96,.14,.54],
+
+    [-1.89,1.06,.14,.71],
+
+    [-1.48,1.11,.14,.81],
+
+    [-1.05,1.03,.14,.82],
+
+    [-.52,.99,.13,.83],
+
+    [.1,1.01,.13,.8],
+
+    [.89,1.08,.16,.87],
+
+    [1.44,1.14,.17,.96],
+
+    [1.96,1.09,.23,.93],
+
+    [2.31,.94,.28,.81]
+
+],paint);
+
+vehicleLoft([
+
+    [-1.22,.68,.73,.77],
+
+    [-.82,.77,.77,1.04],
+
+    [-.31,.78,.78,1.25],
+
+    [.22,.76,.79,1.34],
+
+    [.68,.74,.81,1.29],
+
+    [1.16,.64,.82,1.05],
+
+    [1.47,.56,.84,.88]
+
+],cockpit);
+
+// Reinforced pressure capsule.
+
+vehicleBox(
+
+    0,.23,0,
+
+    1.83,.19,4.28,
+
+    mat.carbon
+
+);
+
+// Front splitter.
+
+vehicleBox(
+
+    0,.165,-2.32,
+
+    2.15,.08,.36,
+
+    mat.carbon
+
+);
+
+// Rear diffuser.
+
+vehicleBox(
+
+    0,.28,2.27,
+
+    1.99,.22,.22,
+
+    mat.carbon
+
+);
+
+// Continuous LED light signature.
+
+vehicleBox(
+
+    0,.75,2.326,
+
+    1.76,.041,.038,
+
+    mat.red
+
+);
+
+vehicleBox(
+
+    0,.686,2.334,
+
+    1.31,.024,.04,
+
+    mat.cyan
+
+);
+
+const engines=[];
+
+for(const side of [-1,1]){
+
+    vehicleBox(
+
+        side*.71,.53,-2.31,
+
+        .46,.055,.16,
+
+        mat.lamp
+
+    );
+
+    vehicleBox(
+
+        side*1.04,.28,.07,
+
+        .12,.22,2.14,
+
+        mat.carbon
+
+    );
+
+    vehicleBox(
+
+        side*1.108,.33,.02,
+
+        .028,.045,1.96,
+
+        mat.cyan
+
+    );
+
+    vehicleBox(
+
+        side*.76,.97,1.89,
+
+        .065,.37,.21,
+
+        mat.graphite
+
+    );
+
+    for(let j=0;j<4;j++){
+
+        vehicleBox(
+
+            side*(.13+j*.19),
+
+            .24,2.31,
+
+            .037,.19,.42,
+
+            mat.titanium
+
+        );
+
+    }
+
+    const turbine=vehicleMesh(
+
+        new T.CylinderGeometry(
+
+            .196,.21,.28,24
+
+        ),
+
+        mat.graphite,
+
+        side*.66,.47,2.34
+
+    );
+
+    turbine.rotation.x=PI/2;
+
+    vehicleMesh(
+
+        new T.TorusGeometry(
+
+            .158,.025,10,32
+
+        ),
+
+        engineGlow,
+
+        side*.66,.47,2.49
+
+    );
+
+    const flameMaterial=new T.MeshBasicMaterial({
+
+        color:0x31bdff,
+
+        transparent:true,
+
+        opacity:.65,
+
+        blending:T.AdditiveBlending,
+
+        depthWrite:false,
+
+        side:T.DoubleSide
+
+    });
+
+    const flame=vehicleMesh(
+
+        new T.ConeGeometry(.15,1,18),
+
+        flameMaterial,
+
+        side*.66,.47,2.92
+
+    );
+
+    flame.rotation.x=PI/2;
+
+    engines.push(flame);
+
+}
+
+// Active rear aerofoil.
+
+const spoiler=vehicleBox(
+
+    0,1.15,1.98,
+
+    2.23,.062,.34,
+
+    mat.carbon
+
+);
+
+for(const side of [-1,1]){
+
+    vehicleBox(
+
+        side*1.09,1.14,1.98,
+
+        .048,.22,.45,
+
+        paint
+
+    );
+
+}
+
+/* Wheels and magnetic traction rings. */
+
+const wheels=[];
+
+for(const side of [-1,1]){
+
+    for(const z of [-1.46,1.46]){
+
+        const wheel=new T.Group();
+
+        wheel.position.set(
+
+            side*1.025,.37,z
+
+        );
+
+        vehicle.add(wheel);
+
+        const rubber=new T.Mesh(
+
+            new T.CylinderGeometry(
+
+                .37,.37,.28,32
+
+            ),
+
+            tire
+
+        );
+
+        rubber.rotation.z=PI/2;
+
+        wheel.add(rubber);
+
+        const rim=new T.Mesh(
+
+            new T.CylinderGeometry(
+
+                .274,.274,.296,28
+
+            ),
+
+            mat.titanium
+
+        );
+
+        rim.rotation.z=PI/2;
+
+        wheel.add(rim);
+
+        const hub=new T.Mesh(
+
+            new T.CylinderGeometry(
+
+                .18,.18,.31,24
+
+            ),
+
+            mat.graphite
+
+        );
+
+        hub.rotation.z=PI/2;
+
+        wheel.add(hub);
+
+        const mag=new T.Mesh(
+
+            new T.TorusGeometry(
+
+                .24,.016,8,32
+
+            ),
+
+            mat.cyan
+
+        );
+
+        mag.rotation.y=PI/2;
+
+        mag.position.x=side*.161;
+
+        wheel.add(mag);
+
+        for(let j=0;j<8;j++){
+
+            const a=TAU*j/8;
+
+            const spoke=new T.Mesh(
+
+                new T.BoxGeometry(.02,.23,.028),
+
+                mat.silver
+
+            );
+
+            spoke.position.set(
+
+                side*.17,
+
+                Math.cos(a)*.12,
+
+                Math.sin(a)*.12
+
+            );
+
+            spoke.rotation.x=a;
+
+            wheel.add(spoke);
+
+        }
+
+        wheels.push(wheel);
+
+    }
+
+}
+
+/* ==========================================================
+   CONTACT SHADOW
+========================================================== */
+
+function createShadow(){
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=128;
+
+    canvas.height=128;
+
+    const ctx=canvas.getContext("2d");
+
+    const gradient=ctx.createRadialGradient(
+
+        64,64,5,64,64,64
+
+    );
+
+    gradient.addColorStop(0,"rgba(0,0,0,.95)");
+
+    gradient.addColorStop(.65,"rgba(0,0,0,.68)");
+
+    gradient.addColorStop(1,"rgba(0,0,0,0)");
+
+    ctx.fillStyle=gradient;
+
+    ctx.fillRect(0,0,128,128);
+
+    const material=new T.MeshBasicMaterial({
+
+        map:new T.CanvasTexture(canvas),
+
+        transparent:true,
+
+        depthWrite:false,
+
+        opacity:.85
+
+    });
+
+    const shadow=vehicleMesh(
+
+        new T.PlaneGeometry(3.3,6.1),
+
+        material,
+
+        0,.047,0
+
+    );
+
+    shadow.rotation.x=-PI/2;
+
+}
+
+createShadow();
+
+/* ==========================================================
+   RACE STATE
+========================================================== */
+
+const state={
+
+    s:0,
+
+    speed:0,
+
+    lateral:0,
+
+    lateralVelocity:0,
+
+    lateralAcceleration:0,
+
+    longitudinalAcceleration:0,
+
+    boost:100,
+
+    boosting:false,
+
+    magnetic:true,
+
+    stability:100,
+
+    integrity:100,
+
+    temperature:22,
+
+    g:0,
+
+    peakG:0,
+
+    checkpoint:0,
+
+    progress:0,
+
+    elapsed:0,
+
+    worldTime:0,
+
+    cameraMode:0,
+
+    started:false,
+
+    paused:false,
+
+    finished:false,
+
+    collisionCooldown:0,
+
+    collisionFlash:0,
+
+    collisions:0,
+
+    message:"PRESS W TO LAUNCH",
+
+    messageTime:Infinity,
+
+    penalty:0
+
+};
+
+const sectors=Array.from({
+
+    length:Math.ceil(length/160)
+
+},()=>({
+
+    integrity:100,
+
+    pressure:101.3,
+
+    temperature:22,
+
+    isolated:false
+
+}));
+
+const cockpitPressure=101.3;
+
+let accumulator=0;
+
+let cameraInitialized=false;
+
+let currentFrame=frame(0);
+
+function announce(message,duration=1.8){
+
+    state.message=message;
+
+    state.messageTime=duration;
+
+}
+
+/* ==========================================================
+   COLLISION AND CONTAINMENT RESPONSE
+========================================================== */
+
+function currentSectorIndex(){
+
+    return clamp(
+
+        Math.floor(state.s/160),
+
+        0,sectors.length-1
+
+    );
+
+}
+
+function impact(side,limit){
+
+    state.lateral=side*limit;
+
+    state.lateralVelocity=
+
+        -side*Math.abs(state.lateralVelocity)*.19;
+
+    if(state.collisionCooldown>0)return;
+
+    const sector=sectors[currentSectorIndex()];
+
+    state.speed*=.78;
+
+    state.collisionCooldown=.8;
+
+    state.collisionFlash=1;
+
+    state.collisions++;
+
+    state.stability=Math.max(
+
+        18,state.stability-29
+
+    );
+
+    state.integrity=Math.max(
+
+        0,state.integrity-4
+
+    );
+
+    sector.integrity=Math.max(
+
+        0,sector.integrity-13
+
+    );
+
+    sector.temperature+=2.2;
+
+    sector.pressure=Math.max(
+
+        90,sector.pressure-.8
+
+    );
+
+    if(sector.integrity<50){
+
+        sector.isolated=true;
+
+        state.penalty+=3;
+
+        announce("SECTOR ISOLATION · +3 SEC",2);
+
+        recover(false);
+
+        sector.integrity=85;
+
+        sector.pressure=101.3;
+
+        sector.isolated=false;
+
+    }else{
+
+        announce("BARRIER CONTACT",.85);
+
+    }
+
+}
+
+/* ==========================================================
+   PHYSICS-INSPIRED VEHICLE SIMULATION
+========================================================== */
+
+function physics(dt,input){
+
+    if(state.finished)return;
+
+    if(!state.started){
+
+        if(input.throttle){
+
+            state.started=true;
+
+            announce("ASCENT AUTHORIZED",1.6);
+
+        }else{
+
+            return;
+
+        }
+
+    }
+
+    const f=frame(state.s);
+
+    state.elapsed+=dt;
+
+    state.collisionCooldown=Math.max(
+
+        0,state.collisionCooldown-dt
+
+    );
+
+    state.collisionFlash=Math.max(
+
+        0,state.collisionFlash-dt*2.5
+
+    );
+
+    // Gravity decreases slightly with altitude.
+    // Its direction remains toward Earth.
+
+    const earthRadius=6371000;
+
+    const gravity=C.gravity*Math.pow(
+
+        earthRadius/(earthRadius+f.altitude),
+
+        2
+
+    );
+
+    const grade=f.f.y;
+
+    const gravityResistance=gravity*grade;
+
+    // External atmospheric density is distinct from
+    // the pressurized atmosphere inside the enclosure.
+
+    const externalDensity=Math.exp(
+
+        -f.altitude/8500
+
+    );
+
+    const pressurizedDensity=1.0;
+
+    const drag=.00068
+
+        *pressurizedDensity
+
+        *state.speed*state.speed;
+
+    const rollingResistance=.45;
+
+    const magneticClimbAssist=
+
+        Math.max(0,grade)*gravity*.8;
+
+    const boostAllowed=
+
+        input.boost
+
+        &&input.throttle
+
+        &&!input.brake
+
+        &&state.boost>.1;
+
+    state.boosting=boostAllowed;
+
+    const propulsion=input.throttle
+
+        ? 15.2
+
+        : 0;
+
+    const boostPower=boostAllowed
+
+        ? 10.4
+
+        : 0;
+
+    let acceleration=
+
+        propulsion
+
+        +boostPower
+
+        -drag
+
+        -rollingResistance
+
+        -gravityResistance;
+
+    if(input.throttle){
+
+        acceleration+=magneticClimbAssist;
+
+    }
+
+    if(input.brake){
+
+        acceleration-=23;
+
+        // Regenerative braking.
+
+        state.boost=Math.min(
+
+            100,
+
+            state.boost+dt*13
+
+        );
+
+    }
+
+    if(boostAllowed){
+
+        state.boost=Math.max(
+
+            0,
+
+            state.boost-dt*17
+
+        );
+
+    }else if(!input.brake){
+
+        state.boost=Math.min(
+
+            100,
+
+            state.boost+dt*2.2
+
+        );
+
+    }
+
+    // Predictive corner speed management.
+
+    const speedLimit=Math.min(
+
+        f.speedLimit,
+
+        boostAllowed
+
+            ? C.boostMaxSpeed
+
+            : C.maxSpeed
+
+    );
+
+    if(state.speed>speedLimit){
+
+        acceleration=Math.min(
+
+            acceleration,
+
+            -Math.min(
+
+                22,
+
+                4+(state.speed-speedLimit)*4
+
+            )
+
+        );
+
+    }
+
+    const previousSpeed=state.speed;
+
+    state.speed=clamp(
+
+        state.speed+acceleration*dt,
+
+        0,
+
+        C.boostMaxSpeed
+
+    );
+
+    state.longitudinalAcceleration=
+
+        (state.speed-previousSpeed)/dt;
+
+    // Lateral vehicle dynamics.
+
+    const steer=
+
+        (input.right ? 1 : 0)
+
+        -(input.left ? 1 : 0);
+
+    const speedFactor=clamp(
+
+        state.speed/12,0,1
+
+    );
+
+    const steeringVelocity=
+
+        steer*(8.6-state.speed*.022)
+
+        *speedFactor;
+
+    const previousLateralVelocity=
+
+        state.lateralVelocity;
+
+    const lateralResponse=clamp(
+
+        (steeringVelocity-state.lateralVelocity)*5.2,
+
+        -12,12
+
+    );
+
+    state.lateralVelocity+=lateralResponse*dt;
+
+    state.lateral+=state.lateralVelocity*dt;
+
+    state.lateralAcceleration=(
+
+        state.lateralVelocity
+
+        -previousLateralVelocity
+
+    )/dt;
+
+    const oldDistance=state.s;
+
+    const offsetScale=clamp(
+
+        1-state.lateral*f.signedCurvature,
+
+        .76,1.24
+
+    );
+
+    state.s=Math.min(
+
+        length,
+
+        state.s+state.speed*dt/offsetScale
+
+    );
+
+    // Road-edge protection.
+
+    if(Math.abs(state.lateral)>C.wallLimit){
+
+        impact(
+
+            Math.sign(state.lateral),
+
+            C.wallLimit
+
+        );
+
+    }
+
+    // Swept checkpoint support collision detection.
+
+    for(const obstacle of obstacles){
+
+        if(oldDistance>obstacle.end+2.5 ||
+
+           state.s<obstacle.start-2.5){
+
+            continue;
+
+        }
+
+        const limit=
+
+            obstacle.innerEdge-C.vehicleHalfWidth;
+
+        if(state.lateral*obstacle.side>limit){
+
+            impact(obstacle.side,limit);
+
+        }
+
+    }
+
+    // Effective radius of the vehicle's offset path.
+
+    const effectiveCurvature=
+
+        f.curvature/offsetScale;
+
+    const cornerAcceleration=
+
+        state.speed*state.speed
+
+        *effectiveCurvature;
+
+    const cornerG=cornerAcceleration/C.gravity;
+
+    // Total planar acceleration includes steering and
+    // longitudinal acceleration, not just cornering.
+
+    const combinedAcceleration=Math.hypot(
+
+        cornerAcceleration
+
+            *Math.sign(f.signedCurvature || 1)
+
+            +state.lateralAcceleration,
+
+        state.longitudinalAcceleration
+
+    );
+
+    state.g=combinedAcceleration/C.gravity;
+
+    state.peakG=Math.max(
+
+        state.peakG,state.g
+
+    );
+
+    // Fictional magnetic adhesion reserve.
+    // The car remains constrained to the track frame.
+
+    const bankingSupport=
+
+        gravity*Math.abs(Math.sin(f.bank));
+
+    const downforce=
+
+        externalDensity
+
+        *state.speed*state.speed*.00015;
+
+    const magneticDemand=Math.max(
+
+        0,
+
+        cornerAcceleration
+
+        -bankingSupport
+
+        -downforce
+
+    );
+
+    state.magnetic=true;
+
+    const desiredStability=clamp(
+
+        100
+
+        -magneticDemand*.29
+
+        -Math.max(0,cornerG-C.maxG)*21
+
+        -Math.abs(state.lateralVelocity)*.42,
+
+        30,100
+
+    );
+
+    state.stability=lerp(
+
+        state.stability,
+
+        desiredStability,
+
+        1-Math.exp(-2.2*dt)
+
+    );
+
+    // Fictional thermal-control loop.
+
+    const sector=sectors[currentSectorIndex()];
+
+    const ambientTarget=22
+
+        +3*(state.boosting ? 1 : 0);
+
+    sector.temperature=lerp(
+
+        sector.temperature,
+
+        ambientTarget,
+
+        1-Math.exp(-.42*dt)
+
+    );
+
+    sector.pressure=lerp(
+
+        sector.pressure,
+
+        cockpitPressure,
+
+        1-Math.exp(-.5*dt)
+
+    );
+
+    state.temperature=sector.temperature;
+
+    state.progress=state.s/length;
+
+    if(!Number.isFinite(state.s) ||
+
+       !Number.isFinite(state.lateral) ||
+
+       Math.abs(state.lateral)>15){
+
+        recover();
+
+        return;
+
+    }
+
+    // Ordered checkpoint activation.
+
+    while(
+
+        state.checkpoint<checkpoints.length
+
+        &&state.s>=checkpoints[state.checkpoint]
+
+    ){
+
+        state.checkpoint++;
+
+        state.boost=Math.min(
+
+            100,state.boost+14
+
+        );
+
+        if(state.checkpoint<checkpoints.length){
+
+            announce(
+
+                "CHECKPOINT "+pad(state.checkpoint),
+
+                1.35
+
+            );
+
+        }
+
+    }
+
+    if(state.s>=length &&
+
+       state.checkpoint===C.checkpointCount){
+
+        state.finished=true;
+
+        state.speed=0;
+
+        state.boosting=false;
+
+        state.lateralVelocity=0;
+
+        state.message="";
+
+        showFinish();
+
+    }
+
+}
+
+/* ==========================================================
+   VEHICLE RENDERING
+========================================================== */
+
+function updateVehicle(dt){
+
+    currentFrame=frame(state.s);
+
+    const f=currentFrame;
+
+    vehicle.position.copy(
+
+        offsetPoint(f,state.lateral,.012)
+
+    );
+
+    vehicle.quaternion.copy(f.q);
+
+    vehicle.rotateY(
+
+        -state.lateralVelocity*.022
+
+    );
+
+    vehicle.rotateZ(
+
+        clamp(
+
+            -state.lateralAcceleration*.002,
+
+            -.035,.035
+
+        )
+
+    );
+
+    for(const wheel of wheels){
+
+        wheel.rotation.x-=state.speed*dt/.37;
+
+    }
+
+    for(const engine of engines){
+
+        const power=state.boosting
+
+            ? 1.8
+
+            : .25+state.speed*.004;
+
+        const pulse=1+.10*Math.sin(
+
+            state.worldTime*35
+
+        );
+
+        engine.scale.y=power*pulse;
+
+        engine.position.z=
+
+            2.49+engine.scale.y*.5;
+
+        engine.visible=state.speed>1;
+
+    }
+
+    spoiler.rotation.x=lerp(
+
+        spoiler.rotation.x,
+
+        state.longitudinalAcceleration<-5
+
+            ? -.32
+
+            : -.04,
+
+        1-Math.exp(-9*dt)
+
+    );
+
+    carLight.position.copy(
+
+        offsetPoint(f,state.lateral,.6)
+
+    ).addScaledVector(f.f,-2.8);
+
+    carLight.intensity=state.boosting
+
+        ? 110
+
+        : 35;
+
+}
+
+/* ==========================================================
+   THIRD-PERSON CAMERA
+========================================================== */
+
+const lookTarget=new V();
+
+function updateCamera(dt){
+
+    const f=currentFrame;
+
+    let position;
+
+    let target;
+
+    const cinematic=f.interior;
+
+    const lane=state.lateral;
+
+    const carPosition=vehicle.position;
+
+    switch(state.cameraMode){
+
+        case 0:
+
+            position=carPosition.clone()
+
+                .addScaledVector(
+
+                    f.f,-8.5+cinematic*.8
+
+                )
+
+                .addScaledVector(
+
+                    f.up,3.2-cinematic*.35
+
+                );
+
+            target=roadPoint(
+
+                Math.min(length,state.s+13),
+
+                lane*.71,1.15
+
+            );
+
+            break;
+
+        case 1:
+
+            position=carPosition.clone()
+
+                .addScaledVector(f.f,-13)
+
+                .addScaledVector(f.up,5.1)
+
+                .addScaledVector(
+
+                    f.right,-lane*.36
+
+                );
+
+            target=roadPoint(
+
+                Math.min(length,state.s+17),
+
+                lane*.65,1.7
+
+            );
+
+            break;
+
+        case 2:
+
+            position=carPosition.clone()
+
+                .addScaledVector(f.f,1.86)
+
+                .addScaledVector(f.up,1.12);
+
+            target=roadPoint(
+
+                Math.min(length,state.s+28),
+
+                lane,.95
+
+            );
+
+            break;
+
+        case 3:
+
+            // Exterior architectural inspection camera.
+
+            const outward=new V(
+
+                carPosition.x,0,carPosition.z
+
+            );
+
+            if(outward.lengthSq()<1){
+
+                outward.copy(f.right);
+
+            }
+
+            outward.normalize();
+
+            const outside=1-cinematic;
+
+            position=carPosition.clone()
+
+                .addScaledVector(
+
+                    outward,55*outside
+
+                )
+
+                .addScaledVector(
+
+                    f.f,-19-27*outside
+
+                )
+
+                .addScaledVector(
+
+                    f.up,6+24*outside
+
+                );
+
+            target=roadPoint(
+
+                Math.min(length,state.s+19),
+
+                0,1
+
+            );
+
+            break;
+
+    }
+
+    if(state.s>length-20){
+
+        target=carPosition.clone()
+
+            .addScaledVector(f.f,20)
+
+            .addScaledVector(f.up,1.1);
+
+    }
+
+    if(!cameraInitialized){
+
+        camera.position.copy(position);
+
+        lookTarget.copy(target);
+
+        cameraInitialized=true;
+
+    }else{
+
+        const response=1-Math.exp(
+
+            -17*dt
+
+        );
+
+        camera.position.lerp(
+
+            position,response
+
+        );
+
+        lookTarget.lerp(
+
+            target,response
+
+        );
+
+    }
+
+    camera.up.copy(f.up);
+
+    camera.lookAt(lookTarget);
+
+    const desiredFOV=
+
+        state.cameraMode===3
+
+        ? 64
+
+        : 67+state.speed*.082
+
+            +(state.boosting ? 5 : 0);
+
+    camera.fov=lerp(
+
+        camera.fov,desiredFOV,
+
+        1-Math.exp(-6*dt)
+
+    );
+
+    camera.updateProjectionMatrix();
+
+}
+
+/* ==========================================================
+   ATMOSPHERIC PROGRESSION
+========================================================== */
+
+const lowerFog=color(0x739fc1);
+
+const upperFog=color(0x162a46);
+
+const lowAmbient=color(0xd8ebff);
+
+const highAmbient=color(0x7394cc);
+
+const lowerGround=color(0x5b789d);
+
+const upperGround=color(0x1b3257);
+
+function updateEnvironment(){
+
+    const f=currentFrame;
+
+    const altitude=clamp(
+
+        (f.altitude-C.startAltitude)
+
+        /(C.finishAltitude-C.startAltitude),
+
+        0,1
+
+    );
+
+    sky.position.copy(camera.position);
+
+    skyUniforms.altitude.value=altitude;
+
+    skyUniforms.time.value=state.worldTime;
+
+    scene.fog.color.copy(lowerFog)
+
+        .lerp(upperFog,altitude);
+
+    scene.fog.density=lerp(
+
+        .00116,.00029,altitude
+
+    );
+
+    hemisphere.color.copy(lowAmbient)
+
+        .lerp(highAmbient,altitude);
+
+    hemisphere.groundColor.copy(lowerGround)
+
+        .lerp(upperGround,altitude);
+
+    hemisphere.intensity=lerp(
+
+        2.12,1.03,altitude
+
+    );
+
+    solar.intensity=lerp(
+
+        3.35,4.6,altitude
+
+    );
+
+    rimLight.intensity=lerp(
+
+        1.2,2.4,altitude
+
+    );
+
+    scene.environmentIntensity=lerp(
+
+        1.12,.76,altitude
+
+    );
+
+    interiorLight.intensity=f.interior*620;
+
+    interiorLight.position.copy(
+
+        roadPoint(
+
+            Math.min(length,state.s+8),
+
+            0,5.8
+
+        )
+
+    );
+
+    cloudsMaterial.opacity=lerp(
+
+        .88,.16,altitude
+
+    );
+
+    cloudGroup.rotation.y=
+
+        state.worldTime*.00065;
+
+    // Distance-based detail culling.
+
+    for(const section of roadChunks){
+
+        const distance=section.center
+
+            .distanceToSquared(camera.position);
+
+        section.details.visible=
+
+            distance<390*390;
+
+    }
+
+}
+
+/* ==========================================================
+   HUD AND TELEMETRY
+========================================================== */
+
+const ids=[
+
+    "speed","altitude","altitudeFill",
+
+    "gforce","stability","magnetic",
+
+    "cockpit","integrity","thermal",
+
+    "sector","checkpoint","raceFill",
+
+    "boostFill","zone","time","message",
+
+    "flash","finish","finishTime","finishStats"
+
+];
+
+const ui={};
+
+for(const id of ids){
+
+    ui[id]=hud.getElementById(id);
+
+}
+
+function text(id,value){
+
+    if(ui[id])ui[id].textContent=value;
+
+}
+
+function updateHUD(){
+
+    const f=currentFrame;
+
+    const km=f.altitude/1000;
+
+    text(
+
+        "speed",
+
+        String(Math.round(state.speed*3.6))
+
+            .padStart(3,"0")
+
+    );
+
+    if(ui.altitude){
+
+        ui.altitude.innerHTML=
+
+            km.toFixed(1)+" <span>KM</span>";
+
+    }
+
+    const altitudeProgress=
+
+        (f.altitude-C.startAltitude)
+
+        /(C.finishAltitude-C.startAltitude);
+
+    if(ui.altitudeFill){
+
+        ui.altitudeFill.style.width=
+
+            clamp(altitudeProgress*100,0,100)+"%";
+
+    }
+
+    if(ui.raceFill){
+
+        ui.raceFill.style.width=
+
+            state.progress*100+"%";
+
+    }
+
+    if(ui.boostFill){
+
+        ui.boostFill.style.width=
+
+            state.boost+"%";
+
+    }
+
+    text("gforce",state.g.toFixed(2)+" G");
+
+    if(ui.gforce){
+
+        ui.gforce.style.color=
+
+            state.g>2.8
+
+            ? "#ffad54"
+
+            : "#63efff";
+
+    }
+
+    text(
+
+        "stability",
+
+        Math.round(state.stability)+"%"
+
+    );
+
+    text(
+
+        "magnetic",
+
+        state.magnetic ? "ACTIVE" : "OFFLINE"
+
+    );
+
+    text("cockpit","SEALED");
+
+    text(
+
+        "integrity",
+
+        Math.round(state.integrity)+"%"
+
+    );
+
+    if(ui.integrity){
+
+        ui.integrity.style.color=
+
+            state.integrity<60
+
+            ? "#ffad54"
+
+            : "#63efff";
+
+    }
+
+    text(
+
+        "thermal",
+
+        state.temperature.toFixed(1)+"°C"
+
+    );
+
+    text(
+
+        "sector",
+
+        pad(currentSectorIndex()+1)
+
+    );
+
+    text(
+
+        "checkpoint",
+
+        "CHECKPOINT "+pad(state.checkpoint)
+
+        +" / "+C.checkpointCount
+
+    );
+
+    text(
+
+        "time",
+
+        timeText(state.elapsed+state.penalty)
+
+    );
+
+    let zone="LOWER STRATOSPHERE";
+
+    if(km>23)zone="STRATOSPHERIC ASCENT";
+
+    if(km>40)zone="UPPER STRATOSPHERE";
+
+    if(km>50)zone="MESOSPHERE";
+
+    if(km>65)zone="NEAR-SPACE APPROACH";
+
+    if(km>71)zone="SUMMIT CIRCUIT";
+
+    if(f.interior>.62){
+
+        zone="MEGATOWER TRANSIT";
+
+    }
+
+    text("zone",zone);
+
+    text(
+
+        "message",
+
+        state.paused
+
+            ? "RACE PAUSED"
+
+            : state.messageTime>0
+
+            ? state.message
+
+            : ""
+
+    );
+
+    if(ui.flash){
+
+        ui.flash.style.opacity=
+
+            state.collisionFlash*.72;
+
+    }
+
+}
+
+function showFinish(){
+
+    if(ui.finish){
+
+        ui.finish.style.display="grid";
+
+    }
+
+    text(
+
+        "finishTime",
+
+        "TIME "+timeText(
+
+            state.elapsed+state.penalty
+
+        )
+
+    );
+
+    text(
+
+        "finishStats",
+
+        state.collisions+" CONTACTS · "
+
+        +state.peakG.toFixed(2)+" G PEAK"
+
+    );
+
+}
+
+/* ==========================================================
+   RECOVERY, PAUSE, RESTART
+========================================================== */
+
+function recover(addPenalty=true){
+
+    if(state.finished)return;
+
+    const safeDistance=state.checkpoint>0
+
+        ? checkpoints[state.checkpoint-1]
+
+        : 0;
+
+    state.s=clamp(
+
+        safeDistance+3,0,length-1
+
+    );
+
+    state.speed=0;
+
+    state.lateral=0;
+
+    state.lateralVelocity=0;
+
+    state.lateralAcceleration=0;
+
+    state.longitudinalAcceleration=0;
+
+    state.stability=100;
+
+    state.g=0;
+
+    state.boosting=false;
+
+    state.collisionCooldown=1;
+
+    if(addPenalty){
+
+        state.penalty+=3;
+
+        announce("VEHICLE RECOVERED · +3 SEC",1.6);
+
+    }
+
+    cameraInitialized=false;
+
+    updateVehicle(0);
+
+    updateCamera(0);
+
+}
+
+function changeCamera(){
+
+    state.cameraMode=(state.cameraMode+1)%4;
+
+    cameraInitialized=false;
+
+    updateCamera(0);
+
+}
+
+function togglePause(){
+
+    if(state.finished)return;
+
+    state.paused=!state.paused;
+
+    accumulator=0;
+
+}
+
+function restart(){
+
+    Object.assign(state,{
+
+        s:0,
+
+        speed:0,
+
+        lateral:0,
+
+        lateralVelocity:0,
+
+        lateralAcceleration:0,
+
+        longitudinalAcceleration:0,
+
+        boost:100,
+
+        boosting:false,
+
+        magnetic:true,
+
+        stability:100,
+
+        integrity:100,
+
+        temperature:22,
+
+        g:0,
+
+        peakG:0,
+
+        checkpoint:0,
+
+        progress:0,
+
+        elapsed:0,
+
+        started:false,
+
+        finished:false,
+
+        paused:false,
+
+        collisionCooldown:0,
+
+        collisionFlash:0,
+
+        collisions:0,
+
+        penalty:0,
+
+        message:"PRESS W TO LAUNCH",
+
+        messageTime:Infinity
+
+    });
+
+    for(const sector of sectors){
+
+        sector.integrity=100;
+
+        sector.temperature=22;
+
+        sector.pressure=101.3;
+
+        sector.isolated=false;
+
+    }
+
+    if(ui.finish){
+
+        ui.finish.style.display="none";
+
+    }
+
+    cameraInitialized=false;
+
+    accumulator=0;
+
+    updateVehicle(0);
+
+    updateCamera(0);
+
+    updateEnvironment();
+
+    updateHUD();
+
+}
+
+/* ==========================================================
+   DEVELOPMENT GEOMETRY VALIDATION
+========================================================== */
+
+function validateTrack(){
+
+    let valid=true;
+
+    let maxGap=0;
+
+    let maxGrade=0;
+
+    let minimumRadius=Infinity;
+
+    let interiorCount=0;
+
+    let previousInterior=false;
+
+    for(let i=1;i<samples.length;i++){
+
+        const a=samples[i-1];
+
+        const b=samples[i];
+
+        const gap=a.p.distanceTo(b.p);
+
+        maxGap=Math.max(maxGap,gap);
+
+        maxGrade=Math.max(
+
+            maxGrade,
+
+            Math.abs(b.f.y)
+
+        );
+
+        minimumRadius=Math.min(
+
+            minimumRadius,
+
+            1/Math.max(b.curvature,.000001)
+
+        );
+
+        if(!Number.isFinite(gap) ||
+
+           gap>spacing*1.2 ||
+
+           !Number.isFinite(b.q.w)){
+
+            valid=false;
+
+        }
+
+        if(b.altitude<a.altitude-.1){
+
+            valid=false;
+
+        }
+
+        const interior=b.interior>.5;
+
+        if(interior && !previousInterior){
+
+            interiorCount++;
+
+        }
+
+        previousInterior=interior;
+
+    }
+
+    return {
+
+        geometryValid:valid,
+
+        lengthMeters:length,
+
+        sampleCount,
+
+        maximumSampleGap:maxGap,
+
+        maximumGrade:maxGrade,
+
+        minimumCurveRadius:minimumRadius,
+
+        towerPassages:interiorCount,
+
+        checkpointCount:checkpoints.length,
+
+        finalAltitude:
+
+            samples[samples.length-1].altitude
+
+    };
+
+}
+
+/* ==========================================================
+   MAIN LEVEL UPDATE
+
+   The host game owns the render loop.
+========================================================== */
+
+function update(dt,input={}){
+
+    dt=clamp(dt,0,.05);
+
+    if(!state.paused){
+
+        state.worldTime+=dt;
+
+        if(Number.isFinite(state.messageTime)){
+
+            state.messageTime=Math.max(
+
+                0,state.messageTime-dt
+
+            );
+
+        }
+
+        accumulator+=dt;
+
+        while(accumulator>=C.fixedStep){
+
+            physics(C.fixedStep,input);
+
+            accumulator-=C.fixedStep;
+
+        }
+
+        updateTrains(state.worldTime);
+
+        updateVehicle(dt);
+
+        updateCamera(dt);
+
+        updateEnvironment();
+
+    }
+
+    updateHUD();
+
+}
+
+/* ==========================================================
+   RESOURCE CLEANUP FOR LEVEL SWITCHING
+========================================================== */
+
+function dispose(){
+
+    const geometries=new Set();
+
+    const materials=new Set();
+
+    const textures=new Set();
+
+    scene.traverse(object=>{
+
+        if(object.geometry){
+
+            geometries.add(object.geometry);
+
+        }
+
+        if(object.material){
+
+            const list=Array.isArray(object.material)
+
+                ? object.material
+
+                : [object.material];
+
+            for(const material of list){
+
+                materials.add(material);
+
+                for(const value of Object.values(material)){
+
+                    if(value && value.isTexture){
+
+                        textures.add(value);
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        if(object.isInstancedMesh){
+
+            object.dispose();
+
+        }
+
+    });
+
+    textures.add(envMap);
+
+    geometries.forEach(g=>g.dispose());
+
+    materials.forEach(m=>m.dispose());
+
+    textures.forEach(t=>t.dispose());
+
+    scene.clear();
+
+}
+
+/* ==========================================================
+   INITIALIZE LEVEL
+========================================================== */
+
+updateTrains(0);
+
+updateVehicle(0);
+
+updateCamera(0);
+
+updateEnvironment();
+
+updateHUD();
+
+const validation=validateTrack();
+
+console.table(validation);
+
+return {
+
+    name:"SKYBOUND CIRCUIT",
+
+    scene,
+
+    vehicle,
+
+    camera,
+
+    state,
+
+    config:C,
+
+    length,
+
+    spline,
+
+    samples,
+
+    checkpoints,
+
+    sectors,
+
+    trainSystems,
+
+    roadPoint,
+
+    frame,
+
+    update,
+
+    recover,
+
+    restart,
+
+    togglePause,
+
+    changeCamera,
+
+    validateTrack,
+
+    dispose
+
+};
+
+}
+```
+
+---
+
+# PART 3 — Running the level
+
+Because this implementation uses JavaScript modules, run it through a local HTTP server instead of relying on double-clicking the HTML file.
+
+From your project directory:
+
+```bash
+python -m http.server 8080
+```
+
+Open:
+
+```text
+http://localhost:8080/levels/skybound/skybound.html
+```
+
+The Three.js dependency requires an internet connection unless you host it locally.
+
+## Controls
+
+| Control | Function |
+|---|---|
+| **W / ↑** | Electromagnetic acceleration |
+| **S / ↓** | Regenerative braking |
+| **A / ←** | Steer left |
+| **D / →** | Steer right |
+| **Shift** | Activate propulsion boost |
+| **C** | Change camera |
+| **R** | Recover at checkpoint |
+| **P** | Pause |
+| **Enter** | Restart after finishing |
+
+Unlike the previous environment previews, this level starts with the car stationary. The player must accelerate, steer, negotiate the track, activate checkpoints, and reach the summit.
+
+---
+
+# PART 4 — Architectural design
+
+The procedural circuit is organized approximately as follows:
+
+```text
+                  NEAR-SPACE
+             ✦       ✧         ✦
+
+                ANTENNA ARRAY
+                      │
+             ╭────────┴────────╮
+          ╭──┤ ORBITAL CROWN  ├──╮
+          ╰──┴────────┬───────┴──╯
+                      ║
+           ╭──────────╫──────────╮
+           │          ║          │
+           ╰──────────╫──────────╯  72.4 KM
+                    ╱ ║
+                  ╱   ║
+         ╭────────────╫──────────╮
+         │            ║          │
+         ╰────────────╫──────────╯
+                   ╱  ║
+                 ╱    ║
+       ╭──────────────╫────────────╮
+       │      TOWER PASSAGE        │
+       ╰──────────────╫────────────╯
+                      ║      ╱
+              ╭───────╫────╱───╮
+              │       ║        │
+              ╰───────╫────────╯
+                   ╱  ║
+                 ╱    ║
+        ╭─────────────╫────────────╮
+        │       TOWER PASSAGE      │
+        ╰─────────────╫────────────╯
+                      ║       ╱
+            ╭─────────╫─────╱───╮
+            │         ║         │
+            ╰─────────╫─────────╯
+                      ║
+                STARTING GRID
+                   12 KM
+
+       ☁☁☁☁☁☁☁☁☁☁☁☁☁☁☁☁☁☁☁☁
+
+                EARTH SURFACE
+```
+
+The central tower is constructed from separate architectural volumes rather than a single uninterrupted cylinder. This creates actual openings at the designated passage elevations.
+
+The interior road segments use the same spline as the exterior road, avoiding teleportation between separate environments.
+
+---
+
+# PART 5 — Containment engineering
+
+The pressure enclosure follows a layered cross-section.
+
+```text
+                  OUTER CERAMIC SHELL
+                  __________________
+               .-'                  '-.
+             .'     TITANIUM FRAME     '.
+            /    ____________________    \
+           /   .'                    '.   \
+          /   /   INNER PRESSURE LAYER \   \
+         |   |                          |   |
+         |   |      SEALED COCKPIT      |   |
+         |   |           ____           |   |
+         |   |         _/____\_         |   |
+         |   |        / ______ \        |   |
+         |   |       O----------O       |   |
+         |___|__________________________|___|
+         ████      MAGNETIC ROAD        ████
+         ████████████████████████████████████
+            ═════ ENERGY CONDUITS ═════
+```
+
+The implementation includes:
+
+- Continuous dual transparent surfaces.
+- Reinforced structural ribs.
+- Heavy isolation frames.
+- Illuminated pressure joints.
+- Road-edge protection.
+- Independent containment-sector state.
+- Simulated temperature regulation.
+- Collision-induced containment degradation.
+- Recovery following a simulated isolation event.
+
+These are fictional gameplay systems inspired by aerospace engineering, not a real pressure-vessel engineering simulation.
+
+---
+
+# PART 6 — Physics implementation
+
+## Cornering acceleration
+
+The level calculates effective track curvature from neighbouring spline tangents.
+
+The resulting approximation uses:
+
+$$
+a_{\text{lateral}}=\frac{v^2}{r}
+$$
+
+$$
+G_{\text{lateral}}=\frac{v^2}{9.81r}
+$$
+
+The target cornering speed is computed using:
+
+$$
+v_{\max}=\sqrt{2.8\times9.81\times r}
+$$
+
+For example:
+
+| Curve radius | Theoretical 2.8 G speed |
+|---:|---:|
+| 50 m | 133 km/h |
+| 100 m | 189 km/h |
+| 150 m | 231 km/h |
+| 210 m | 273 km/h |
+| 300 m | 327 km/h |
+| 500 m | 422 km/h |
+
+The implementation calculates a predictive braking envelope along the route, allowing the car to start slowing before entering tighter corners.
+
+The HUD reports combined planar acceleration, so braking, steering and collision transients can exceed the normal 2.8 G cornering target. The system does not artificially hide those readings.
+
+## Gravity at 72.4 km
+
+The local gravitational acceleration is calculated using:
+
+$$
+g(h)=9.81
+\left(\frac{6371000}{6371000+h}\right)^2
+$$
+
+At 72.4 km, gravity remains approximately **9.59 m/s²**, or around **97.8% of surface gravity**.
+
+Your car therefore still needs traction, structural support, and propulsion during the climb. The environment does not incorrectly introduce increased gravity or zero gravity.
+
+## Magnetic stabilization
+
+The implementation uses track-relative vehicle positioning, derived from:
+
+```javascript
+vehicle.position.copy(
+
+    offsetPoint(
+
+        currentFrame,
+
+        state.lateral,
+
+        .012
+
+    )
+
+);
+
+vehicle.quaternion.copy(
+
+    currentFrame.q
+
+);
+```
+
+Consequently, the vehicle aligns with the actual track slope and banking instead of remaining artificially aligned with a flat horizontal plane.
+
+This is an arcade-style constrained magnetic vehicle model, not a full six-degree-of-freedom rigid-body simulation. The present route includes banked curves but does not yet include a fully inverted racing loop.
+
+---
+
+# PART 7 — Integration into your existing game
+
+The module deliberately does **not** create its own renderer or independent animation loop.
+
+That is an important difference from the earlier batches.
+
+Your existing game's renderer can own the new level.
+
+For a module-based Three.js game, the integration pattern is:
+
+```javascript
+import {createSkyboundLevel}
+from "./levels/skybound/skybound.js";
+
+let skyboundLevel=null;
+
+function enterSkybound(){
+
+    skyboundLevel=createSkyboundLevel({
+
+        THREE,
+
+        renderer,
+
+        camera,
+
+        hud:document
+
+    });
+
+    activeLevel="SKYBOUND";
+
+}
+```
+
+In the existing game loop, route updates and rendering to the level when it is selected:
+
+```javascript
+if(activeLevel==="SKYBOUND" && skyboundLevel){
+
+    skyboundLevel.update(deltaTime,{
+
+        throttle:keys.KeyW || keys.ArrowUp,
+
+        brake:keys.KeyS || keys.ArrowDown,
+
+        left:keys.KeyA || keys.ArrowLeft,
+
+        right:keys.KeyD || keys.ArrowRight,
+
+        boost:keys.ShiftLeft || keys.ShiftRight
+
+    });
+
+    renderer.render(
+
+        skyboundLevel.scene,
+
+        camera
+
+    );
+
+    return;
+
+}
+```
+
+For exiting:
+
+```javascript
+function leaveSkybound(){
+
+    if(skyboundLevel){
+
+        skyboundLevel.dispose();
+
+        skyboundLevel=null;
+
+    }
+
+    activeLevel="MAIN_GAME";
+
+}
+```
+
+This is an integration pattern, not a verified patch for your repository. The actual variable names, input representation, camera restoration, HUD mounting, level selection, and animation-loop placement need to match your existing source.
+
+---
+
+# PART 8 — Built-in debugging and testing
+
+The launcher exposes:
+
+```javascript
+window.Skybound
+```
+
+Open your browser developer console after loading the level.
+
+### Inspect track generation
+
+```javascript
+Skybound.validateTrack()
+```
+
+The validation function checks:
+
+- Invalid numerical coordinates.
+- Excessive gaps between track samples.
+- Descending altitude anomalies.
+- Minimum curve radius.
+- Maximum grade.
+- Number of tower passages.
+- Final altitude.
+- Checkpoint count.
+
+### Inspect live telemetry
+
+```javascript
+console.table({
+
+    speed:Skybound.state.speed*3.6,
+
+    altitude:Skybound.frame(
+        Skybound.state.s
+    ).altitude,
+
+    gForce:Skybound.state.g,
+
+    peakG:Skybound.state.peakG,
+
+    stability:Skybound.state.stability,
+
+    containment:Skybound.state.integrity,
+
+    progress:Skybound.state.progress*100,
+
+    checkpoint:Skybound.state.checkpoint
+
+});
+```
+
+### Inspect moving transportation
+
+```javascript
+Skybound.trainSystems
+```
+
+### Inspect containment sections
+
+```javascript
+console.table(Skybound.sectors)
+```
+
+### Inspect physical road length
+
+```javascript
+console.log(
+
+    "Route length:",
+
+    (Skybound.length/1000).toFixed(2),
+
+    "KM"
+
+);
+```
+
+---
+
+# PART 9 — Acceptance and verification status
+
+I want to distinguish between **code included** and **working behaviour verified through execution**.
+
+| Requirement | Status |
+|---|---|
+| Massive central megatower | Implemented |
+| Continuous spline road | Implemented |
+| Six ascending rotations | Implemented |
+| Tower penetration geometry | Implemented |
+| Interior corridors | Implemented |
+| Transparent containment vessel | Implemented |
+| Player-controlled vehicle | Implemented |
+| Acceleration, braking and steering | Implemented |
+| Magnetic track alignment | Implemented |
+| Regenerative braking | Implemented |
+| Predictive corner-speed management | Implemented |
+| Road-edge collisions | Implemented |
+| Checkpoint support collisions | Implemented |
+| Separate suspended maglev transportation | Implemented |
+| Procedural spherical Earth shader | Implemented |
+| Atmospheric progression | Implemented |
+| 72.4 km finish altitude | Implemented |
+| Checkpoints and race completion | Implemented |
+| Recovery and restart | Implemented |
+| Mobile controls | Implemented |
+| Distance-based detail reduction | Implemented |
+| Fully inverted racing sections | Not included |
+| General-purpose architectural mesh collision | Not included |
+| True volumetric atmosphere and real-time reflections | Not included |
+| Browser execution and visual refinement | Requires testing |
+| Existing repository integration | Requires existing source |
+| Regression testing against existing gameplay | Requires existing source |
+
+**For the next integration step, upload your current `index.html` file or the project ZIP.** That will allow the level architecture to be mapped to the actual game implementation instead of assuming how your existing 2.1 MB entry point is organized.
+
+The intended result is one connected VOLT RUSH world containing:
+
+- **Batch 01:** Sky highways and volcanic Earth-core environments.
+- **Batch 02:** Underwater highways and abyssal exploration.
+- **Batch 03:** The Skybound Megatower and 72.4 km near-space ascent.
+
+This batch gives you the new level's playable implementation and its integration boundary, while keeping your existing game files untouched until they can be inspected.

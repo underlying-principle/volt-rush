@@ -1,0 +1,8926 @@
+# VOLT RUSH — BATCH 04
+# XENOTHYR: THE ETERNAL MACHINE WORLD
+
+**Civilization:** AETHRYN  
+**Classification:** Higher-dimensional planetary civilization  
+**Race type:** Interdimensional planetary expedition  
+**Environment:** Deep-space extraterrestrial megastructure  
+**Vehicle:** AETHRYN AXIOM-01
+
+Bro, this is the most ambitious environment you've requested for VOLT RUSH so far. Your references establish a fantastic combination of cosmic landscapes, ancient technological civilizations, enormous orbital engineering, and transportation infrastructure.
+
+The defining characteristic of Xenothyr should be that **the planet itself appears to be a living machine**, rather than a planet where somebody constructed a futuristic city.
+
+## 1. I inspected your actual VOLT RUSH repository
+
+This time, I successfully accessed your public `underlying-principle/volt-rush` repository, its project documentation and relevant sections of its actual HTML source.
+
+There is an important difference between your real game and the earlier standalone batches.
+
+Your repository contains a substantially more developed engine than those prototypes.
+
+| Existing system | Inspection findings |
+|---|---|
+| Entry point | `index.html` |
+| Current HTML title | VOLT RUSH — WORLD TOUR 10.0 |
+| HTML source | Approximately 19,884 lines |
+| Architecture | Vanilla JavaScript inside a self-contained HTML document |
+| Rendering | Three.js WebGL |
+| Three.js namespace | `T` |
+| Existing renderer | `renderer` |
+| Existing camera | `camera` |
+| Existing game loop | `frame(now)` |
+| Game initialization | `initialize()` |
+| Procedural geometry | Already supported |
+| Physics | Fixed-step vehicle simulation |
+| Controls | Keyboard, touch and gamepad |
+| Sound | Web Audio synthesis |
+| Menu | Dynamically constructed garage and race interface |
+| Persistence | Local storage |
+
+Your actual source also contains existing vehicle dynamics, stunt geometry, track generation, camera positioning, intelligent speed planning, traffic interaction, and multiple race states. ([raw.githubusercontent.com](https://raw.githubusercontent.com/underlying-principle/volt-rush/main/index.html))
+
+Your project documentation explicitly requires a **single-file offline game, no external runtime dependencies, preservation of existing functionality, and incremental patches rather than rewrites**. ([raw.githubusercontent.com](https://raw.githubusercontent.com/underlying-principle/volt-rush/main/PROJECT_CONTEXT.md))
+
+Therefore, for Xenothyr, I'm changing the implementation approach:
+
+- No additional Three.js CDN.
+- No second WebGL renderer.
+- No replacement `index.html`.
+- No external model downloads.
+- No additional game animation loop.
+- No modification to existing circuit geometry.
+- No replacement of the existing garage.
+- A separate Xenothyr expedition state using your existing engine.
+- An installation script that embeds the new code into the existing HTML file.
+
+**Execution limitation:** I can inspect the repository source available online, but I cannot directly write to your GitHub repository or execute a local WebGL browser session here. I will provide a source-compatible integration patch and validation procedure, rather than falsely reporting that browser testing and repository modification have already happened.
+
+---
+
+# 2. XENOTHYR — WORLD DESIGN
+
+The level will use six connected regions.
+
+| Region | District | Primary visual attraction |
+|---|---|---|
+| 01 | Arrival Expanse | Giant ringed planet, crystal formations |
+| 02 | Endless Megacity | Ascendant spires and aerial transportation |
+| 03 | Dimensional Engineering Complex | Rotating four-dimensional projections |
+| 04 | Celestial Ocean | Reflective alien ocean and suspended roads |
+| 05 | Planetary Machine Core | Reactors, fabrication systems and spiral ascent |
+| 06 | Galactic Observatory | Orbital rings, galaxies and cosmic infrastructure |
+
+### Planetary route
+
+```text
+                    DEEP SPACE
+       ✦        ✧          ✦        ✧
+
+           ╭────────────────────╮
+      ═════╡  RINGED GAS GIANT  ╞═════
+           ╰────────────────────╯
+
+             ORBITAL TRANSFER NEXUS
+                        ◉
+                        │
+                GALACTIC OBSERVATORY
+                        │
+                  FRACTAL GATES
+                        │
+                 ╭────────────╮
+                 │  MACHINE   │
+              ╭──┤    CORE    ├──╮
+              ╰──┤            ├──╯
+                 ╰────────────╯
+                        │
+    ═════════ CELESTIAL OCEAN ═════════
+                        │
+                 DIMENSIONAL FOLD
+                     ◇ ◇ ◇
+                        │
+                QUANTUM DISTRICT
+                        │
+              AETHRYN MEGACITY
+                ║   ║  ║   ║
+                        │
+                CRYSTAL EXPANSE
+                        │
+                    ARRIVAL
+```
+
+---
+
+# 3. Installation structure
+
+Create these two development files inside your existing repository:
+
+```text
+volt-rush/
+│
+├── index.html
+├── PROJECT_CONTEXT.md
+├── CHANGELOG.md
+│
+└── tools/
+    ├── install-xenothyr.cjs
+    └── xenothyr-engine.js
+```
+
+The installer will generate:
+
+```text
+index-xenothyr.html
+```
+
+That generated HTML will contain the existing game and the embedded Xenothyr expedition. Your original `index.html` remains untouched until you approve the result.
+
+---
+
+# PART A — EXISTING GAME INTEGRATION PATCH
+
+Save as **`tools/install-xenothyr.cjs`**.
+
+```javascript
+"use strict";
+
+/*
+===========================================================
+ VOLT RUSH — XENOTHYR INSTALLER
+
+ Reads the existing self-contained HTML game.
+ Embeds Xenothyr inside initialize().
+ Adds a guarded branch to the existing frame loop.
+ Writes a NEW HTML file without overwriting the original.
+===========================================================
+*/
+
+const fs = require("node:fs");
+
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+
+const sourceFile = path.join(root, "index.html");
+
+const engineFile = path.join(
+    __dirname,
+    "xenothyr-engine.js"
+);
+
+const outputFile = path.join(
+    root,
+    "index-xenothyr.html"
+);
+
+if (!fs.existsSync(sourceFile)) {
+    throw new Error("Cannot locate index.html");
+}
+
+if (!fs.existsSync(engineFile)) {
+    throw new Error("Cannot locate xenothyr-engine.js");
+}
+
+const original = fs.readFileSync(sourceFile, "utf8");
+
+const engine = fs.readFileSync(engineFile, "utf8");
+
+if (original.includes("XENOTHYR_INSTALL_04")) {
+    throw new Error("Xenothyr is already installed.");
+}
+
+if (/<\/script/i.test(engine)) {
+    throw new Error(
+        "Engine source must not contain an HTML script terminator."
+    );
+}
+
+// Verify expected integration anchors.
+
+const requirements = [
+    "async function initialize()",
+    "function frame(now)",
+    "new T.WebGLRenderer",
+    "function startAudio()",
+    "function vrInstallMenu()",
+    "function vrFitMenu()",
+    "function resetKeys(",
+    "function beep(",
+    "function formatTime(",
+    "const renderer=",
+    "const camera="
+];
+
+for (const requirement of requirements) {
+    if (!original.includes(requirement)) {
+        throw new Error(
+            "Unsupported source version. Missing: " + requirement
+        );
+    }
+}
+
+// Parse-check the injected JavaScript without executing it.
+
+new Function(engine);
+
+let html = original;
+
+function replaceUnique(pattern, replacement, description) {
+
+    const flags = pattern.flags.includes("g")
+        ? pattern.flags
+        : pattern.flags + "g";
+
+    const matches = [
+        ...html.matchAll(new RegExp(pattern.source, flags))
+    ];
+
+    if (matches.length !== 1) {
+        throw new Error(
+            description + ": expected one anchor, found "
+            + matches.length
+        );
+    }
+
+    html = html.replace(pattern, replacement);
+
+}
+
+// Add the expedition branch to the existing animation loop.
+
+replaceUnique(
+
+    /function frame\(now\)\s*\{\s*requestAnimationFrame\(frame\);/,
+
+    match => match + `
+
+    // XENOTHYR_INSTALL_04 — shared renderer branch.
+    if (xenoController && xenoController.active) {
+
+        const xenoDelta = Math.max(
+            0,
+            Math.min(.05, (now - previous) / 1000)
+        );
+
+        previous = now;
+        accumulator = 0;
+
+        try {
+
+            xenoController.update(xenoDelta);
+
+        } catch (error) {
+
+            console.error("Xenothyr runtime failure:", error);
+
+            xenoController.exit();
+
+            alert(
+                "Xenothyr returned to the garage: "
+                + error.message
+            );
+
+        }
+
+        return;
+
+    }
+
+    `,
+
+    "Main animation loop"
+
+);
+
+// Install inside the game's existing initialize() scope.
+
+replaceUnique(
+
+    /requestAnimationFrame\(frame\);\s*\n\s*\}\s*\/\/ initialize/,
+
+    () => `
+
+    // XENOTHYR_INSTALL_04
+    // Existing engine variables remain accessible here.
+
+    let xenoController = null;
+
+    ${engine}
+
+    try {
+
+        xenoController = installXenothyr();
+
+    } catch (error) {
+
+        console.error(
+            "Xenothyr could not be installed:",
+            error
+        );
+
+    }
+
+    requestAnimationFrame(frame);
+
+} // initialize`,
+
+    "Initialization endpoint"
+
+);
+
+if (!html.includes("XENOTHYR_INSTALL_04")) {
+    throw new Error("Injection validation failed.");
+}
+
+if (!html.includes("installXenothyr()")) {
+    throw new Error("Engine installation is missing.");
+}
+
+fs.writeFileSync(outputFile, html, "utf8");
+
+console.log("");
+console.log("====================================");
+console.log(" VOLT RUSH — XENOTHYR");
+console.log("====================================");
+console.log("");
+console.log("Source:", sourceFile);
+console.log("Output:", outputFile);
+console.log("");
+console.log("Original bytes:", Buffer.byteLength(original));
+console.log("Generated bytes:", Buffer.byteLength(html));
+console.log("Original game preserved.");
+console.log("");
+console.log("Open index-xenothyr.html to test.");
+```
+
+This targets the existing initialization and animation-loop pattern in your actual source. Your current loop already schedules its next frame, runs fixed-step physics, updates the camera, and manages race states. ([raw.githubusercontent.com](https://raw.githubusercontent.com/underlying-principle/volt-rush/main/index.html))
+
+---
+
+# PART B — XENOTHYR PLANETARY ENGINE
+
+Save the following as **`tools/xenothyr-engine.js`**.
+
+This is the main game implementation. It is designed to run inside your existing initialization scope, so it deliberately uses the existing `T`, `renderer`, `keys`, `startAudio`, `beep`, `ac`, `master`, and `sound` variables.
+
+```javascript
+function installXenothyr(){
+
+"use strict";
+
+/* ==========================================================
+   VOLT RUSH — XENOTHYR
+   THE ETERNAL MACHINE WORLD
+   AETHRYN PLANETARY EXPEDITION
+========================================================== */
+
+const X = T;
+
+const Vec = X.Vector3;
+
+const Quat = X.Quaternion;
+
+const Matrix = X.Matrix4;
+
+const PI = Math.PI;
+
+const TAU = PI * 2;
+
+const UP = new Vec(0,1,0);
+
+const limit = X.MathUtils.clamp;
+
+const mix = X.MathUtils.lerp;
+
+const color = value => new X.Color(value);
+
+const WORLD = {
+
+    roadWidth:19,
+
+    wallLimit:8.08,
+
+    sampleDistance:2,
+
+    maximumSpeed:145,
+
+    boostSpeed:179,
+
+    gravity:8.65,
+
+    step:1/120,
+
+    checkpoints:18,
+
+    farDistance:6600
+
+};
+
+let seed = 584729;
+
+function random(){
+
+    seed = (
+        Math.imul(seed,1664525)
+        +1013904223
+    ) >>> 0;
+
+    return seed/4294967296;
+
+}
+
+function range(a,b){
+
+    return a+(b-a)*random();
+
+}
+
+function ease(a,b,x){
+
+    const t=limit((x-a)/(b-a),0,1);
+
+    return t*t*(3-2*t);
+
+}
+
+function damp(a,b,k,dt){
+
+    return mix(a,b,1-Math.exp(-k*dt));
+
+}
+
+const regions = [
+
+    "ARRIVAL EXPANSE",
+
+    "ENDLESS MEGACITY",
+
+    "DIMENSIONAL COMPLEX",
+
+    "CELESTIAL OCEAN",
+
+    "PLANETARY MACHINE CORE",
+
+    "GALACTIC OBSERVATORY"
+
+];
+
+const skyZones = [
+
+    "COSMIC TWILIGHT",
+
+    "THE ASCENDANT SPIRES",
+
+    "THE INFINITE ARCHIVE",
+
+    "THE RING HORIZON",
+
+    "THE CELESTIAL ENGINE",
+
+    "GALACTIC OBSERVATORY"
+
+];
+
+/* ==========================================================
+   ENGINE OWNERSHIP
+========================================================== */
+
+let active=false;
+
+let built=false;
+
+let paused=false;
+
+let xScene=null;
+
+let xCamera=null;
+
+let root=null;
+
+let vehicle=null;
+
+let sky=null;
+
+let ocean=null;
+
+let sun=null;
+
+let ambient=null;
+
+let vehicleLight=null;
+
+let track=null;
+
+let routeLength=0;
+
+let spacing=2;
+
+let sampleCount=0;
+
+let elapsedWorld=0;
+
+let physicsAccumulator=0;
+
+let cameraSnap=true;
+
+let cameraMode=0;
+
+let previousExposure=1;
+
+let previousShadow=true;
+
+let oldBodyClass="";
+
+const targetLook=new Vec();
+
+const samples=[];
+
+const sections=[];
+
+const animated=[];
+
+const trafficUnits=[];
+
+const pickups=[];
+
+const barriers=[];
+
+const gates=[];
+
+const checkpoints=[];
+
+const echoes=[];
+
+const districtBoundaries=[];
+
+const material={};
+
+const held=new Set();
+
+const commands=new Set();
+
+let damageFlash=0;
+
+let dimensionFlash=0;
+
+let teleportCooldown=0;
+
+/* ==========================================================
+   XENOTHYR HUD
+========================================================== */
+
+const css=document.createElement("style");
+
+css.textContent=`
+
+body.xenoPlaying #menu,
+body.xenoPlaying #garageHeader,
+body.xenoPlaying #showcase,
+body.xenoPlaying #hud,
+body.xenoPlaying #touch,
+body.xenoPlaying #shade,
+body.xenoPlaying #help,
+body.xenoPlaying #fps,
+body.xenoPlaying #perf{
+    display:none!important;
+}
+
+#xenoUI{
+    position:fixed;
+    inset:0;
+    z-index:90;
+    color:#eafcff;
+    pointer-events:none;
+    font-family:Arial,Helvetica,sans-serif;
+    font-variant-numeric:tabular-nums;
+    text-shadow:0 2px 10px #001423;
+}
+
+#xenoUI[hidden]{
+    display:none!important;
+}
+
+#xenoUI .xPanel{
+    background:linear-gradient(
+        110deg,
+        #031322ba,
+        #07193052
+    );
+    border-left:2px solid #5bfdeb;
+    backdrop-filter:blur(8px);
+    padding:13px 17px;
+}
+
+#xTop{
+    position:absolute;
+    left:24px;
+    top:24px;
+}
+
+#xTitle{
+    font-weight:1000;
+    font-size:25px;
+    font-style:italic;
+    letter-spacing:6px;
+}
+
+#xSub{
+    font-size:9px;
+    color:#80e9ff;
+    letter-spacing:3px;
+    margin-top:5px;
+}
+
+#xRegion{
+    margin-top:16px;
+    color:#74ffdf;
+    font-size:14px;
+    font-weight:bold;
+    letter-spacing:2px;
+}
+
+#xSkyZone{
+    margin-top:6px;
+    color:#c0c6ff;
+    font-size:10px;
+    letter-spacing:2px;
+}
+
+#xClock{
+    position:absolute;
+    right:25px;
+    top:25px;
+    text-align:right;
+}
+
+#xTimer{
+    font-weight:900;
+    font-size:26px;
+    letter-spacing:2px;
+}
+
+#xCheckpoint{
+    font-size:11px;
+    color:#74ffdf;
+    margin-top:9px;
+    letter-spacing:2px;
+}
+
+#xProgress{
+    position:absolute;
+    width:100%;
+    height:3px;
+    background:#ffffff13;
+}
+
+#xProgressFill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(
+        90deg,#00ffdc,#437aff,#ac64ff
+    );
+    box-shadow:0 0 12px #00eeff;
+}
+
+#xTelemetry{
+    position:absolute;
+    left:24px;
+    bottom:26px;
+    width:240px;
+}
+
+.xLine{
+    display:flex;
+    justify-content:space-between;
+    font-size:10px;
+    font-weight:bold;
+    letter-spacing:1.2px;
+    line-height:23px;
+}
+
+.xLine output{
+    color:#58fbe6;
+}
+
+#xVelocity{
+    position:absolute;
+    bottom:26px;
+    right:30px;
+    text-align:right;
+}
+
+#xSpeed{
+    font-size:78px;
+    font-weight:1000;
+    font-style:italic;
+    letter-spacing:-4px;
+    line-height:1;
+}
+
+#xUnit{
+    color:#6deaff;
+    font-size:12px;
+    letter-spacing:5px;
+    margin-top:6px;
+}
+
+#xEnergyBar{
+    height:5px;
+    width:170px;
+    margin-top:14px;
+    background:#ffffff1a;
+}
+
+#xEnergyFill{
+    height:100%;
+    width:100%;
+    background:linear-gradient(
+        90deg,#267aff,#00ffd5
+    );
+    box-shadow:0 0 10px #00dfff;
+}
+
+#xAbilities{
+    position:absolute;
+    bottom:27px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    gap:6px;
+}
+
+#xenoUI button{
+    pointer-events:auto;
+    border:1px solid #85ecff45;
+    background:#071d32dc;
+    color:#caffff;
+    border-radius:5px;
+    padding:11px;
+    font-size:10px;
+    font-weight:bold;
+    letter-spacing:1px;
+    touch-action:none;
+}
+
+#xenoUI button:hover{
+    background:#00778b;
+}
+
+#xenoUI .ready{
+    border-color:#4dffdbaf;
+    color:#59ffe0;
+}
+
+#xMessage{
+    position:absolute;
+    width:100%;
+    top:24%;
+    text-align:center;
+    font-weight:900;
+    font-style:italic;
+    font-size:20px;
+    letter-spacing:4px;
+    color:#a5fff0;
+    text-shadow:0 0 20px #00dfff;
+}
+
+#xFlash{
+    position:absolute;
+    inset:0;
+    background:radial-gradient(
+        ellipse,
+        transparent 18%,
+        #658cffaa
+    );
+    opacity:0;
+}
+
+#xDamage{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    box-shadow:inset 0 0 140px #ff3131;
+}
+
+#xExit{
+    position:absolute;
+    top:105px;
+    right:25px;
+}
+
+#xResult{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    text-align:center;
+    background:#020819b8;
+    backdrop-filter:blur(10px);
+}
+
+#xResult[hidden]{
+    display:none;
+}
+
+#xResult h2{
+    font-size:36px;
+    letter-spacing:5px;
+    color:#71ffe0;
+}
+
+#xResult p{
+    margin:20px;
+    letter-spacing:2px;
+}
+
+#xMobile{
+    display:none;
+}
+
+#xLaunch{
+    width:100%;
+    margin-top:9px;
+    padding:13px 10px;
+    border:1px solid #65ffe4a3;
+    background:linear-gradient(
+        105deg,#0c3641,#201852
+    );
+    color:#a7fff1;
+    font-weight:900;
+    letter-spacing:2px;
+    border-radius:7px;
+    font-size:12px;
+}
+
+@media(max-width:900px){
+
+    #xTelemetry{
+        left:10px;
+        bottom:85px;
+        width:190px;
+        padding:8px;
+    }
+
+    #xVelocity{
+        right:13px;
+        bottom:85px;
+    }
+
+    #xSpeed{
+        font-size:45px;
+    }
+
+    #xEnergyBar{
+        width:108px;
+    }
+
+    #xTitle{
+        font-size:17px;
+    }
+
+    #xRegion{
+        font-size:11px;
+    }
+
+    #xTop{
+        top:12px;
+        left:12px;
+    }
+
+    #xClock{
+        top:12px;
+        right:12px;
+    }
+
+    #xTimer{
+        font-size:18px;
+    }
+
+    #xAbilities{
+        bottom:150px;
+        gap:3px;
+    }
+
+    #xAbilities button{
+        padding:6px;
+        font-size:8px;
+    }
+
+    #xExit{
+        top:75px;
+        right:12px;
+    }
+
+    .xLine{
+        font-size:8px;
+        line-height:16px;
+    }
+
+}
+
+@media(pointer:coarse){
+
+    #xMobile{
+        display:flex;
+        justify-content:space-between;
+        position:absolute;
+        bottom:14px;
+        width:100%;
+        padding:0 12px;
+    }
+
+    #xMobile button{
+        min-width:50px;
+        height:54px;
+        padding:8px;
+    }
+
+}
+
+`;
+
+document.head.appendChild(css);
+
+const ui=document.createElement("div");
+
+ui.id="xenoUI";
+
+ui.hidden=true;
+
+ui.innerHTML=`
+
+<div id="xProgress">
+    <div id="xProgressFill"></div>
+</div>
+
+<div id="xFlash"></div>
+<div id="xDamage"></div>
+
+<div id="xTop">
+    <div id="xTitle">XENOTHYR</div>
+    <div id="xSub">AETHRYN / ETERNAL MACHINE</div>
+    <div id="xRegion">ARRIVAL EXPANSE</div>
+    <div id="xSkyZone">COSMIC TWILIGHT</div>
+</div>
+
+<div id="xClock">
+    <div id="xTimer">00:00.000</div>
+    <div id="xCheckpoint">GATE 00 / 18</div>
+</div>
+
+<button id="xExit">EXIT</button>
+
+<div id="xMessage">W TO LAUNCH</div>
+
+<div id="xTelemetry" class="xPanel">
+
+    <div class="xLine">
+        ENERGY
+        <output id="xEnergy">100%</output>
+    </div>
+
+    <div class="xLine">
+        HULL
+        <output id="xHull">100%</output>
+    </div>
+
+    <div class="xLine">
+        ACCELERATION
+        <output id="xAcceleration">0.00 G</output>
+    </div>
+
+    <div class="xLine">
+        GRAVITY
+        <output id="xGravity">LOCKED</output>
+    </div>
+
+    <div class="xLine">
+        PHASE
+        <output id="xPhase">READY</output>
+    </div>
+
+    <div class="xLine">
+        PROGRESS
+        <output id="xPercent">0%</output>
+    </div>
+
+</div>
+
+<div id="xVelocity">
+
+    <div id="xSpeed">000</div>
+    <div id="xUnit">KM/H</div>
+
+    <div id="xEnergyBar">
+        <div id="xEnergyFill"></div>
+    </div>
+
+</div>
+
+<div id="xAbilities">
+
+    <button data-xcommand="KeyQ" id="xQ">
+        Q PHASE
+    </button>
+
+    <button data-xcommand="KeyE" id="xE">
+        E SHIELD
+    </button>
+
+    <button data-xcommand="KeyG" id="xG">
+        G GRAVITY
+    </button>
+
+    <button data-xcommand="KeyZ" id="xZ">
+        Z ECHO
+    </button>
+
+</div>
+
+<div id="xMobile">
+
+    <div>
+        <button data-xhold="KeyA">◀</button>
+        <button data-xhold="KeyD">▶</button>
+        <button data-xcommand="KeyC">CAM</button>
+    </div>
+
+    <div>
+        <button data-xhold="Space">⚡</button>
+        <button data-xhold="KeyS">BRAKE</button>
+        <button data-xhold="KeyW">GO</button>
+    </div>
+
+</div>
+
+<div id="xResult" hidden>
+
+    <div>
+
+        <h2>TRANSCENDENCE</h2>
+
+        <p>THE ETERNAL MACHINE RECOGNIZES YOU</p>
+
+        <p id="xFinishTime"></p>
+
+        <p id="xFinishStats"></p>
+
+        <button id="xRestart">RACE AGAIN</button>
+
+        <button id="xReturn">GARAGE</button>
+
+    </div>
+
+</div>
+
+`;
+
+document.body.appendChild(ui);
+
+const el=id=>document.getElementById(id);
+
+function write(id,value){
+
+    const node=el(id);
+
+    if(node && node.textContent!==String(value)){
+
+        node.textContent=value;
+
+    }
+
+}
+
+/* ==========================================================
+   PLAYER STATE
+========================================================== */
+
+function freshPlayer(){
+
+    return {
+
+        s:0,
+
+        v:0,
+
+        x:0,
+
+        vx:0,
+
+        steer:0,
+
+        acceleration:0,
+
+        lateralG:0,
+
+        energy:100,
+
+        boost:100,
+
+        health:100,
+
+        phase:0,
+
+        shield:0,
+
+        gravity:0,
+
+        echo:0,
+
+        cooldown:{
+
+            phase:0,
+
+            shield:0,
+
+            gravity:0,
+
+            echo:0
+
+        },
+
+        collision:0,
+
+        started:false,
+
+        finished:false,
+
+        raceTime:0,
+
+        checkpoint:0,
+
+        lastSafe:0,
+
+        penalty:0,
+
+        boostActive:false,
+
+        impacts:0,
+
+        portals:0,
+
+        message:"W TO LAUNCH",
+
+        messageDuration:Infinity
+
+    };
+
+}
+
+let pilot=freshPlayer();
+
+function notify(text,duration=1.6){
+
+    pilot.message=text;
+
+    pilot.messageDuration=duration;
+
+}
+
+/* ==========================================================
+   MATERIAL SYSTEM
+========================================================== */
+
+function metal(c,r=.34,m=.72){
+
+    return new X.MeshStandardMaterial({
+
+        color:c,
+
+        roughness:r,
+
+        metalness:m,
+
+        side:X.DoubleSide
+
+    });
+
+}
+
+function luminous(c,intensity=2.5){
+
+    return new X.MeshStandardMaterial({
+
+        color:c,
+
+        emissive:c,
+
+        emissiveIntensity:intensity,
+
+        roughness:.28,
+
+        metalness:.3,
+
+        side:X.DoubleSide
+
+    });
+
+}
+
+function transparent(c,opacity){
+
+    return new X.MeshPhysicalMaterial({
+
+        color:c,
+
+        transparent:true,
+
+        opacity,
+
+        roughness:.14,
+
+        metalness:.18,
+
+        clearcoat:.8,
+
+        depthWrite:false,
+
+        side:X.DoubleSide
+
+    });
+
+}
+
+function buildMaterials(){
+
+    Object.assign(material,{
+
+        obsidian:metal(0x10182d,.37,.79),
+
+        graphite:metal(0x17243b,.43,.73),
+
+        silver:metal(0x849cad,.25,.83),
+
+        titanium:metal(0x63809c,.28,.8),
+
+        ancient:metal(0x494764,.32,.82),
+
+        goldMetal:metal(0xac8050,.24,.75),
+
+        mountain:metal(0x26364a,.85,.17),
+
+        crystal:metal(0x367b8c,.19,.52),
+
+        teal:metal(0x175756,.42,.54),
+
+        road:metal(0x273950,.39,.46),
+
+        darkRoad:metal(0x0c1827,.53,.58),
+
+        cyan:luminous(0x21eeff,3.2),
+
+        aqua:luminous(0x34ffce,2.8),
+
+        violet:luminous(0x9555ff,3.5),
+
+        gold:luminous(0xffae54,2.5),
+
+        white:luminous(0xd9faff,3.4),
+
+        red:luminous(0xff3457,3.3),
+
+        blue:luminous(0x257bff,3.6),
+
+        green:luminous(0x55ff96,2.5),
+
+        glass:transparent(0x60deff,.19),
+
+        floor:transparent(0x4689be,.53),
+
+        projection:transparent(0x6b65ff,.23)
+
+    });
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=512;
+
+    canvas.height=512;
+
+    const ctx=canvas.getContext("2d");
+
+    const image=ctx.createImageData(512,512);
+
+    for(let i=0;i<image.data.length;i+=4){
+
+        const n=range(-8,8);
+
+        image.data[i]=46+n;
+
+        image.data[i+1]=61+n;
+
+        image.data[i+2]=79+n;
+
+        image.data[i+3]=255;
+
+    }
+
+    ctx.putImageData(image,0,0);
+
+    for(let j=0;j<8;j++){
+
+        ctx.fillStyle="rgba(120,200,235,.09)";
+
+        ctx.fillRect(j*64,0,1,512);
+
+    }
+
+    ctx.fillStyle="rgba(185,224,255,.16)";
+
+    ctx.fillRect(0,0,512,2);
+
+    const map=new X.CanvasTexture(canvas);
+
+    map.wrapS=X.RepeatWrapping;
+
+    map.wrapT=X.RepeatWrapping;
+
+    map.colorSpace=X.SRGBColorSpace;
+
+    map.anisotropy=Math.min(
+
+        8,
+
+        renderer.capabilities.getMaxAnisotropy()
+
+    );
+
+    material.road.map=map;
+
+    material.road.color.set(0xffffff);
+
+}
+
+/* ==========================================================
+   INSTANCED GEOMETRY AND STRUCTURAL TOOLS
+========================================================== */
+
+const unitBox=new X.BoxGeometry(1,1,1);
+
+const unitCylinder=new X.CylinderGeometry(
+
+    1,1,1,12
+
+);
+
+const unitCrystal=new X.OctahedronGeometry(1,0);
+
+const unitRock=new X.DodecahedronGeometry(1,0);
+
+const unitOrb=new X.SphereGeometry(1,12,8);
+
+const unitSpire=new X.CylinderGeometry(
+
+    .055,1,1,7
+
+);
+
+const batch=new Map();
+
+function place(
+
+    geo,mat,pos,scale,rot=new Quat()
+
+){
+
+    const key=geo.uuid+":"+mat.uuid;
+
+    if(!batch.has(key)){
+
+        batch.set(key,{
+
+            geo,mat,matrices:[]
+
+        });
+
+    }
+
+    const matrix=new Matrix();
+
+    matrix.compose(pos,rot,scale);
+
+    batch.get(key).matrices.push(matrix);
+
+}
+
+function commit(parent=root){
+
+    for(const item of batch.values()){
+
+        if(!item.matrices.length)continue;
+
+        const mesh=new X.InstancedMesh(
+
+            item.geo,
+
+            item.mat,
+
+            item.matrices.length
+
+        );
+
+        item.matrices.forEach((matrix,i)=>{
+
+            mesh.setMatrixAt(i,matrix);
+
+        });
+
+        mesh.instanceMatrix.needsUpdate=true;
+
+        mesh.computeBoundingSphere();
+
+        parent.add(mesh);
+
+    }
+
+    batch.clear();
+
+}
+
+function structure(pos,w,h,l,mat,q=new Quat()){
+
+    place(
+
+        unitBox,mat,pos,
+
+        new Vec(w,h,l),q
+
+    );
+
+}
+
+function link(a,b,width,mat,round=false){
+
+    const d=b.clone().sub(a);
+
+    const length=d.length();
+
+    if(length<.0001)return;
+
+    place(
+
+        round ? unitCylinder : unitBox,
+
+        mat,
+
+        a.clone().lerp(b,.5),
+
+        new Vec(width,length,width),
+
+        new Quat().setFromUnitVectors(
+
+            UP,d.normalize()
+
+        )
+
+    );
+
+}
+
+function mesh(geo,mat,parent=root){
+
+    const object=new X.Mesh(geo,mat);
+
+    parent.add(object);
+
+    return object;
+
+}
+
+function torus(
+
+    radius,tube,mat,parent=root,segments=64
+
+){
+
+    return mesh(
+
+        new X.TorusGeometry(
+
+            radius,tube,7,segments
+
+        ),
+
+        mat,parent
+
+    );
+
+}
+
+function animateObject(object,fn){
+
+    animated.push({object,fn});
+
+    return object;
+
+}
+
+/* ==========================================================
+   PROCEDURAL COSMIC REFLECTION ENVIRONMENT
+========================================================== */
+
+function buildReflectionMap(){
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=1024;
+
+    canvas.height=512;
+
+    const ctx=canvas.getContext("2d");
+
+    const g=ctx.createLinearGradient(0,0,0,512);
+
+    g.addColorStop(0,"#020419");
+
+    g.addColorStop(.32,"#17224e");
+
+    g.addColorStop(.44,"#496da4");
+
+    g.addColorStop(.48,"#ebc29b");
+
+    g.addColorStop(.52,"#27677d");
+
+    g.addColorStop(.75,"#081733");
+
+    g.addColorStop(1,"#030812");
+
+    ctx.fillStyle=g;
+
+    ctx.fillRect(0,0,1024,512);
+
+    for(let i=0;i<120;i++){
+
+        ctx.fillStyle=random()>.24
+
+            ? "rgba(108,224,255,.35)"
+
+            : "rgba(255,200,110,.48)";
+
+        ctx.fillRect(
+
+            range(0,1024),
+
+            range(180,340),
+
+            range(1,24),
+
+            range(1,4)
+
+        );
+
+    }
+
+    const env=new X.CanvasTexture(canvas);
+
+    env.mapping=X.EquirectangularReflectionMapping;
+
+    env.colorSpace=X.SRGBColorSpace;
+
+    xScene.environment=env;
+
+}
+
+/* ==========================================================
+   PHASE 1 — PROCEDURAL DEEP-SPACE SKY
+========================================================== */
+
+const cosmicUniforms={
+
+    time:{value:0},
+
+    district:{value:0},
+
+    phase:{value:0}
+
+};
+
+function buildCosmos(){
+
+    const shader=new X.ShaderMaterial({
+
+        side:X.BackSide,
+
+        depthWrite:false,
+
+        uniforms:cosmicUniforms,
+
+        vertexShader:`
+
+            varying vec3 direction;
+
+            void main(){
+
+                direction=position;
+
+                gl_Position=projectionMatrix
+                    *modelViewMatrix
+                    *vec4(position,1.0);
+
+            }
+
+        `,
+
+        fragmentShader:`
+
+            varying vec3 direction;
+
+            uniform float time;
+
+            uniform float district;
+
+            uniform float phase;
+
+            float hash(vec2 p){
+
+                p=fract(
+
+                    p*vec2(123.34,456.21)
+
+                );
+
+                p+=dot(p,p+45.32);
+
+                return fract(p.x*p.y);
+
+            }
+
+            float noise(vec2 p){
+
+                vec2 i=floor(p);
+
+                vec2 f=fract(p);
+
+                f=f*f*(3.0-2.0*f);
+
+                return mix(
+
+                    mix(
+
+                        hash(i),
+
+                        hash(i+vec2(1,0)),
+
+                        f.x
+
+                    ),
+
+                    mix(
+
+                        hash(i+vec2(0,1)),
+
+                        hash(i+vec2(1,1)),
+
+                        f.x
+
+                    ),
+
+                    f.y
+
+                );
+
+            }
+
+            float fbm(vec2 p){
+
+                float value=0.0;
+
+                float amplitude=.5;
+
+                for(int i=0;i<5;i++){
+
+                    value+=amplitude*noise(p);
+
+                    p=p*2.07+vec2(5.7,1.9);
+
+                    amplitude*=.5;
+
+                }
+
+                return value;
+
+            }
+
+            float stars(vec2 uv,float density){
+
+                vec2 p=uv*density;
+
+                vec2 id=floor(p);
+
+                vec2 local=fract(p)-.5;
+
+                float n=hash(id);
+
+                vec2 shift=vec2(
+
+                    hash(id+8.1),
+
+                    hash(id+4.6)
+
+                )-.5;
+
+                local-=shift*.58;
+
+                float r=length(local);
+
+                float intensity=
+
+                    smoothstep(.962,1.0,n);
+
+                return intensity*(
+
+                    1.0-smoothstep(
+
+                        .0,.13,r
+
+                    )
+
+                );
+
+            }
+
+            float sphereHit(
+
+                vec3 ray,
+
+                vec3 center,
+
+                float radius
+
+            ){
+
+                float b=dot(ray,center);
+
+                float h=b*b
+
+                    -dot(center,center)
+
+                    +radius*radius;
+
+                if(h<0.0 || b<0.0){
+
+                    return -1.0;
+
+                }
+
+                return b-sqrt(h);
+
+            }
+
+            vec3 moon(
+
+                vec3 base,
+
+                vec3 ray,
+
+                vec3 center,
+
+                float radius,
+
+                vec3 tint
+
+            ){
+
+                float hit=sphereHit(
+
+                    ray,center,radius
+
+                );
+
+                if(hit<0.0)return base;
+
+                vec3 n=normalize(
+
+                    ray*hit-center
+
+                );
+
+                float lighting=max(
+
+                    dot(
+
+                        n,
+
+                        normalize(
+
+                            vec3(-.6,.42,-.75)
+
+                        )
+
+                    ),
+
+                    0.0
+
+                );
+
+                float terrain=fbm(
+
+                    n.xy*25.0+n.z*7.0
+
+                );
+
+                vec3 c=tint*(
+
+                    .14+lighting*1.4
+
+                )*(.48+terrain*.8);
+
+                float rim=pow(
+
+                    1.0-max(
+
+                        dot(n,-ray),0.0
+
+                    ),
+
+                    3.0
+
+                );
+
+                return c+tint*rim*.45;
+
+            }
+
+            void main(){
+
+                vec3 d=normalize(direction);
+
+                vec2 uv=vec2(
+
+                    atan(d.x,-d.z),
+
+                    asin(clamp(d.y,-1.0,1.0))
+
+                );
+
+                vec3 color=vec3(
+
+                    .0015,.0035,.015
+
+                );
+
+                float horizon=exp(
+
+                    -abs(d.y+.045)*8.0
+
+                );
+
+                color+=vec3(
+
+                    .015,.047,.115
+
+                )*horizon;
+
+                // Large-scale galactic band.
+
+                vec3 galacticNormal=normalize(
+
+                    vec3(.37,.87,.31)
+
+                );
+
+                float latitude=dot(
+
+                    d,galacticNormal
+
+                );
+
+                float band=exp(
+
+                    -abs(latitude)*8.4
+
+                );
+
+                vec2 galUV=uv*vec2(
+
+                    3.6,7.2
+
+                );
+
+                float cloud=fbm(
+
+                    galUV+fbm(galUV*.56)
+
+                );
+
+                float filaments=fbm(
+
+                    galUV*3.7
+
+                );
+
+                vec3 nebula=mix(
+
+                    vec3(.045,.12,.28),
+
+                    vec3(.48,.16,.24),
+
+                    cloud
+
+                );
+
+                nebula+=vec3(
+
+                    .13,.13,.36
+
+                )*filaments;
+
+                color+=nebula*band
+
+                    *pow(cloud,1.6)*2.1;
+
+                color+=vec3(
+
+                    .53,.32,.21
+
+                )*band*band
+
+                *smoothstep(.5,.82,cloud);
+
+                // Multiple stellar density layers.
+
+                float smallStars=stars(uv,570.0);
+
+                float largeStars=stars(uv,178.0);
+
+                float clusterStars=
+
+                    stars(uv,820.0)*band;
+
+                color+=vec3(
+
+                    .65,.8,1.0
+
+                )*smallStars*1.1;
+
+                color+=vec3(
+
+                    1.0,.87,.73
+
+                )*largeStars*1.8;
+
+                color+=vec3(
+
+                    .65,.85,1.0
+
+                )*clusterStars*2.0;
+
+                // Distant moons and planets.
+
+                color=moon(
+
+                    color,d,
+
+                    vec3(-4.8,2.25,-8.5),
+
+                    .55,
+
+                    vec3(.59,.72,.91)
+
+                );
+
+                color=moon(
+
+                    color,d,
+
+                    vec3(5.5,1.4,-9.0),
+
+                    .71,
+
+                    vec3(.95,.49,.27)
+
+                );
+
+                color=moon(
+
+                    color,d,
+
+                    vec3(-7.9,3.6,6.2),
+
+                    1.12,
+
+                    vec3(.35,.81,.76)
+
+                );
+
+                color=moon(
+
+                    color,d,
+
+                    vec3(3.2,4.1,7.9),
+
+                    .57,
+
+                    vec3(.72,.55,.94)
+
+                );
+
+                // The giant planet remains fixed in
+                // celestial coordinates throughout the race.
+
+                vec3 planetCenter=vec3(
+
+                    1.45,2.55,-6.4
+
+                );
+
+                float planetRadius=2.02;
+
+                float hit=sphereHit(
+
+                    d,planetCenter,planetRadius
+
+                );
+
+                if(hit>0.0){
+
+                    vec3 n=normalize(
+
+                        d*hit-planetCenter
+
+                    );
+
+                    vec3 lightDir=normalize(
+
+                        vec3(-.8,.33,-.73)
+
+                    );
+
+                    float light=max(
+
+                        dot(n,lightDir),0.0
+
+                    );
+
+                    float latitude=n.y
+
+                        +sin(n.x*4.0)*.034;
+
+                    float flow=fbm(
+
+                        vec2(
+
+                            n.x*5.0+time*.007,
+
+                            latitude*18.0
+
+                        )
+
+                    );
+
+                    float stripes=.5+.5*sin(
+
+                        latitude*68.0
+
+                        +flow*5.5
+
+                    );
+
+                    vec3 planetColor=mix(
+
+                        vec3(.055,.12,.26),
+
+                        vec3(.38,.59,.71),
+
+                        stripes*.52+flow*.45
+
+                    );
+
+                    planetColor=mix(
+
+                        planetColor,
+
+                        vec3(.74,.44,.26),
+
+                        smoothstep(.64,.88,flow)
+
+                    );
+
+                    float atmosphere=pow(
+
+                        1.0-max(
+
+                            dot(n,-d),0.0
+
+                        ),
+
+                        3.4
+
+                    );
+
+                    color=planetColor*(
+
+                        .17+light*1.25
+
+                    );
+
+                    color+=vec3(
+
+                        .16,.55,.96
+
+                    )*atmosphere*.8;
+
+                }
+
+                // Analytic planetary ring intersection.
+
+                vec3 ringNormal=normalize(
+
+                    vec3(.23,1.0,.17)
+
+                );
+
+                float denom=dot(d,ringNormal);
+
+                if(abs(denom)>.0001){
+
+                    float ringT=dot(
+
+                        planetCenter,
+
+                        ringNormal
+
+                    )/denom;
+
+                    if(ringT>0.0 &&
+
+                       (hit<0.0 || ringT<hit)){
+
+                        vec3 local=d*ringT
+
+                            -planetCenter;
+
+                        float radius=length(local);
+
+                        float mask=
+
+                            smoothstep(2.31,2.38,radius)
+
+                            *(1.0-smoothstep(
+
+                                4.3,4.4,radius
+
+                            ));
+
+                        float dust=.5+.5*sin(
+
+                            radius*185.0
+
+                        );
+
+                        dust*=.76+.24*sin(
+
+                            radius*47.0
+
+                        );
+
+                        float gaps=
+
+                            smoothstep(
+
+                                .025,.065,
+
+                                abs(radius-3.23)
+
+                            );
+
+                        vec3 rings=mix(
+
+                            vec3(.22,.35,.55),
+
+                            vec3(.84,.69,.48),
+
+                            dust
+
+                        );
+
+                        color=mix(
+
+                            color,
+
+                            rings,
+
+                            mask*gaps*(
+
+                                .35+dust*.42
+
+                            )
+
+                        );
+
+                    }
+
+                }
+
+                // Distant warm stellar light.
+
+                vec3 sunDir=normalize(
+
+                    vec3(-.63,.045,-.75)
+
+                );
+
+                float sun=max(
+
+                    dot(d,sunDir),0.0
+
+                );
+
+                color+=vec3(
+
+                    1.0,.42,.13
+
+                )*pow(sun,95.0)*1.45;
+
+                color+=vec3(
+
+                    1.0,.83,.55
+
+                )*pow(sun,3200.0)*5.0;
+
+                // Region-dependent atmospheric tint.
+
+                color+=vec3(
+
+                    .03,.012,.07
+
+                )*horizon*district;
+
+                color+=vec3(
+
+                    .12,.11,.32
+
+                )*phase;
+
+                gl_FragColor=vec4(color,1.0);
+
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+
+            }
+
+        `
+
+    });
+
+    sky=mesh(
+
+        new X.SphereGeometry(4700,48,32),
+
+        shader,
+
+        xScene
+
+    );
+
+    sky.frustumCulled=false;
+
+    sky.renderOrder=-100;
+
+}
+
+/* ==========================================================
+   PHASE 2 — PLANETARY ROAD SPLINE DEFINITION
+
+   Region boundaries are marked using actual arc lengths,
+   not arbitrary percentages.
+========================================================== */
+
+function buildRoute(){
+
+    const points=[];
+
+    const marks=[];
+
+    function add(x,y,z){
+
+        points.push(new Vec(x,y,z));
+
+    }
+
+    function mark(){
+
+        marks.push(points.length-1);
+
+    }
+
+    // Arrival Expanse.
+
+    add(0,55,0);
+
+    mark();
+
+    add(0,58,-125);
+
+    add(-53,66,-265);
+
+    add(-88,88,-440);
+
+    add(-15,105,-625);
+
+    add(102,114,-790);
+
+    add(90,124,-960);
+
+    add(0,132,-1120);
+
+    mark();
+
+    // Endless Megacity.
+
+    add(-113,155,-1280);
+
+    add(-150,181,-1450);
+
+    add(-64,198,-1610);
+
+    add(90,170,-1770);
+
+    add(184,158,-1950);
+
+    add(122,153,-2130);
+
+    add(0,140,-2290);
+
+    mark();
+
+    // Dimensional Engineering Complex.
+
+    add(-125,156,-2460);
+
+    add(-145,188,-2650);
+
+    add(-30,210,-2820);
+
+    add(87,211,-2980);
+
+    add(110,172,-3160);
+
+    add(25,125,-3370);
+
+    add(0,88,-3540);
+
+    mark();
+
+    // Celestial Ocean.
+
+    add(0,76,-3770);
+
+    add(0,65,-4020);
+
+    add(-48,83,-4290);
+
+    add(-98,92,-4520);
+
+    add(-42,110,-4710);
+
+    add(0,135,-4890);
+
+    mark();
+
+    // Planetary Machine Core.
+
+    add(0,155,-5100);
+
+    // Full helical ascent around a gravity reactor.
+    // Start and end share horizontal coordinates but
+    // are separated vertically by 156 metres.
+
+    for(let i=1;i<=48;i++){
+
+        const t=i/48;
+
+        const angle=t*TAU;
+
+        add(
+
+            -180+180*Math.cos(angle),
+
+            155+156*t,
+
+            -5100-180*Math.sin(angle)
+
+        );
+
+    }
+
+    add(0,345,-5320);
+
+    add(64,365,-5520);
+
+    add(120,348,-5720);
+
+    add(35,330,-5910);
+
+    mark();
+
+    // Galactic Observatory.
+
+    add(-85,342,-6100);
+
+    add(-115,376,-6310);
+
+    add(-33,401,-6550);
+
+    add(85,420,-6790);
+
+    add(105,435,-7010);
+
+    add(40,460,-7240);
+
+    add(0,475,-7500);
+
+    add(0,485,-7750);
+
+    mark();
+
+    track=new X.CatmullRomCurve3(
+
+        points,
+
+        false,
+
+        "centripetal"
+
+    );
+
+    track.arcLengthDivisions=24000;
+
+    track.updateArcLengths();
+
+    routeLength=track.getLength();
+
+    const arcTable=track.getLengths(24000);
+
+    for(const index of marks){
+
+        const k=Math.round(
+
+            index/(points.length-1)*24000
+
+        );
+
+        districtBoundaries.push(arcTable[k]);
+
+    }
+
+    sampleCount=Math.ceil(
+
+        routeLength/WORLD.sampleDistance
+
+    );
+
+    spacing=routeLength/sampleCount;
+
+    for(let i=0;i<=sampleCount;i++){
+
+        const u=i/sampleCount;
+
+        const s=u*routeLength;
+
+        const p=track.getPointAt(u);
+
+        const f=track.getTangentAt(u).normalize();
+
+        const before=track.getTangentAt(
+
+            limit(u-7/routeLength,0,1)
+
+        );
+
+        const after=track.getTangentAt(
+
+            limit(u+7/routeLength,0,1)
+
+        );
+
+        const baseRight=new Vec()
+
+            .crossVectors(f,UP)
+
+            .normalize();
+
+        const k=after.clone()
+
+            .sub(before)
+
+            .multiplyScalar(1/14);
+
+        const curvature=k.length();
+
+        const signed=k.dot(baseRight);
+
+        const gravityStart=districtBoundaries[2]+230;
+
+        const gravityEnd=gravityStart+420;
+
+        const roll=TAU*ease(
+
+            gravityStart,gravityEnd,s
+
+        );
+
+        const bank=limit(
+
+            signed*36,-.51,.51
+
+        );
+
+        const right=baseRight.clone()
+
+            .applyAxisAngle(f,bank+roll);
+
+        const up=new Vec()
+
+            .crossVectors(right,f)
+
+            .normalize();
+
+        const q=new Quat().setFromRotationMatrix(
+
+            new Matrix().makeBasis(
+
+                right,
+
+                up,
+
+                f.clone().negate()
+
+            )
+
+        );
+
+        const region=regionAt(s);
+
+        const maxV=Math.sqrt(
+
+            34/Math.max(.00001,curvature)
+
+        );
+
+        samples.push({
+
+            s,p,f,right,up,q,
+
+            region,
+
+            curvature,
+
+            signed,
+
+            roll,
+
+            bank,
+
+            maxV:Math.min(
+
+                WORLD.boostSpeed,maxV
+
+            )
+
+        });
+
+    }
+
+    // Predictive braking envelope.
+
+    for(let i=sampleCount-1;i>=0;i--){
+
+        const next=samples[i+1].maxV;
+
+        samples[i].maxV=Math.min(
+
+            samples[i].maxV,
+
+            Math.sqrt(
+
+                next*next+2*18*spacing
+
+            )
+
+        );
+
+    }
+
+}
+
+function regionAt(s){
+
+    for(let i=0;i<6;i++){
+
+        if(s<districtBoundaries[i+1]){
+
+            return i;
+
+        }
+
+    }
+
+    return 5;
+
+}
+
+function roadFrame(s){
+
+    const n=limit(s/spacing,0,sampleCount);
+
+    const i=Math.min(
+
+        sampleCount-1,
+
+        Math.floor(n)
+
+    );
+
+    const t=n-i;
+
+    const a=samples[i];
+
+    const b=samples[i+1];
+
+    const q=a.q.clone().slerp(b.q,t);
+
+    return {
+
+        p:a.p.clone().lerp(b.p,t),
+
+        q,
+
+        right:new Vec(1,0,0).applyQuaternion(q),
+
+        up:new Vec(0,1,0).applyQuaternion(q),
+
+        f:new Vec(0,0,-1).applyQuaternion(q),
+
+        maxV:mix(a.maxV,b.maxV,t),
+
+        curvature:mix(a.curvature,b.curvature,t),
+
+        signed:mix(a.signed,b.signed,t),
+
+        roll:mix(a.roll,b.roll,t),
+
+        bank:mix(a.bank,b.bank,t)
+
+    };
+
+}
+
+function offset(f,x=0,y=0){
+
+    return f.p.clone()
+
+        .addScaledVector(f.right,x)
+
+        .addScaledVector(f.up,y);
+
+}
+
+function at(s,x=0,y=0){
+
+    return offset(roadFrame(s),x,y);
+
+}
+
+function roadBox(s,x,y,w,h,l,mat){
+
+    const f=roadFrame(s);
+
+    structure(
+
+        offset(f,x,y),
+
+        w,h,l,mat,f.q
+
+    );
+
+}
+
+/* ==========================================================
+   PLANETARY TERRAIN, MINERAL CANYONS AND MOUNTAINS
+========================================================== */
+
+function terrainHeight(x,z){
+
+    const distance=-z;
+
+    const oceanRegion=
+
+        ease(3300,3650,distance)
+
+        *(1-ease(4750,5100,distance));
+
+    const canyon=
+
+        ease(4800,5000,distance)
+
+        *(1-ease(5700,6100,distance));
+
+    const geological=
+
+        Math.sin(x*.009+z*.003)*17
+
+        +Math.cos(x*.016-z*.006)*12
+
+        +Math.sin(z*.021)*5
+
+        +Math.cos(x*.041+z*.013)*3;
+
+    return geological
+
+        -oceanRegion*90
+
+        -canyon*74
+
+        -14;
+
+}
+
+function buildPlanet(){
+
+    for(let start=-400;start<8200;start+=400){
+
+        const vertices=[];
+
+        const colors=[];
+
+        const indices=[];
+
+        const rows=24;
+
+        const cols=78;
+
+        for(let i=0;i<=rows;i++){
+
+            const z=-(start+i*400/rows);
+
+            for(let j=0;j<=cols;j++){
+
+                const x=(j/cols-.5)*3600;
+
+                const y=terrainHeight(x,z);
+
+                vertices.push(x,y,z);
+
+                const c=color(0x1b3245);
+
+                c.lerp(
+
+                    color(0x275653),
+
+                    .5+.5*Math.sin(x*.008+z*.01)
+
+                );
+
+                c.multiplyScalar(
+
+                    .8+.14*Math.cos(x*.032)
+
+                );
+
+                colors.push(c.r,c.g,c.b);
+
+                if(i<rows && j<cols){
+
+                    const a=i*(cols+1)+j;
+
+                    const b=a+cols+1;
+
+                    indices.push(
+
+                        a,a+1,b,
+
+                        a+1,b+1,b
+
+                    );
+
+                }
+
+            }
+
+        }
+
+        const geo=new X.BufferGeometry();
+
+        geo.setAttribute(
+
+            "position",
+
+            new X.Float32BufferAttribute(vertices,3)
+
+        );
+
+        geo.setAttribute(
+
+            "color",
+
+            new X.Float32BufferAttribute(colors,3)
+
+        );
+
+        geo.setIndex(indices);
+
+        geo.computeVertexNormals();
+
+        mesh(
+
+            geo,
+
+            new X.MeshStandardMaterial({
+
+                vertexColors:true,
+
+                roughness:.9,
+
+                metalness:.12,
+
+                side:X.DoubleSide
+
+            })
+
+        );
+
+    }
+
+    // Dark artificial mountain formations.
+
+    for(let i=0;i<270;i++){
+
+        const side=random()<.5 ? -1 : 1;
+
+        const x=side*range(450,2000);
+
+        const z=range(-8500,400);
+
+        const radius=range(50,210);
+
+        const h=range(110,640);
+
+        const pos=new Vec(
+
+            x,
+
+            terrainHeight(x,z)+h*.43,
+
+            z
+
+        );
+
+        place(
+
+            unitSpire,
+
+            material.mountain,
+
+            pos,
+
+            new Vec(
+
+                radius,h,radius*range(.6,1.5)
+
+            ),
+
+            new Quat().setFromAxisAngle(
+
+                UP,random()*TAU
+
+            )
+
+        );
+
+        if(random()>.43){
+
+            const tip=pos.clone();
+
+            tip.y+=h*.45;
+
+            place(
+
+                unitCrystal,
+
+                material.crystal,
+
+                tip,
+
+                new Vec(
+
+                    radius*.17,
+
+                    h*.22,
+
+                    radius*.16
+
+                )
+
+            );
+
+        }
+
+    }
+
+    commit();
+
+    // Crystalline biosphere.
+
+    for(let i=0;i<900;i++){
+
+        const s=range(
+
+            districtBoundaries[0],
+
+            districtBoundaries[2]
+
+        );
+
+        const f=roadFrame(s);
+
+        const side=random()<.5 ? -1 : 1;
+
+        const p=f.p.clone()
+
+            .addScaledVector(
+
+                f.right,
+
+                side*range(35,240)
+
+            );
+
+        const size=range(2,13);
+
+        p.y=terrainHeight(p.x,p.z)+size*.4;
+
+        const rotation=new Quat().setFromEuler(
+
+            new X.Euler(
+
+                range(-.45,.45),
+
+                random()*TAU,
+
+                range(-.45,.45)
+
+            )
+
+        );
+
+        place(
+
+            unitCrystal,
+
+            random()>.22
+
+                ? material.crystal
+
+                : material.teal,
+
+            p,
+
+            new Vec(
+
+                size*.41,
+
+                size*range(1.6,4.4),
+
+                size*.5
+
+            ),
+
+            rotation
+
+        );
+
+        if(random()>.62){
+
+            const light=p.clone();
+
+            light.y+=size*1.5;
+
+            place(
+
+                unitOrb,
+
+                material.aqua,
+
+                light,
+
+                new Vec(.5,.5,.5)
+
+            );
+
+        }
+
+    }
+
+    commit();
+
+}
+
+/* ==========================================================
+   REFLECTIVE ENGINEERED OCEAN
+========================================================== */
+
+let oceanUniforms=null;
+
+function buildOcean(){
+
+    oceanUniforms={
+
+        time:{value:0}
+
+    };
+
+    const shader=new X.ShaderMaterial({
+
+        uniforms:oceanUniforms,
+
+        side:X.DoubleSide,
+
+        vertexShader:`
+
+            uniform float time;
+
+            varying vec3 world;
+
+            varying float height;
+
+            void main(){
+
+                vec4 p=modelMatrix*vec4(position,1.0);
+
+                float wave=
+
+                    sin(p.x*.048+p.z*.025+time)*.66
+
+                    +cos(p.z*.085-p.x*.032+time*.72)*.37
+
+                    +sin(p.x*.16+time*1.8)*.13;
+
+                p.y+=wave;
+
+                world=p.xyz;
+
+                height=wave;
+
+                gl_Position=projectionMatrix
+                    *viewMatrix*p;
+
+            }
+
+        `,
+
+        fragmentShader:`
+
+            uniform float time;
+
+            varying vec3 world;
+
+            varying float height;
+
+            void main(){
+
+                vec3 n=normalize(
+
+                    cross(
+
+                        dFdx(world),
+
+                        dFdy(world)
+
+                    )
+
+                );
+
+                if(n.y<0.0)n=-n;
+
+                n.x+=sin(
+
+                    world.z*.36+time
+
+                )*.055;
+
+                n.z+=cos(
+
+                    world.x*.27-time
+
+                )*.045;
+
+                n=normalize(n);
+
+                vec3 view=normalize(
+
+                    cameraPosition-world
+
+                );
+
+                vec3 reflected=reflect(-view,n);
+
+                float fresnel=pow(
+
+                    1.0-abs(dot(view,n)),
+
+                    3.0
+
+                );
+
+                vec3 deep=vec3(
+
+                    .001,.032,.055
+
+                );
+
+                vec3 teal=vec3(
+
+                    .004,.16,.19
+
+                );
+
+                vec3 surface=mix(
+
+                    deep,teal,
+
+                    .5+.5*sin(world.z*.017)
+
+                );
+
+                vec3 skyReflection=mix(
+
+                    vec3(.1,.22,.38),
+
+                    vec3(.008,.02,.075),
+
+                    max(reflected.y,0.0)
+
+                );
+
+                surface=mix(
+
+                    surface,
+
+                    skyReflection,
+
+                    .32+.61*fresnel
+
+                );
+
+                float star=pow(
+
+                    max(
+
+                        dot(
+
+                            reflected,
+
+                            normalize(
+
+                                vec3(-.63,.045,-.75)
+
+                            )
+
+                        ),
+
+                        0.0
+
+                    ),
+
+                    240.0
+
+                );
+
+                surface+=vec3(
+
+                    1.0,.59,.25
+
+                )*star*3.8;
+
+                surface+=vec3(
+
+                    .015,.12,.16
+
+                )*smoothstep(.5,1.2,height);
+
+                gl_FragColor=vec4(surface,1.0);
+
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+
+            }
+
+        `
+
+    });
+
+    const geo=new X.PlaneGeometry(
+
+        3400,1550,180,130
+
+    );
+
+    geo.rotateX(-PI/2);
+
+    ocean=mesh(geo,shader);
+
+    ocean.position.set(0,-5,-4180);
+
+}
+
+/* ==========================================================
+   ASCENDANT SPIRES — ALIEN ARCHITECTURE
+========================================================== */
+
+function ascendantSpire(p,height,radius,style){
+
+    const base=p.clone();
+
+    const body=base.clone();
+
+    body.y+=height*.5;
+
+    place(
+
+        unitSpire,
+
+        style===1
+
+            ? material.ancient
+
+            : material.graphite,
+
+        body,
+
+        new Vec(radius,height,radius)
+
+    );
+
+    const ribs=style===2 ? 6 : 9;
+
+    for(let j=0;j<ribs;j++){
+
+        const angle=TAU*j/ribs;
+
+        const radial=new Vec(
+
+            Math.cos(angle),0,Math.sin(angle)
+
+        );
+
+        const foot=base.clone()
+
+            .addScaledVector(radial,radius*1.37);
+
+        const middle=base.clone()
+
+            .addScaledVector(radial,radius*.65);
+
+        middle.y+=height*.47;
+
+        const crown=base.clone()
+
+            .addScaledVector(radial,radius*.075);
+
+        crown.y+=height;
+
+        link(
+
+            foot,middle,
+
+            radius*.105,
+
+            material.titanium
+
+        );
+
+        link(
+
+            middle,crown,
+
+            radius*.062,
+
+            material.silver
+
+        );
+
+        if(j%2===0){
+
+            link(
+
+                middle,crown,
+
+                radius*.022,
+
+                style===1
+
+                    ? material.violet
+
+                    : material.gold,
+
+                true
+
+            );
+
+        }
+
+    }
+
+    for(let j=0;j<7;j++){
+
+        const t=(j+1)/8;
+
+        const r=radius*(1-t*.78);
+
+        const y=base.y+height*t;
+
+        const ringCenter=new Vec(
+
+            p.x,y,p.z
+
+        );
+
+        place(
+
+            unitCylinder,
+
+            j%3===0
+
+                ? material.goldMetal
+
+                : material.titanium,
+
+            ringCenter,
+
+            new Vec(r*1.12,1.15,r*1.12)
+
+        );
+
+        ringCenter.y+=.82;
+
+        place(
+
+            unitCylinder,
+
+            j%2===0
+
+                ? material.cyan
+
+                : material.gold,
+
+            ringCenter,
+
+            new Vec(r*1.125,.16,r*1.125)
+
+        );
+
+    }
+
+    const top=base.clone();
+
+    top.y+=height+2;
+
+    place(
+
+        unitCrystal,
+
+        material.aqua,
+
+        top,
+
+        new Vec(1.1,4.3,1.1)
+
+    );
+
+}
+
+function buildMegaCity(){
+
+    // Distributed towers.
+    // A protected central road corridor is reserved.
+
+    for(let z=-700;z>-3500;z-=280){
+
+        const district=new X.Group();
+
+        root.add(district);
+
+        for(let i=0;i<19;i++){
+
+            const side=random()<.5 ? -1 : 1;
+
+            const x=side*range(290,1080);
+
+            const zz=z+range(-140,140);
+
+            const p=new Vec(
+
+                x,
+
+                terrainHeight(x,zz),
+
+                zz
+
+            );
+
+            ascendantSpire(
+
+                p,
+
+                range(155,690),
+
+                range(12,48),
+
+                Math.floor(random()*3)
+
+            );
+
+        }
+
+        commit(district);
+
+        sections.push({
+
+            group:district,
+
+            center:new Vec(0,180,z),
+
+            hideDistance:2400
+
+        });
+
+    }
+
+    // Closer elevated platforms and gravity gardens.
+
+    for(let s=districtBoundaries[1];
+
+        s<districtBoundaries[2];
+
+        s+=72){
+
+        const side=random()<.5 ? -1 : 1;
+
+        const f=roadFrame(s);
+
+        const p=offset(
+
+            f,side*range(65,110),range(-35,55)
+
+        );
+
+        const radius=range(15,35);
+
+        place(
+
+            unitCylinder,
+
+            material.graphite,
+
+            p,
+
+            new Vec(radius,4.5,radius)
+
+        );
+
+        const upper=p.clone();
+
+        upper.y+=2.8;
+
+        place(
+
+            unitCylinder,
+
+            material.aqua,
+
+            upper,
+
+            new Vec(radius*.94,.23,radius*.94)
+
+        );
+
+        for(let i=0;i<8;i++){
+
+            const angle=TAU*i/8;
+
+            const crystal=upper.clone().add(
+
+                new Vec(
+
+                    Math.cos(angle)*radius*.62,
+
+                    range(5,17),
+
+                    Math.sin(angle)*radius*.62
+
+                )
+
+            );
+
+            place(
+
+                unitCrystal,
+
+                i%2===0
+
+                    ? material.teal
+
+                    : material.crystal,
+
+                crystal,
+
+                new Vec(3,range(9,33),3)
+
+            );
+
+        }
+
+    }
+
+    commit();
+
+}
+
+/* ==========================================================
+   ROTATING FOUR-DIMENSIONAL TESSERACT PROJECTIONS
+========================================================== */
+
+function tesseract(position,size,tint){
+
+    const points4=[];
+
+    const edges=[];
+
+    for(let i=0;i<16;i++){
+
+        points4.push([
+
+            i&1 ? 1 : -1,
+
+            i&2 ? 1 : -1,
+
+            i&4 ? 1 : -1,
+
+            i&8 ? 1 : -1
+
+        ]);
+
+    }
+
+    for(let i=0;i<16;i++){
+
+        for(let j=i+1;j<16;j++){
+
+            const xor=i^j;
+
+            if((xor&(xor-1))===0){
+
+                edges.push([i,j]);
+
+            }
+
+        }
+
+    }
+
+    const positions=new Float32Array(
+
+        edges.length*6
+
+    );
+
+    const geometry=new X.BufferGeometry();
+
+    const attribute=new X.BufferAttribute(
+
+        positions,3
+
+    );
+
+    attribute.setUsage(X.DynamicDrawUsage);
+
+    geometry.setAttribute("position",attribute);
+
+    const lines=new X.LineSegments(
+
+        geometry,
+
+        new X.LineBasicMaterial({
+
+            color:tint,
+
+            transparent:true,
+
+            opacity:.9,
+
+            blending:X.AdditiveBlending,
+
+            depthWrite:false
+
+        })
+
+    );
+
+    lines.position.copy(position);
+
+    lines.frustumCulled=false;
+
+    root.add(lines);
+
+    const phase=random()*TAU;
+
+    const points3=points4.map(()=>new Vec());
+
+    animateObject(lines,(object,t)=>{
+
+        const a=t*.26+phase;
+
+        const b=t*.17+phase*.3;
+
+        const ca=Math.cos(a);
+
+        const sa=Math.sin(a);
+
+        const cb=Math.cos(b);
+
+        const sb=Math.sin(b);
+
+        for(let i=0;i<16;i++){
+
+            const [x,y,z,w]=points4[i];
+
+            // Rotation in the XW and YZ planes.
+
+            const xx=x*ca-w*sa;
+
+            const ww=x*sa+w*ca;
+
+            const yy=y*cb-z*sb;
+
+            const zz=y*sb+z*cb;
+
+            const projection=size*2.5/(3.4-ww);
+
+            points3[i].set(
+
+                xx*projection,
+
+                yy*projection,
+
+                zz*projection
+
+            );
+
+        }
+
+        let cursor=0;
+
+        for(const [from,to] of edges){
+
+            for(const index of [from,to]){
+
+                const p=points3[index];
+
+                positions[cursor++]=p.x;
+
+                positions[cursor++]=p.y;
+
+                positions[cursor++]=p.z;
+
+            }
+
+        }
+
+        attribute.needsUpdate=true;
+
+        object.rotation.y=t*.08;
+
+    });
+
+}
+
+function buildQuantumDistrict(){
+
+    for(let i=0;i<14;i++){
+
+        const s=mix(
+
+            districtBoundaries[2],
+
+            districtBoundaries[3],
+
+            (i+.5)/14
+
+        );
+
+        const f=roadFrame(s);
+
+        const side=i%2===0 ? -1 : 1;
+
+        // World-space offset avoids the inverted road frame
+        // placing nearby structures inside the driving lane.
+
+        const horizontal=new Vec()
+
+            .crossVectors(f.f,UP)
+
+            .normalize();
+
+        const p=f.p.clone()
+
+            .addScaledVector(
+
+                horizontal,side*range(95,165)
+
+            );
+
+        p.y+=range(20,110);
+
+        tesseract(
+
+            p,range(18,39),
+
+            i%2===0 ? 0x7ffff1 : 0xb68aff
+
+        );
+
+        const core=mesh(
+
+            new X.IcosahedronGeometry(
+
+                range(7,15),1
+
+            ),
+
+            material.projection
+
+        );
+
+        core.position.copy(p);
+
+        animateObject(core,(o,t)=>{
+
+            o.rotation.x=t*.13;
+
+            o.rotation.z=t*.24;
+
+        });
+
+        for(let j=0;j<3;j++){
+
+            const ring=torus(
+
+                27+j*8,
+
+                .42,
+
+                j%2===0
+
+                    ? material.violet
+
+                    : material.cyan
+
+            );
+
+            ring.position.copy(p);
+
+            ring.rotation.x=j*.65;
+
+            animateObject(ring,(o,t)=>{
+
+                o.rotation.y=t*(.09+j*.035);
+
+            });
+
+        }
+
+    }
+
+}
+
+/* ==========================================================
+   AETHRYN MEGAMACHINES
+========================================================== */
+
+function giantMachine(
+
+    position,
+
+    radius,
+
+    kind
+
+){
+
+    const group=new X.Group();
+
+    group.position.copy(position);
+
+    root.add(group);
+
+    const core=mesh(
+
+        new X.IcosahedronGeometry(
+
+            radius*.24,2
+
+        ),
+
+        kind===1
+
+            ? material.violet
+
+            : material.aqua,
+
+        group
+
+    );
+
+    const cage=mesh(
+
+        new X.IcosahedronGeometry(
+
+            radius*.36,1
+
+        ),
+
+        new X.MeshBasicMaterial({
+
+            color:0x90eaff,
+
+            wireframe:true,
+
+            transparent:true,
+
+            opacity:.48
+
+        }),
+
+        group
+
+    );
+
+    for(let j=0;j<5;j++){
+
+        const ring=torus(
+
+            radius*(.48+.125*j),
+
+            radius*.018,
+
+            j%2===0
+
+                ? material.titanium
+
+                : material.goldMetal,
+
+            group,96
+
+        );
+
+        const energy=torus(
+
+            radius*(.48+.125*j),
+
+            radius*.0045,
+
+            j%2===0
+
+                ? material.cyan
+
+                : material.violet,
+
+            ring,96
+
+        );
+
+        energy.position.z=radius*.019;
+
+        ring.rotation.x=j*.64;
+
+        ring.rotation.y=j*.76;
+
+        animateObject(ring,(o,t)=>{
+
+            o.rotation.x=j*.6
+
+                +Math.sin(t*.17+j)*.5;
+
+            o.rotation.y=t*(
+
+                .08+j*.023
+
+            )*(j%2 ? -1 : 1);
+
+        });
+
+    }
+
+    const armature=new X.Group();
+
+    group.add(armature);
+
+    // Articulated collector arms.
+
+    for(let j=0;j<12;j++){
+
+        const a=TAU*j/12;
+
+        const q=new Quat().setFromAxisAngle(
+
+            new Vec(0,0,1),a
+
+        );
+
+        const p=new Vec(
+
+            Math.cos(a)*radius*.74,
+
+            Math.sin(a)*radius*.74,
+
+            0
+
+        );
+
+        structure(
+
+            p,
+
+            radius*.51,
+
+            radius*.032,
+
+            radius*.068,
+
+            material.silver,
+
+            q
+
+        );
+
+        const tip=new Vec(
+
+            Math.cos(a)*radius,
+
+            Math.sin(a)*radius,
+
+            0
+
+        );
+
+        place(
+
+            unitCrystal,
+
+            j%2===0
+
+                ? material.cyan
+
+                : material.gold,
+
+            tip,
+
+            new Vec(
+
+                radius*.032,
+
+                radius*.061,
+
+                radius*.032
+
+            ),
+
+            q
+
+        );
+
+    }
+
+    commit(armature);
+
+    animateObject(group,(o,t)=>{
+
+        core.rotation.x=t*.18;
+
+        core.rotation.y=t*.31;
+
+        const pulse=1+.055*Math.sin(t*2.4);
+
+        core.scale.setScalar(pulse);
+
+        cage.rotation.z=-t*.23;
+
+        armature.rotation.z=t*.08;
+
+    });
+
+    return group;
+
+}
+
+function buildMachines(){
+
+    // Stellar Collector.
+
+    giantMachine(
+
+        new Vec(-390,285,-530),
+
+        174,0
+
+    );
+
+    // Dimensional Anchor.
+
+    giantMachine(
+
+        new Vec(410,310,-2860),
+
+        205,1
+
+    );
+
+    // Ocean energy distribution reactor.
+
+    giantMachine(
+
+        new Vec(-335,165,-4190),
+
+        143,2
+
+    );
+
+    // Central gravitational core surrounded
+    // by the actual spiral highway.
+
+    giantMachine(
+
+        new Vec(-180,235,-5100),
+
+        94,1
+
+    );
+
+    // Infinite Fabricator.
+
+    giantMachine(
+
+        new Vec(435,290,-5580),
+
+        183,3
+
+    );
+
+    // Galactic Observatory.
+
+    giantMachine(
+
+        new Vec(-460,625,-7100),
+
+        245,4
+
+    );
+
+    // Continuous energy-transfer conduits.
+
+    for(let i=0;i<28;i++){
+
+        const z=-4600-i*49;
+
+        const x=i%2 ? -480 : 440;
+
+        const h=range(170,390);
+
+        const ground=terrainHeight(x,z);
+
+        const a=new Vec(x,ground,z);
+
+        const b=new Vec(x,h,z);
+
+        link(a,b,5.5,material.graphite,true);
+
+        link(
+
+            a.clone().add(new Vec(5.6,0,0)),
+
+            b.clone().add(new Vec(5.6,0,0)),
+
+            .45,material.cyan,true
+
+        );
+
+        place(
+
+            unitCrystal,
+
+            material.gold,
+
+            b,
+
+            new Vec(8,18,8)
+
+        );
+
+    }
+
+    commit();
+
+}
+
+/* ==========================================================
+   PHASE 3 — CONTINUOUS PLAYABLE ROAD GEOMETRY
+========================================================== */
+
+function surface(
+
+    first,last,profile,mat,parent=root
+
+){
+
+    const vertices=[];
+
+    const indices=[];
+
+    const uvs=[];
+
+    const count=profile.length;
+
+    for(let i=first;i<=last;i++){
+
+        const f=samples[i];
+
+        for(let j=0;j<count;j++){
+
+            const [x,y]=profile[j];
+
+            const p=offset(f,x,y);
+
+            vertices.push(p.x,p.y,p.z);
+
+            uvs.push(
+
+                j/(count-1),
+
+                i*spacing/15
+
+            );
+
+            if(i<last && j<count-1){
+
+                const a=(i-first)*count+j;
+
+                const b=a+count;
+
+                indices.push(
+
+                    a,a+1,b,
+
+                    a+1,b+1,b
+
+                );
+
+            }
+
+        }
+
+    }
+
+    const geometry=new X.BufferGeometry();
+
+    geometry.setAttribute(
+
+        "position",
+
+        new X.Float32BufferAttribute(vertices,3)
+
+    );
+
+    geometry.setAttribute(
+
+        "uv",
+
+        new X.Float32BufferAttribute(uvs,2)
+
+    );
+
+    geometry.setIndex(indices);
+
+    geometry.computeVertexNormals();
+
+    geometry.computeBoundingSphere();
+
+    return mesh(geometry,mat,parent);
+
+}
+
+function arch(s,radius,thickness,mat){
+
+    const f=roadFrame(s);
+
+    const count=20;
+
+    for(let i=0;i<count;i++){
+
+        const a=PI*i/count;
+
+        const b=PI*(i+1)/count;
+
+        link(
+
+            offset(
+
+                f,
+
+                Math.cos(a)*radius,
+
+                Math.sin(a)*radius+.4
+
+            ),
+
+            offset(
+
+                f,
+
+                Math.cos(b)*radius,
+
+                Math.sin(b)*radius+.4
+
+            ),
+
+            thickness,mat
+
+        );
+
+    }
+
+}
+
+function buildRoad(){
+
+    for(let start=0;start<sampleCount;start+=90){
+
+        const end=Math.min(
+
+            sampleCount,start+90
+
+        );
+
+        const mid=Math.floor((start+end)*.5);
+
+        const region=samples[mid].region;
+
+        const group=new X.Group();
+
+        const details=new X.Group();
+
+        root.add(group);
+
+        group.add(details);
+
+        sections.push({
+
+            group:details,
+
+            center:samples[mid].p.clone(),
+
+            hideDistance:490
+
+        });
+
+        const transparentFloor=region===3;
+
+        const energy=region===2
+
+            ? material.violet
+
+            : region===4
+
+            ? material.gold
+
+            : material.aqua;
+
+        // Transparent road sections retain solid
+        // collision across their entire width.
+
+        if(transparentFloor){
+
+            surface(
+
+                start,end,
+
+                [[-9.5,0],[-3.1,0]],
+
+                material.floor,group
+
+            );
+
+            surface(
+
+                start,end,
+
+                [[-3.1,0],[3.1,0]],
+
+                material.road,group
+
+            );
+
+            surface(
+
+                start,end,
+
+                [[3.1,0],[9.5,0]],
+
+                material.floor,group
+
+            );
+
+        }else{
+
+            surface(
+
+                start,end,
+
+                [[-9.5,0],[9.5,0]],
+
+                material.road,group
+
+            );
+
+        }
+
+        // Underside beams do not obscure transparent panels.
+
+        for(const side of [-1,1]){
+
+            const x=side*9.5;
+
+            surface(
+
+                start,end,
+
+                [
+
+                    [x,0],
+
+                    [x+side*.44,-.35],
+
+                    [x,-1.3],
+
+                    [x-side*1.2,-1.55]
+
+                ],
+
+                material.graphite,group
+
+            );
+
+            surface(
+
+                start,end,
+
+                [
+
+                    [side*9.3,0],
+
+                    [side*9.3,.76],
+
+                    [side*9.53,1.04],
+
+                    [side*9.75,.75],
+
+                    [side*9.75,0]
+
+                ],
+
+                material.titanium,group
+
+            );
+
+            surface(
+
+                start,end,
+
+                [
+
+                    [side*9.27,.72],
+
+                    [side*9.27,.88]
+
+                ],
+
+                energy,group
+
+            );
+
+            surface(
+
+                start,end,
+
+                [
+
+                    [side*8.73,.021],
+
+                    [side*8.57,.021]
+
+                ],
+
+                material.white,group
+
+            );
+
+            surface(
+
+                start,end,
+
+                [
+
+                    [side*2.6,.026],
+
+                    [side*2.69,.026]
+
+                ],
+
+                material.blue,group
+
+            );
+
+            surface(
+
+                start,end,
+
+                [
+
+                    [side*9.82,-.39],
+
+                    [side*9.82,-.53]
+
+                ],
+
+                material.violet,group
+
+            );
+
+        }
+
+        // Transparent energy corridors.
+
+        if(region===2 || region===4){
+
+            const profile=[];
+
+            for(let j=0;j<=16;j++){
+
+                const angle=PI*j/16;
+
+                profile.push([
+
+                    Math.cos(angle)*11.7,
+
+                    Math.sin(angle)*11.7+.6
+
+                ]);
+
+            }
+
+            surface(
+
+                start,end,
+
+                profile,
+
+                region===2
+
+                    ? material.glass
+
+                    : material.projection,
+
+                group
+
+            );
+
+        }
+
+        for(let i=start;i<end;i++){
+
+            const s=i*spacing;
+
+            if(i%6===0){
+
+                for(const x of [-5.8,0,5.8]){
+
+                    roadBox(
+
+                        s,x,.035,
+
+                        .12,.025,4.6,
+
+                        material.silver
+
+                    );
+
+                }
+
+            }
+
+            if(i%8===0){
+
+                for(const side of [-1,1]){
+
+                    roadBox(
+
+                        s,side*9.51,.52,
+
+                        .25,1.25,.28,
+
+                        material.graphite
+
+                    );
+
+                    roadBox(
+
+                        s,side*9.32,1.02,
+
+                        .11,.19,.35,
+
+                        energy
+
+                    );
+
+                }
+
+            }
+
+            if(i%12===0){
+
+                roadBox(
+
+                    s,0,-1.38,
+
+                    19.9,.42,.66,
+
+                    material.titanium
+
+                );
+
+                if(region===2 || region===4){
+
+                    arch(
+
+                        s,11.65,.28,
+
+                        material.titanium
+
+                    );
+
+                    arch(
+
+                        s,11.42,.065,
+
+                        energy
+
+                    );
+
+                }
+
+            }
+
+        }
+
+        commit(details);
+
+    }
+
+}
+
+/* ==========================================================
+   CELESTIAL GATEWAY MEGASTRUCTURES
+========================================================== */
+
+function buildOrbitalRings(){
+
+    const start=districtBoundaries[5];
+
+    const size=routeLength-start;
+
+    for(let i=0;i<8;i++){
+
+        const s=start+size*(.1+i*.11);
+
+        const f=roadFrame(s);
+
+        const radius=40+i*8.5;
+
+        const center=offset(
+
+            f,0,radius*.48
+
+        );
+
+        const main=torus(
+
+            radius,2.1,
+
+            material.goldMetal,root,96
+
+        );
+
+        main.position.copy(center);
+
+        main.quaternion.copy(f.q);
+
+        const inner=torus(
+
+            radius-2.25,.48,
+
+            material.cyan,root,96
+
+        );
+
+        inner.position.copy(center);
+
+        inner.quaternion.copy(f.q);
+
+        const outer=torus(
+
+            radius+2.45,.25,
+
+            material.violet,root,96
+
+        );
+
+        outer.position.copy(center);
+
+        outer.quaternion.copy(f.q);
+
+        for(let j=0;j<40;j++){
+
+            const a=TAU*j/40;
+
+            const p=center.clone()
+
+                .addScaledVector(
+
+                    f.right,Math.cos(a)*radius
+
+                )
+
+                .addScaledVector(
+
+                    f.up,Math.sin(a)*radius
+
+                );
+
+            const q=f.q.clone().multiply(
+
+                new Quat().setFromAxisAngle(
+
+                    new Vec(0,0,1),a
+
+                )
+
+            );
+
+            structure(
+
+                p,4.7,3.1,5.3,
+
+                j%4===0
+
+                    ? material.gold
+
+                    : material.graphite,
+
+                q
+
+            );
+
+        }
+
+        commit();
+
+    }
+
+    // Planetary orbital construction visible in the sky.
+
+    const station=new X.Group();
+
+    root.add(station);
+
+    station.position.set(630,1180,-6410);
+
+    station.rotation.x=1.04;
+
+    station.rotation.z=.29;
+
+    torus(
+
+        690,18,
+
+        material.goldMetal,station,144
+
+    );
+
+    torus(
+
+        715,4,
+
+        material.cyan,station,144
+
+    );
+
+    torus(
+
+        640,7,
+
+        material.silver,station,144
+
+    );
+
+    for(let j=0;j<110;j++){
+
+        const a=TAU*j/110;
+
+        const p=new Vec(
+
+            Math.cos(a)*676,
+
+            Math.sin(a)*676,
+
+            0
+
+        );
+
+        structure(
+
+            p,46,21,48,
+
+            material.graphite,
+
+            new Quat().setFromAxisAngle(
+
+                new Vec(0,0,1),a
+
+            )
+
+        );
+
+    }
+
+    commit(station);
+
+    animateObject(station,(o,t)=>{
+
+        o.rotation.z=.29+t*.004;
+
+    });
+
+}
+
+/* ==========================================================
+   PHASE 4 — LIVING TRANSPORTATION ECOSYSTEM
+========================================================== */
+
+function hoverTransport(scaleValue,kind){
+
+    const group=new X.Group();
+
+    const body=mesh(
+
+        new X.OctahedronGeometry(1,1),
+
+        kind===1
+
+            ? material.goldMetal
+
+            : material.titanium,
+
+        group
+
+    );
+
+    body.scale.set(1.8,.65,3.6);
+
+    const canopy=mesh(
+
+        new X.SphereGeometry(1,12,8),
+
+        material.graphite,
+
+        group
+
+    );
+
+    canopy.scale.set(1.15,.5,1.7);
+
+    canopy.position.y=.38;
+
+    const ring=torus(
+
+        1.5,.075,
+
+        kind===1
+
+            ? material.gold
+
+            : material.cyan,
+
+        group,24
+
+    );
+
+    ring.rotation.x=PI/2;
+
+    ring.position.y=-.48;
+
+    ring.scale.y=1.75;
+
+    const engine=mesh(
+
+        new X.BoxGeometry(1.9,.11,.17),
+
+        material.aqua,
+
+        group
+
+    );
+
+    engine.position.z=2.5;
+
+    group.scale.setScalar(scaleValue);
+
+    root.add(group);
+
+    return group;
+
+}
+
+function buildTransport(){
+
+    // Deterministic aerial transportation lanes.
+
+    for(let lane=0;lane<7;lane++){
+
+        const side=lane%2 ? 1 : -1;
+
+        const offsetX=side*(70+lane*23);
+
+        const height=42+lane*19;
+
+        const count=8;
+
+        for(let j=0;j<count;j++){
+
+            const object=hoverTransport(
+
+                range(.75,1.55),lane%3
+
+            );
+
+            trafficUnits.push({
+
+                object,
+
+                start:districtBoundaries[1],
+
+                end:districtBoundaries[3],
+
+                speed:range(24,61),
+
+                offsetX,
+
+                height,
+
+                phase:j/count,
+
+                kind:"air",
+
+                x:0,
+
+                s:0
+
+            });
+
+        }
+
+    }
+
+    // Autonomous road traffic shares the same
+    // route-frame representation as the player.
+
+    for(let i=0;i<12;i++){
+
+        const object=hoverTransport(.72,0);
+
+        trafficUnits.push({
+
+            object,
+
+            start:120,
+
+            end:routeLength-75,
+
+            speed:range(30,56),
+
+            offsetX:i%2 ? 5.1 : -5.1,
+
+            height:.95,
+
+            phase:(i+.3)/12,
+
+            kind:"road",
+
+            x:0,
+
+            s:0
+
+        });
+
+    }
+
+    // Two separate suspended maglev guideways.
+
+    for(let lane=0;lane<2;lane++){
+
+        const side=lane===0 ? -1 : 1;
+
+        const x=side*235;
+
+        const y=310+lane*64;
+
+        const startZ=-850;
+
+        const endZ=-3290;
+
+        link(
+
+            new Vec(x,y,startZ),
+
+            new Vec(x,y,endZ),
+
+            2.8,material.graphite
+
+        );
+
+        link(
+
+            new Vec(x,y-1.36,startZ),
+
+            new Vec(x,y-1.36,endZ),
+
+            .38,material.blue
+
+        );
+
+        for(let k=0;k<15;k++){
+
+            const z=mix(startZ,endZ,k/14);
+
+            const a=new Vec(x,y,z);
+
+            const b=new Vec(
+
+                x+side*30,y+23,z
+
+            );
+
+            const c=b.clone();
+
+            c.y-=105;
+
+            link(a,b,1.75,material.silver);
+
+            link(b,c,2.2,material.graphite);
+
+        }
+
+        commit();
+
+        for(let j=0;j<9;j++){
+
+            const carriage=new X.Group();
+
+            root.add(carriage);
+
+            const body=mesh(
+
+                new X.BoxGeometry(5,4,13),
+
+                material.silver,
+
+                carriage
+
+            );
+
+            body.position.y=-5.1;
+
+            const windows=mesh(
+
+                new X.BoxGeometry(5.15,1.55,12.2),
+
+                material.window || material.cyan,
+
+                carriage
+
+            );
+
+            windows.position.y=-4.7;
+
+            const clampUnit=mesh(
+
+                new X.BoxGeometry(1.8,3.3,3),
+
+                material.graphite,
+
+                carriage
+
+            );
+
+            clampUnit.position.y=-2;
+
+            animateObject(carriage,(o,t)=>{
+
+                const progress=(
+
+                    t*.024+lane*.47
+
+                )%1;
+
+                const travel=.5-.5*Math.cos(
+
+                    progress*TAU
+
+                );
+
+                o.position.set(
+
+                    x,y,
+
+                    mix(
+
+                        startZ-145,
+
+                        endZ+145,
+
+                        travel
+
+                    )+j*14
+
+                );
+
+            });
+
+        }
+
+    }
+
+    // Giant cargo spacecraft.
+
+    for(let i=0;i<6;i++){
+
+        const ship=hoverTransport(
+
+            range(6,13),1
+
+        );
+
+        animateObject(ship,(o,t)=>{
+
+            const a=t*.034+i*1.3;
+
+            o.position.set(
+
+                Math.sin(a)*640,
+
+                510+i*38+Math.sin(a*2)*36,
+
+                -800-i*1030+Math.cos(a)*390
+
+            );
+
+            o.rotation.y=-a;
+
+        });
+
+    }
+
+}
+
+function updateTransport(t){
+
+    for(const unit of trafficUnits){
+
+        const length=unit.end-unit.start;
+
+        const u=(
+
+            unit.phase+t*unit.speed/length
+
+        )%1;
+
+        const s=unit.start+u*length;
+
+        const f=roadFrame(s);
+
+        unit.s=s;
+
+        if(unit.kind==="road"){
+
+            unit.x=unit.offsetX;
+
+            unit.object.position.copy(
+
+                offset(f,unit.x,unit.height)
+
+            );
+
+            unit.object.quaternion.copy(f.q);
+
+        }else{
+
+            const side=new Vec()
+
+                .crossVectors(f.f,UP)
+
+                .normalize();
+
+            unit.object.position.copy(f.p)
+
+                .addScaledVector(side,unit.offsetX)
+
+                .addScaledVector(
+
+                    UP,
+
+                    unit.height+Math.sin(t*.5+unit.phase)*3
+
+                );
+
+            unit.object.quaternion.setFromUnitVectors(
+
+                new Vec(0,0,-1),f.f
+
+            );
+
+        }
+
+        unit.object.visible=
+
+            unit.object.position.distanceToSquared(
+
+                xCamera.position
+
+            )<1350*1350;
+
+    }
+
+}
+
+/* ==========================================================
+   CONSTRUCTION SWARMS AND ECOLOGICAL MACHINES
+========================================================== */
+
+function buildMachineSwarms(){
+
+    const groups=[
+
+        new Vec(-170,175,-1500),
+
+        new Vec(225,240,-2200),
+
+        new Vec(-290,135,-4100),
+
+        new Vec(405,270,-5550),
+
+        new Vec(-270,535,-6900)
+
+    ];
+
+    for(const origin of groups){
+
+        const count=85;
+
+        const swarm=new X.InstancedMesh(
+
+            unitCrystal,
+
+            material.aqua,
+
+            count
+
+        );
+
+        swarm.frustumCulled=false;
+
+        root.add(swarm);
+
+        const dummy=new X.Object3D();
+
+        animateObject(swarm,(o,t)=>{
+
+            o.visible=origin.distanceToSquared(
+
+                xCamera.position
+
+            )<1050*1050;
+
+            if(!o.visible)return;
+
+            for(let i=0;i<count;i++){
+
+                const a=t*(.24+i%7*.012)+i*2.4;
+
+                const r=9+(i%13)*2.4;
+
+                dummy.position.set(
+
+                    origin.x+Math.cos(a)*r,
+
+                    origin.y+Math.sin(a*2+i)*24,
+
+                    origin.z+Math.sin(a)*r
+
+                );
+
+                dummy.rotation.set(
+
+                    a,a*.7,a*1.2
+
+                );
+
+                dummy.scale.set(
+
+                    .21,.51,.21
+
+                );
+
+                dummy.updateMatrix();
+
+                o.setMatrixAt(i,dummy.matrix);
+
+            }
+
+            o.instanceMatrix.needsUpdate=true;
+
+        });
+
+    }
+
+    // Fabricator arms and rotating industrial tools.
+
+    for(let i=0;i<12;i++){
+
+        const group=new X.Group();
+
+        group.position.set(
+
+            i%2 ? 320 : -430,
+
+            110+i*7,
+
+            -4750-i*83
+
+        );
+
+        root.add(group);
+
+        const pedestal=mesh(
+
+            new X.CylinderGeometry(
+
+                6,11,38,10
+
+            ),
+
+            material.graphite,group
+
+        );
+
+        pedestal.position.y=-19;
+
+        const shoulder=new X.Group();
+
+        group.add(shoulder);
+
+        const beam1=mesh(
+
+            new X.BoxGeometry(38,3.6,4.8),
+
+            material.titanium,shoulder
+
+        );
+
+        beam1.position.x=19;
+
+        const elbow=new X.Group();
+
+        elbow.position.x=38;
+
+        shoulder.add(elbow);
+
+        const beam2=mesh(
+
+            new X.BoxGeometry(26,2.8,3.7),
+
+            material.goldMetal,elbow
+
+        );
+
+        beam2.position.x=13;
+
+        const tool=mesh(
+
+            new X.OctahedronGeometry(3),
+
+            material.cyan,elbow
+
+        );
+
+        tool.position.x=26;
+
+        animateObject(group,(o,t)=>{
+
+            shoulder.rotation.y=t*.22+i;
+
+            shoulder.rotation.z=.25*Math.sin(t*.61+i);
+
+            elbow.rotation.z=
+
+                -.65+.44*Math.cos(t*.79+i);
+
+            tool.rotation.x=t*1.5;
+
+        });
+
+    }
+
+}
+
+/* ==========================================================
+   INTERACTIVE ENERGY CELLS AND REPAIR STATIONS
+========================================================== */
+
+function buildGadgets(){
+
+    for(let i=0;i<34;i++){
+
+        const s=190+i*(routeLength-380)/34;
+
+        const x=i%3===0 ? 0 : i%2 ? -4.6 : 4.6;
+
+        const type=i%5===0 ? "repair" : "energy";
+
+        const group=new X.Group();
+
+        const f=roadFrame(s);
+
+        group.position.copy(offset(f,x,1.3));
+
+        group.quaternion.copy(f.q);
+
+        root.add(group);
+
+        const core=mesh(
+
+            new X.OctahedronGeometry(.64),
+
+            type==="repair"
+
+                ? material.green
+
+                : material.gold,
+
+            group
+
+        );
+
+        const halo=torus(
+
+            .91,.046,
+
+            material.aqua,
+
+            group,26
+
+        );
+
+        const data={
+
+            group,core,halo,
+
+            s,x,type,
+
+            collected:false
+
+        };
+
+        pickups.push(data);
+
+        animateObject(group,(o,t)=>{
+
+            if(data.collected){
+
+                o.visible=false;
+
+                return;
+
+            }
+
+            o.visible=Math.abs(
+
+                pilot.s-s
+
+            )<560;
+
+            core.rotation.y=t*2.2;
+
+            halo.rotation.x=t*.77;
+
+            halo.rotation.y=t*.46;
+
+        });
+
+    }
+
+    // Physical dimensional obstruction blocks.
+
+    for(let i=0;i<15;i++){
+
+        const s=430+i*(routeLength-800)/15;
+
+        const x=i%2 ? -4.7 : 4.7;
+
+        const f=roadFrame(s);
+
+        const group=new X.Group();
+
+        root.add(group);
+
+        group.position.copy(offset(f,x,1.1));
+
+        group.quaternion.copy(f.q);
+
+        mesh(
+
+            new X.BoxGeometry(4.1,2.2,1.5),
+
+            material.graphite,group
+
+        );
+
+        for(let j=-1;j<=1;j++){
+
+            const light=mesh(
+
+                new X.BoxGeometry(.27,1.95,1.57),
+
+                material.red,group
+
+            );
+
+            light.position.x=j*1.19;
+
+            light.rotation.z=-.39;
+
+        }
+
+        barriers.push({
+
+            s,x,
+
+            width:4.1,
+
+            group
+
+        });
+
+    }
+
+}
+
+/* ==========================================================
+   CHECKPOINTS AND DIMENSIONAL FOLD GATES
+========================================================== */
+
+function buildGates(){
+
+    const gateSpacing=routeLength/WORLD.checkpoints;
+
+    for(let i=1;i<=WORLD.checkpoints;i++){
+
+        const s=gateSpacing*i;
+
+        const f=roadFrame(s);
+
+        const group=new X.Group();
+
+        root.add(group);
+
+        group.position.copy(offset(f,0,4.3));
+
+        group.quaternion.copy(f.q);
+
+        const finish=i===WORLD.checkpoints;
+
+        const ring=torus(
+
+            11.4,.21,
+
+            finish
+
+                ? material.gold
+
+                : material.cyan,
+
+            group,56
+
+        );
+
+        const ribs=torus(
+
+            11.92,.47,
+
+            material.titanium,
+
+            group,56
+
+        );
+
+        checkpoints.push({
+
+            s,group,ring,ribs,
+
+            hit:false
+
+        });
+
+        for(let k=0;k<18;k++){
+
+            roadBox(
+
+                s,-8.5+k,.047,
+
+                .95,.022,.75,
+
+                k%2===0
+
+                    ? material.cyan
+
+                    : material.graphite
+
+            );
+
+        }
+
+    }
+
+    commit();
+
+    // Gate routes remain within the same checkpoint interval.
+    // This avoids skipping mandatory race progression.
+
+    for(const index of [5,8,12,15]){
+
+        const start=gateSpacing*index;
+
+        const s=start+gateSpacing*.17;
+
+        const destination=start+gateSpacing*.79;
+
+        const f=roadFrame(s);
+
+        const group=new X.Group();
+
+        root.add(group);
+
+        group.position.copy(offset(f,0,4.6));
+
+        group.quaternion.copy(f.q);
+
+        const ring=torus(
+
+            10.9,.43,
+
+            material.violet,
+
+            group,64
+
+        );
+
+        const second=torus(
+
+            11.7,.13,
+
+            material.aqua,
+
+            group,64
+
+        );
+
+        const shader=new X.ShaderMaterial({
+
+            transparent:true,
+
+            depthWrite:false,
+
+            side:X.DoubleSide,
+
+            uniforms:{
+
+                time:{value:0},
+
+                power:{value:0}
+
+            },
+
+            vertexShader:`
+
+                varying vec2 vUv;
+
+                void main(){
+
+                    vUv=uv;
+
+                    gl_Position=projectionMatrix
+                        *modelViewMatrix
+                        *vec4(position,1.0);
+
+                }
+
+            `,
+
+            fragmentShader:`
+
+                varying vec2 vUv;
+
+                uniform float time;
+
+                uniform float power;
+
+                void main(){
+
+                    vec2 p=vUv-.5;
+
+                    float r=length(p)*2.0;
+
+                    float angle=atan(p.y,p.x);
+
+                    float spiral=sin(
+
+                        r*35.0-angle*5.0-time*3.0
+
+                    )*.5+.5;
+
+                    float edge=pow(
+
+                        min(r,1.0),4.0
+
+                    );
+
+                    vec3 c=mix(
+
+                        vec3(.09,.24,.92),
+
+                        vec3(.47,.09,1.0),
+
+                        spiral
+
+                    );
+
+                    c+=vec3(
+
+                        .05,.92,.91
+
+                    )*edge;
+
+                    float opacity=
+
+                        (.075+edge*.31+spiral*.065)
+
+                        *(.4+power*.6);
+
+                    gl_FragColor=vec4(
+
+                        c,opacity
+
+                    );
+
+                }
+
+            `
+
+        });
+
+        const membrane=mesh(
+
+            new X.CircleGeometry(10.4,64),
+
+            shader,group
+
+        );
+
+        const gate={
+
+            s,destination,
+
+            group,ring,second,membrane,
+
+            used:false
+
+        };
+
+        gates.push(gate);
+
+        animateObject(group,(o,t)=>{
+
+            const distance=Math.abs(pilot.s-s);
+
+            shader.uniforms.time.value=t;
+
+            shader.uniforms.power.value=
+
+                1-ease(20,150,distance);
+
+            second.rotation.z=t*.4;
+
+            ring.rotation.z=-t*.29;
+
+        });
+
+        const exitFrame=roadFrame(destination);
+
+        const exitRing=torus(
+
+            11.4,.19,
+
+            material.aqua,root,64
+
+        );
+
+        exitRing.position.copy(
+
+            offset(exitFrame,0,4.5)
+
+        );
+
+        exitRing.quaternion.copy(exitFrame.q);
+
+    }
+
+}
+
+/* ==========================================================
+   PHASE 5 — AETHRYN AXIOM-01 VEHICLE
+========================================================== */
+
+const engineParts=[];
+
+const hoverRings=[];
+
+let shieldMesh=null;
+
+function buildVehicle(){
+
+    vehicle=new X.Group();
+
+    root.add(vehicle);
+
+    const bodyMaterial=new X.MeshPhysicalMaterial({
+
+        color:0x254455,
+
+        metalness:.84,
+
+        roughness:.16,
+
+        clearcoat:1,
+
+        clearcoatRoughness:.07,
+
+        iridescence:.55,
+
+        iridescenceIOR:1.32,
+
+        side:X.DoubleSide
+
+    });
+
+    const canopyMaterial=new X.MeshPhysicalMaterial({
+
+        color:0x041a30,
+
+        metalness:.46,
+
+        roughness:.085,
+
+        clearcoat:1,
+
+        clearcoatRoughness:.045
+
+    });
+
+    function component(
+
+        geo,mat,x,y,z,
+
+        sx=1,sy=1,sz=1
+
+    ){
+
+        const obj=mesh(geo,mat,vehicle);
+
+        obj.position.set(x,y,z);
+
+        obj.scale.set(sx,sy,sz);
+
+        return obj;
+
+    }
+
+    // Aerodynamic floating central capsule.
+
+    component(
+
+        new X.SphereGeometry(1,36,20),
+
+        bodyMaterial,
+
+        0,.42,0,
+
+        .93,.43,2.56
+
+    );
+
+    component(
+
+        new X.SphereGeometry(1,32,18),
+
+        canopyMaterial,
+
+        0,.71,.08,
+
+        .64,.43,1.32
+
+    );
+
+    // Needle-shaped front matter stabilizer.
+
+    const nose=component(
+
+        new X.ConeGeometry(.48,2.25,12),
+
+        bodyMaterial,
+
+        0,.39,-1.75
+
+    );
+
+    nose.rotation.x=-PI/2;
+
+    // Alien split propulsion nacelles.
+
+    for(const side of [-1,1]){
+
+        const wing=component(
+
+            new X.OctahedronGeometry(1,1),
+
+            bodyMaterial,
+
+            side*.95,.36,.18,
+
+            .43,.31,2.29
+
+        );
+
+        wing.rotation.z=side*.23;
+
+        const rail=component(
+
+            new X.SphereGeometry(1,20,10),
+
+            material.aqua,
+
+            side*1.12,.38,.17,
+
+            .047,.055,1.87
+
+        );
+
+        const outer=component(
+
+            new X.OctahedronGeometry(1,0),
+
+            material.titanium,
+
+            side*1.24,.43,.78,
+
+            .22,.37,1.49
+
+        );
+
+        outer.rotation.z=-side*.21;
+
+        for(const z of [-1.08,1.23]){
+
+            const ring=torus(
+
+                .36,.062,
+
+                material.cyan,
+
+                vehicle,28
+
+            );
+
+            ring.position.set(
+
+                side*1.02,.21,z
+
+            );
+
+            ring.rotation.x=PI/2;
+
+            ring.scale.y=1.5;
+
+            hoverRings.push(ring);
+
+        }
+
+        const nozzle=torus(
+
+            .23,.058,
+
+            material.silver,
+
+            vehicle,28
+
+        );
+
+        nozzle.position.set(
+
+            side*.83,.43,2.03
+
+        );
+
+        const core=component(
+
+            new X.SphereGeometry(1,16,10),
+
+            material.cyan,
+
+            side*.83,.43,2.08,
+
+            .21,.21,.17
+
+        );
+
+        const trailMaterial=new X.MeshBasicMaterial({
+
+            color:0x33eaff,
+
+            opacity:.6,
+
+            transparent:true,
+
+            blending:X.AdditiveBlending,
+
+            depthWrite:false,
+
+            side:X.DoubleSide
+
+        });
+
+        const trail=component(
+
+            new X.ConeGeometry(.19,1,18),
+
+            trailMaterial,
+
+            side*.83,.43,2.6
+
+        );
+
+        trail.rotation.x=PI/2;
+
+        engineParts.push(trail);
+
+    }
+
+    // Suspended dimensional engine core.
+
+    const reactor=component(
+
+        new X.IcosahedronGeometry(.31,1),
+
+        material.violet,
+
+        0,.85,1.58
+
+    );
+
+    animateObject(reactor,(o,t)=>{
+
+        o.rotation.x=t*1.6;
+
+        o.rotation.z=t*2.1;
+
+    });
+
+    // Energy shield.
+
+    shieldMesh=component(
+
+        new X.SphereGeometry(1,32,20),
+
+        transparent(0x42ffec,.18),
+
+        0,.51,0,
+
+        1.77,1.17,3.18
+
+    );
+
+    shieldMesh.visible=false;
+
+    // Spatial echo projections.
+
+    for(let i=0;i<5;i++){
+
+        const echo=vehicle.clone();
+
+        const echoMat=new X.MeshBasicMaterial({
+
+            color:i%2
+
+                ? 0xae6dff
+
+                : 0x42fff0,
+
+            transparent:true,
+
+            opacity:.16-i*.023,
+
+            blending:X.AdditiveBlending,
+
+            depthWrite:false
+
+        });
+
+        echo.traverse(o=>{
+
+            if(o.isMesh)o.material=echoMat;
+
+        });
+
+        echo.visible=false;
+
+        root.add(echo);
+
+        echoes.push(echo);
+
+    }
+
+    vehicleLight=new X.PointLight(
+
+        0x27faff,70,14,1.7
+
+    );
+
+    root.add(vehicleLight);
+
+}
+
+/* ==========================================================
+   SPECIAL ABILITIES
+========================================================== */
+
+const abilityRules={
+
+    phase:{
+
+        cost:22,
+
+        duration:3.2,
+
+        cooldown:9
+
+    },
+
+    shield:{
+
+        cost:25,
+
+        duration:5,
+
+        cooldown:14
+
+    },
+
+    gravity:{
+
+        cost:18,
+
+        duration:6,
+
+        cooldown:11
+
+    },
+
+    echo:{
+
+        cost:12,
+
+        duration:3.5,
+
+        cooldown:7
+
+    }
+
+};
+
+function activate(name){
+
+    if(!pilot.started ||
+
+       pilot.finished || paused)return;
+
+    const rule=abilityRules[name];
+
+    if(pilot.cooldown[name]>0){
+
+        notify("SYSTEM RECHARGING",.7);
+
+        return;
+
+    }
+
+    if(pilot.energy<rule.cost){
+
+        notify("INSUFFICIENT ENERGY",.8);
+
+        return;
+
+    }
+
+    if(name==="gravity"){
+
+        const f=roadFrame(pilot.s);
+
+        if(Math.abs(f.bank)<.035 &&
+
+           Math.sin(f.roll*.5)<.05 &&
+
+           regionAt(pilot.s)!==4){
+
+            notify("GRAVITY FIELD NOT DETECTED",1);
+
+            return;
+
+        }
+
+    }
+
+    pilot.energy-=rule.cost;
+
+    pilot[name]=rule.duration;
+
+    pilot.cooldown[name]=rule.cooldown;
+
+    beep(
+
+        name==="phase" ? 910 : 640,
+
+        .26,.09
+
+    );
+
+    notify(name.toUpperCase()+" ACTIVE",1);
+
+}
+
+function handleCommands(){
+
+    for(const command of commands){
+
+        switch(command){
+
+            case "KeyQ":
+
+                activate("phase");
+
+                break;
+
+            case "KeyE":
+
+                activate("shield");
+
+                break;
+
+            case "KeyG":
+
+                activate("gravity");
+
+                break;
+
+            case "KeyZ":
+
+                activate("echo");
+
+                break;
+
+            case "KeyC":
+
+                cameraMode=(cameraMode+1)%3;
+
+                cameraSnap=true;
+
+                break;
+
+            case "KeyR":
+
+                recover();
+
+                break;
+
+            case "KeyP":
+
+                paused=!paused;
+
+                break;
+
+        }
+
+    }
+
+    commands.clear();
+
+}
+
+/* ==========================================================
+   COLLISION RESPONSE
+========================================================== */
+
+function impact(severity=1){
+
+    if(pilot.collision>0)return;
+
+    pilot.collision=.85;
+
+    if(pilot.shield>0){
+
+        pilot.v*=.94;
+
+        notify("SHIELD ABSORPTION",.8);
+
+        beep(280,.11,.06);
+
+        return;
+
+    }
+
+    pilot.v*=limit(
+
+        1-.27*severity,.35,.93
+
+    );
+
+    pilot.health=Math.max(
+
+        0,pilot.health-13*severity
+
+    );
+
+    pilot.impacts++;
+
+    damageFlash=1;
+
+    beep(90,.25,.12,"triangle");
+
+    notify("HULL CONTACT",.75);
+
+    if(pilot.health<=0){
+
+        pilot.health=75;
+
+        recover();
+
+    }
+
+}
+
+function recover(){
+
+    if(pilot.finished)return;
+
+    pilot.s=limit(
+
+        pilot.lastSafe,0,routeLength-1
+
+    );
+
+    pilot.v=0;
+
+    pilot.x=0;
+
+    pilot.vx=0;
+
+    pilot.steer=0;
+
+    pilot.collision=1.5;
+
+    pilot.penalty+=3;
+
+    pilot.boostActive=false;
+
+    cameraSnap=true;
+
+    notify("MATTER RECONSTRUCTED · +3 SEC",1.5);
+
+}
+
+/* ==========================================================
+   PHASE 6 — DIMENSIONAL TRANSITIONS
+========================================================== */
+
+function handleInteraction(previousS){
+
+    for(const gate of gates){
+
+        if(gate.used)continue;
+
+        const distance=gate.s-pilot.s;
+
+        if(distance>0 && distance<125 &&
+
+           pilot.phase<=0 &&
+
+           pilot.messageDuration<=0){
+
+            notify(
+
+                "Q · PHASE GATE "+Math.round(distance)+" M",
+
+                .18
+
+            );
+
+        }
+
+        if(previousS<gate.s &&
+
+           pilot.s>=gate.s &&
+
+           pilot.phase>0 &&
+
+           teleportCooldown<=0){
+
+            gate.used=true;
+
+            const carried=pilot.s-gate.s;
+
+            pilot.s=gate.destination+carried;
+
+            pilot.portals++;
+
+            pilot.phase=0;
+
+            teleportCooldown=1.3;
+
+            dimensionFlash=1;
+
+            cameraSnap=true;
+
+            beep(1200,.35,.12);
+
+            beep(425,.6,.08);
+
+            notify("SPATIAL FOLD COMPLETE",1.2);
+
+            // Skip interactions in the bypassed corridor.
+
+            return;
+
+        }
+
+    }
+
+    for(const item of pickups){
+
+        if(item.collected)continue;
+
+        if(previousS>item.s+1.7 ||
+
+           pilot.s<item.s-1.7)continue;
+
+        if(Math.abs(pilot.x-item.x)>2.1){
+
+            continue;
+
+        }
+
+        item.collected=true;
+
+        item.group.visible=false;
+
+        if(item.type==="repair"){
+
+            pilot.health=Math.min(
+
+                100,pilot.health+34
+
+            );
+
+            notify("HULL RECONSTRUCTED",.8);
+
+        }else{
+
+            pilot.energy=Math.min(
+
+                100,pilot.energy+26
+
+            );
+
+            pilot.boost=Math.min(
+
+                100,pilot.boost+23
+
+            );
+
+            notify("ENERGY ABSORBED",.75);
+
+        }
+
+        beep(825,.13,.08);
+
+    }
+
+    for(const obstacle of barriers){
+
+        if(previousS>obstacle.s+3 ||
+
+           pilot.s<obstacle.s-3)continue;
+
+        if(Math.abs(pilot.x-obstacle.x)<
+
+           obstacle.width*.5+1.28){
+
+            const side=pilot.x>=obstacle.x ? 1 : -1;
+
+            pilot.x=limit(
+
+                obstacle.x+side*(
+
+                    obstacle.width*.5+1.32
+
+                ),
+
+                -WORLD.wallLimit,
+
+                WORLD.wallLimit
+
+            );
+
+            pilot.vx=side*2.2;
+
+            impact(1.25);
+
+        }
+
+    }
+
+    for(const unit of trafficUnits){
+
+        if(unit.kind!=="road")continue;
+
+        if(Math.abs(unit.s-pilot.s)<4.1 &&
+
+           Math.abs(unit.x-pilot.x)<2.35){
+
+            if(pilot.collision<=0){
+
+                const side=pilot.x>=unit.x ? 1 : -1;
+
+                pilot.vx=side*5.5;
+
+                impact(.72);
+
+            }
+
+        }
+
+    }
+
+}
+
+/* ==========================================================
+   VEHICLE PHYSICS
+========================================================== */
+
+function simulate(dt){
+
+    if(pilot.finished)return;
+
+    const down=(...codes)=>codes.some(
+
+        c=>held.has(c)
+
+    );
+
+    const throttle=down(
+
+        "KeyW","ArrowUp"
+
+    );
+
+    const brake=down(
+
+        "KeyS","ArrowDown"
+
+    );
+
+    const boost=down("Space");
+
+    const drift=down(
+
+        "ShiftLeft","ShiftRight"
+
+    );
+
+    if(!pilot.started){
+
+        if(!throttle)return;
+
+        pilot.started=true;
+
+        notify("AETHRYN LINK ESTABLISHED",1.3);
+
+    }
+
+    pilot.raceTime+=dt;
+
+    const f=roadFrame(pilot.s);
+
+    const previousS=pilot.s;
+
+    pilot.collision=Math.max(
+
+        0,pilot.collision-dt
+
+    );
+
+    teleportCooldown=Math.max(
+
+        0,teleportCooldown-dt
+
+    );
+
+    for(const name of Object.keys(abilityRules)){
+
+        pilot[name]=Math.max(
+
+            0,pilot[name]-dt
+
+        );
+
+        pilot.cooldown[name]=Math.max(
+
+            0,pilot.cooldown[name]-dt
+
+        );
+
+    }
+
+    pilot.energy=Math.min(
+
+        100,pilot.energy+dt*1.8
+
+    );
+
+    pilot.boostActive=
+
+        boost && throttle && !brake &&
+
+        pilot.boost>.2 && pilot.energy>.2;
+
+    let acceleration=throttle ? 20.4 : 0;
+
+    if(pilot.boostActive){
+
+        acceleration+=19.5;
+
+        pilot.boost=Math.max(
+
+            0,pilot.boost-dt*24
+
+        );
+
+        pilot.energy=Math.max(
+
+            0,pilot.energy-dt*6
+
+        );
+
+    }else{
+
+        pilot.boost=Math.min(
+
+            100,pilot.boost+dt*4.5
+
+        );
+
+    }
+
+    if(brake){
+
+        acceleration-=31;
+
+        pilot.boost=Math.min(
+
+            100,pilot.boost+dt*12
+
+        );
+
+        pilot.energy=Math.min(
+
+            100,pilot.energy+dt*4
+
+        );
+
+    }
+
+    // Planetary gravity opposes the local road grade.
+
+    acceleration-=WORLD.gravity*f.f.y;
+
+    // Magnetic propulsion partly compensates steep climbs.
+
+    if(throttle){
+
+        acceleration+=Math.max(
+
+            0,WORLD.gravity*f.f.y*.68
+
+        );
+
+    }
+
+    acceleration-=.00087*pilot.v*pilot.v;
+
+    acceleration-=.55;
+
+    const speedLimit=Math.min(
+
+        pilot.boostActive
+
+            ? WORLD.boostSpeed
+
+            : WORLD.maximumSpeed,
+
+        f.maxV*(pilot.gravity>0 ? 1.12 : 1)
+
+    );
+
+    if(pilot.v>speedLimit){
+
+        acceleration=Math.min(
+
+            acceleration,
+
+            -Math.min(
+
+                29,5+(pilot.v-speedLimit)*3
+
+            )
+
+        );
+
+    }
+
+    const oldSpeed=pilot.v;
+
+    pilot.v=limit(
+
+        pilot.v+acceleration*dt,
+
+        0,
+
+        WORLD.boostSpeed
+
+    );
+
+    pilot.acceleration=(pilot.v-oldSpeed)/dt;
+
+    // Inertial steering controller.
+
+    const input=
+
+        (down("KeyD","ArrowRight") ? 1 : 0)
+
+        -(down("KeyA","ArrowLeft") ? 1 : 0);
+
+    pilot.steer=damp(
+
+        pilot.steer,input,
+
+        drift ? 3.1 : 5.7,dt
+
+    );
+
+    const grip=pilot.gravity>0
+
+        ? 1.4
+
+        : drift ? .67 : 1;
+
+    const desiredVelocity=
+
+        pilot.steer
+
+        *(10.2-pilot.v*.024)
+
+        *limit(pilot.v/13,0,1);
+
+    const lateralForce=limit(
+
+        (desiredVelocity-pilot.vx)*5.4*grip,
+
+        -15*grip,15*grip
+
+    );
+
+    const curvatureForce=
+
+        pilot.v*pilot.v*f.signed;
+
+    const compensatedForce=
+
+        pilot.gravity>0 ? .012 : .045;
+
+    pilot.vx+=(
+
+        lateralForce
+
+        -curvatureForce*compensatedForce
+
+    )*dt;
+
+    pilot.x+=pilot.vx*dt;
+
+    pilot.lateralG=Math.abs(
+
+        curvatureForce+lateralForce
+
+    )/9.81;
+
+    const offsetFactor=limit(
+
+        1-pilot.x*f.signed,
+
+        .76,1.24
+
+    );
+
+    pilot.s=Math.min(
+
+        routeLength,
+
+        pilot.s+pilot.v*dt/offsetFactor
+
+    );
+
+    // Continuous road boundaries.
+
+    if(Math.abs(pilot.x)>WORLD.wallLimit){
+
+        const side=Math.sign(pilot.x);
+
+        pilot.x=side*WORLD.wallLimit;
+
+        pilot.vx=-side*Math.abs(pilot.vx)*.23;
+
+        impact(.9);
+
+    }
+
+    handleInteraction(previousS);
+
+    // Ordered checkpoint progression.
+
+    while(pilot.checkpoint<checkpoints.length &&
+
+          pilot.s>=checkpoints[pilot.checkpoint].s){
+
+        const cp=checkpoints[pilot.checkpoint];
+
+        cp.hit=true;
+
+        cp.ring.material=material.green;
+
+        pilot.checkpoint++;
+
+        pilot.lastSafe=Math.min(
+
+            routeLength-2,cp.s+3
+
+        );
+
+        pilot.energy=Math.min(
+
+            100,pilot.energy+9
+
+        );
+
+        notify(
+
+            "GATE "+pilot.checkpoint+" SYNCHRONIZED",
+
+            1
+
+        );
+
+        beep(670,.12,.09);
+
+    }
+
+    if(!Number.isFinite(pilot.s) ||
+
+       !Number.isFinite(pilot.x) ||
+
+       !Number.isFinite(pilot.v)){
+
+        recover();
+
+        return;
+
+    }
+
+    if(pilot.s>=routeLength &&
+
+       pilot.checkpoint===WORLD.checkpoints){
+
+        pilot.finished=true;
+
+        pilot.v=0;
+
+        pilot.boostActive=false;
+
+        finishRace();
+
+    }
+
+}
+
+/* ==========================================================
+   RENDERED VEHICLE AND HOVER STABILIZATION
+========================================================== */
+
+const history=[];
+
+let lastHistoryTime=0;
+
+function updateVehicle(dt){
+
+    const f=roadFrame(pilot.s);
+
+    const levitation=.38
+
+        +Math.sin(elapsedWorld*3.1)*.036;
+
+    const overrideLift=pilot.gravity>0
+
+        ? .22
+
+        : 0;
+
+    vehicle.position.copy(
+
+        offset(
+
+            f,pilot.x,
+
+            levitation+overrideLift
+
+        )
+
+    );
+
+    vehicle.quaternion.copy(f.q);
+
+    vehicle.rotateY(
+
+        -pilot.steer*.112
+
+    );
+
+    vehicle.rotateZ(
+
+        -pilot.steer*(
+
+            pilot.gravity>0 ? .038 : .107
+
+        )
+
+    );
+
+    if(pilot.gravity>0){
+
+        vehicle.rotateZ(
+
+            -f.bank*.28
+
+        );
+
+    }
+
+    for(const ring of hoverRings){
+
+        ring.rotation.z=elapsedWorld*2;
+
+    }
+
+    for(const engine of engineParts){
+
+        const length=pilot.boostActive
+
+            ? 2.8
+
+            : .3+pilot.v*.006;
+
+        engine.scale.y=length*(
+
+            1+.08*Math.sin(elapsedWorld*38)
+
+        );
+
+        engine.position.z=2.1+length*.5;
+
+        engine.visible=pilot.v>1;
+
+    }
+
+    vehicleLight.position.copy(
+
+        offset(f,pilot.x,.8)
+
+    );
+
+    vehicleLight.intensity=pilot.boostActive
+
+        ? 150
+
+        : 53;
+
+    shieldMesh.visible=pilot.shield>0;
+
+    // Spatial Echo stores genuine previous transforms.
+
+    if(elapsedWorld-lastHistoryTime>.055){
+
+        history.unshift({
+
+            p:vehicle.position.clone(),
+
+            q:vehicle.quaternion.clone()
+
+        });
+
+        if(history.length>40)history.pop();
+
+        lastHistoryTime=elapsedWorld;
+
+    }
+
+    for(let i=0;i<echoes.length;i++){
+
+        const echo=echoes[i];
+
+        const frame=history[(i+1)*3];
+
+        echo.visible=!!(
+
+            pilot.echo>0 && frame
+
+        );
+
+        if(echo.visible){
+
+            echo.position.copy(frame.p);
+
+            echo.quaternion.copy(frame.q);
+
+        }
+
+    }
+
+}
+
+/* ==========================================================
+   CHASE CAMERA, PURSUIT CAMERA, COCKPIT CAMERA
+========================================================== */
+
+function updateCamera(dt){
+
+    const f=roadFrame(pilot.s);
+
+    const lane=pilot.x;
+
+    const back=cameraMode===0
+
+        ? 8.6
+
+        : cameraMode===1
+
+        ? 13.5
+
+        : -1.8;
+
+    const height=cameraMode===0
+
+        ? 3.28
+
+        : cameraMode===1
+
+        ? 5.35
+
+        : 1.38;
+
+    const position=vehicle.position.clone()
+
+        .addScaledVector(f.f,-back)
+
+        .addScaledVector(f.up,height);
+
+    let target=at(
+
+        Math.min(
+
+            routeLength,pilot.s+18
+
+        ),
+
+        lane*.71,
+
+        1.24
+
+    );
+
+    if(pilot.s>routeLength-30){
+
+        target=vehicle.position.clone()
+
+            .addScaledVector(f.f,28);
+
+    }
+
+    if(cameraSnap){
+
+        xCamera.position.copy(position);
+
+        targetLook.copy(target);
+
+        cameraSnap=false;
+
+    }else{
+
+        const alpha=1-Math.exp(-19*dt);
+
+        xCamera.position.lerp(
+
+            position,alpha
+
+        );
+
+        targetLook.lerp(target,alpha);
+
+    }
+
+    xCamera.up.copy(f.up);
+
+    xCamera.lookAt(targetLook);
+
+    const desiredFOV=68
+
+        +pilot.v*.078
+
+        +(pilot.boostActive ? 6 : 0)
+
+        +(pilot.phase>0 ? 3 : 0);
+
+    xCamera.fov=damp(
+
+        xCamera.fov,
+
+        desiredFOV,
+
+        7,dt
+
+    );
+
+    const aspect=innerWidth/innerHeight;
+
+    xCamera.aspect=aspect;
+
+    xCamera.updateProjectionMatrix();
+
+    sky.position.copy(xCamera.position);
+
+}
+
+/* ==========================================================
+   PHASE 7 — LIGHTING AND ENVIRONMENT
+========================================================== */
+
+const ambientColors=[
+
+    0x94b7ec,
+
+    0x7ebbd9,
+
+    0x9178de,
+
+    0x62cbd6,
+
+    0xc28e72,
+
+    0x94baff
+
+];
+
+const fogColors=[
+
+    0x122844,
+
+    0x12324a,
+
+    0x251942,
+
+    0x0b3546,
+
+    0x38233c,
+
+    0x0b1934
+
+];
+
+function updateEnvironment(dt){
+
+    const region=regionAt(pilot.s);
+
+    cosmicUniforms.time.value=elapsedWorld;
+
+    cosmicUniforms.district.value=damp(
+
+        cosmicUniforms.district.value,
+
+        region/5,1.5,dt
+
+    );
+
+    cosmicUniforms.phase.value=
+
+        pilot.phase>0 ? .45 : 0;
+
+    oceanUniforms.time.value=elapsedWorld;
+
+    ambient.color.lerp(
+
+        color(ambientColors[region]),
+
+        1-Math.exp(-1.5*dt)
+
+    );
+
+    xScene.fog.color.lerp(
+
+        color(fogColors[region]),
+
+        1-Math.exp(-1.4*dt)
+
+    );
+
+    xScene.fog.density=damp(
+
+        xScene.fog.density,
+
+        region===5
+
+            ? .00048
+
+            : region===1
+
+            ? .00122
+
+            : .00081,
+
+        1.5,dt
+
+    );
+
+    sun.intensity=damp(
+
+        sun.intensity,
+
+        region===4 ? 2.1 : 3.15,
+
+        1.5,dt
+
+    );
+
+    for(const section of sections){
+
+        const d=section.center.distanceToSquared(
+
+            xCamera.position
+
+        );
+
+        section.group.visible=
+
+            d<section.hideDistance*section.hideDistance;
+
+    }
+
+    for(const item of animated){
+
+        item.fn(
+
+            item.object,
+
+            elapsedWorld,
+
+            dt
+
+        );
+
+    }
+
+    updateTransport(elapsedWorld);
+
+}
+
+/* ==========================================================
+   PROCEDURAL AMBIENT AUDIO
+
+   Uses the existing game's Web Audio context.
+========================================================== */
+
+const voices=[];
+
+function startXenoSound(){
+
+    startAudio();
+
+    if(!ac || !master || voices.length)return;
+
+    function voice(type,frequency,volume){
+
+        const oscillator=ac.createOscillator();
+
+        const gain=ac.createGain();
+
+        oscillator.type=type;
+
+        oscillator.frequency.value=frequency;
+
+        gain.gain.value=volume;
+
+        oscillator.connect(gain);
+
+        gain.connect(master);
+
+        oscillator.start();
+
+        const record={
+
+            oscillator,gain
+
+        };
+
+        voices.push(record);
+
+        return record;
+
+    }
+
+    voice("sine",42,.04);
+
+    voice("triangle",65,.018);
+
+    voice("sine",132,.012);
+
+    voice("sine",236,.004);
+
+}
+
+function updateXenoSound(){
+
+    if(!ac || voices.length<4)return;
+
+    const t=ac.currentTime;
+
+    const volume=paused || !sound
+
+        ? 0
+
+        : 1;
+
+    const region=regionAt(pilot.s);
+
+    const engine=voices[1];
+
+    engine.oscillator.frequency.setTargetAtTime(
+
+        48+pilot.v*1.15
+
+        +(pilot.boostActive ? 36 : 0),
+
+        t,.065
+
+    );
+
+    engine.gain.gain.setTargetAtTime(
+
+        volume*(.013+pilot.v*.00017),
+
+        t,.09
+
+    );
+
+    voices[0].gain.gain.setTargetAtTime(
+
+        volume*(region===4 ? .09 : .034),
+
+        t,.55
+
+    );
+
+    voices[0].oscillator.frequency.setTargetAtTime(
+
+        33+region*2
+
+        +Math.sin(elapsedWorld*.44)*2,
+
+        t,.24
+
+    );
+
+    voices[2].gain.gain.setTargetAtTime(
+
+        volume*(pilot.phase>0 ? .07 : .009),
+
+        t,.2
+
+    );
+
+    voices[3].oscillator.frequency.setTargetAtTime(
+
+        210+Math.sin(elapsedWorld*.8)*30,
+
+        t,.14
+
+    );
+
+    voices[3].gain.gain.setTargetAtTime(
+
+        volume*(pilot.echo>0 ? .033 : .003),
+
+        t,.18
+
+    );
+
+}
+
+function stopXenoSound(){
+
+    for(const voice of voices){
+
+        try{
+
+            voice.oscillator.stop();
+
+            voice.oscillator.disconnect();
+
+            voice.gain.disconnect();
+
+        }catch(error){}
+
+    }
+
+    voices.length=0;
+
+}
+
+/* ==========================================================
+   PHASE 8 — TELEMETRY AND RACE COMPLETION
+========================================================== */
+
+function updateHUD(){
+
+    const region=regionAt(pilot.s);
+
+    const progress=limit(
+
+        pilot.s/routeLength,0,1
+
+    );
+
+    write("xRegion",regions[region]);
+
+    write("xSkyZone",skyZones[region]);
+
+    write(
+
+        "xSpeed",
+
+        String(
+
+            Math.round(pilot.v*3.6)
+
+        ).padStart(3,"0")
+
+    );
+
+    write(
+
+        "xEnergy",
+
+        Math.round(pilot.energy)+"%"
+
+    );
+
+    write(
+
+        "xHull",
+
+        Math.round(pilot.health)+"%"
+
+    );
+
+    write(
+
+        "xAcceleration",
+
+        (
+
+            Math.hypot(
+
+                pilot.acceleration/9.81,
+
+                pilot.lateralG
+
+            )
+
+        ).toFixed(2)+" G"
+
+    );
+
+    write(
+
+        "xGravity",
+
+        pilot.gravity>0
+
+            ? "OVERRIDE"
+
+            : "LOCKED"
+
+    );
+
+    write(
+
+        "xPhase",
+
+        pilot.phase>0
+
+            ? "SHIFTED"
+
+            : pilot.cooldown.phase>0
+
+            ? Math.ceil(pilot.cooldown.phase)+" S"
+
+            : "READY"
+
+    );
+
+    write(
+
+        "xPercent",
+
+        (progress*100).toFixed(1)+"%"
+
+    );
+
+    write(
+
+        "xCheckpoint",
+
+        "GATE "+String(
+
+            pilot.checkpoint
+
+        ).padStart(2,"0")
+
+        +" / "+WORLD.checkpoints
+
+    );
+
+    write(
+
+        "xTimer",
+
+        formatTime(
+
+            pilot.raceTime+pilot.penalty
+
+        )
+
+    );
+
+    el("xProgressFill").style.width=
+
+        progress*100+"%";
+
+    el("xEnergyFill").style.width=
+
+        pilot.boost+"%";
+
+    el("xFlash").style.opacity=
+
+        dimensionFlash*.85;
+
+    el("xDamage").style.opacity=
+
+        damageFlash*.8;
+
+    const abilities=[
+
+        ["xQ","phase","Q PHASE"],
+
+        ["xE","shield","E SHIELD"],
+
+        ["xG","gravity","G GRAVITY"],
+
+        ["xZ","echo","Z ECHO"]
+
+    ];
+
+    for(const [id,key,label] of abilities){
+
+        const cooldown=pilot.cooldown[key];
+
+        const ready=cooldown<=0 &&
+
+            pilot.energy>=abilityRules[key].cost;
+
+        el(id).classList.toggle(
+
+            "ready",ready
+
+        );
+
+        write(
+
+            id,
+
+            pilot[key]>0
+
+                ? label+" ✓"
+
+                : cooldown>0
+
+                ? label+" "+Math.ceil(cooldown)
+
+                : label
+
+        );
+
+    }
+
+    write(
+
+        "xMessage",
+
+        paused
+
+            ? "EXPEDITION PAUSED"
+
+            : pilot.messageDuration>0
+
+            ? pilot.message
+
+            : ""
+
+    );
+
+}
+
+function finishRace(){
+
+    const time=pilot.raceTime+pilot.penalty;
+
+    write(
+
+        "xFinishTime",
+
+        "EXPEDITION TIME · "+formatTime(time)
+
+    );
+
+    write(
+
+        "xFinishStats",
+
+        pilot.portals+" SPATIAL FOLDS · "
+
+        +pilot.impacts+" CONTACTS"
+
+    );
+
+    el("xResult").hidden=false;
+
+    try{
+
+        const key="voltRushXenothyrRecord1";
+
+        const old=Number(
+
+            localStorage.getItem(key)
+
+        );
+
+        if(!old || time<old){
+
+            localStorage.setItem(key,String(time));
+
+        }
+
+    }catch(error){}
+
+    beep(550,.35,.09);
+
+    beep(825,.65,.08);
+
+}
+
+/* ==========================================================
+   INITIALIZATION AND GAME LIFECYCLE
+========================================================== */
+
+function build(){
+
+    if(built)return;
+
+    seed=584729;
+
+    xScene=new X.Scene();
+
+    xScene.background=color(0x020715);
+
+    xScene.fog=new X.FogExp2(
+
+        0x122844,.00081
+
+    );
+
+    root=new X.Group();
+
+    xScene.add(root);
+
+    xCamera=new X.PerspectiveCamera(
+
+        72,
+
+        innerWidth/innerHeight,
+
+        .13,
+
+        WORLD.farDistance
+
+    );
+
+    ambient=new X.HemisphereLight(
+
+        0x97c8ff,
+
+        0x394564,
+
+        1.81
+
+    );
+
+    sun=new X.DirectionalLight(
+
+        0xffdfb2,
+
+        3.15
+
+    );
+
+    sun.position.set(-160,215,-130);
+
+    const rim=new X.DirectionalLight(
+
+        0x5c7cff,1.65
+
+    );
+
+    rim.position.set(170,80,130);
+
+    xScene.add(ambient,sun,rim);
+
+    buildMaterials();
+
+    buildReflectionMap();
+
+    buildCosmos();
+
+    buildRoute();
+
+    buildPlanet();
+
+    buildOcean();
+
+    buildMegaCity();
+
+    buildQuantumDistrict();
+
+    buildMachines();
+
+    buildRoad();
+
+    buildOrbitalRings();
+
+    buildTransport();
+
+    buildMachineSwarms();
+
+    buildGadgets();
+
+    buildGates();
+
+    buildVehicle();
+
+    const report=validate();
+
+    if(!report.valid){
+
+        throw new Error(
+
+            "Xenothyr geometry validation failed."
+
+        );
+
+    }
+
+    console.table(report);
+
+    built=true;
+
+}
+
+function restart(){
+
+    pilot=freshPlayer();
+
+    paused=false;
+
+    physicsAccumulator=0;
+
+    teleportCooldown=0;
+
+    dimensionFlash=0;
+
+    damageFlash=0;
+
+    cameraSnap=true;
+
+    history.length=0;
+
+    held.clear();
+
+    commands.clear();
+
+    el("xResult").hidden=true;
+
+    for(const cp of checkpoints){
+
+        cp.hit=false;
+
+        cp.ring.material=
+
+            cp===checkpoints[checkpoints.length-1]
+
+            ? material.gold
+
+            : material.cyan;
+
+    }
+
+    for(const pickup of pickups){
+
+        pickup.collected=false;
+
+        pickup.group.visible=true;
+
+    }
+
+    for(const gate of gates){
+
+        gate.used=false;
+
+    }
+
+    updateVehicle(0);
+
+    updateCamera(0);
+
+    updateEnvironment(0);
+
+    updateHUD();
+
+}
+
+function enter(){
+
+    if(active)return;
+
+    if(state!=="garage")return;
+
+    try{
+
+        build();
+
+        previousExposure=renderer.toneMappingExposure;
+
+        previousShadow=renderer.shadowMap.enabled;
+
+        oldBodyClass=document.body.className;
+
+        renderer.toneMappingExposure=1.18;
+
+        renderer.shadowMap.enabled=false;
+
+        document.body.classList.add(
+
+            "xenoPlaying"
+
+        );
+
+        ui.hidden=false;
+
+        resetKeys();
+
+        active=true;
+
+        restart();
+
+        startXenoSound();
+
+        renderer.render(xScene,xCamera);
+
+    }catch(error){
+
+        console.error(error);
+
+        if(active)exit();
+
+        alert(
+
+            "Xenothyr initialization error: "
+
+            +error.message
+
+        );
+
+    }
+
+}
+
+function exit(){
+
+    if(!active)return;
+
+    active=false;
+
+    paused=false;
+
+    held.clear();
+
+    commands.clear();
+
+    stopXenoSound();
+
+    resetKeys();
+
+    ui.hidden=true;
+
+    document.body.classList.remove(
+
+        "xenoPlaying"
+
+    );
+
+    renderer.toneMappingExposure=previousExposure;
+
+    renderer.shadowMap.enabled=previousShadow;
+
+    previous=performance.now();
+
+    accumulator=0;
+
+    updateMenu();
+
+    requestAnimationFrame(vrFitMenu);
+
+}
+
+function update(dt){
+
+    if(!active)return;
+
+    handleCommands();
+
+    if(!paused){
+
+        elapsedWorld+=dt;
+
+        if(Number.isFinite(pilot.messageDuration)){
+
+            pilot.messageDuration=Math.max(
+
+                0,pilot.messageDuration-dt
+
+            );
+
+        }
+
+        damageFlash=Math.max(
+
+            0,damageFlash-dt*2.5
+
+        );
+
+        dimensionFlash=Math.max(
+
+            0,dimensionFlash-dt*2.1
+
+        );
+
+        physicsAccumulator=Math.min(
+
+            physicsAccumulator+dt,
+
+            WORLD.step*6
+
+        );
+
+        while(physicsAccumulator>=WORLD.step){
+
+            simulate(WORLD.step);
+
+            physicsAccumulator-=WORLD.step;
+
+        }
+
+        updateVehicle(dt);
+
+        updateCamera(dt);
+
+        updateEnvironment(dt);
+
+    }
+
+    updateXenoSound();
+
+    updateHUD();
+
+    renderer.render(xScene,xCamera);
+
+}
+
+/* ==========================================================
+   INPUT INTEGRATION
+========================================================== */
+
+const supportedKeys=new Set([
+
+    "KeyW","KeyA","KeyS","KeyD",
+
+    "ArrowUp","ArrowDown",
+
+    "ArrowLeft","ArrowRight",
+
+    "Space",
+
+    "ShiftLeft","ShiftRight",
+
+    "KeyQ","KeyE","KeyG","KeyZ",
+
+    "KeyP","KeyC","KeyR","KeyM",
+
+    "Escape","Enter"
+
+]);
+
+window.addEventListener("keydown",event=>{
+
+    if(!active)return;
+
+    if(!supportedKeys.has(event.code))return;
+
+    event.preventDefault();
+
+    event.stopImmediatePropagation();
+
+    if(event.code==="Escape"){
+
+        exit();
+
+        return;
+
+    }
+
+    if(event.code==="Enter" && pilot.finished){
+
+        restart();
+
+        return;
+
+    }
+
+    if(event.code==="KeyM" && !event.repeat){
+
+        toggleAudio();
+
+        return;
+
+    }
+
+    held.add(event.code);
+
+    if(!event.repeat){
+
+        commands.add(event.code);
+
+    }
+
+},true);
+
+window.addEventListener("keyup",event=>{
+
+    if(!active)return;
+
+    if(!supportedKeys.has(event.code))return;
+
+    event.preventDefault();
+
+    event.stopImmediatePropagation();
+
+    held.delete(event.code);
+
+},true);
+
+window.addEventListener("blur",()=>{
+
+    if(!active)return;
+
+    held.clear();
+
+    commands.clear();
+
+    if(pilot.started && !pilot.finished){
+
+        paused=true;
+
+    }
+
+});
+
+ui.querySelectorAll("[data-xhold]").forEach(button=>{
+
+    const key=button.dataset.xhold;
+
+    button.addEventListener("pointerdown",event=>{
+
+        event.preventDefault();
+
+        button.setPointerCapture(event.pointerId);
+
+        held.add(key);
+
+    });
+
+    function release(){
+
+        held.delete(key);
+
+    }
+
+    button.addEventListener("pointerup",release);
+
+    button.addEventListener("pointercancel",release);
+
+    button.addEventListener(
+
+        "lostpointercapture",release
+
+    );
+
+});
+
+ui.querySelectorAll(
+
+    "[data-xcommand]"
+
+).forEach(button=>{
+
+    button.onclick=()=>{
+
+        commands.add(button.dataset.xcommand);
+
+    };
+
+});
+
+el("xExit").onclick=exit;
+
+el("xRestart").onclick=restart;
+
+el("xReturn").onclick=exit;
+
+/* ==========================================================
+   PHASE 9 — TRACK GEOMETRY VALIDATION
+========================================================== */
+
+function validate(){
+
+    let valid=true;
+
+    let maxGap=0;
+
+    let smallestRadius=Infinity;
+
+    let maxGrade=0;
+
+    let maxRoll=0;
+
+    let invalidFrames=0;
+
+    for(let i=1;i<samples.length;i++){
+
+        const a=samples[i-1];
+
+        const b=samples[i];
+
+        const gap=a.p.distanceTo(b.p);
+
+        maxGap=Math.max(maxGap,gap);
+
+        smallestRadius=Math.min(
+
+            smallestRadius,
+
+            1/Math.max(
+
+                b.curvature,.000001
+
+            )
+
+        );
+
+        maxGrade=Math.max(
+
+            maxGrade,Math.abs(b.f.y)
+
+        );
+
+        maxRoll=Math.max(maxRoll,b.roll);
+
+        if(!Number.isFinite(gap) ||
+
+           gap>spacing*1.4 ||
+
+           !Number.isFinite(b.q.w) ||
+
+           Math.abs(b.up.dot(b.right))>.001 ||
+
+           Math.abs(b.f.dot(b.up))>.001){
+
+            invalidFrames++;
+
+            valid=false;
+
+        }
+
+    }
+
+    if(checkpoints.length!==WORLD.checkpoints){
+
+        valid=false;
+
+    }
+
+    for(const gate of gates){
+
+        const bypassed=checkpoints.some(cp=>
+
+            cp.s>gate.s &&
+
+            cp.s<gate.destination
+
+        );
+
+        if(bypassed)valid=false;
+
+    }
+
+    return {
+
+        valid,
+
+        roadLengthMeters:
+
+            Number(routeLength.toFixed(2)),
+
+        trackSamples:samples.length,
+
+        regions:regions.length,
+
+        checkpoints:checkpoints.length,
+
+        phaseGates:gates.length,
+
+        autonomousTransports:trafficUnits.length,
+
+        interactiveCells:pickups.length,
+
+        physicalObstacles:barriers.length,
+
+        maxSampleGap:
+
+            Number(maxGap.toFixed(3)),
+
+        minimumCurveRadius:
+
+            Number(smallestRadius.toFixed(2)),
+
+        maximumGrade:
+
+            Number(maxGrade.toFixed(3)),
+
+        rollDegrees:
+
+            Math.round(maxRoll*180/PI),
+
+        invalidFrames
+
+    };
+
+}
+
+/* ==========================================================
+   GARAGE MENU INTEGRATION
+========================================================== */
+
+const launch=document.createElement("button");
+
+launch.id="xLaunch";
+
+launch.type="button";
+
+launch.textContent=
+
+    "✧ XENOTHYR · PLANETARY EXPEDITION";
+
+launch.onclick=enter;
+
+const racePanel=document.getElementById("vrRace");
+
+if(racePanel){
+
+    racePanel.appendChild(launch);
+
+}else{
+
+    const startButton=document.getElementById("start");
+
+    if(!startButton){
+
+        throw new Error("Cannot locate garage launcher.");
+
+    }
+
+    startButton.insertAdjacentElement(
+
+        "afterend",launch
+
+    );
+
+}
+
+requestAnimationFrame(vrFitMenu);
+
+/* ==========================================================
+   DEVELOPMENT INTERFACE
+========================================================== */
+
+const controller={
+
+    get active(){
+
+        return active;
+
+    },
+
+    get player(){
+
+        return pilot;
+
+    },
+
+    get scene(){
+
+        return xScene;
+
+    },
+
+    get camera(){
+
+        return xCamera;
+
+    },
+
+    get routeLength(){
+
+        return routeLength;
+
+    },
+
+    get regions(){
+
+        return regions.slice();
+
+    },
+
+    get boundaries(){
+
+        return districtBoundaries.slice();
+
+    },
+
+    enter,
+
+    exit,
+
+    update,
+
+    restart,
+
+    validate,
+
+    recover,
+
+    roadFrame,
+
+    at,
+
+    inspectRegion(index){
+
+        if(!active || !built)return;
+
+        const n=limit(index|0,0,5);
+
+        pilot.s=districtBoundaries[n]+15;
+
+        pilot.x=0;
+
+        pilot.v=0;
+
+        pilot.vx=0;
+
+        pilot.lastSafe=pilot.s;
+
+        pilot.checkpoint=checkpoints.filter(
+
+            cp=>cp.s<=pilot.s
+
+        ).length;
+
+        pilot.started=false;
+
+        pilot.finished=false;
+
+        pilot.message="REGION INSPECTION";
+
+        pilot.messageDuration=2;
+
+        cameraSnap=true;
+
+        history.length=0;
+
+        el("xResult").hidden=true;
+
+        updateVehicle(0);
+
+        updateCamera(0);
+
+        updateEnvironment(0);
+
+        updateHUD();
+
+    }
+
+};
+
+window.Xenothyr=controller;
+
+return controller;
+
+}
+```
+
+---
+
+# PART C — INSTALL AND LAUNCH
+
+After saving both files, open a terminal in the root of your VOLT RUSH repository.
+
+### Step 1 — Check JavaScript syntax
+
+```bash
+node --check tools/xenothyr-engine.js
+```
+
+```bash
+node --check tools/install-xenothyr.cjs
+```
+
+### Step 2 — Generate your integrated HTML
+
+```bash
+node tools/install-xenothyr.cjs
+```
+
+### Step 3 — Run your game
+
+```bash
+python -m http.server 8080
+```
+
+Open:
+
+```text
+http://localhost:8080/index-xenothyr.html
+```
+
+You should find the additional expedition button in the existing race pane:
+
+```text
+┌──────────────────────────────────────┐
+│              VOLT RUSH               │
+│            WORLD TOUR 10.0           │
+│                                      │
+│    RACE       GARAGE      SETTINGS   │
+│                                      │
+│    Existing vehicle selection        │
+│    Existing circuit selection        │
+│                                      │
+│  ✧ XENOTHYR · PLANETARY EXPEDITION   │
+│                                      │
+│           START ENGINE →             │
+└──────────────────────────────────────┘
+```
+
+The installer specifically targets the existing `vrRace` panel constructed by your actual garage interface. ([raw.githubusercontent.com](https://raw.githubusercontent.com/underlying-principle/volt-rush/main/index.html))
+
+---
+
+# 4. XENOTHYR CONTROLS
+
+I have retained your existing keyboard conventions where practical. Your current game uses Space for boost and Shift for drifting, rather than the reverse used in some earlier prototypes. ([raw.githubusercontent.com](https://raw.githubusercontent.com/underlying-principle/volt-rush/main/index.html))
+
+| Input | Function |
+|---|---|
+| **W / ↑** | Electromagnetic propulsion |
+| **S / ↓** | Regenerative braking |
+| **A / ←** | Steer left |
+| **D / →** | Steer right |
+| **Space** | Quantum boost |
+| **Shift** | Lower-grip drift |
+| **Q** | Phase shift |
+| **E** | Energy shield |
+| **G** | Gravity override |
+| **Z** | Spatial echo |
+| **C** | Change camera |
+| **R** | Vehicle reconstruction |
+| **P** | Pause |
+| **M** | Audio toggle |
+| **Escape** | Return to garage |
+
+---
+
+# 5. Special abilities
+
+## ◇ Phase Shift
+
+Activates the vehicle's dimensional transition state.
+
+When the player approaches a violet dimensional gateway, the HUD displays a phase-interaction prompt.
+
+Activating the ability before crossing the gateway transports the vehicle to a later point on the route.
+
+| Parameter | Value |
+|---|---:|
+| Energy cost | 22 |
+| Active duration | 3.2 seconds |
+| Cooldown | 9 seconds |
+
+The destination is deliberately placed before the next mandatory checkpoint so that using shortcuts cannot invalidate race progression.
+
+## ◉ Gravity Override
+
+Temporarily increases magnetic traction and modifies vehicle stabilization within designated high-curvature and gravity-manipulation regions.
+
+| Parameter | Value |
+|---|---:|
+| Energy cost | 18 |
+| Active duration | 6 seconds |
+| Cooldown | 11 seconds |
+
+The dimensional complex also includes a complete **360-degree rotation of the road frame**. The vehicle and camera inherit the same orientation.
+
+```text
+NORMAL ROAD
+
+        🚘
+════════════════
+
+        ↓
+
+WALL ROTATION
+
+       ║
+       ║ 🚘
+       ║
+
+        ↓
+
+CEILING INVERSION
+
+════════════════
+        🚘
+
+        ↓
+
+NORMAL ROAD
+
+        🚘
+════════════════
+```
+
+This is a controlled magnetic track transformation rather than an unstable attempt to simulate higher-dimensional physics.
+
+## ⚡ Quantum Boost
+
+Accelerates the AXIOM-01 using the energy capacitor.
+
+| Parameter | Value |
+|---|---:|
+| Configured standard speed ceiling | 522 km/h |
+| Configured boost speed ceiling | 644.4 km/h |
+| Boost consumption | 24 units/sec |
+| Vehicle energy consumption | 6 units/sec |
+| Passive boost recharge | 4.5 units/sec |
+
+Actual reachable speed depends on curvature, acceleration, drag and the available straight distance.
+
+## ◈ Spatial Echo
+
+Creates five delayed projections using historical vehicle positions and orientations.
+
+These are real delayed transformations rather than a generic particle trail.
+
+| Parameter | Value |
+|---|---:|
+| Energy cost | 12 |
+| Duration | 3.5 seconds |
+| Cooldown | 7 seconds |
+
+## ⬡ Energy Shield
+
+Creates a visible transparent protective field.
+
+Collisions while shielded produce a smaller velocity penalty and prevent normal hull damage.
+
+| Parameter | Value |
+|---|---:|
+| Energy cost | 25 |
+| Duration | 5 seconds |
+| Cooldown | 14 seconds |
+
+---
+
+# 6. Advanced architectural systems
+
+## A. Actual mathematical tesseract projections
+
+One of the most important features of this implementation is that the dimensional structures are not simply ordinary rotating cubes.
+
+The implementation constructs the vertices of a four-dimensional hypercube:
+
+- 16 vertices.
+- 32 connecting edges.
+- Rotation through the XW plane.
+- Rotation through the YZ plane.
+- Perspective projection into three-dimensional space.
+
+The essential transformation is:
+
+```javascript
+const xx=x*Math.cos(a)-w*Math.sin(a);
+
+const ww=x*Math.sin(a)+w*Math.cos(a);
+
+const yy=y*Math.cos(b)-z*Math.sin(b);
+
+const zz=y*Math.sin(b)+z*Math.cos(b);
+
+const projection=size*2.5/(3.4-ww);
+
+const projectedPosition=new T.Vector3(
+
+    xx*projection,
+
+    yy*projection,
+
+    zz*projection
+
+);
+```
+
+As the structure rotates, the apparent inner and outer geometric layers change their relationship.
+
+This is intended to make AETHRYN architecture feel fundamentally different from ordinary human architecture.
+
+## B. Planetary gravitational core
+
+The central reactor is surrounded by a continuous helical ascent.
+
+```text
+                     ASCENDING EXIT
+                           /
+          ╭───────────────╮
+        ╭─╯       ◉       ╰─╮
+        │      ╱─────╲      │
+        ╰─╮   │ CORE  │   ╭─╯
+          │   │       │   │
+        ╭─╯    ╲─────╱    ╰─╮
+        │         ◉         │
+        ╰───────────────╮   │
+                        ╰───╯
+                           /
+                    ENTRY HIGHWAY
+```
+
+Unlike a flat circular road, the spiral returns to the same horizontal coordinates at a different physical elevation.
+
+The advancing road, vehicle rotation, camera rotation and collision surface all derive from the same spline samples.
+
+## C. Celestial machinery
+
+The environment contains multiple classes of animated installations.
+
+| Machine | Purpose in the fictional world |
+|---|---|
+| Stellar Collector | Harvests transmitted stellar energy |
+| Dimensional Anchor | Stabilizes spatial projections |
+| Gravitational Core | Controls local gravitational infrastructure |
+| Infinite Fabricator | Processes and reconstructs matter |
+| Orbital Transfer Nexus | Connects planetary and orbital transportation |
+| Construction Swarms | Maintain large infrastructure |
+| Molecular Arms | Perform autonomous mechanical operations |
+| Crystal Gardens | Represent artificial ecological infrastructure |
+
+---
+
+# 7. Testing and refinement commands
+
+The installed expedition exposes a dedicated development interface without replacing your existing game debugging interface.
+
+After entering Xenothyr, open the browser developer console.
+
+## Validate generated road geometry
+
+```javascript
+Xenothyr.validate()
+```
+
+This checks:
+
+- Generated spline samples.
+- Numerical continuity.
+- Road-frame orthogonality.
+- Invalid coordinates.
+- Checkpoint count.
+- Dimensional gate placement.
+- Whether a shortcut would bypass a checkpoint.
+- Maximum road roll.
+- Minimum calculated curve radius.
+
+## Inspect each region immediately
+
+### Arrival Expanse
+
+```javascript
+Xenothyr.inspectRegion(0)
+```
+
+### Endless Megacity
+
+```javascript
+Xenothyr.inspectRegion(1)
+```
+
+### Higher-dimensional engineering complex
+
+```javascript
+Xenothyr.inspectRegion(2)
+```
+
+### Celestial Ocean
+
+```javascript
+Xenothyr.inspectRegion(3)
+```
+
+### Planetary Machine Core
+
+```javascript
+Xenothyr.inspectRegion(4)
+```
+
+### Galactic Observatory
+
+```javascript
+Xenothyr.inspectRegion(5)
+```
+
+## Inspect vehicle physics
+
+```javascript
+console.table({
+
+    speedKmh:
+        Xenothyr.player.v*3.6,
+
+    energy:
+        Xenothyr.player.energy,
+
+    boost:
+        Xenothyr.player.boost,
+
+    hull:
+        Xenothyr.player.health,
+
+    lateralG:
+        Xenothyr.player.lateralG,
+
+    checkpoint:
+        Xenothyr.player.checkpoint,
+
+    routeProgress:
+
+        Xenothyr.player.s
+        /Xenothyr.routeLength*100,
+
+    phaseTransitions:
+        Xenothyr.player.portals,
+
+    collisions:
+        Xenothyr.player.impacts
+
+});
+```
+
+## Check actual scene complexity
+
+```javascript
+let meshes=0;
+
+let instances=0;
+
+let triangles=0;
+
+Xenothyr.scene.traverse(object=>{
+
+    if(!object.isMesh)return;
+
+    meshes++;
+
+    const count=object.isInstancedMesh
+
+        ? object.count
+
+        : 1;
+
+    if(object.isInstancedMesh){
+
+        instances+=count;
+
+    }
+
+    const geometry=object.geometry;
+
+    const vertices=geometry.index
+
+        ? geometry.index.count
+
+        : geometry.attributes.position.count;
+
+    triangles+=vertices/3*count;
+
+});
+
+console.table({
+
+    meshes,
+
+    instances,
+
+    potentialTriangles:Math.round(triangles)
+
+});
+```
+
+This reports potential scene geometry, not the exact rendered triangle count after visibility filtering.
+
+---
+
+# 8. Performance architecture
+
+Xenothyr uses several techniques to avoid constructing an unnecessarily expensive world.
+
+| Technique | Purpose |
+|---|---|
+| Instanced geometry | Batch repeated structural components |
+| Shared material library | Reduce redundant material creation |
+| Precomputed spline frames | Avoid reconstructing the whole route each frame |
+| Fixed 120 Hz simulation | Keep movement independent of rendering frequency |
+| Distance-based detail removal | Hide distant reinforcement structures |
+| Procedural celestial shader | Avoid external panoramic texture downloads |
+| Procedural environment map | Approximate metallic reflections |
+| Deterministic transportation paths | Avoid expensive AI pathfinding |
+| Lazy world initialization | Avoid constructing Xenothyr during ordinary garage startup |
+| Shared renderer | Avoid creating another WebGL context |
+| Separate save key | Avoid overwriting World Tour progress |
+
+The existing game also targets offline operation and smooth frame times through its quality-management architecture. ([raw.githubusercontent.com](https://raw.githubusercontent.com/underlying-principle/volt-rush/main/PROJECT_CONTEXT.md))
+
+The Xenothyr state deliberately retains the existing renderer's configured resolution, but its separate update branch does not yet participate in every part of the original performance governor. Actual desktop and mobile frame rates must be measured.
+
+---
+
+# 9. Implementation and acceptance status
+
+I want to keep the distinction between supplied implementation and verified functionality clear.
+
+| Requirement | Status |
+|---|---|
+| Existing repository inspection | ✅ Relevant source and documentation inspected |
+| Existing renderer integration | ✅ Patch supplied |
+| Existing garage integration | ✅ Patch supplied |
+| Original HTML preservation | ✅ Installer writes separate output |
+| Six connected planetary districts | ✅ Code supplied |
+| Deep-space sky | ✅ Custom shader supplied |
+| Procedural gas giant | ✅ Included |
+| Planetary rings and moons | ✅ Included |
+| Nebulae and layered procedural stars | ✅ Included |
+| Alien megacity | ✅ Included |
+| Crystalline planetary terrain | ✅ Included |
+| Rotating four-dimensional projections | ✅ Included |
+| Active industrial machinery | ✅ Included |
+| Autonomous transport | ✅ Included |
+| Suspended maglev trains | ✅ Included |
+| Reflective alien ocean | ✅ Shader approximation included |
+| Transparent gravity highway | ✅ Included |
+| Continuous spline route | ✅ Included |
+| Inverted road section | ✅ Included |
+| Dimensional shortcuts | ✅ Included |
+| Alien hover racer | ✅ Included |
+| Special abilities and cooldowns | ✅ Included |
+| Vehicle energy and hull systems | ✅ Included |
+| Checkpoint and finish detection | ✅ Included |
+| Mobile driving controls | ✅ Included |
+| Synthesized environmental audio | ✅ Included |
+| Live portal destination rendering | Not included |
+| Physically accurate ocean reflections | Not included |
+| Full volumetric lighting and bloom pipeline | Not included |
+| Fully connected free-roaming secondary road network | Not included |
+| General mesh-level collision against all architecture | Not included |
+| Existing gamepad integration for special expedition | Requires additional work |
+| Repository write and generated HTML execution | Requires local installation |
+| Browser graphics verification | Pending |
+| Mobile performance benchmarking | Pending |
+| Regression testing of existing World Tour | Pending |
+
+The result is a substantial **playable expedition implementation**, not a static image or decorative world viewer. However, it should not yet be described as a finished, browser-verified AAA release.
+
+The most important improvement over the previous batches is that **Xenothyr is now designed around the actual architecture of your VOLT RUSH repository**, including its embedded Three.js engine, garage interface, existing renderer, audio infrastructure, and single-file distribution requirement.
+
+**XENOTHYR — The civilization did not build machines on its planet. It transformed its planet into a machine.**
