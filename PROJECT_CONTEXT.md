@@ -23,9 +23,23 @@ Build a high-quality browser-based 3D racing game that runs offline, loads insta
 5. **Desktop and mobile are both first-class.** Touch controls are not an afterthought.
 6. **Measure, don't guess.** Verify numbers against the source before claiming them.
 
+## v14.4.0 — landable mega jumps, 360° inversions, Earth Core, contact, steering
+
+Implemented in `index.html` (14.3 + 14.4 combined; patch `tools/apply-volt-rush-14-4.js`, guard `VR_CORE_BORE`):
+
+- **Steering (`vrMaxYaw`)** — v14.3 capped yaw rate at `aLat/v` (0.2 rad/s at 300 km/h, slower than the road bend → car drifted wide and the input read as reversed). Now 1.52 rad/s at walking pace → 0.72 rad/s at 55 m/s → ~0.66 rad/s at top speed, shared with the autopilot; rack build 0.2 s / release 0.15 s; no auto-steer, no self-straightening. Verified: no-input drift 0.00 m, right +1.23 m / left −0.74 m, 81 m/s right turn yaw 0.004 → 0.26 rad (x +3.31 m), reverse (Right → car moves right, nose left), bank / loop / inversion / fold / Skybound and every camera mode.
+- **GAME OVER on falls** — `vrFallGameOver()`: 12 m below deck or 7 s → `finishRace("FELL")`, title GAME OVER, results `FELL OFF THE BRIDGE`, no record/reward, Next hidden; Xenothyr reconstruct removed for falls.
+- **Wheel contact (`placeCar`)** — 3D length per unit s measured under the car; in loops/corkscrews each wheel station projected onto the ribbon (3 tangent steps); LS pitch/roll plane fit; lift to highest contact; `vrSurfaceFrame` built from the rendered ribbon; ground pitch from `vrFineY`; flush start-grid checker; garage hero uses the same solver. Scan: gaps 0.012–0.04 m everywhere (no sinking).
+- **Time of day** — Skybound + Xenothyr publish weights to their rigs; Skybound night fog `#131e3a`→`#03060f`, blue moonlight, dimmed clouds; Xenothyr sky shader day/dusk blend.
+- **Inversions** — `inversion` zone on all 14 circuits (170–260 m, `vrInversionFrac`: 180° cubic, float, 180° cubic), `lift` crest, camera follows rolled normal, `FULL 360 INVERSION +480 CR`.
+- **Ramps** — planned first in `vrPlanStuntZones` on the longest straights (≥ 250 m, ramp 44 m at the straight start), `vyMax` solved from room left at 170 m/s (179 Xenothyr), `z.land` reserves the landing strip from every other planner and from gear (`usable`). `vrRampLaunch(v,zone)`. Skybound: oval rotation (2×180° arcs + 2×460 m straights, L = 8,644 m, passage alt 22.88 / 56.40 km), ramps at 4545.9–4589.9 and 5665.6–5709.6 (vyMax 25.9). Xenothyr: 1102–1146 (vyMax 9.1) and 5624–5668 (vyMax 21.5).
+- **Earth Core (Circuit 01)** — `VR_CORE_A=1000`, `VR_CORE_LEN=4000`, `VR_CORE_DIVE=84`, `vrCoreRoute()` analytic turtle (3×R300 arcs + solved straights), 3,536 m roofed / 2.20 miles, seamless at 1000 and 5000 (grade & heading continuous), `vrCityFine` keeps the old 4 km loop as the city environment table, sky cut = 5000. Terrain: `vrCoreBore()` / `vrCoreBoreHit()` drop ground triangles inside the bore above the road; tunnel gets an outer rock skin; portal headwall collar (RingGeometry pr·1.02→2.25 + lip torus + 12 ribs).
+- **Bridges** — 3–5 decks per circuit up to 920 m.
+- **Verified** — `check-skybound.cjs`, `check-xenothyr.cjs`, `marketing-research/_cine/check_144.mjs` (steering + 14/14 autopilot laps, zero falls, zero console errors), `probe_144.mjs`.
+
 ## Current functionality
 
-Verified against `index.html` @ v14.2.0:
+Verified against `index.html` @ v14.4.0:
 
 **Circuits** — 14, defined in `tracks` (02–12 patched onto `91e1d8a` by `tools/apply-volt-rush-3.js`; 13 appended to `vrExtraTracks` by `tools/apply-volt-rush-12.js`, deep systems added by `tools/apply-volt-rush-13.js`; 14 Xenothyr appended by `tools/apply-volt-rush-14.js`):
 

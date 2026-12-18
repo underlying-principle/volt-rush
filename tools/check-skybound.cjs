@@ -27,7 +27,7 @@ const R = vm.runInContext('VR_SKYBOUND_ROUTE=vrSkyboundBuildRoute()', ctx);
 const tab = R.tab, L = R.L, DEG = Math.PI / 180;
 
 console.log('route length L =', L, ' cmds =', R.cmds.length);
-assert(Math.abs(L - 7724) <= 2, 'expected ~7724 m, got ' + L);
+assert(Math.abs(L - 8644) <= 2, 'expected ~8644 m (v14.4 oval rotation), got ' + L);
 // closure
 const end = tab[L];
 assert(Math.hypot(end.x - 210, end.z) < 0.02, 'route must return to (210,0), got ' + end.x + ',' + end.z);
@@ -87,7 +87,7 @@ for (const p of R.passages) {
   console.log('  passage', p.id, p.name, 'rot', p.rot, 's', p.s0.toFixed(1), '..', p.s1.toFixed(1), 'core s', p.sCore.toFixed(1), 'alt', p.altCore.toFixed(2), 'km', 'tower samples', p.inSamples, 'sIn/out', p.sIn, p.sOut, 'core r', Math.hypot(core.x, core.z).toFixed(3));
 }
 const alts = R.passages.map(p => p.altCore);
-assert(Math.abs(alts[0] - 24.0) < 0.3 && Math.abs(alts[1] - 54.2) < 0.3, 'passage altitudes ' + alts);
+assert(Math.abs(alts[0] - 22.9) < 0.3 && Math.abs(alts[1] - 56.4) < 0.3, 'passage altitudes ' + alts);
 console.log('PASS: 2 megatower penetrations at', alts.map(a => a.toFixed(2) + ' km').join(' and '));
 
 // checkpoints

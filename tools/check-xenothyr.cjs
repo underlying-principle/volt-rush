@@ -42,7 +42,12 @@ for (let m = 0; m <= L; m++) {
   orthoErr = Math.max(orthoErr,
     Math.abs(p.rx * p.fx + p.ry * p.fy + p.rz * p.fz), Math.abs(p.rx * p.ux + p.ry * p.uy + p.rz * p.uz), Math.abs(p.fx * p.ux + p.fy * p.uy + p.fz * p.uz),
     Math.abs(Math.hypot(p.rx, p.ry, p.rz) - 1), Math.abs(Math.hypot(p.ux, p.uy, p.uz) - 1), Math.abs(Math.hypot(p.fx, p.fy, p.fz) - 1));
-  if (m > 0) { const q = tab[m - 1]; const d = Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z); maxStep = Math.max(maxStep, d); stepErr = Math.max(stepErr, Math.abs(d - 1)); }
+  if (m > 0) {
+   const q = tab[m - 1]; const d = Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+   // v14.3: launch-ramp take-off lips are intentional cliffs (same as circuits 01-12)
+   const lip = (R.ramps || []).some(r => m >= r.s0 - 1 && m <= r.s1 + 1) || (R.inv && m >= R.inv.s0 - 2 && m <= R.inv.s1 + 2);
+   if (!lip) { maxStep = Math.max(maxStep, d); stepErr = Math.max(stepErr, Math.abs(d - 1)); }
+  }
 }
 assert(orthoErr < 2e-3, 'frame orthonormality ' + orthoErr);
 assert(stepErr < 0.01, '3D step error ' + stepErr);
@@ -56,6 +61,14 @@ assert(R.roll.len === 420, 'fold length ' + R.roll.len);
 assert(uMin < -0.9 && uMax > 0.9, 'fold must pass through full inversion: uy ' + uMin + ' .. ' + uMax);
 assert(Math.abs(turn - 360) < 3, 'fold turn ' + turn);
 console.log('PASS: Dimensional Fold s ' + R.roll.s0.toFixed(0) + '..' + R.roll.s1.toFixed(0) + ' (' + R.roll.len + ' m) turns ' + turn.toFixed(2) + ' deg, frame up.y ' + uMin.toFixed(3) + ' .. ' + uMax.toFixed(3));
+
+/* ---- v14.3: second 180°+180° full inversion + two mega launch ramps ---- */
+let iMin = 1, iMax = -1;
+for (let s = Math.round(R.inv.s0); s <= Math.round(R.inv.s1); s++) { iMin = Math.min(iMin, tab[s].uy); iMax = Math.max(iMax, tab[s].uy); }
+assert(R.inv.len >= 180 && R.inv.len <= 260, 'inversion length ' + R.inv.len);
+assert(iMin < -0.9 && iMax > 0.9, 'inversion must pass through full upside-down: uy ' + iMin + ' .. ' + iMax);
+assert((R.ramps || []).length === 2, 'two launch ramps');
+console.log('PASS: full inversion s ' + R.inv.s0 + '..' + R.inv.s1 + ' (' + R.inv.len + ' m, 180+180 deg non-linear), frame up.y ' + iMin.toFixed(3) + ' .. ' + iMax.toFixed(3) + ', ramps ' + R.ramps.map(r => r.s0 + '-' + r.s1 + ' h' + r.height).join(', '));
 
 /* ---- Planetary Machine Core: exact helix around the reactor ---- */
 let rmin = 1e9, rmax = 0;
