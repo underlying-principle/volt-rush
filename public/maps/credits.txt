@@ -1,0 +1,18 @@
+Volt Rush | Environment assets
+
+The following surface scans and environments were obtained from Poly Haven (CC0, https://polyhaven.com/license). The maps are locally resized, normalized, tone mapped and/or WebP compressed. Originals: https://polyhaven.com/a/<asset name>
+
+asphaltHi, nor_gl, rough: asphalt_02
+aggregate: asphalt_04
+v8_t_grass: aerial_grass_rock
+v8_t_sand: aerial_sand
+v8_t_rock: rock_face_03
+v8_t_urban: concrete_panels
+v8_t_ice: snow_02
+cliff: aerial_rocks_02
+wall: concrete_wall_004
+sky0: kloofendal_48d_partly_cloudy_puresky
+sky1: kloppenheim_06_puresky
+sky2: venice_sunset
+
+Glass, retail, palm and conifer images generated for this project. Other images, models, music and code are from the supplied Volt Rush repository or derived from its materials.

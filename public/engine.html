@@ -1732,7 +1732,25 @@ body.vrCounting #hud #stuntHud{opacity:0!important;transition:opacity .25s}
  #tpSkip{padding:10px 14px;font-size:10px}
 }
 </style>
-</head>
+<style>
+/* Keep the chase view clear from the apex to the rear bumper. */
+#hud{--cyan:#ff732e;--lime:#ff803f}
+#hud .hudBox,#hud #speedBox,#hud #mapWrap,#hud .icon{background:linear-gradient(125deg,#080b11ea,#0c1019b3);border-radius:5px}
+#hud .hudBox{border-left:3px solid #ff6922;padding:10px 15px}
+#hud #pos,#hud #lap,#hud #lapTime,#hud #boostLine{color:#fff}
+#hud #boostFill{background:linear-gradient(90deg,#ff4a0a,#ffa65c)}
+#hud #gear{background:#ff6a20;color:#111}
+#hud #wtDistrict{bottom:26px;top:auto;transform:translateX(-50%);padding:4px 10px;background:#090c13aa;border:0;border-radius:2px}
+#hud #wtDistrictLine{height:12px;background:#ff732e;box-shadow:none}
+#hud #wtDistrict small{display:none}
+#hud #wtDistrict strong{font-size:10px;letter-spacing:1.6px}
+#hud #ctrlHint{bottom:21px;top:auto;font-size:10px;letter-spacing:.3px;padding:6px 12px;border:none;background:#070a10df;max-width:94vw}
+#hud #ctrlHint b{color:#ff813e}
+#hud:has(#ctrlHint:not(.hide)) #wtDistrict{opacity:0}
+#hud #progress{bottom:10px}
+@media(min-width:801px) and (max-width:1200px){#hud #mapWrap{width:136px;height:136px;bottom:24px;left:24px}#hud #speedBox{transform:scale(.74) skew(-5deg);transform-origin:bottom right;right:24px;bottom:24px}#hud .hudGroup{transform:scale(.82);transform-origin:top left}}
+@media(max-width:940px),(pointer:coarse){#hud #ctrlHint{display:none!important}#hud #wtDistrict{display:none}}
+</style></head>
 
 <body>
 
@@ -1898,7 +1916,7 @@ body.vrCounting #hud #stuntHud{opacity:0!important;transition:opacity .25s}
   <div id="hudButtons">
    <button class="icon" id="camBtn" aria-label="Camera">CAM</button>
    <button class="icon" id="audioBtn" aria-label="Audio">♫</button>
-   <button class="icon" id="fullBtn" aria-label="Fullscreen">⛶</button>
+   <button class="icon" id="fullBtn" aria-label="Fullscreen"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" style="display:block;margin:auto"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/></svg></button>
    <button class="icon" id="pauseBtn" aria-label="Pause">Ⅱ</button>
   </div>
 
@@ -2134,7 +2152,7 @@ function show(id,on=true){
 
 let vrCtrlHintTimer=null;
 
-function vrShowCtrlHint(ms=9000){
+function vrShowCtrlHint(ms=3800){
  const el=$("ctrlHint");
  if(!el)return;
  el.classList.remove("hide");
@@ -2152,7 +2170,7 @@ const saveKey="voltRushWorldTourSave1";
 let save={
  credits:0,
  owned:Array.from({length:VR_VEHICLE_COUNT},(_,i)=>i===0||i===15),
- paint:"#08d9ef",
+ paint:"#94999e",
  car:0,
  records:{},
  completed:{},
@@ -2875,7 +2893,7 @@ let vrNightAmount=0;
 
 const paints=[
  "#08d9ef","#ff2454","#ff970f","#a45cff",
- "#a1fa32","#eef4ff","#ffdb4e","#222b3d"
+ "#a1fa32","#eef4ff","#ffdb4e","#222b3d","#94999e"
 ];
 
 let carIndex=clamp(save.car|0,0,VR_VEHICLE_COUNT-1);
@@ -2883,6 +2901,8 @@ let trackIndex=clamp(Number(setup.get('track'))||0,0,13);
 let mode=Number(setup.get('mode'))||0;
 let difficulty=Number(setup.get('difficulty')??1);
 let quality=Number(setup.get('quality'))||0;
+const steerResponse=clamp(Number(setup.get('response'))||100,65,145)/100;
+const shakeScale=clamp(Number(setup.get('shake')??55),0,100)/100;
 if(setup.has('time'))vrTimeMode=setup.get('time');
 if(trackIndex===13 && setup.get('craft')==='1')carIndex=15;
 let raceLaps=3;
@@ -2919,7 +2939,7 @@ function resetDirector(){
 
 let track=tracks[0];
 let spec=vehicles[carIndex];
-let selected=paints.includes(save.paint)?save.paint:paints[0];
+let selected=paints.includes(save.paint)?save.paint:paints[8];
 
 let state="garage";
 let beforePause="race";
@@ -2950,7 +2970,7 @@ const player={
  wreck:0,takenDown:0,recover:0,
  prevS:0,prevX:0,prevYaw:0,prevWheel:0,prevVx:0,
  pitch:0,roll:0,bodyRoll:0,
- steering:0,pedal:0,stopPedal:0,nitro:100,
+ steering:0,prevSteering:0,loadPitch:0,pedal:0,stopPedal:0,nitro:100,
  lap:1,rank:10,
  drift:false,boost:false,
  brake:false,cooldown:0,
@@ -3109,9 +3129,9 @@ material.carbon.map=weave;material.carbon.color.set(0x323741);
 function paintMaterial(color){
  return new T.MeshPhysicalMaterial({
   color,
-  roughness:.19,
-  envMap:cityFinish?panorama:null,
-  metalness:.69,
+  roughness:.225,
+  envMap:material.glass.envMap,
+  metalness:.63,
   clearcoat:1,
   clearcoatRoughness:.052,
   envMapIntensity:1.35,
@@ -3270,7 +3290,14 @@ function buildWheel(side,detailed){
  }
 
  const wheel=new T.Group();
- const segments=detailed?56:22;
+ const segments=detailed?72:32;
+ if(detailed){
+  // Sidewall bead, concentric grooves and a machined rim edge.
+  for(const r of [.282,.321,.344]){
+   const bead=addMesh(wheel,new T.TorusGeometry(r,.0035,5,64),r===.282?material.rim:material.tire,side*.155,0,0);
+   bead.rotation.y=PI/2;
+  }
+ }
 
  // Real radius: 0.36 m. Axle center is exactly 0.36 m above ground.
  const tire=cylinder(
@@ -3458,8 +3485,8 @@ function makeCar(index,color,detailed=false){
 
   const w=bodyWidth*(
    .949+
-   front*.089+
-   rear*(.104+index*.009)-
+   front*.123+
+   rear*(.133+index*.009)-
    .151*tip
   );
 
@@ -4024,12 +4051,21 @@ function makeCar(index,color,detailed=false){
   [0,.459,zFront-.096]
  ],material.rim);
 
+ // Smoke-tinted rear panel, continuous LED bridge and diffuser mesh.
+ box(body,black,0,.535,zRear+.049,.59,.118,.055);
+ if(detailed){
+  for(let i=-1;i<=1;i++)box(body,carbon,0,.282+i*.026,zRear+.072,1.08,.013,.06);
+  for(const side of [-1,1]){
+   for(let i=0;i<9;i++)box(body,material.red,side*(.32+i*.052),.508,zRear+.088,.031,.007,.012);
+   box(body,carbon,side*.51,.364,zRear+.062,.39,.073,.034);
+  }
+ }
  // Tail light bridge.
 
  box(
   body,material.red,
   0,.535,zRear+.086,
-  .493,.019,.016
+  .493,.031,.016
  );
 
  // Diffuser.
@@ -4066,11 +4102,16 @@ function makeCar(index,color,detailed=false){
   plateMat,0,.394,zRear+.051);
 
  // Spoiler variants
- const spoilerHeight=index===0?.93:index===1?1.08:1.025;
+ const spoilerHeight=index===0?1.075:index===1?1.08:1.025;
 
  for(const s of [-1,1]){
-  box(body,carbon,s*.65,.86,1.91*length,
-   .055,max(.12,spoilerHeight-.73),.113);
+  const upright=box(body,carbon,s*.65,(spoilerHeight+.69)*.5,1.91*length,
+   .045,max(.12,spoilerHeight-.68),.135);
+  upright.rotation.x=.19;
+  if(!index){
+   box(body,carbon,s*.982*width,spoilerHeight+.024,1.93*length,.029,.173,.355);
+   if(detailed)for(const dy of [-.04,.04])box(body,material.rim,s*.655,spoilerHeight-.09+dy,1.91*length+.097,.024,.024,.02);
+  }
  }
 
  const wing=box(body,carbon,0,spoilerHeight,1.93*length,
@@ -4102,7 +4143,7 @@ function makeCar(index,color,detailed=false){
    const pivot=new T.Group();
 
    pivot.position.set(
-    s*1.016*width,
+    s*.907*width,
     .36,
     axle*wheelZ
    );
@@ -4996,8 +5037,7 @@ function animateCar(car,data,own=false){
  const bRoll=data.bodyRoll!==undefined?data.bodyRoll:clamp(-(data.vx||0)*.007,-.07,.07);
  c.body.rotation.z=bRoll;
 
- c.body.rotation.x=own?
-  (data.brake?-.024:data.boost?.018:0):0;
+ c.body.rotation.x=own?(data.loadPitch||0):0;
 
  for(const light of c.lights){
   light.material.opacity=data.brake?.98:.44;
@@ -6028,7 +6068,7 @@ function vrSkyboundBuildTower(){
  const rAt=y=>{const yb=clamp(y,-190,top);return 50-(yb+190)*(12/794)+(y<-190?min(14,(-190-y)*.012):0);}; // 50 at the launch deck, flaring below it into the clouds, ~38 at the crown
  const passages=R.passages;
  const inGallery=y=>passages.some(p=>abs(y-p.yCore)<28);
- const facadeTex=vrSkyboundFacadeTex();
+ const facadeTex=vrTexCache.glass||vrSkyboundFacadeTex();
  const matFacade=new T.MeshStandardMaterial({map:facadeTex,emissiveMap:facadeTex,emissive:0xbfe2ff,emissiveIntensity:.62,color:0xcfe0f4,roughness:.36,metalness:.42});
  const matDark=standard(0x18283c,.46,.72);
  const matSteel=standard(0x8ea4bd,.3,.82);
@@ -9255,7 +9295,7 @@ function vrXnBuildMegacity(){
   const mat=new T.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0x4f7cff,emissiveIntensity:.5,color:0x1b2a4e,roughness:.44,metalness:.62});
   const m=new T.Mesh(new T.PlaneGeometry(4600,3500),mat);m.rotation.x=-PI/2;m.position.set(180,yBase,-2150);world.add(m);
  }
- const texA=vrXnFacadeTex(0),texB=vrXnFacadeTex(1);
+ const texA=vrXnFacadeTex(0),texB=vrTexCache.glass||vrXnFacadeTex(1);
  const matSpire=new T.MeshStandardMaterial({map:texA,emissiveMap:texA,emissive:0xffffff,emissiveIntensity:.62,color:0xbfd2ff,roughness:.32,metalness:.58,envMapIntensity:1.1});
  const matBlock=new T.MeshStandardMaterial({map:texB,emissiveMap:texB,emissive:0xffffff,emissiveIntensity:.6,color:0xe0c8ff,roughness:.34,metalness:.55,envMapIntensity:1.05});
  const geoSpire=new T.CylinderGeometry(.55,1,1,6);
@@ -12129,7 +12169,7 @@ function vrBuildTunnels(){
 
  /* v15: textured, realistic tunnel concrete and steel frames. */
  const concrete=new T.MeshStandardMaterial({
-  color:0xa7aeb6,map:vrGetTex("concrete"),bumpMap:vrGetTex("concreteBump"),
+  color:0xa7aeb6,map:vrTexCache.wall||vrGetTex("concrete"),bumpMap:vrTexCache.wall||vrGetTex("concreteBump"),
   bumpScale:.34,roughness:.9,metalness:.04,side:T.DoubleSide
  });
  const dark=new T.MeshStandardMaterial({
@@ -12139,7 +12179,7 @@ function vrBuildTunnels(){
  const lamp=basic(0xd8f6ff);
  const wallLamp=basic(0xfff0cf);
  const rockMat=new T.MeshStandardMaterial({
-  color:0x8f8a82,map:vrGetTex("rock"),bumpMap:vrGetTex("rockBump"),
+  color:0x8f8a82,map:vrTexCache.v8_t_rock||vrGetTex("rock"),bumpMap:vrTexCache.v8_t_rock||vrGetTex("rockBump"),
   bumpScale:.55,roughness:.96,metalness:.02
  });
 
@@ -12669,7 +12709,7 @@ function vrBuildSkyHighway(){
  const matViolet=new T.MeshBasicMaterial({color:NEON.violet,toneMapped:false});
  const matMagenta=new T.MeshBasicMaterial({color:NEON.magenta,toneMapped:false});
  const matFacade=[0,1,2,3].map(s=>{
-  const tex=vrSkyFacadeTex(s);
+  const tex=s%2===0&&vrTexCache.glass?vrTexCache.glass:vrSkyFacadeTex(s);
   return new T.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.7,color:0xcfe2ff,roughness:.34,metalness:.3});
  });
  // unit tower cylinder with 3 facade repeats around its girth
@@ -15348,21 +15388,31 @@ function vrLineMaterial(hex,wear,decalOpts){
 function makeRoad(){
  if(typeof vrV15PrepTextures==="function")vrV15PrepTextures();
  const asphaltTexture=vrGetTex('asphaltHi');
+ const relief=quality!==1&&vrTexCache.nor_gl;
+ if(relief){relief.repeat.set(4,2);vrTexCache.rough.repeat.set(4,2);}
  const wetness=track.rain?1:([0,4,11].includes(trackIndex)?.64:.08);
  const asphalt=new T.MeshStandardMaterial({
   color:track.asphalt,map:asphaltTexture,
-  bumpMap:vrGetTex('asphaltBump'), bumpScale:.072-wetness*.037,
+  normalMap:relief||null,normalScale:new T.Vector2(.62,.62),
+  roughnessMap:relief?vrTexCache.rough:null,
+  bumpMap:relief?null:vrGetTex('asphaltBump'), bumpScale:.055,
   roughness:.83-wetness*.49, metalness:.038+wetness*.14,
-  envMap:cityFinish?panorama:null,envMapIntensity:.47+wetness*.77
+  envMap:material.glass.envMap,envMapIntensity:.42+wetness*.74
  });
  // Two scales of aggregate and pooled moisture, anchored in road UV space.
- if(quality!==1)asphalt.onBeforeCompile=s=>{
-  s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-   float grain=texture2D(map,vMapUv*vec2(6.,10.)).r;
-   float wear=texture2D(bumpMap,vBumpMapUv*vec2(.58,.29)).r;
-   float damp=smoothstep(.32,.72,wear);
-   roughnessFactor=clamp(roughnessFactor*(.76+.35*grain)+(.5-damp)*.39,.125,.95);
-   diffuseColor.rgb*=.84+.31*grain-.13*damp;`);
+ if(relief)asphalt.onBeforeCompile=s=>{
+  s.uniforms.aggregate={value:vrTexCache.aggregate};
+  s.uniforms.moisture={value:wetness};
+  s.fragmentShader='uniform sampler2D aggregate; uniform float moisture;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+   vec2 road=vMapUv;
+   float grain=texture2D(aggregate,road*vec2(5.,2.5)).r;
+   float wear=texture2D(aggregate,road*vec2(1.37,.31)).r;
+   float damp=smoothstep(.39,.83,wear)*moisture;
+   float lane=abs(fract(road.x*4.)-.5);
+   float rubber=1.-smoothstep(.03,.13,abs(lane-.22));
+   float shoulder=smoothstep(.38,.5,abs(road.x-.5));
+   roughnessFactor=clamp(roughnessFactor*1.24+.13*(grain-.5)-damp*.23-.045*rubber,.105,.97);
+   diffuseColor.rgb*=(.64+.8*grain)*(1.-.27*damp-.16*rubber-.31*shoulder);`);
  };
 
  const decalOpts={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2};
@@ -15665,6 +15715,7 @@ function instances(geometry,mat,list,cast=false){
  if(!list.length)return null;
 
  const mesh=new T.InstancedMesh(geometry,mat,list.length);
+ if(list.some(i=>i.towerId))mesh.userData.towerIds=list.map(i=>i.towerId);
  const dummy=new T.Object3D();
  const color=new T.Color();
 
@@ -16672,6 +16723,8 @@ function WTmakeSky(){
  const skyMat=new T.ShaderMaterial({
   uniforms:{
    cloudLayer:{value:cloudLayer},
+   daylight:{value:vrTexCache.sky0||cloudLayer},
+   dusk:{value:vrTexCache.sky1||cloudLayer},
    dayMap:{value:vrSkyTextures[0]},
    eveningMap:{value:vrSkyTextures[1]},
    nightMap:{value:vrSkyTextures[2]},
@@ -16685,7 +16738,7 @@ function WTmakeSky(){
    "}"
   ].join("\n"),
   fragmentShader:[
-   "uniform sampler2D cloudLayer;",
+   "uniform sampler2D cloudLayer,daylight,dusk;",
    "uniform sampler2D dayMap;",
    "uniform sampler2D eveningMap;",
    "uniform sampler2D nightMap;",
@@ -16693,12 +16746,16 @@ function WTmakeSky(){
    "varying vec2 skyUV;",
    "void main(){",
    "vec3 c=texture2D(dayMap,skyUV).rgb*weights.x;",
+   "vec2 sphereUV=vec2(skyUV.x,clamp(.5+(skyUV.y-.5)*1.24,0.,1.));",
+   "float altitude=smoothstep(.485,.535,skyUV.y);",
+   "c=mix(c,texture2D(daylight,sphereUV).rgb*weights.x*1.36,altitude*.91);",
    "vec3 warm=texture2D(eveningMap,skyUV).rgb;",
    "vec2 suv=vec2(skyUV.x,clamp((skyUV.y-.493)*2.0,0.,1.));",
    "vec3 sunset=texture2D(cloudLayer,suv).rgb;",
    "float edge=smoothstep(0.,.07,min(suv.x,1.-suv.x));",
    "float coverage=edge*smoothstep(.0,.10,suv.y)*(1.-smoothstep(.65,.96,suv.y));",
-   "c+=mix(warm,sunset*1.12,coverage*.84)*weights.y;",
+   "vec3 clouds=texture2D(dusk,sphereUV).rgb*mix(vec3(1.9,1.05,.67),vec3(1.1,.97,1.22),smoothstep(.51,.71,skyUV.y));",
+   "c+=mix(mix(warm,sunset*1.26,coverage*.68),clouds,altitude*.52)*weights.y;",
    "c+=texture2D(nightMap,skyUV).rgb*weights.z;",
    "gl_FragColor=vec4(c,1.0);",
    "#include <colorspace_fragment>",
@@ -16828,6 +16885,25 @@ function vrTerrainBiomeAt(s){
 })();
 
 
+// Test every nearby alignment, not only the nearest. At overpasses the
+// nearest sample is often on the upper deck, hiding a lower road below it.
+function terrainCeiling(p,s,y){
+ const gx=Math.floor(p.x/VR_GRID_CELL),gz=Math.floor(p.z/VR_GRID_CELL);
+ for(let x=gx-2;x<=gx+2;x++)for(let z=gz-2;z<=gz+2;z++){
+  const cell=vrTrackGrid.get(x+'_'+z);if(!cell)continue;
+  for(const q of cell){
+   const ds=abs(s-q.s);
+   if(min(ds,track.length-ds)<65||q.u)continue;
+   const floor=min(q.by??q.y,q.y)-1.6;
+   if(y<=floor)continue;
+   const dist=Math.hypot(q.x-p.x,q.z-p.z);
+   if(dist>51)continue;
+   const edge=roadHalfWidth(q.s)+18;
+   y=min(y,floor+vrSmoothstep((dist-edge)/22)*145);
+  }
+ }
+ return y;
+}
 function WTterrain(){
  const random=seeded(810+trackIndex);
 
@@ -16914,8 +16990,8 @@ function WTterrain(){
  }
 
  // Circuits 02..12: bespoke landforms, textured PBR surfaces, and crossing clearance
- const offsets=[1.6,3.8,6.8,10.5,15,20.5,27,35,45,57,72,90,112,140,175,215,260];
- const stride=3;
+ const offsets=[1.6,3.8,6.8,10.5,15,20.5,27,35,45,57,72,90,110,130,150,170,190,210,230,245,260];
+ const stride=2;
  const texMap={
   1:["v8_t_sand","v8_bump"],2:["v8_t_rock","v8_bump"],3:["v8_t_grass","v8_bump"],
   4:["v8_t_urban","v8_bump"],5:["v8_t_rock","v8_bump"],6:["v8_t_grass","v8_bump"],
@@ -17009,6 +17085,7 @@ function WTterrain(){
      worldY=lerp(worldY,p.y-.55,loopFlat);
     }
 
+    worldY=terrainCeiling(p,s,worldY);
     // Prevent terrain from clipping through any crossing road / lower hairpin!
     if(j>=2){
      const near=vrNearestOtherTrack(p.x,p.z,-1,0);
@@ -17058,6 +17135,7 @@ function WTterrain(){
    flatShading:false
   });
 
+  mat.userData.biome=true;
   const terrain=addMesh(world,g,mat);
   terrain.receiveShadow=true;
  }
@@ -17074,7 +17152,7 @@ function WTmountainRange(){
  if(trackIndex===0){
   for(let layer=0;layer<3;layer++){
    const positions=[],colors=[],indices=[];
-   const steps=320,layers=12,r0=radius+190+layer*135;
+   const steps=520,layers=18,r0=radius+190+layer*135;
    for(let i=0;i<=steps;i++){
     const a=i/steps*TAU;
     const shape=.54+.18*sin(7*a+layer)+.12*sin(13*a+layer*3)+
@@ -17108,7 +17186,7 @@ function WTmountainRange(){
  // Bespoke 3D perimeter horizon silhouettes for Circuits 02..12
  for(let layer=0;layer<3;layer++){
   const positions=[],colors=[],indices=[];
-  const steps=300,layers=10,r0=radius+200+layer*135;
+  const steps=560,layers=19,r0=radius+200+layer*135;
   for(let i=0;i<=steps;i++){
    const a=i/steps*TAU;
    let shape=.5+.2*sin(7*a+layer)+.12*cos(15*a);
@@ -17315,6 +17393,14 @@ function WTfacade(style){
 
  const tex=canvasTexture(512,1024,(g,w,h)=>{
 
+  if(vrTexCache.glass&&style!==2&&style!==5){
+   const img=vrTexCache.glass.image;
+   const rows=style===1?2:3;
+   for(let j=0;j<rows;j++)g.drawImage(img,(style%3)*img.width*.12,0,img.width*.64,img.height,0,j*h/rows,w,h/rows+1);
+   g.fillStyle=['#52789822','#d6a47324','#67869626','#172b4c44','#78b1bf22'][style]||'#8cbfff22';
+   g.fillRect(0,0,w,h);
+   return;
+  }
   const glassColors=[
    ["#28415b","#13283e"],
    ["#3d5870","#1b334c"],
@@ -17485,6 +17571,29 @@ function WTfacade(style){
 
 /* ======================= SCENERY GENERATOR ======================= */
 
+// Crossed photographic crowns in shared batches. Each tree keeps its
+// orientation in world space so it doesn't swivel during a fly-by.
+const treeCards=[[],[],[]];
+function plantCard(base,h,type,angle){
+ const tex=type===2?vrTexCache.palm:vrTexCache.conifers;
+ if(!tex)return false;
+ const w=h*(type===2?.58:.5);
+ if(!vrClearOfRoad(base.x,base.z,w*.4))return true;
+ for(let k=0;k<2;k++)treeCards[type].push({x:base.x,y:base.y+h*.445,z:base.z,w,h,d:1,ry:angle+k*PI/2,color:k?0xd4d9dd:0xffffff});
+ return true;
+}
+function batchTrees(){
+ treeCards.forEach((batch,i)=>{
+  if(!batch.length)return;
+  const geo=new T.PlaneGeometry(1,1),uv=geo.attributes.uv;
+  if(i<2)for(let j=0;j<uv.count;j++)uv.setX(j,(i+uv.getX(j))*.497+.002);
+  const m=new T.MeshStandardMaterial({map:i===2?vrTexCache.palm:vrTexCache.conifers,alphaTest:.35,side:T.DoubleSide,roughness:1,alphaToCoverage:quality!==2});
+  m.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+    normal=normalize(mat3(viewMatrix)*vec3(0.,1.,0.)+normal*.32);`);};
+  instances(geo,m,batch,quality!==1);
+  batch.length=0;
+ });
+}
 function WTmakeScenery(){
  if(trackIndex>=1){
   makeSigns();
@@ -17520,14 +17629,14 @@ function WTmakeScenery(){
  const sand=[];
  const structural=[];
  const cableList=[];
-
+ let activeTower=0,towerSerial=0;
  function push(
   list,p,w,h,d,color=0xffffff,
   rotation=0,rx=0,rz=0
  ){
   list.push({
    x:p.x,y:p.y,z:p.z,
-   w,h,d,color,
+   w,h,d,color,towerId:activeTower,
    ry:rotation,rx,rz
   });
  }
@@ -17616,6 +17725,7 @@ function WTmakeScenery(){
    0xa7c6d4,0xebd8c6,0xbeccea
   ][style];
 
+  activeTower=++towerSerial;
   const podiumH=4+random()*8;
 
   // Street-level retail podium
@@ -17629,8 +17739,8 @@ function WTmakeScenery(){
   localBox(
    glass,base,a,
    0,podiumH*.52,0,
-   width*1.155,podiumH*.55,depth*1.145,
-   0x365770
+   width*1.155,podiumH*.82,depth*1.145,
+   0xdde4ef
   );
 
   localBox(
@@ -17820,6 +17930,7 @@ function WTmakeScenery(){
     0x61f5ff
    );
   }
+  activeTower=0;
  }
 
  /* -------------------- Pine trees -------------------- */
@@ -17890,6 +18001,10 @@ function WTmakeScenery(){
   const p=point(s,offset,-.34);
 
   const h=5.8+random()*5.4;
+  if(plantCard(p,h*1.28,2,-heading(s)+.63)){
+   for(let i=0;i<57;i++)random();
+   return;
+  }
 
   const lean=(random()-.5)*1.9;
 
@@ -18522,6 +18637,14 @@ function WTmakeScenery(){
  });
 
  const windowMat=standard(0xffffff,.27,.44);
+ if(vrTexCache.retail){
+  windowMat.map=vrTexCache.retail;
+  windowMat.emissiveMap=vrTexCache.retail;
+  windowMat.emissive.setHex(0xffe2c0);
+  windowMat.emissiveIntensity=.65;
+  windowMat.envMap=material.glass.envMap;
+  windowMat.envMapIntensity=.46;
+ }
 
  const facadeMaterials=[];
 
@@ -20480,6 +20603,7 @@ function vrBuildLandmarks(){
   if(!b)return false;
   const a=-heading(s)+(rnd()-.5)*.4;
   const th=(2.6+rnd()*1.8)*sc;
+  if(!opt.snow&&plantCard(b,th+6.1*sc,Math.sin(s*11)>0?0:1,a+.73))return true;
   const cols=P.pine||[0x1f4a3a,0x285746,0x1b4033];
   localProp("trunk","wood",b,a,0,th*.5,0,.21*sc,th,.21*sc,0x4a3428,0,0,0);
   const tiers=opt.tiers||3;
@@ -20501,6 +20625,7 @@ function vrBuildLandmarks(){
   if(!b)return false;
   const a=-heading(s)+(rnd()-.5)*.5;
   const th=(5.4+rnd()*2.6)*sc;
+  if(plantCard(b,th*1.4,2,a+.66))return true;
   const lean=(rnd()-.5)*.16+side*.05;
   // two trunk segments with a gentle bend
   localProp("trunk","wood",b,a,0,th*.27,0,.25*sc,th*.55,.25*sc,0x7d5e42,0,0,lean);
@@ -22263,12 +22388,30 @@ function WTbuild(){
    WTmakeScenery();
    WTroadDetails();
    vrBuildLandmarks();
+   batchTrees();
   });
  }finally{
   vrRawPoint=false;
  }
  vrPurgeRoadObstacles(vrEnvStart);
  vrPurgeCoreScenery(vrEnvStart);
+ if(trackIndex===0){
+  // A removed podium must not leave its upper floors, signs or roof in midair.
+  const batches=world.children.slice(vrEnvStart).filter(o=>o.userData.towerIds);
+  const rejected=new Set(),matrix=new T.Matrix4();
+  for(const o of batches)o.userData.towerIds.forEach((id,i)=>{
+   if(id&&o.instanceMatrix.array[16*i+13]<-9000)rejected.add(id);
+  });
+  for(const o of batches){
+   let dst=0;
+   o.userData.towerIds.forEach((id,i)=>{
+    if(rejected.has(id)||o.instanceMatrix.array[16*i+13]<-9000)return;
+    if(i!==dst){o.getMatrixAt(i,matrix);o.setMatrixAt(dst,matrix);if(o.instanceColor)o.instanceColor.copyAt(dst,o.instanceColor,i);}
+    dst++;
+   });
+   o.count=dst;o.computeBoundingSphere();delete o.userData.towerIds;
+  }
+ }
  if(typeof vrV15EnvironmentPass==="function")vrV15EnvironmentPass(vrEnvStart);
 
  WTnightLights();
@@ -22279,7 +22422,50 @@ function WTbuild(){
  vrBuildEarthCore();
  vrBuildTrackGear();
 }
-function buildTrack(){ WTbuild(); }
+// Metric texture projection keeps detail stable across stretched instances,
+// sloping ground and mountain walls, including geometry without authored UVs.
+function projectSurface(m,scan,scale,weight){
+ if(!scan||quality===1)return;
+ const previous=m.onBeforeCompile;
+ const key=m.customProgramCacheKey();
+ m.customProgramCacheKey=()=>key+'-metric-'+scale+'-'+weight;
+ m.onBeforeCompile=(s,r)=>{
+  previous.call(m,s,r);
+  s.uniforms.layerScan={value:scan};
+  s.vertexShader='varying vec3 surfacePoint;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+   vec4 probe=vec4(transformed,1.);
+   #ifdef USE_INSTANCING
+    probe=instanceMatrix*probe;
+   #endif
+   surfacePoint=(modelMatrix*probe).xyz;`);
+  s.fragmentShader='varying vec3 surfacePoint; uniform sampler2D layerScan;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   vec3 axis=abs(normalize(cross(dFdx(surfacePoint),dFdy(surfacePoint))));
+   axis*=axis;axis*=axis;axis/=max(.001,axis.x+axis.y+axis.z);
+   vec3 px=surfacePoint*${scale.toFixed(4)};
+   float sampleR=dot(axis,vec3(texture2D(layerScan,px.zy).r,texture2D(layerScan,px.xz).r,texture2D(layerScan,px.xy).r));
+   diffuseColor.rgb*=mix(1.,clamp(.21+sampleR*1.31,.3,1.56),${weight.toFixed(3)});`);
+ };
+}
+function buildTrack(){
+ WTbuild();
+ const seen=new Set();
+ world.traverse(o=>{
+  const m=o.material;
+  if(!o.isMesh||!m?.isMeshStandardMaterial||m.transparent||seen.has(m))return;
+  const g=o.geometry;
+  if(m.userData.biome){
+   projectSurface(m,vrTexCache.cliff,.092,.7);
+  }else if(m.vertexColors&&!o.isInstancedMesh&&g.attributes.position.count>2400&&!m.map){
+   m.flatShading=false;
+   projectSurface(m,trackIndex===0&&g.attributes.position.count>8000?vrTexCache.wall:vrTexCache.cliff,.036,.98);
+  }else if(o.isInstancedMesh&&!m.map&&m.roughness>.24){
+   const rock=/Dodecahedron|Icosahedron|Octahedron/.test(g.type);
+   projectSurface(m,rock?vrTexCache.v8_t_rock||vrTexCache.cliff:m.metalness>.3?vrTexCache.aggregate:vrTexCache.wall,rock?.18:.31,rock?.93:m.metalness>.3?.24:.57);
+   if(m.metalness>.32&&material.glass.envMap)m.envMap=material.glass.envMap;
+  }else return;
+  seen.add(m);
+ });
+}
 
 /* ======================= GARAGE ======================= */
 
@@ -23548,7 +23734,7 @@ function resetPlayer(){
   s:0,x:0,v:0,vx:0,u:0,w:0,yaw:0,yawVel:0,wreck:0,takenDown:0,recover:0,
   prevS:0,prevX:0,prevYaw:0,prevWheel:0,prevVx:0,
   pitch:vrSurfaceFrame(0).pitch,roll:0,bodyRoll:0,
-  steering:0,pedal:0,stopPedal:0,nitro:100,
+  steering:0,prevSteering:0,loadPitch:0,pedal:0,stopPedal:0,nitro:100,
   lap:1,rank:mode===2?1:10,
   drift:false,boost:false,
   brake:false,cooldown:0,
@@ -23751,7 +23937,7 @@ function beginRaceNow(){
  show("touch",false);
  show("stuntHud",false);
  show("modeStatus",false);
- vrShowCtrlHint(12000);
+ vrShowCtrlHint(6500);
 
  cameraMode=0;
  snapCamera=true;
@@ -24306,7 +24492,7 @@ let pad={steer:0,gas:0,brake:0,boost:false,drift:false};
 
 function updateGamepad(){
  try{
-  const gp=navigator.getGamepads?.()[0];
+  const gp=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected);
 
   if(!gp){
    pad={steer:0,gas:0,brake:0,boost:false,drift:false};
@@ -24315,13 +24501,13 @@ function updateGamepad(){
 
   const x=gp.axes[0]||0;
 
-  const axis=clamp((abs(x)-.085)/.915,0,1);
-  pad.steer=Math.sign(x)*axis*(.82+.18*axis*axis);
+  const axis=clamp((abs(x)-.072)/.918,0,1);
+  pad.steer=Math.sign(x)*axis*(.72+.28*axis*axis);
   pad.gas=gp.buttons[7]?.value||0;
   pad.brake=gp.buttons[6]?.value||0;
   pad.boost=gp.buttons[0]?.pressed||false;
   pad.drift=gp.buttons[1]?.pressed||false;
- }catch(e){}
+ }catch(e){pad={steer:0,gas:0,brake:0,boost:false,drift:false};}
 }
 
 /* ======================= CAR-TO-CAR CONTACT (6.0) ======================= */
@@ -24607,6 +24793,7 @@ function physics(dt){
  player.prevYaw=player.yaw;
  player.prevWheel=player.wheel;
  player.prevVx=player.vx;
+ player.prevSteering=player.steering;
 
  elapsed+=dt;
 
@@ -24665,11 +24852,17 @@ function physics(dt){
  const steerBuild=abs(dir)>abs(player.steering);
  const speedBlend=vrSmoothstep(clamp(abs(player.v)/100,0,1));
  const crossing=player.steering*dir<0;
- const response=crossing?27:!steerBuild?23:driftInput?17:lerp(17,10.8,speedBlend);
- player.steering=smooth(player.steering,dir,response,dt);
+ const analog=abs(pad.steer)>.001&&!vrAutoPilot;
+ const response=crossing?29:!steerBuild?26:driftInput?18:analog?23:lerp(16,9.4,speedBlend);
+ // A progressive digital rack attenuates short taps without imposing a
+ // turn-rate limit on deliberate corrections or filtering the analog stick twice.
+ const sensitivity=vrAutoPilot?1:steerResponse;
+ const limit=lerp(10.8,5.7,speedBlend)*dt*sensitivity;
+ const delta=(dir-player.steering)*(1-Math.exp(-response*dt*(steerBuild?sensitivity:1)));
+ player.steering+=analog||vrAutoPilot||crossing||!steerBuild||driftInput?delta:clamp(delta,-limit,limit);
  if(!dir&&abs(player.steering)<.001)player.steering=0;
  // Filter digital pedal edges in the fixed 120 Hz loop, without delaying emergency braking.
- player.pedal=smooth(player.pedal||0,gas,braking?55:gas?19:32,dt);
+ player.pedal=smooth(player.pedal||0,braking>.05?0:gas,braking?62:gas?22:35,dt);
  player.stopPedal=smooth(player.stopPedal||0,braking,braking?39:32,dt);
  gas=player.pedal<.006?0:player.pedal;
  braking=player.stopPedal<.006?0:player.stopPedal;
@@ -24687,6 +24880,7 @@ function physics(dt){
   vf>10&&
   !player.brake
  );
+ player.loadPitch=smooth(player.loadPitch||0,grounded?(player.brake?-.024:player.boost?.018:gas*.006):0,10,dt);
  player.drift=!!(
   driftInput&&
   abs(player.steering)>.27&&
@@ -25554,7 +25748,7 @@ function updateCamera(dt){
  shake*=Math.exp(-dt*4.5);
  if(shake<.02)shake=0;
  if(shake>0&&state==="race"){
-  const amp=min(.14,shake*shake*.14);
+  const amp=min(.14,shake*shake*.14)*shakeScale;
   const sx=(sin(clock*23.1)*.65+sin(clock*37.7)*.35)*amp;
   const sy=(cos(clock*19.3)*.65+sin(clock*31.9)*.35)*amp*.75;
   _camRight.setFromMatrixColumn(camera.matrixWorld,0);
@@ -25853,7 +26047,8 @@ function updateModels(alpha=1){
  renderPlayer.drift=player.drift;
  renderPlayer.boost=player.boost;
  renderPlayer.brake=player.brake;
- renderPlayer.steering=player.steering;
+ renderPlayer.loadPitch=player.loadPitch;
+ renderPlayer.steering=lerp(player.prevSteering??player.steering,player.steering,alpha);
  renderPlayer.air=player.air;
  renderPlayer.roof=!!player.roof;
  renderPlayer.airH=player.airH;
@@ -26841,18 +27036,26 @@ document.querySelectorAll("[data-key]").forEach(btn=>{
 
 // Decode prebuilt surface maps concurrently. Generation remains available offline
 // if an individual asset is missing or cannot be decoded.
-const bakedNames=['asphaltHi','asphaltBump'];
+const bakedNames=['asphaltHi','asphaltBump','aggregate','wall','cliff','nor_gl','rough','sky0','sky1','sky2','glass','retail','conifers','palm'];
 if(trackIndex>0&&trackIndex<12)bakedNames.push('v8_t_grass','v8_t_sand','v8_t_rock','v8_t_ice','v8_t_urban','v8_bump');
 try{
  const loader=new T.TextureLoader();
- const textures=await Promise.all(bakedNames.map(k=>loader.loadAsync('maps/'+k+'.webp')));
+ const textures=await Promise.all(bakedNames.map(k=>loader.loadAsync(['glass','retail'].includes(k)?k+'.jpg':'maps/'+k+'.webp')));
  textures.forEach((tex,i)=>{
   tex.wrapS=tex.wrapT=T.RepeatWrapping;
-  tex.colorSpace=T.SRGBColorSpace;
+  tex.colorSpace=['nor_gl','rough','asphaltBump','v8_bump'].includes(bakedNames[i])?T.NoColorSpace:T.SRGBColorSpace;
+  if(bakedNames[i].startsWith('sky'))tex.wrapT=T.ClampToEdgeWrapping;
   tex.anisotropy=min(quality===1?4:16,renderer.capabilities.getMaxAnisotropy());
   vrGlobalTextures.add(tex);vrTexCache[bakedNames[i]]=tex;
  });
  vrV15TexReady=true;
+ if(!cityFinish&&quality!==1&&trackIndex<12&&vrTimeMode!=='night'){
+  const reflected=vrTexCache[vrTimeMode==='day'?'sky0':'sky2'].clone();
+  reflected.mapping=T.EquirectangularReflectionMapping;
+  reflected.needsUpdate=true;
+  for(const m of [material.glass,material.rim,material.darkRim,material.carbon])m.envMap=reflected;
+  vrGlobalTextures.add(reflected);
+ }
 }catch{vrV15TexReady=false;}
 /* ======================= INITIAL BUILD ======================= */
 
@@ -27060,9 +27263,9 @@ function frame(now){
  vrWorldEngineUpdate(dt);
  if(!vrNoAutoRender){if(renderLens)renderLens();else renderer.render(scene,camera);}
 
- // Record frame time (ignore pause/tab-switch outliers > 120 ms)
- const realMs=realDelta*1000;
- if(realMs>0&&realMs<120&&state!=="paused"){
+ // Include sustained GPU stalls. Hidden-tab time is excluded on visibilitychange.
+ const realMs=min(250,realDelta*1000);
+ if(realMs>0&&!document.hidden&&state!=="paused"){
   vrFrameHist[vrHistIdx]=realMs;
   vrHistIdx=(vrHistIdx+1)%45;
   vrHistCount=min(45,vrHistCount+1);
@@ -27086,10 +27289,11 @@ function frame(now){
     vrOverTime+=.25;
     vrUnderTime=max(0,vrUnderTime-.25);
     if(vrOverTime>=1.5&&vrGovCool<=0){
-     if(vrGovStep<3)vrGovStep++;
+     if(vrLastMed>55&&vrAdaptiveShadows){vrGovStep=max(3,vrGovStep);vrAdaptiveShadows=false;}
+     else if(vrGovStep<3){do{vrGovStep++;}while(vrGovStep<3&&vrDprLadder[vrGovStep]>=dpr);}
      else if(vrAdaptiveShadows)vrAdaptiveShadows=false;
      else if(vrGovStep<vrDprLadder.length-1)vrGovStep++;
-     vrApplyQuality();
+     if(renderer.shadowMap.enabled!==vrAdaptiveShadows||dpr!==min(devicePixelRatio||1,vrDprLadder[vrGovStep]))vrApplyQuality();
      vrOverTime=0;
      vrGovCool=2.0;
     }
@@ -27099,7 +27303,7 @@ function frame(now){
     if(vrUnderTime>=4.5&&vrGovCool<=0){
      if(!vrAdaptiveShadows)vrAdaptiveShadows=true;
      else if(vrGovStep>0)vrGovStep--;
-     vrApplyQuality();
+     if(renderer.shadowMap.enabled!==vrAdaptiveShadows||dpr!==min(devicePixelRatio||1,vrDprLadder[vrGovStep]))vrApplyQuality();
      vrUnderTime=0;
      vrGovCool=3.0;
     }

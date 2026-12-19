@@ -12,7 +12,14 @@ type Car={name:string;top:number;acc:number;grip:number;carIndex:number;paints:s
 function App(){
  const [track,setTrack]=useState(0),[offset,setOffset]=useState(0)
  const [panel,setPanel]=useState(''),[input,setInput]=useState(0)
- const [sound,setSound]=useState(true),[full,setFull]=useState(false)
+ const [sound,setSound]=useState(()=>localStorage.getItem('voltAudio')!=='off'),[full,setFull]=useState(false)
+ const [steer,setSteer]=useState(()=>Number(localStorage.getItem('voltResponse'))||100)
+ const [shake,setShake]=useState(()=>Number(localStorage.getItem('voltShake')??'55'))
+ useEffect(()=>{
+  localStorage.setItem('voltResponse',String(steer))
+  localStorage.setItem('voltShake',String(shake))
+  localStorage.setItem('voltAudio',sound?'on':'off')
+ },[steer,shake,sound])
  const [mode,setMode]=useState(0),[difficulty,setDifficulty]=useState(1),[quality,setQuality]=useState(()=>Number(localStorage.getItem('voltGraphics'))||0),[time,setTime]=useState<string>(()=>localStorage.getItem('voltSun')||getSave().timeMode||'sunset'),[tour,setTour]=useState(false)
  const [view,setView]=useState(''),[ready,setReady]=useState(false),[error,setError]=useState(''),[car,setCar]=useState<Car>(),[craft,setCraft]=useState(true)
  const [width,setWidth]=useState(window.innerWidth)
@@ -40,7 +47,7 @@ function App(){
   }
   function press(e:KeyboardEvent){
    if(e.key==='Escape'){if(view==='garage')home();else setPanel('');return}
-   if(panel||view==='race'||e.target instanceof HTMLSelectElement)return
+   if(panel||view==='race'||e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const dir=e.key==='ArrowLeft'?-1:1; if(view)send('cycle',dir);else choose(track+dir)}
    if(e.key==='Enter'&&!view&&!(e.target instanceof HTMLButtonElement))launch('race')
   }
@@ -50,7 +57,7 @@ function App(){
  const bg=track===0?'metropolitan.jpg':`tracks/${track}.jpg`
  const words=tracks[track].split(' ')
  const options=[['Race mode',modes,mode,setMode],['Difficulty',['Rookie','Sport','Expert'],difficulty,setDifficulty],['Graphics',['Adaptive','Performance','Ultra'],quality,setQuality]] as const
- const cfg=new URLSearchParams({view,track:String(track),difficulty:String(difficulty),quality:String(quality),time,mode:String(mode),sound:sound?'1':'0',tour:tour?'1':'0',craft:craft?'1':'0'})
+ const cfg=new URLSearchParams({view,response:String(steer),shake:String(shake),track:String(track),difficulty:String(difficulty),quality:String(quality),time,mode:String(mode),sound:sound?'1':'0',tour:tour?'1':'0',craft:craft?'1':'0'})
  return <main>
   <div key={bg} className={'backdrop '+(track?'scenic':'')} style={{backgroundImage:`url(${bg})`}}/><div className="shade"/>
   {!view&&<>
@@ -73,7 +80,9 @@ function App(){
   {panel&&<div className="overlay" onClick={()=>setPanel('')}><section className="dialog" role="dialog" aria-modal="true" aria-label={panel} onClick={e=>e.stopPropagation()}>
    <div className="row"><h2>{panel}</h2><button aria-label="Close" onClick={()=>setPanel('')}><X/></button></div>
    {panel==='Controls'?<><div className="tabs">{['Keyboard','Gamepad','Touch'].map((s,i)=><button key={s} className={input===i?'on':''} onClick={()=>setInput(i)}>{s}</button>)}</div>
-   {input===2?<p>Turn your device sideways. Hold the left or right steering buttons to turn. Use the pedals to accelerate or brake, and the nitro and drift buttons for bursts of speed and tight turns.</p>:(input?gamepad:keys).map(([a,b])=><div key={a} className="row option">{a}<kbd>{b}</kbd></div>)}{track===13&&<p>Xenothyr: Q phase, E shield, G gravity, Z echo.</p>}</>:<>
+   {input===2?<p>Turn your device sideways. Hold the left or right steering buttons to turn. Use the pedals to accelerate or brake, and the nitro and drift buttons for bursts of speed and tight turns.</p>:(input?gamepad:keys).map(([a,b])=><div key={a} className="row option">{a}<kbd>{b}</kbd></div>)}<label className="row option">Steering response <input aria-label="Steering response" type="range" min={65} max={145} step={5} value={steer} onChange={e=>setSteer(+e.target.value)}/><output>{steer}%</output></label>
+   <label className="row option">Camera shake <input aria-label="Camera shake" type="range" min={0} max={100} step={5} value={shake} onChange={e=>setShake(+e.target.value)}/><output>{shake}%</output></label>
+   {track===13&&<p>Xenothyr: Q phase, E shield, G gravity, Z echo.</p>}</>:<>
    {options.map(([label,values,val,set])=><label key={label} className="row option">{label}<select value={val} onChange={e=>set(+e.target.value)}>{values.map((v,i)=><option key={v} value={i}>{v}</option>)}</select></label>)}
    <label className="row option">Time of day<select value={time} onChange={e=>setTime(e.target.value)}>{['auto','day','sunset','night'].map(v=><option key={v}>{v}</option>)}</select></label>
    <label className="row option">Pre-race circuit tour<input type="checkbox" checked={tour} onChange={e=>setTour(e.target.checked)}/></label>
