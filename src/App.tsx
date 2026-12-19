@@ -4,13 +4,13 @@ import {Globe2,Warehouse,Gamepad2,Settings,Volume2,VolumeX,ChevronLeft,ChevronRi
 const tracks=['Neon Metropolitan','Azure Coast','Crimson Canyon','Alpine Pass','Midnight District','World Tour','Sakura Heights','Solar Mirage','Arctic Pulse','Emerald Monsoon','Obsidian Rift','Eclipse Protocol','Skybound Circuit','Xenothyr']
 const distances=[12.44,5.6,4.65,4.8,4.2,6.5,5.16,5.52,5.88,6.24,6.72,7.32,8.64,11.59]
 const modes=['Grand Prix','Sprint','Time Trial','Elimination','Infected','Knockdown']
-const keys=[['Accelerate','W / ↑'],['Brake & reverse','S / ↓'],['Steer','A D / ← →'],['Nitro','Space'],['Drift / barrel roll','Shift'],['Camera','C'],['Pause','Esc'],['Restart','R'],['Sound','M'],['Fullscreen','F']]
-const gamepad=[['Steer','Left stick'],['Accelerate','RT / R2'],['Brake & reverse','LT / L2'],['Nitro','A / Cross'],['Drift','B / Circle']]
+const keys=[['Accelerate','W / ↑'],['Brake & reverse','S / ↓'],['Steer / air control','A D / ← →'],['Nitro','Space'],['Drift / barrel roll','Shift'],['Camera','C'],['Pause','Esc'],['Restart','R'],['Sound','M'],['Fullscreen','F']]
+const gamepad=[['Steer / air control','Left stick'],['Accelerate','RT / R2'],['Brake & reverse','LT / L2'],['Nitro','A / Cross'],['Drift','B / Circle']]
 const num=(i:number)=>String(i+1).padStart(2,'0')
 function getSave(){try{return JSON.parse(localStorage.getItem('voltRushWorldTourSave1')||'{}')||{}}catch{return {}}}
 type Car={count:number;name:string;top:number;acc:number;grip:number;carIndex:number;paints:string[];selected:string;credits:number;owned:boolean;price:number}
 function App(){
- const [track,setTrack]=useState(3),[offset,setOffset]=useState(0)
+ const [track,setTrack]=useState(4),[offset,setOffset]=useState(0)
  const [panel,setPanel]=useState(''),[input,setInput]=useState(0)
  const [sound,setSound]=useState(()=>localStorage.getItem('voltAudio')!=='off'),[full,setFull]=useState(false)
  const [steer,setSteer]=useState(()=>Number(localStorage.getItem('voltResponse'))||100)
@@ -20,11 +20,13 @@ function App(){
   localStorage.setItem('voltShake',String(shake))
   localStorage.setItem('voltAudio',sound?'on':'off')
  },[steer,shake,sound])
- const [mode,setMode]=useState(0),[difficulty,setDifficulty]=useState(1),[quality,setQuality]=useState(()=>Number(localStorage.getItem('voltGraphics'))||0),[time,setTime]=useState<string>(()=>localStorage.getItem('voltSun')||getSave().timeMode||'sunset'),[tour,setTour]=useState(false)
+ const [mode,setMode]=useState(0),[difficulty,setDifficulty]=useState(1),[quality,setQuality]=useState(()=>Number(localStorage.getItem('voltGraphics'))||0),[baseTime,setBaseTime]=useState<string>(()=>localStorage.getItem('voltSun')||getSave().timeMode||'sunset'),[tour,setTour]=useState(false)
+ const [districtTime,setDistrictTime]=useState(()=>localStorage.getItem('voltDistrictSun')||'night')
+ const [time,setTime]=track===4?[districtTime,setDistrictTime] as const:[baseTime,setBaseTime] as const
  const [view,setView]=useState(''),[ready,setReady]=useState(false),[error,setError]=useState(''),[car,setCar]=useState<Car>(),[craft,setCraft]=useState(true)
  const [width,setWidth]=useState(window.innerWidth)
  const count=width<620?2:width<900?4:width<1100?5:6
- useEffect(()=>{localStorage.setItem('voltGraphics',String(quality));localStorage.setItem('voltSun',time)},[quality,time])
+ useEffect(()=>{localStorage.setItem('voltGraphics',String(quality));localStorage.setItem(track===4?'voltDistrictSun':'voltSun',time)},[track,quality,time])
  const frame=useRef<HTMLIFrameElement>(null),startX=useRef(0)
  const send=(action:string,value=0)=>frame.current?.contentWindow?.postMessage({action,value},location.origin)
  function launch(v:string){setView(v);setPanel('');setReady(false);setError('');setCar(undefined)}
@@ -54,7 +56,7 @@ function App(){
   window.addEventListener('message',receive);window.addEventListener('keydown',press)
   return()=>{window.removeEventListener('message',receive);window.removeEventListener('keydown',press)}
  })
- const bg=track===3?'alpine.jpg':track===1?'azure.jpg':track===0?'metropolitan.jpg':`tracks/${track}.jpg`
+ const bg=track===4?'midnight.jpg':track===3?'alpine.jpg':track===1?'azure.jpg':track===0?'metropolitan.jpg':`tracks/${track}.jpg`
  const words=tracks[track].split(' ')
  const options=[['Race mode',modes,mode,setMode],['Difficulty',['Rookie','Sport','Expert'],difficulty,setDifficulty],['Graphics',['Adaptive','Performance','Ultra'],quality,setQuality]] as const
  const cfg=new URLSearchParams({view,response:String(steer),shake:String(shake),track:String(track),difficulty:String(difficulty),quality:String(quality),time,mode:String(mode),sound:sound?'1':'0',tour:tour?'1':'0',craft:craft?'1':'0'})
@@ -80,7 +82,7 @@ function App(){
   {panel&&<div className="overlay" onClick={()=>setPanel('')}><section className="dialog" role="dialog" aria-modal="true" aria-label={panel} onClick={e=>e.stopPropagation()}>
    <div className="row"><h2>{panel}</h2><button aria-label="Close" onClick={()=>setPanel('')}><X/></button></div>
    {panel==='Controls'?<><div className="tabs">{['Keyboard','Gamepad','Touch'].map((s,i)=><button key={s} className={input===i?'on':''} onClick={()=>setInput(i)}>{s}</button>)}</div>
-   {input===2?<p>Turn your device sideways. Hold the left or right steering buttons to turn. Use the pedals to accelerate or brake, and the nitro and drift buttons for bursts of speed and tight turns.</p>:(input?gamepad:keys).map(([a,b])=><div key={a} className="row option">{a}<kbd>{b}</kbd></div>)}<label className="row option">Steering response <input aria-label="Steering response" type="range" min={65} max={145} step={5} value={steer} onChange={e=>setSteer(+e.target.value)}/><output>{steer}%</output></label>
+   {input===2?<p>Turn your device sideways. Hold the left or right steering buttons to turn or adjust your line in the air. Use the pedals to accelerate or brake, and the nitro and drift buttons for bursts of speed and tight turns.</p>:(input?gamepad:keys).map(([a,b])=><div key={a} className="row option">{a}<kbd>{b}</kbd></div>)}<label className="row option">Steering response <input aria-label="Steering response" type="range" min={65} max={145} step={5} value={steer} onChange={e=>setSteer(+e.target.value)}/><output>{steer}%</output></label>
    <label className="row option">Camera shake <input aria-label="Camera shake" type="range" min={0} max={100} step={5} value={shake} onChange={e=>setShake(+e.target.value)}/><output>{shake}%</output></label>
    {track===13&&<p>Xenothyr: Q phase, E shield, G gravity, Z echo.</p>}</>:<>
    {options.map(([label,values,val,set])=><label key={label} className="row option">{label}<select value={val} onChange={e=>set(+e.target.value)}>{values.map((v,i)=><option key={v} value={i}>{v}</option>)}</select></label>)}
