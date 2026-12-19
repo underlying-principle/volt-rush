@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Globe2,Warehouse,Gamepad2,Settings,Volume2,VolumeX,ChevronLeft,ChevronRight,ChevronDown,ChevronsRight,Flag,Route,Trophy,X,Check,ArrowLeft,LoaderCircle,SlidersHorizontal,Maximize,Minimize} from 'lucide-react'
 
 const tracks=['Neon Metropolitan','Azure Coast','Crimson Canyon','Alpine Pass','Midnight District','World Tour','Sakura Heights','Solar Mirage','Arctic Pulse','Emerald Monsoon','Obsidian Rift','Eclipse Protocol','Skybound Circuit','Xenothyr']
-const distances=[12.44,4.4,4.65,4.8,4.2,6.5,5.16,5.52,5.88,6.24,6.72,7.32,8.64,11.59]
+const distances=[12.44,5.6,4.65,4.8,4.2,6.5,5.16,5.52,5.88,6.24,6.72,7.32,8.64,11.59]
 const modes=['Grand Prix','Sprint','Time Trial','Elimination','Infected','Knockdown']
 const keys=[['Accelerate','W / ↑'],['Brake & reverse','S / ↓'],['Steer','A D / ← →'],['Nitro','Space'],['Drift / barrel roll','Shift'],['Camera','C'],['Pause','Esc'],['Restart','R'],['Sound','M'],['Fullscreen','F']]
 const gamepad=[['Steer','Left stick'],['Accelerate','RT / R2'],['Brake & reverse','LT / L2'],['Nitro','A / Cross'],['Drift','B / Circle']]
