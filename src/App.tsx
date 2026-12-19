@@ -8,9 +8,9 @@ const keys=[['Accelerate','W / ↑'],['Brake & reverse','S / ↓'],['Steer','A D
 const gamepad=[['Steer','Left stick'],['Accelerate','RT / R2'],['Brake & reverse','LT / L2'],['Nitro','A / Cross'],['Drift','B / Circle']]
 const num=(i:number)=>String(i+1).padStart(2,'0')
 function getSave(){try{return JSON.parse(localStorage.getItem('voltRushWorldTourSave1')||'{}')||{}}catch{return {}}}
-type Car={name:string;top:number;acc:number;grip:number;carIndex:number;paints:string[];selected:string;credits:number;owned:boolean;price:number}
+type Car={count:number;name:string;top:number;acc:number;grip:number;carIndex:number;paints:string[];selected:string;credits:number;owned:boolean;price:number}
 function App(){
- const [track,setTrack]=useState(1),[offset,setOffset]=useState(0)
+ const [track,setTrack]=useState(0),[offset,setOffset]=useState(0)
  const [panel,setPanel]=useState(''),[input,setInput]=useState(0)
  const [sound,setSound]=useState(()=>localStorage.getItem('voltAudio')!=='off'),[full,setFull]=useState(false)
  const [steer,setSteer]=useState(()=>Number(localStorage.getItem('voltResponse'))||100)
@@ -91,7 +91,7 @@ function App(){
   </section></div>}
   {view&&<><iframe ref={frame} src={`engine.html?${cfg}`} title="Volt Rush 3D" allow="fullscreen; gamepad; autoplay"/>
    {!ready&&<div className="overlay loading"><div>{!error&&<LoaderCircle/>}<h2>{error?'Graphics unavailable':view==='race'?'Building circuit':'Opening garage'}</h2><p>{error||tracks[track]}</p><button onClick={home}><ArrowLeft/>World Tour</button></div></div>}
-   {ready&&view==='garage'&&car&&<section className="garage"><button onClick={home}><ArrowLeft/> World Tour</button><div className="overline">Garage / {num(car.carIndex)} of 16</div><div className="row"><button aria-label="Previous car" onClick={()=>send('cycle',-1)}><ChevronLeft/></button><h2>{car.name}</h2><button aria-label="Next car" onClick={()=>send('cycle',1)}><ChevronRight/></button></div><p>{car.top} KM/H · {car.grip}% GRIP · {car.credits.toLocaleString()} CR</p>
+   {ready&&view==='garage'&&car&&<section className="garage"><button onClick={home}><ArrowLeft/> World Tour</button><div className="overline">Garage / {num(car.carIndex)} of {car.count}</div><div className="row"><button aria-label="Previous car" onClick={()=>send('cycle',-1)}><ChevronLeft/></button><h2>{car.name}</h2><button aria-label="Next car" onClick={()=>send('cycle',1)}><ChevronRight/></button></div><p>{car.top} KM/H · {car.grip}% GRIP · {car.credits.toLocaleString()} CR</p>
    <div className="paints">{car.paints.map((c,i)=><button aria-label={'Paint '+c} key={c} style={{background:c}} onClick={()=>send('paint',i)}>{car.selected===c&&<Check/>}</button>)}</div>
    <button className="primary" disabled={!car.owned&&car.credits<car.price} onClick={()=>send('equip')}>{car.owned?'Select car':`${car.credits<car.price?'Locked':'Buy'} · ${car.price.toLocaleString()} CR`}</button></section>}
   </>}

@@ -1,0 +1,4 @@
+Ferrari 458 Italia — vicent091036
+https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6
+Source: https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/ferrari.glb
+Adaptations for Volt Rush: transformed and compressed mesh, new materials, lights, aero kits and wheel animation.

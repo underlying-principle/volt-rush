@@ -2078,6 +2078,7 @@ body.vrCounting #hud #stuntHud{opacity:0!important;transition:opacity .25s}
 <div id="vrPerf"></div>
 
 <script type="module">
+import {loadGT,installGT,supportsGT} from "./coachwork.js";
 let vrGaps=[],vrV15GapFall=false,vrV15GapCause=false,vrStripCut=null;
 var vrV15GapTex={};
 
@@ -2109,6 +2110,8 @@ try{
 
 async function initialize(){
 const setup = new URLSearchParams(location.search);
+const studio=setup.get("view")==="garage";
+const showroom=new T.Scene();
 const notify=(type,data={})=>parent.postMessage({type,...data},location.origin);
 
 
@@ -2163,13 +2166,13 @@ function vrShowCtrlHint(ms=3800){
  },ms);
 }
 
-const VR_VEHICLE_COUNT=16;
+const VR_VEHICLE_COUNT=20;
 
 const saveKey="voltRushWorldTourSave1";
 
 let save={
  credits:0,
- owned:Array.from({length:VR_VEHICLE_COUNT},(_,i)=>i===0||i===15),
+ owned:Array.from({length:VR_VEHICLE_COUNT},(_,i)=>i===0||i>=15),
  paint:"#94999e",
  car:0,
  records:{},
@@ -2195,6 +2198,7 @@ function vrMigrateSave(stored){
  while(save.owned.length<VR_VEHICLE_COUNT)save.owned.push(false);
  save.owned[0]=true;
  save.owned[15]=true;
+ for(const n of [16,17,18,19])save.owned[n]=true;
  save.credits=max(0,Number(save.credits)||0);
  save.car=clamp(Number(save.car)||0,0,VR_VEHICLE_COUNT-1);
  save.unlocked=clamp(
@@ -2561,6 +2565,12 @@ const vehicles=[
  }
 ];
 
+vehicles.push(
+ {...vehicles[0],name:'VELOCE 458',class:'S',speed:93,acceleration:22,grip:1.14},
+ {...vehicles[0],name:'CORSA LM',class:'S+',speed:105,acceleration:25,grip:1.21},
+ {...vehicles[10],name:'BAJA RS',price:0,class:'A',speed:87,acceleration:23,grip:1.26,kit:{...vehicles[10].kit,halfW:1.06,cabinH:1.57,wheelR:.465,track:1.08,ride:.32,cabinZ1:1.62}},
+ {...vehicles[14],name:'PULSAR V12',price:0,class:'X',speed:116,acceleration:28,grip:1.18,kit:{...vehicles[14].kit,halfLen:2.61,cabinZ0:-1.32,cabinZ1:1.09,cabinH:1.13,halfW:1.12,roofCarbon:true,wheelZ:1.6}}
+);
 const tracks=[
   {
     "name": "Neon Metropolitan",
@@ -2940,7 +2950,7 @@ function resetDirector(){
 let track=tracks[0];
 let spec=vehicles[carIndex];
 let selected=paints.includes(save.paint)?save.paint:paints[8];
-if(trackIndex===1){try{if(!localStorage.getItem(saveKey))selected=paints[2];}catch{}}
+if(trackIndex===1&&!save.customPaint&&carIndex===0&&selected===paints[8])selected=paints[2];
 
 let state="garage";
 let beforePause="race";
@@ -3003,6 +3013,13 @@ const renderer=new T.WebGLRenderer({
  powerPreference:"high-performance"
 });
 
+// Keep full PBR on the player car. When WebGL is CPU-emulated, save
+// the fill rate for it instead of drawing the entire city with clearcoat.
+const softwareGL=(()=>{
+ const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
+ return !studio && quality!==2 && !!ext && /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+})();
+if(softwareGL)quality=1;
 renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.12;
@@ -3049,7 +3066,7 @@ let vrAdaptiveShadows=true;
 function vrApplyQuality(){
  const maxDpr=min(devicePixelRatio||1,1.4);
  if(quality===1){
-  dpr=.82;
+  dpr=studio?1:softwareGL?Math.min(.77,900/W):.82;
   renderer.shadowMap.enabled=false;
  }else if(quality===2){
   dpr=min(devicePixelRatio||1,1.85);
@@ -3116,7 +3133,7 @@ if(cityFinish){
  for(const m of [material.glass,material.rim,material.darkRim,material.carbon])m.envMap=panorama;
  material.glass.envMapIntensity=1.35;
 }
-material.glass.roughness=.085;
+material.glass.color.set(0x0c151e);material.glass.roughness=.063;
 material.glass.clearcoatRoughness=.045;
 const weave=canvasTexture(128,128,(ctx,w,h)=>{
  for(let x=0;x<w;x+=4)for(let y=0;y<h;y+=4){
@@ -3301,9 +3318,10 @@ function buildWheel(side,detailed){
  }
 
  // Real radius: 0.36 m. Axle center is exactly 0.36 m above ground.
- const tire=cylinder(
-  wheel,material.tire,0,0,0,.36,.36,.31,segments
- );
+ const section=[[.249,-.145],[.303,-.156],[.337,-.146],[.352,-.132],[.36,-.107]];
+ for(const x of [-.081,-.029,.029,.081])section.push([.36,x-.006],[.352,x-.004],[.352,x+.004],[.36,x+.006]);
+ section.push([.36,.107],[.352,.132],[.337,.146],[.303,.156],[.249,.145]);
+ const tire=addMesh(wheel,new T.LatheGeometry(section.map(([r,x])=>new T.Vector2(r,x)),segments),material.tire);
  tire.rotation.z=PI/2;
 
  const lip=cylinder(
@@ -3328,18 +3346,24 @@ function buildWheel(side,detailed){
  );
  center.rotation.z=PI/2;
 
- const spokeCount=detailed?12:6;
+ if(detailed){
+  for(let i=0;i<36;i++){
+   const a=i*TAU/36;
+   for(const r of [.145,.166])cylinder(wheel,material.black,side*.178,r*cos(a),r*sin(a),.0045,.0045,.002,6).rotation.z=PI/2;
+  }
+ }
+ const spokeCount=detailed?14:7;
 
  for(let i=0;i<spokeCount;i++){
-  const a=i*TAU/spokeCount;
+  const a=i*TAU/spokeCount+(detailed?(i%2?.105:-.105):0);
 
   const spoke=box(
    wheel,material.rim,
    side*.203,cos(a)*.139,sin(a)*.139,
-   .034,.207,detailed?.027:.04
+   .032,.219,detailed?.018:.034
   );
 
-  spoke.rotation.x=a;
+  spoke.rotation.x=a+(detailed?(i%2?-.092:.092):0);
  }
 
  if(detailed){
@@ -3371,7 +3395,9 @@ function buildWheel(side,detailed){
  return wheel.clone();
 }
 
-function makeCar(index,color,detailed=false){
+function makeCar(slot,color,detailed=false,playerCar=false){
+ const highDetail=playerCar&&gtParts&&supportsGT(slot);
+ const index=highDetail?0:slot===16?1:slot===17?2:slot;
  const carSpec=vehicles[index];
 
  if(carSpec&&carSpec.kit)return makeKitCar(index,color,detailed);
@@ -3403,12 +3429,25 @@ function makeCar(index,color,detailed=false){
  
  // VOLT RUSH 2.0 — continuous parametric bodywork.
 
- paint.roughness=.19;
+ paint.roughness=.143;
  paint.metalness=.66;
  paint.clearcoat=1;
- paint.clearcoatRoughness=.08;
+ paint.clearcoatRoughness=.047;
  paint.envMapIntensity=1.55;
 
+// Real number plate
+ const plateTexture=canvasTexture(256,80,(g,w,h)=>{
+  g.fillStyle="#e3eaf1";
+  g.fillRect(0,0,w,h);
+  g.fillStyle="#10213c";
+  g.font="900 46px Arial";
+  g.textAlign="center";
+  g.fillText("VOLT",128,56);
+ });
+
+ const plateMat=new T.MeshBasicMaterial({map:plateTexture});
+
+ if(!highDetail){
  const carVariant=index;
 
  const bodyWidths=[1.02,1.055,1.075];
@@ -3417,8 +3456,8 @@ function makeCar(index,color,detailed=false){
  const bodyWidth=width*bodyWidths[index];
  const cabinHeight=cabinHeights[index];
 
- const detailSteps=detailed?84:38;
- const arcSteps=detailed?28:14;
+ const detailSteps=detailed?138:50;
+ const arcSteps=detailed?42:18;
 
  const gaussian=(x,w)=>Math.exp(-(x*x)/(w*w));
 
@@ -4088,17 +4127,6 @@ function makeCar(index,color,detailed=false){
   fin.rotation.x=.17;
  }
 
-// Real number plate
- const plateTexture=canvasTexture(256,80,(g,w,h)=>{
-  g.fillStyle="#e3eaf1";
-  g.fillRect(0,0,w,h);
-  g.fillStyle="#10213c";
-  g.font="900 46px Arial";
-  g.textAlign="center";
-  g.fillText("VOLT",128,56);
- });
-
- const plateMat=new T.MeshBasicMaterial({map:plateTexture});
  const plate=addMesh(body,new T.PlaneGeometry(.405,.127),
   plateMat,0,.394,zRear+.051);
 
@@ -4135,11 +4163,12 @@ function makeCar(index,color,detailed=false){
  }
 
  mergeParts(body);
+ }
 
  // Independent suspension and wheels
  const wheels=[];
 
- for(const s of [-1,1]){
+ if(!highDetail)for(const s of [-1,1]){
   for(const axle of [-1,1]){
    const pivot=new T.Group();
 
@@ -4231,6 +4260,10 @@ function makeCar(index,color,detailed=false){
   index,contact,plateMat,plateTexture
  };
 
+ if(highDetail){
+  installGT(root.userData.car,gtParts,T,slot,material,paint.envMap,addMesh,box,mergeParts);
+ }
+ root.userData.car.index=slot;
  return root;
 }
 
@@ -4260,15 +4293,15 @@ function makeKitCar(index,color,detailed=false){
  carbon.side=T.DoubleSide;
  black.side=T.DoubleSide;
 
- paint.roughness=.2;
- paint.metalness=.62;
+ paint.roughness=.154;
+ paint.metalness=.71;
  paint.clearcoat=1;
- paint.clearcoatRoughness=.09;
+ paint.clearcoatRoughness=.042;
  paint.envMapIntensity=1.5;
 
  const L=kit.halfLen;
- const detailSteps=detailed?72:32;
- const arcSteps=detailed?22:12;
+ const detailSteps=detailed?128:46;
+ const arcSteps=detailed?38:16;
 
  const ease=t=>{
   t=clamp(t,0,1);
@@ -4280,7 +4313,9 @@ function makeKitCar(index,color,detailed=false){
   const nose=Math.pow(clamp((.32-u)/.32,0,1),1.55);
   const tail=Math.pow(clamp((u-.70)/.30,0,1),1.7);
 
-  const w=kit.halfW*(1-kit.noseTaper*nose-kit.tailTaper*tail);
+  const haunch=Math.exp(-Math.pow((Math.abs(z)-kit.wheelZ)/.49,2));
+  const waist=Math.exp(-Math.pow(z/.85,2));
+  const w=kit.halfW*(.988+.061*haunch-.04*waist-kit.noseTaper*nose-kit.tailTaper*tail);
   const top=kit.bodyTop-kit.noseDrop*nose-kit.tailDrop*tail;
 
   const arch=Math.abs(Math.abs(z)-kit.wheelZ);
@@ -4291,7 +4326,7 @@ function makeKitCar(index,color,detailed=false){
 
   return{
    w,top,bottom,
-   shoulder:top-kit.crown*(1-.35*nose-.25*tail)
+   shoulder:top-kit.crown*(.74-.35*nose-.25*tail)+haunch*.126
   };
  }
 
@@ -4352,10 +4387,10 @@ function makeKitCar(index,color,detailed=false){
    (u,v)=>{
     const z=-L+2*L*u;
     const p=shape(z);
-    const high=p.shoulder-.01;
+    const high=p.shoulder;
     const low=Math.min(p.bottom,high-.01);
 
-    const x=side*(p.w+.02*Math.sin(v*PI)-.045*v);
+    const x=side*(p.w+.016*Math.sin(v*PI*2)-.043*v+.007*Math.sin(v*PI*4));
 
     return[x,high+(low-high)*v,z];
    },
@@ -4373,8 +4408,8 @@ function makeKitCar(index,color,detailed=false){
     const p=shape(z);
 
     path.push(new T.Vector3(
-     side*(p.w-.02),
-     kit.ride+kit.wheelR*1.22*Math.sin(a),
+     side*(p.w+.002),
+     kit.ride+kit.wheelR*1.145*Math.sin(a),
      z
     ));
    }
@@ -4410,7 +4445,7 @@ function makeKitCar(index,color,detailed=false){
     return[
      t*p.w*(1-.06*u),
      high*(1-u)+p.bottom*u,
-     z+end*.05*Math.sin(u*PI)*(1-t*t)
+     z+end*.052*Math.sin(u*PI)*(1-t*t)-end*.033*Math.pow(Math.abs(t),6)*Math.sin(u*PI)
     ];
    },
    paint,
@@ -4430,9 +4465,9 @@ function makeKitCar(index,color,detailed=false){
 
   const base=kit.cabinBase;
   const top=base+(kit.cabinH-base)*env;
-  const y=top-(.05+.09*env)*Math.pow(a,2.6);
+  const y=top-(.07+.064*env)*Math.pow(a,3.4)-.033*env*Math.pow(2*u-1,2);
 
-  return[t*kit.cabinW*(1-.08*env),y,z];
+  return[t*kit.cabinW*(1-.145*env),y,z];
  }
 
  surface(detailed?40:20,detailed?24:12,cabin,glass,true);
@@ -4451,21 +4486,74 @@ function makeKitCar(index,color,detailed=false){
   true
  );
 
- // Lamps.
- for(const side of [-1,1]){
-  box(
-   body,material.head,
-   side*kit.halfW*.62,kit.bodyTop-kit.noseDrop-.09,-L-.03,
-   kit.halfW*.46,.09,.06
-  );
-
-  box(
-   body,material.red,
-   side*kit.halfW*.6,kit.bodyTop-kit.tailDrop-.12,L+.03,
-   kit.halfW*.5,.1,.06
-  );
+ // Continuous window return, seals and rear-quarter pillars.
+ function rail(points,r,mat){
+  const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+  addMesh(body,new T.TubeGeometry(path,detailed?32:14,r,detailed?8:5,false),mat);
  }
-
+ function oval(mat,x,y,z,w,h,d){
+  const part=addMesh(body,new T.SphereGeometry(1,detailed?28:14,detailed?14:8),mat,x,y,z);
+  part.scale.set(w,h,d);return part;
+ }
+ const W=kit.halfW,tailY=kit.bodyTop-kit.tailDrop-.125,noseY=kit.bodyTop-kit.noseDrop-.105;
+ const open=['formula','buggy'].includes(kit.kind);
+ for(const side of [-1,1]){
+  const edge=side>0?1:0;
+  function pane(u,v){
+   const [x,y,z]=cabin(u,edge),p=shape(z);
+   return [x*(1-v)+side*(p.w*.88)*v,lerp(y,p.shoulder-.024,v),z];
+  }
+  if(!open){
+   surface(detailed?54:24,6,pane,glass,side>0);
+   for(const v of [0,1])rail(Array.from({length:22},(_,i)=>pane(i/21,v)),v?.014:.025,v?black:paint);
+   for(const u of [kit.cabinRise,.57,1-kit.cabinFall])rail([pane(u,0),pane(u,.52),pane(u,1)],u===.57?.022:.032,u===.57?black:paint);
+   const z=lerp(kit.cabinZ0,kit.cabinZ1,kit.cabinRise),y=kit.cabinBase+.052;
+   rail([[side*W*.8,y-.105,z],[side*W*.93,y,z],[side*W*1.02,y+.015,z]],.022,carbon);
+   oval(paint,side*W*1.028,y+.041,z,.141,.059,.085);
+   oval(black,side*W*1.028,y+.033,z+.045,.129,.052,.046);
+   oval(material.rim,side*W*1.028,y+.033,z+.069,.107,.035,.024);
+   if(detailed){
+    const handleZ=lerp(kit.cabinZ0,kit.cabinZ1,.55),p=shape(handleZ);
+    oval(black,side*(p.w+.019),p.shoulder-.094,handleZ,.021,.021,.101);
+    oval(material.darkRim,side*(p.w+.034),p.shoulder-.089,handleZ,.016,.013,.081);
+   }
+  }
+  const x=side*W;
+  oval(black,x*.56,noseY,-L-.028,W*.275,.078,.052).rotation.z=side*.13;
+  rail([[x*.342,noseY-.021,-L-.07],[x*.52,noseY+.009,-L-.082],[x*.743,noseY+.032,-L-.063]],.014,material.head);
+  oval(material.head,x*.623,noseY-.015,-L-.076,.037,.029,.016);
+  oval(black,x*.56,tailY,L+.028,W*.31,.092,.053);
+  if([6,9,12,13].includes(index)){
+   for(const t of [.45,.665]){
+    addMesh(body,new T.TorusGeometry(.059,.013,8,32),material.red,x*t,tailY,L+.084);
+    oval(material.darkRim,x*t,tailY,L+.077,.039,.039,.009);
+   }
+  }else{
+   for(const h of [-.022,.018])rail([[x*.322,tailY+h,L+.077],[x*.535,tailY+h+.009,L+.086],[x*.79,tailY+h+.021,L+.069]],.011,material.red);
+  }
+  if(!open){
+   const y=kit.ride+.097;
+   oval(carbon,x*.578,y,L+.029,.198,.093,.053);
+   for(const t of [.51,.65]){
+    addMesh(body,new T.TorusGeometry(.05,.009,7,24),material.rim,x*t,y,L+.094);
+    oval(black,x*t,y,L+.084,.048,.048,.01);
+   }
+   for(let i=0;i<3;i++)box(body,carbon,x*(.118+i*.116),kit.ride+.017,L+.06,.018,.139,.24).rotation.x=-.19;
+  }
+ }
+ if(index===18){
+  box(body,carbon,0,kit.cabinH+.028,.49,1.39,.056,.71);
+  for(let i=-3;i<=3;i++){
+   oval(black,i*.173,kit.cabinH+.12,.17,.084,.084,.069);
+   oval(material.head,i*.173,kit.cabinH+.12,.129,.066,.066,.045);
+  }
+ }
+ if(index===19){
+  for(const side of [-1,1]){
+   for(let k=0;k<8;k++)box(body,carbon,side*.808,.724-.002*k,-1.66+k*.064,.211,.02,.039).rotation.x=.24;
+   panel(body,[[side*.52,.65,.62],[side*.52,1.074,1.99],[side*.52,.64,2.275]],paint);
+  }
+ }
  // Grille and splitter.
  box(body,carbon,0,kit.ride+.02,-L-.02,kit.halfW*1.8,.06,.22);
  panel(body,[
@@ -4692,21 +4780,23 @@ function makeKitCar(index,color,detailed=false){
   box(body,paint,0,kit.cabinH+.05,(kit.cabinZ0+kit.cabinZ1)*.5+.2,kit.cabinW*.52,.1,.62);
   box(body,carbon,0,kit.cabinH+.11,(kit.cabinZ0+kit.cabinZ1)*.5+.42,kit.cabinW*.36,.03,.16);
 
-  box(body,carbon,0,kit.cabinH+.08,kit.cabinZ0+.1,kit.cabinW*1.45,.06,.12);
+  if(index!==18){
+  const podZ=lerp(kit.cabinZ0,kit.cabinZ1,kit.cabinRise+.03);
+  box(body,carbon,0,kit.cabinH+.016,podZ,kit.cabinW*1.45,.06,.12);
 
   for(let i=0;i<4;i++){
    const lamp=addMesh(
     body,new T.SphereGeometry(.075,10,8),material.head,
-    -kit.cabinW*.51+i*kit.cabinW*.34,kit.cabinH+.12,kit.cabinZ0+.04
+    -kit.cabinW*.51+i*kit.cabinW*.34,kit.cabinH+.076,podZ-.05
    );
    lamp.scale.set(1,.8,.5);
-  }
+  }}
 
   const wing=box(body,paint,0,kit.cabinH+.12,kit.cabinZ1-.02,kit.cabinW*1.85,.06,.38);
   wing.rotation.x=-.16;
 
   for(const side of [-1,1]){
-   box(body,carbon,side*kit.cabinW*.55,kit.cabinH+.02,kit.cabinZ1-.04,.06,.26,.12);
+   box(body,carbon,side*kit.cabinW*.55,(kit.cabinH+kit.bodyTop)/2+.04,kit.cabinZ1-.04,.05,kit.cabinH-kit.bodyTop+.14,.115);
    box(body,carbon,side*kit.cabinW*.94,kit.cabinH+.12,kit.cabinZ1-.02,.04,.22,.42);
 
    for(const axle of [-1,1]){
@@ -5028,6 +5118,7 @@ function makeKitCar(index,color,detailed=false){
 function animateCar(car,data,own=false){
  const c=car.userData.car;
  const wAng=mod(data.wheel,TAU);
+ if(c.lens)c.lens.emissiveIntensity=data.brake?3.4:.75;
 
  for(const w of c.wheels){
   w.wheel.rotation.x=-wAng;
@@ -5062,11 +5153,12 @@ function removeCar(car){
  if(!c)return;
 
  c.paint.dispose();
+ c.extras?.forEach(m=>m.dispose());
  c.plateTexture.dispose();
  c.plateMat.dispose();
 
  for(const child of c.body.children){
-  child.geometry.dispose();
+  if(!child.geometry.userData.sharedGT)child.geometry.dispose();
  }
 
  c.contact.geometry.dispose();
@@ -5074,7 +5166,7 @@ function removeCar(car){
  for(const child of c.chassis.children){
   if(child===c.body)continue;
   child.traverse(o=>{
-   if(o.isMesh&&o.geometry&&o.geometry!==unitBox)o.geometry.dispose();
+   if(o.isMesh&&o.geometry&&o.geometry!==unitBox&&!o.geometry.userData.sharedGT)o.geometry.dispose();
   });
  }
 
@@ -19349,7 +19441,7 @@ function WTnightLights(){
 
  WTlights=[];
 
- if(vrTimeMode==="day")return;
+ if(vrTimeMode==="day"||softwareGL)return;
 
  const left=new T.SpotLight(
   0xb7dfff,390,
@@ -22863,6 +22955,17 @@ function projectSurface(m,scan,scale,weight){
 }
 function buildTrack(){
  WTbuild();
+ if(softwareGL&&trackIndex<12){
+  const cache=new Map();
+  world.traverse(o=>{
+   const m=o.material;
+   if(!o.isInstancedMesh||!m?.isMeshStandardMaterial||m.transparent||m.isMeshPhysicalMaterial||m.userData.biome)return;
+   if(!cache.has(m))cache.set(m,new T.MeshLambertMaterial({color:m.color,map:m.map,emissive:m.emissive,emissiveMap:m.emissiveMap,emissiveIntensity:m.emissiveIntensity,side:m.side,vertexColors:m.vertexColors,alphaTest:m.alphaTest,depthWrite:m.depthWrite,polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,polygonOffsetUnits:m.polygonOffsetUnits}));
+   o.material=cache.get(m);
+  });
+  camera.far=480;camera.updateProjectionMatrix();sky.scale.setScalar(.37);
+  return;
+ }
  const seen=new Set();
  world.traverse(o=>{
   const m=o.material;
@@ -22912,7 +23015,7 @@ const garageKey=new T.PointLight(0xffeedd,38,16,2);
 garageKey.position.set(3.8,4.5,2.8);
 garageGroup.add(garageKey);
 
-let orbit=2.48;
+let orbit=.79;
 let dragging=false;
 let dragX=0;
 
@@ -22939,8 +23042,8 @@ function createHero(){
 
  spec=vehicles[carIndex];
 
- hero=makeCar(carIndex,selected,true);
- scene.add(hero);
+ hero=makeCar(carIndex,selected,true,true);
+ (studio?showroom:scene).add(hero);
 
  hero.position.set(0,.012,0);
 }
@@ -22950,7 +23053,7 @@ function garageCamera(dt){
 
  const portrait=W/H<.90;
 
- const distance=portrait?9.3:7.12;
+ const distance=portrait?Math.max(9.3,6.9*H/W):Math.max(7.38,(W<=1050?15.9:13.85)*H/W);
 
  camera.fov=portrait?43:39;
  camera.clearViewOffset();
@@ -22958,7 +23061,7 @@ function garageCamera(dt){
 
  camera.position.set(
   sin(orbit)*distance,
-  2.08+sin(clock*.31)*.084,
+  1.88+sin(clock*.31)*.084,
   cos(orbit)*distance
  );
 
@@ -22967,13 +23070,13 @@ function garageCamera(dt){
  if(portrait){
   camera.setViewOffset(W,H,0,H*.23,W,H);
  }else{
-  camera.setViewOffset(W,H,-W*.175,0,W,H);
+  camera.setViewOffset(W,H,-W*(W<=1050?.227:.192),0,W,H);
  }
 
  /* v14.3: the garage hero is placed with the same real contact solver as the
     race car, so it sits flush on the (banked, pitched) start grid instead of
     being hard-locked level at y=.012 with its tyres buried in the road. */
- placeCar(hero,0,0,0,null,null);
+ if(!studio)placeCar(hero,0,0,0,null,null);
 
  const c=hero.userData.car;
 
@@ -23053,30 +23156,9 @@ function trafficAssets(){
 
 function makeTrafficCar(i){
  const a=trafficAssets();
- const group=new T.Group();
-
- const body=new T.Mesh(a.geo,a.body[i%a.body.length]);
- body.scale.set(1.82,.6,3.55);
- body.position.y=.52;
- group.add(body);
-
- const cab=new T.Mesh(a.geo,a.cab);
- cab.scale.set(1.42,.5,1.62);
- cab.position.set(0,.95,-.14);
- group.add(cab);
-
- for(const side of [-1,1]){
-  const head=new T.Mesh(a.geo,a.head);
-  head.scale.set(.48,.13,.08);
-  head.position.set(side*.55,.56,-1.79);
-  group.add(head);
-
-  const tail=new T.Mesh(a.geo,a.tail);
-  tail.scale.set(.42,.11,.08);
-  tail.position.set(side*.55,.58,1.78);
-  group.add(tail);
- }
-
+ const slot=[3,6,10,9,4][i%5];
+ const group=makeKitCar(slot,trafficColors[i%trafficColors.length],false);
+ group.scale.set(.92,.96,.86);
  const blink=[];
 
  for(const side of [-1,1]){
@@ -23094,7 +23176,7 @@ function makeTrafficCar(i){
 }
 
 function clearTraffic(){
- for(const item of traffic)item.model.removeFromParent();
+ for(const item of traffic)removeCar(item.model);
  traffic=[];
 }
 
@@ -23359,6 +23441,10 @@ function updateTraffic(dt){
    {h:t.airH||0,spin:0,roll:0}
   );
 
+  if(t.model.userData.car){
+   t.rotation=(t.rotation||0)+t.v*dt/.36;
+   animateCar(t.model,{wheel:t.rotation,steering:0});
+  }
   const blink=t.model.userData.blink;
 
   if(blink){
@@ -23422,7 +23508,7 @@ function createEnemies(){
 
  for(let i=0;i<count;i++){
   const model=makeCar(
-   (i*4+trackIndex*2+2)%vehicles.length,enemyColors[i],trackIndex===2&&quality!==1&&i<4
+   (i*7+trackIndex*2+2)%vehicles.length,enemyColors[i],trackIndex===2&&quality!==1&&i<4
   );
 
   // Clone materials once per enemy so smooth distance fade never mutates shared materials
@@ -24872,10 +24958,10 @@ function updateCountdownCamera(dt){
 
  if(idx===0){
   // Front three-quarter hero shot: car right of centre, grid stretching behind.
-  const ds=lerp(7.8,6.5,lt),lat=lerp(3.0,2.2,lt),h=lerp(.98,.8,lt);
+  const ds=lerp(5.55,4.96,lt),lat=lerp(3.75,3.35,lt),h=lerp(1.39,1.02,lt);
   pos=base.clone().addScaledVector(F,ds).addScaledVector(R,lat).addScaledVector(WY,h);
   look=base.clone().addScaledVector(F,.25).addScaledVector(R,.28).addScaledVector(WY,.68);
-  fov=44;
+  fov=W/H<1.18?52:36;
  }else if(idx===1){
   // Side dolly across the grid.
   const ds=lerp(4.8,1.4,lt),lat=lerp(-5.7,-4.3,lt),h=lerp(1.6,1.18,lt);
@@ -24894,6 +24980,7 @@ function updateCountdownCamera(dt){
  pos.y=max(pos.y,base.y+.55);
 
  camera.clearViewOffset();
+ if(idx===0&&W/H>1.2)camera.setViewOffset(W,H,-W*.105,0,W,H);
  camera.position.copy(pos);
  camera.up.copy(WY);
  camera.lookAt(look);
@@ -27459,6 +27546,7 @@ if(trackIndex<=2||setup.get('tour')==='1')bakedNames.push('monument','sediment',
 if(trackIndex<=1||setup.get('tour')==='1')bakedNames.push('riviera','pine','scrub','villa','limestone');
 if(trackIndex>0&&trackIndex<12)bakedNames.push('v8_t_grass','v8_t_sand','v8_t_rock','v8_t_ice','v8_t_urban','v8_bump');
 try{
+ if(studio)bakedNames.length=0;
  const loader=new T.TextureLoader();
  const textures=await Promise.all(bakedNames.map(k=>loader.loadAsync(['glass','retail'].includes(k)?k+'.jpg':'maps/'+k+'.webp').catch(()=>null)));
  textures.forEach((tex,i)=>{
@@ -27470,7 +27558,7 @@ try{
   vrGlobalTextures.add(tex);vrTexCache[bakedNames[i]]=tex;
  });
  vrV15TexReady=true;
- if(!cityFinish&&quality!==1&&trackIndex<12&&vrTimeMode!=='night'){
+ if(!studio&&!cityFinish&&quality!==1&&trackIndex<12&&vrTimeMode!=='night'){
   const reflected=vrTexCache[trackIndex===1?'riviera':trackIndex===2?'monument':vrTimeMode==='day'?'sky0':'sky2'].clone();
   reflected.mapping=T.EquirectangularReflectionMapping;
   reflected.needsUpdate=true;
@@ -27480,12 +27568,35 @@ try{
 }catch{vrV15TexReady=false;}
 /* ======================= INITIAL BUILD ======================= */
 
-buildTrack();
+const gtParts=!(studio||supportsGT(carIndex))?null:await loadGT(T).catch(err=>{console.warn('Using lightweight chassis:',err);return null});
+if(!studio)buildTrack();
+else{
+ const env=canvasTexture(1024,512,(ctx,w,h)=>{
+  const grad=ctx.createLinearGradient(0,0,0,h);
+  for(const [offset,color] of [[0,'#a2acbd'],[.3,'#485066'],[.48,'#1a1e24'],[.53,'#07070b'],[.65,'#414249'],[1,'#191920']])grad.addColorStop(offset,color);
+  ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+  for(let i=0;i<5;i++){
+   ctx.fillStyle=i===2?'#ffd6ac':'#f7fbff';ctx.fillRect(12+i*204,85,175,48);ctx.fillRect(12+i*204,140,175,6);
+   ctx.fillRect(i*204+3,177,10,92);
+  }
+ });
+ env.mapping=T.EquirectangularReflectionMapping;
+ showroom.environment=env;
+ showroom.background=new T.Color(0x11141a);
+ for(const m of [material.glass,material.rim,material.darkRim,material.carbon])m.envMap=env;
+ const key=new T.DirectionalLight(0xfff2e0,2.1);key.position.set(4,7,-3);key.castShadow=true;
+ const fill=new T.HemisphereLight(0xe8f3ff,0x8f8380,1.25);
+ garageFloor.color.set(0x32343a);garageFill.color.set(0xbcdafe);
+ for(const o of garageGroup.children)if(o.material===material.cyan)o.material=basic(0xff6217);
+ showroom.add(garageGroup,key,fill);
+ const floor=addMesh(showroom,new T.PlaneGeometry(100,100),standard(0x15171b,.52,.25),0,-.28,0);floor.rotation.x=-PI/2;
+ showroom.fog=new T.FogExp2(0x11141a,.036);
+}
 createHero();
 vrInstallMenu();
 vrXnInstallHud();
 updateMenu();
-vrUpdateLighting(0);
+if(!studio)vrUpdateLighting(0);
 requestAnimationFrame(vrFitMenu);
 
 show("menu");
@@ -27612,6 +27723,10 @@ function createLens(){
 const renderLens=createLens();
 function frame(now){
  requestAnimationFrame(frame);
+ if(studio){
+  const dt=clamp((now-previous)*.001,0,.05);previous=now;clock+=dt;
+  garageCamera(dt);renderer.render(showroom,camera);return;
+ }
 
  if(vrFreezeSim){
   previous=now;
@@ -29210,15 +29325,15 @@ window.VRDebug={
 
 if(parent!==window){
  $('menu').style.setProperty('display','none','important');
- const garage=()=>notify('car',{name:spec.name,top:Math.round(spec.speed*3.6),acc:spec.acceleration,grip:Math.round(spec.grip*80),carIndex,selected,paints,owned:save.owned[carIndex],credits:save.credits,price:spec.price});
+ const garage=()=>notify('car',{name:spec.name,top:Math.round(spec.speed*3.6),acc:spec.acceleration,grip:Math.round(spec.grip*80),carIndex,count:vehicles.length,selected,paints,owned:save.owned[carIndex],credits:save.credits,price:spec.price});
  window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin||state!=='garage')return;
   const {action,value}=e.data;
   if(action==='cycle')cycleVehicle(value);
-  if(action==='paint'){selected=paints[value];hero.userData.car.paint.color.set(selected);save.paint=selected;persist();}
+  if(action==='paint'){selected=paints[value];hero.userData.car.paint.color.set(selected);save.paint=selected;save.customPaint=true;persist();}
   if(action==='equip'){
    if(!save.owned[carIndex]){if(save.credits<spec.price)return;save.credits-=spec.price;save.owned[carIndex]=true;}
-   save.car=carIndex;persist();notify('home',{trackIndex,sound,equipped:true});return;
+   save.car=carIndex;save.paint=selected;save.customPaint=true;persist();notify('home',{trackIndex,sound,equipped:true});return;
   }
   garage();
  });
