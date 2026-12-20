@@ -1731,6 +1731,15 @@ body.vrCounting #hud #stuntHud{opacity:0!important;transition:opacity .25s}
  #tpBottom{gap:8px}
  #tpSkip{padding:10px 14px;font-size:10px}
 }
+/* Keep telemetry inside the left instrument column, not over the apex. */
+body.vrCounting #skyHud,body.vrCounting #skyAlert{display:none!important}
+body #skyHud{top:103px;bottom:auto;width:197px;left:24px;padding:8px 11px;background:linear-gradient(105deg,#070f1ce6,#0a162ac4);border-left:2px solid #ff702c}
+body #skyHud .skyAltRow{height:27px}body #skyHud #skyAlt{font-size:24px}
+body #skyHud .skyRow{line-height:14px}body #skyHud .skyRow b{max-width:126px;font-size:8px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+body #skyHud .skyMeter>small{letter-spacing:.3px}body #skyTrace{max-width:100%}
+@media(max-height:705px),(max-width:1000px){body #skyHud{width:168px;top:100px;padding:7px 9px}body #skyHud .skyRow,body #skyHud .skyOpt{display:none}body #skyHud .skyMeter small,body #skyHud .skyMeter small b{font-size:7px;letter-spacing:0}}
+@media(max-height:485px),(max-width:740px){body #skyHud{width:126px;top:72px;left:12px;padding:4px 7px}body #skyHud .skyMeter,body #skyHud #skyStrip{display:none}body #skyHud #skyAlt{font-size:17px}body #skyHud .skyAltRow{height:19px}body #skyHud .skyDual small{font-size:6px;letter-spacing:0}}
+@media(max-width:540px),(max-height:370px){body #skyHud{display:none}}
 </style>
 <style>
 /* Keep the chase view clear from the apex to the rear bumper. */
@@ -2837,7 +2846,7 @@ const vrExtraTracks=[
 
  {
   name:"Skybound Circuit",
-  length:7724,
+  length:8644,
   base:4,
   fog:0x6f9cc4,
   sky:["#06132b","#194477","#c6e9ff","#4679a3"],
@@ -2952,6 +2961,7 @@ let spec=vehicles[carIndex];
 let selected=paints.includes(save.paint)?save.paint:paints[8];
 if((trackIndex===1||(trackIndex===3||(trackIndex===10||trackIndex===9||trackIndex===8||trackIndex===4||trackIndex===5||trackIndex===6||trackIndex===7)))&&!save.customPaint&&carIndex===0&&selected===paints[8])selected=(trackIndex===6||trackIndex===7)?paints[5]:trackIndex===10?paints[6]:paints[2];
 
+if(trackIndex===12&&!save.customPaint&&carIndex===0&&selected===paints[8])selected=paints[2];
 if(trackIndex===11&&!save.customPaint&&carIndex===0&&selected===paints[8])selected=paints[0];
 let state="garage";
 let beforePause="race";
@@ -3149,8 +3159,8 @@ function paintMaterial(color){
  return new T.MeshPhysicalMaterial({
   color,
   roughness:(trackIndex===2||trackIndex===3||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))?.186:.225,
-  envMap:material.glass.envMap,
-  metalness:.63,
+  envMap:trackIndex===12?scene.environment:material.glass.envMap,
+  metalness:trackIndex===12?.51:.63,
   clearcoat:1,
   clearcoatRoughness:.052,
   envMapIntensity:1.35,
@@ -5767,7 +5777,7 @@ function vrSkyExtraRoll(s){
 function vrSkyRampY(s){
  let y=0;
  for(const rd of vrSkyRamps()){
-  if(s>rd.s0&&s<rd.s1){const u=(s-rd.s0)/(rd.s1-rd.s0);y+=rd.height*u*u;}
+  if(s>rd.s0&&s<=rd.s1){const u=(s-rd.s0)/(rd.s1-rd.s0);y+=rd.height*u*u;}
  }
  return y;
 }
@@ -5778,13 +5788,10 @@ function vrSkyboundPoint(s,lateral=0,height=0){
  const i=Math.min(R.L-1,Math.floor(s)),t=s-i,a=R.tab[i],b=R.tab[i+1];
  const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,y=a.y+(b.y-a.y)*t+vrSkyRampY(s);
  const h=a.h+(b.h-a.h)*t,bk=a.b+(b.b-a.b)*t+vrSkyExtraRoll(s);
- if(!bk)return V(x+cos(h)*lateral,y+height,z+sin(h)*lateral);
- const cb=cos(bk),sb=sin(bk);
- return V(
-  x+cos(h)*lateral*cb-cos(h)*sb*height,
-  y+height*cb-lateral*sb,
-  z+sin(h)*lateral*cb-sin(h)*sb*height
- );
+ // Rotate both axes together. The earlier reflected height axis collapsed
+ // into the lateral axis at 45 degrees, pulling the canopy across the deck.
+ const cb=cos(bk),sb=sin(bk),across=lateral*cb+height*sb;
+ return V(x+cos(h)*across,y+height*cb-lateral*sb,z+sin(h)*across);
 }
 /* Which rotation / passage / checkpoint is at s (used by HUD + builders). */
 function vrSkyboundAt(s){
@@ -5919,7 +5926,8 @@ function vrSbSweep(profile,s0,s1,step,material,uvScale=12,skip=null){
  g.setAttribute("position",new T.Float32BufferAttribute(pos,3));
  g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
  g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
- const mesh=new T.Mesh(g,material);mesh.frustumCulled=false;world.add(mesh);
+ if(s1-s0>1200&&!material.isMeshLambertMaterial)vrSbCullStrip(g,uvScale,6*(profile.length-1));
+ const mesh=new T.Mesh(g,material);world.add(mesh);
  return mesh;
 }
 function vrSbArchProfile(radius,segments=12,base=1.0){
@@ -6011,8 +6019,10 @@ function vrSkyboundMakeSky(){
   sky.geometry.dispose();sky.material.dispose();scene.remove(sky);sky=null;
  }
  const sunDir=new T.Vector3(-.72,.24,-.65).normalize();
+ const vista=vrTexCache.stratosphere||vrTexCache.sky0;
+ vrSb.vista=vista;
  const mat=new T.ShaderMaterial({
-  uniforms:{altitude:{value:0},time:{value:0},sunDir:{value:sunDir},tod:{value:new T.Vector3(1,0,0)}},
+  uniforms:{vista:{value:vista},altitude:{value:0},time:{value:0},sunDir:{value:sunDir},tod:{value:new T.Vector3(1,0,0)}},
   side:T.BackSide,depthWrite:false,fog:false,
   vertexShader:[
    "varying vec3 vDir;",
@@ -6022,7 +6032,7 @@ function vrSkyboundMakeSky(){
    "}"
   ].join("\n"),
   fragmentShader:[
-   "uniform float altitude;",
+   "uniform sampler2D vista;", "uniform float altitude;",
    "uniform float time;",
    "uniform vec3 sunDir;",
    "uniform vec3 tod;",
@@ -6087,7 +6097,14 @@ function vrSkyboundMakeSky(){
    " vec3 atmo=atmoDay*tod.x+atmoDusk*tod.y+atmoNight*tod.z;",
    " result+=atmo*atmosphere*mix(0.38,1.35,h)*(0.85+0.35*tod.x);",
    " result+=mix(vec3(0.76,0.88,1.0),sunTint,0.6)*exp(-abs(above)*150.0)*0.48;",
-   " gl_FragColor=vec4(result,1.0);",
+   `// A mirrored horizon removes the discontinuity at the panorama seam.
+   float az=atan(d.z,d.x)/3.14159265;
+   vec2 panoUV=vec2(abs(az),clamp(.475+asin(d.y)*.58+h*.17,.002,.998));
+   vec3 cloudsRGB=texture2D(vista,panoUV).rgb;
+   vec3 grade=tod.x*vec3(1.08,1.04,1.)+tod.y*vec3(1.45,.77,.55)+tod.z*vec3(.043,.084,.21);
+   float mist=(1.-smoothstep(.04,.89,h))*.91;
+   result=mix(result,cloudsRGB*grade+sunTint*pow(solar,180.)*(1.-tod.z)*.65,mist);
+   gl_FragColor=vec4(result,1.0);`,
    " #include <tonemapping_fragment>",
    " #include <colorspace_fragment>",
    "}"
@@ -6116,7 +6133,7 @@ function vrSkyboundMakeSky(){
   return tex;
  });
  if(environmentRT)environmentRT.dispose();
- environmentRT=pmrem.fromEquirectangular(env);
+ environmentRT=pmrem.fromEquirectangular(vista||env);
  scene.environment=environmentRT.texture;
  scene.fog=new T.FogExp2(0x6f9cc4,.0012);
  hemi.color.copy(vrSbHemiLow);hemi.groundColor.setHex(0x3d5178);hemi.intensity=2.05;
@@ -6164,7 +6181,7 @@ function vrSkyboundBuildTower(){
  const rAt=y=>{const yb=clamp(y,-190,top);return 50-(yb+190)*(12/794)+(y<-190?min(14,(-190-y)*.012):0);}; // 50 at the launch deck, flaring below it into the clouds, ~38 at the crown
  const passages=R.passages;
  const inGallery=y=>passages.some(p=>abs(y-p.yCore)<28);
- const facadeTex=vrTexCache.glass||vrSkyboundFacadeTex();
+ const facadeTex=vrTexCache["skybound-glass"]||vrTexCache.glass||vrSkyboundFacadeTex();
  const matFacade=new T.MeshStandardMaterial({map:facadeTex,emissiveMap:facadeTex,emissive:0xbfe2ff,emissiveIntensity:.62,color:0xcfe0f4,roughness:.36,metalness:.42});
  const matDark=standard(0x18283c,.46,.72);
  const matSteel=standard(0x8ea4bd,.3,.82);
@@ -6206,7 +6223,7 @@ function vrSkyboundBuildTower(){
    const a=deg*PI/180;
    const q=new T.Quaternion().setFromAxisAngle(VR_SB_UP,PI/2-a);
    const m=new T.Matrix4().compose(new T.Vector3(cos(a)*48.6,p.yCore,sin(a)*48.6),q,new T.Vector3(4.4,48.4,4.8));
-   galleryCols.push(m);
+   if(!R.tab.some(t=>Math.hypot(t.x-cos(a)*48.6,t.z-sin(a)*48.6)<17))galleryCols.push(m);
   }
  }
  vrSbInstanced(new T.CylinderGeometry(1,1,1,48),matDark,slabMats.map(m=>m),false);
@@ -6364,29 +6381,38 @@ function vrSkyboundBuildVessel(){
  const matViolet=new T.MeshBasicMaterial({color:VR_SB_COL.violet,toneMapped:false});
  const matAmber=new T.MeshBasicMaterial({color:VR_SB_COL.amber,toneMapped:false});
 
- // dual transparent pressure shells (skip the tower corridors)
- vrSbSweep(outer,0,L,3,glass,14,inTower);
- vrSbSweep(inner,0,L,6,ceramic,14,inTower);
- vrSb.stat.parts+=2;
-
- // lower pressure side panels closing the gap from road edge to arch base
+ // Leave the orbital expressways open; only the inversion and core approaches
+ // carry pressure glass. No roof or support across either ballistic corridor.
+ const sheltered=s=>s>=456&&s<=754||R.passages.some(p=>s>p.sIn-118&&s<p.sOut+128);
+ const omit=s=>inTower(s)||!sheltered(s);
+ glass.opacity=.072;glass.forceSinglePass=true;
+ vrSbSweep(outer,0,L,2,glass,14,omit);
+ const wall=standard(0x344353,.48,.57);wall.side=T.DoubleSide;
+ const chrome=standard(0xbdcbd3,.25,.67);chrome.side=T.DoubleSide;
+ const light=new T.MeshBasicMaterial({color:0x73e7ff,toneMapped:false,side:T.DoubleSide});
+ const armor=[],stud=[],reflector=[];
+ const gap=s=>vrGaps.some(g=>s>g.s0-1&&s<g.s1+1);
  for(const side of [-1,1]){
-  vrSbSweep([[side*9.0,-.42],[side*10.62,VR_SKYBOUND.tubeBase]],0,L,3,matDark,12,inTower);
-  // energy conduit along each road edge
-  vrSbSweep([[side*8.66,.80],[side*8.66,.92]],0,L,3,matConduit,12,inTower);
-  // edge seal line
-  vrSbSweep([[side*8.42,.03],[side*8.28,.03]],0,L,3,matSeal,12,inTower);
-  // outer maintenance light line on the vessel shoulder
-  vrSbSweep([[side*9.55,5.55],[side*9.68,5.72]],0,L,3,side<0?matViolet:matAmber,12,inTower);
-  // roof carbon reinforcement stringers
-  for(const ang of [.42,1.05]){
-   const a=side*ang,rr=VR_SKYBOUND.tubeRadius-.1;
-   const cx=sin(a)*rr,cy=cos(a)*rr+VR_SKYBOUND.tubeBase;
-   vrSbSweep([[cx-.07,cy],[cx+.07,cy]],0,L,4,matSteel,12,inTower);
+  const skin=pr=>pr.map(([x,y])=>[side*x,y]);
+  vrSbSweep(skin([[9.5,-1.45],[9.5,.84],[9.08,.84],[9.08,.18],[8.88,.01]]),0,L,2,wall,4,gap);
+  vrSbSweep(skin([[9.49,.82],[9.49,.99],[9.02,.99],[9.02,.82]]),0,L,2,chrome,4,gap);
+  vrSbSweep(skin([[9.04,.61],[9.04,.72]]),0,L,2,light,4,gap);
+  vrSbSweep(skin([[8.51,.024],[8.31,.024]]),0,L,2,light,4,gap);
+  vrSbSweep(skin([[4.38,10.53],[4.55,10.45]]),0,L,3,matSteel,8,omit);
+  for(let s=4;s<L;s+=8){
+   if(gap(s))continue;
+   const add=(list,x,h,w,y,d)=>list.push(vrSbFrameMatrix(s,x*side,h).multiply(new T.Matrix4().makeScale(w,y,d)));
+   add(armor,9.41,.15,.7,2.04,.42);add(stud,9.41,1.18,.52,.12,.38);
+   add(reflector,9.1,.46,.09,.18,.58);
   }
  }
- vrSb.stat.parts+=14;
-
+ // Thin distant deck shell supports the visible spiral beyond the near detail range.
+ const distant=new T.MeshLambertMaterial({color:0x47556a,side:T.DoubleSide});
+ for(const side of [-1,1])vrSbSweep([[9.45*side,.86],[9.45*side,-1.48],[0,-1.48]],0,L,4,distant,8,gap);
+ vrSbSweep([[-9.43,-.21],[9.43,-.21]],0,L,4,distant,8,gap);
+ for(const [mat,list] of [[wall,armor],[chrome,stud],[matAmber,reflector]]){
+  for(let i=0;i<list.length;i+=128)vrSbInstanced(unitBox,mat,list.slice(i,i+128));
+ }
  // structural ribs every 12 m, heavy isolation frames every 48 m, glow seals every 24 m
  const ribGeo=new T.TorusGeometry(VR_SKYBOUND.tubeRadius-.2,.15,3,10,PI);
  ribGeo.translate(0,VR_SKYBOUND.tubeBase,0);
@@ -6397,7 +6423,7 @@ function vrSkyboundBuildVessel(){
  const ribs=[],frames=[],seals=[],brackets=[];
  let ribN=0,frameN=0;
  for(let s=6;s<L-4;s+=12){
-  if(inTower(s))continue;
+  if(omit(s))continue;
   const m=vrSbFrameMatrix(s,0,0);
   ribs.push(m);ribN++;
   if(Math.round(s)%48===6){
@@ -6411,7 +6437,7 @@ function vrSkyboundBuildVessel(){
  }
  // side clamps on every rib
  for(let s=6;s<L-4;s+=12){
-  if(inTower(s))continue;
+  if(omit(s))continue;
   for(const side of [-1,1])brackets.push(vrSbFrameMatrix(s,side*9.12,.42).multiply(new T.Matrix4().makeScale(.5,1.3,.5)));
  }
  vrSbInstanced(ribGeo,matTitan,ribs,false);
@@ -6535,7 +6561,7 @@ function vrSkyboundBuildTrains(){
  const railStd=[],railGlow=[],pylons=[];
  const rx=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),PI/2);
  for(const gd of guides){
-  const rad=gd.radius,y=gd.y;
+  const y=gd.y,rad=gd.y>150&&gd.y<480?732:gd.radius;
   // three concentric rails: guideway, upper suspension rail, lower stabiliser rail
   for(const [rr,ty,tube,c] of [[rad,y,.92,0x8ea4bd],[rad-1.3,y,.2,0x22344a],[rad+1.3,y,.2,0x22344a],[rad+16,y+11,.8,0x8ea4bd],[rad+16,y-44,.72,0x5f7894]]){
    railStd.push({m:new T.Matrix4().compose(new T.Vector3(0,ty,0),rx,new T.Vector3(rr,rr,rr)),c});
@@ -6593,7 +6619,7 @@ function vrSkyboundBuildArms(){
  for(const rr of R.rotations){
   for(let k=0;k<12;k++){
    const u=(k+.5)/12,s=rr.s0+u*(rr.s1-rr.s0),m=clamp(Math.round(s),0,L),p=R.tab[m];
-   if(p.rad<170)continue;
+   if(p.rad<170||p.rad>225||s>450&&s<765)continue;
    if(R.passages.some(q=>abs(q.yCore-(p.y-6))<33))continue;
    const az=Math.atan2(p.z,p.x),ca=cos(az),sa=sin(az);
    /* v14.4: the saddle rides the real deck radius (206.5 on the R=210 rings,
@@ -6641,6 +6667,7 @@ function vrSkyboundBuildCheckpoints(){
  const finGlowGeo=new T.TorusGeometry(12.7,.16,6,48,PI);finGlowGeo.translate(0,VR_SKYBOUND.tubeBase,0);
  for(const cp of R.checkpoints){
   const s=clamp(cp.s,1,L-1.6);
+  if(vrSkyRamps().some(r=>s>r.s0&&s<r.s1+380))continue;
   const m=vrSbFrameMatrix(s,0,0);
   if(cp.finish){
    gateArch.push({geo:finArchGeo,matrix:m});
@@ -6662,7 +6689,7 @@ function vrSkyboundBuildCheckpoints(){
    const mat=new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,toneMapped:false});
    const sign=new T.Mesh(new T.PlaneGeometry(17.5,2.45),mat);
    const p=point(s,0,15.9);
-   sign.position.copy(p);sign.rotation.y=-cp.h;
+   sign.applyMatrix4(vrSbFrameMatrix(s,0,13.98));
    world.add(sign);
   }
  }
@@ -6683,24 +6710,30 @@ function vrSkyboundBuildCheckpoints(){
   const s=7;
   const tex=vrSkyboundSignTex("SKYBOUND CIRCUIT","72.4 KM MEGATOWER · 6 ROTATIONS · 2 CORE TRANSITS","#ffd27a");
   const sign=new T.Mesh(new T.PlaneGeometry(19,2.6),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,toneMapped:false}));
-  sign.position.copy(point(s,0,15.9));sign.rotation.y=-heading(s);world.add(sign);
+  sign.applyMatrix4(vrSbFrameMatrix(58,0,8.8));world.add(sign);
+  const legs=[];
+  for(const side of [-1,1])legs.push(vrSbFrameMatrix(58,side*9.76,4.83).multiply(new T.Matrix4().makeScale(.75,10.75,.8)));
+  legs.push(vrSbFrameMatrix(58,0,8.8).multiply(new T.Matrix4().makeTranslation(0,0,-.47)).multiply(new T.Matrix4().makeScale(19.6,2.92,.8)));
+  vrSbInstanced(unitBox,matDark,legs);
  }
  // finish / summit station: platform ring, gantry banner and terminal bulkhead
  {
   const s=L-1.2;
   const tex=vrSkyboundSignTex("ORBITAL CROWN","72.4 KM · SUMMIT STATION · 6 ROTATIONS COMPLETE","#ffd27a");
   const sign=new T.Mesh(new T.PlaneGeometry(19.5,2.6),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,toneMapped:false}));
-  sign.position.copy(point(s,0,16.4));sign.rotation.y=-heading(s);world.add(sign);
+  sign.applyMatrix4(vrSbFrameMatrix(s,0,14.4));world.add(sign);
   const m=vrSbFrameMatrix(L-2.4,0,0);
-  const wall=new T.Mesh(new T.BoxGeometry(30,17,1.3),matDark);
-  wall.applyMatrix4(m);wall.translateZ(-2.4);world.add(wall);
+  // Keep a clear runout past the timing line; use guide lights instead of a bulkhead.
+  const stops=[];
+  for(const side of [-1,1])for(let k=0;k<6;k++)stops.push(m.clone().multiply(new T.Matrix4().makeTranslation(9.3*side,1.35,-9*k-6)).multiply(new T.Matrix4().makeScale(.44,2.7,.44)));
+  vrSbInstanced(unitBox,new T.MeshBasicMaterial({color:VR_SB_COL.gold}),stops);
   const ringM=vrSbFrameMatrix(L-2.0,0,VR_SKYBOUND.tubeBase);
   const ring=new T.Mesh(new T.TorusGeometry(12.9,.5,8,44),new T.MeshBasicMaterial({color:VR_SB_COL.gold,toneMapped:false}));
   ring.applyMatrix4(ringM);world.add(ring);
   const deck=new T.Mesh(new T.CylinderGeometry(24,20,2.4,36),matDark);
-  deck.position.copy(point(L-1.2,0,-3.2));world.add(deck);
+  deck.position.copy(point(L-1.2,0,-8.2));world.add(deck);
   const deckGlow=new T.Mesh(new T.TorusGeometry(23.6,.22,6,48),new T.MeshBasicMaterial({color:VR_SB_COL.gold,toneMapped:false}));
-  deckGlow.position.copy(point(L-1.2,0,-1.9));deckGlow.rotation.x=PI/2;world.add(deckGlow);
+  deckGlow.position.copy(point(L-1.2,0,-6.9));deckGlow.rotation.x=PI/2;world.add(deckGlow);
   // sky bridge linking the tower shaft to the summit station
   const p0=point(L-1.2,0,-2.6);
   const beam=vrSbBeamMatrix(new T.Vector3(40,602.6,0),new T.Vector3(p0.x*.94,602.2,p0.z*.94),2.8,1.9);
@@ -6710,12 +6743,76 @@ function vrSkyboundBuildCheckpoints(){
 }
 
 /* ---------- cloud sea ---------- */
+// Indexed sections stay ordered by longitudinal UV, even across cut-outs.
+function vrSbCullStrip(g,m,stride){
+ const idx=g.index.array,uv=g.attributes.uv;
+ function find(s){let a=0,b=idx.length/stride;
+  while(a<b){const k=(a+b)>>1;if(uv.getY(idx[k*stride])*m<s)a=k+1;else b=k;}
+  return a*stride;
+ }
+ vrSb.ribbons.push({g,find});g.setDrawRange(0,find(480));
+}
+function vrSbLaunchEdges(){
+ const iron=standard(0x333f51,.42,.6),gold=new T.MeshBasicMaterial({color:0xffab34});
+ const boxes=[],lamps=[];
+ for(const r of vrSkyRamps())for(const side of [-1,1]){
+  for(let i=0;i<10;i++){
+   const s=r.s0-24+i*7;
+   boxes.push(vrSbFrameMatrix(s,side*9.47,1.44).multiply(new T.Matrix4().makeScale(.26,1.3,.36)));
+   lamps.push(vrSbFrameMatrix(s,side*9.47,2.1).multiply(new T.Matrix4().makeScale(.33,.4,.46)));
+  }
+ }
+ vrSbInstanced(unitBox,iron,boxes);vrSbInstanced(unitBox,gold,lamps);
+}
+function vrSbDistrict(){
+ const R=VR_SKYBOUND_ROUTE,rng=seeded(13607);
+ // Full-width launch and arrival aprons rather than a checker suspended over the void.
+ const deck=standard(0x535963,.61,.15);deck.map=vrTexCache.asphaltHi;
+ const rail=standard(0xaebacb,.32,.73),light=new T.MeshBasicMaterial({color:0x83edff});
+ const aprons=[],edges=[],leds=[];
+ for(const [s,d] of [[0,1],[R.L,-1]]){
+  const origin=vrSbFrameMatrix(s);
+  const place=(arr,x,y,z,w,h,l)=>arr.push(origin.clone().multiply(new T.Matrix4().makeTranslation(x,y,z*d)).multiply(new T.Matrix4().makeScale(w,h,l)));
+  place(aprons,0,-.64,32,19,1.24,64.14);
+  for(const side of [-1,1]){place(edges,side*9.28,.43,32,.5,1,64);place(leds,side*9.28,.96,32,.54,.09,64);}
+ }
+ vrSbInstanced(unitBox,deck,aprons);vrSbInstanced(unitBox,rail,edges);vrSbInstanced(unitBox,light,leds);
+ // Satellite spires outside the transport envelope, with graduated setbacks,
+ // reflective curtain walls, mechanical collars and rooftop aerials.
+ const towers=[],rings=[],trim=[],aerials=[],spines=[];
+ const windows=vrTexCache['skybound-glass']||vrTexCache.glass;
+ const facade=new T.MeshStandardMaterial({map:windows,emissiveMap:windows,emissive:0xa8cbff,emissiveIntensity:.46,color:0xe2efff,roughness:.29,metalness:.36});
+ for(let i=0;i<36;i++){
+  const a=i*2.39996,r=418+rng()*285,x=r*cos(a),z=r*sin(a),w=13+rng()*24;
+  if(R.tab.some((p,j)=>j%10===0&&Math.hypot(p.x-x,p.z-z)<w+58))continue;
+  let y=-245,top=15+rng()*220+(i%7===0?220:0);
+  for(let n=0;n<4;n++){
+   const h=(top+245)*[.42,.29,.21,.08][n],rad=w*(1-n*.13);
+   towers.push({x,z,y:y+h/2,w:rad,h,d:rad});
+   for(let j=0;j<6;j++){
+    const phi=TAU*j/6;
+    spines.push({x:x+cos(phi)*rad*.965,z:z+sin(phi)*rad*.965,y:y+h/2,w:1.12,h,d:1.52,ry:-phi});
+   }
+   y+=h;
+   rings.push({x,z,y,w:rad*1.1,h:4,d:rad*1.1});
+   trim.push({x,z,y:y+2.2,w:rad*1.08,h:.7,d:rad*1.08});
+  }
+  aerials.push({x,z,y:top+17,w:.65,h:35,d:.65});
+ }
+ const glassGeo=new T.CylinderGeometry(.95,1,1,16,1,true),uv=glassGeo.attributes.uv;
+ for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*3,uv.getY(i)*2);
+ vrSbInstanced(glassGeo,facade,towers);
+ vrSbInstanced(new T.CylinderGeometry(1,.93,1,16),rail,rings);
+ vrSbInstanced(new T.CylinderGeometry(1,1,1,16),light,trim);
+ vrSbInstanced(unitBox,rail,aerials.concat(spines));
+ vrSkyboundBuildClouds();
+}
 function vrSkyboundBuildClouds(){
  const R=VR_SKYBOUND_ROUTE;
  const tex=vrSkyboundCloudTex();
  const mat=new T.MeshBasicMaterial({map:tex,transparent:true,opacity:.86,depthWrite:false,side:T.DoubleSide,fog:true,color:0xffffff});
  const grp=new T.Group();world.add(grp);
- for(const [inner,outer,y,rep,rot] of [[92,1500,-64,7,0],[92,820,-100,4,.6],[92,1500,-142,6,1.1]]){
+ for(const [inner,outer,y,rep,rot] of [[92,1500,-124,5,0]]){
   const g=new T.RingGeometry(inner,outer,72,10);
   const uv=g.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*rep,uv.getY(i)*rep);
@@ -7175,7 +7272,8 @@ function vrSkyboundBuildOrbital(){
   const rails=[],glowRails=[];
   vrSb.elevators=[];
   for(let i=0;i<4;i++){
-   const a=TAU*i/4+.55;
+   let a=TAU*i/4+.55;
+   for(let j=0;j<60&&R.tab.some(p=>Math.hypot(p.x-54*cos(a),p.z-54*sin(a))<21);j++)a+=.053;
    const rr=54.4,x=cos(a)*rr,z=sin(a)*rr;
    rails.push({x,y:250,z,w:1.35,h:700,d:1.35});
    glowRails.push({x:x+cos(a)*.95,y:250,z:z+sin(a)*.95,w:.24,h:690,d:.24});
@@ -7199,7 +7297,7 @@ function vrSkyboundBuildOrbital(){
   const list=[],c=new T.Color();
   for(let i=0;i<count;i++){
    list.push({
-    r:66+(i*37)%150,
+    r:322+(i*37)%112,
     y:70+(i*53)%520,
     a:i*2.399,
     speed:(i%2?1:-1)*(.05+.03*(i%5)),
@@ -7321,6 +7419,7 @@ function vrSkyboundBuildWorld(){
  if(typeof vrV15PlanSpecialWorld==="function")vrV15PlanSpecialWorld();
  vrSkyboundPlanGear();
  vrSkyboundMakeSky();
+ vrSb.ribbons=[];vrSb.trains=[];
  const marks={};let mk=world.children.length;
  const step=name=>{marks[name]=[mk,world.children.length];mk=world.children.length;};
  makeRoad();step("road");
@@ -7330,10 +7429,10 @@ function vrSkyboundBuildWorld(){
  vrSkyboundBuildTrains();step("trains");
  vrSkyboundBuildArms();step("arms");
  vrSkyboundBuildCheckpoints();step("checkpoints");
- vrSkyboundBuildClouds();step("clouds");
+ vrSbDistrict();step("clouds");
  vrSkyboundBuildOrbital();step("orbital");
  vrBuildTunnels();
- if(typeof vrV15BuildGaps==="function")vrV15BuildGaps();
+ vrSbLaunchEdges();
  vrBuildTrackGear();step("gear");
  vrSb.marks=marks;
  vrSkyboundReset();
@@ -7363,12 +7462,9 @@ function vrSkyboundPlanGear(){
  for(const p of R.passages)push("pad",p.sOut+58,0,{w:7.2});
  // nitro cells: one per checkpoint sector
  for(let i=0;i<12;i++)push("nitro",(i+.5)*L/12,((i%3)-1)*2.9,{});
- // smashable roadblocks
- for(let i=0;i<4;i++)push("smash",L*(.17+i*.21),(i%2?1:-1)*5.6,{w:3.6});
- // sliding magnetic barriers
- push("hazard",L*.31,0,{w:3.9,amp:5.2,phase:.4,speed:.58});
- push("hazard",L*.69,0,{w:3.9,amp:5.2,phase:2.6,speed:.66});
- push("hazard",L*.93,0,{w:3.9,amp:4.6,phase:4.4,speed:.74});
+ // Keep the long sight lines clear. Avoid placing cells or boost pads in
+ // the inversion, launch, flight, or landing volumes.
+ vrGear=vrGear.filter(g=>!(g.s>475&&g.s<746)&&!vrSkyRamps().some(r=>g.s>r.s0-25&&g.s<r.s1+410));
  vrGear.sort((a,b)=>a.s-b.s);
 }
 
@@ -7379,14 +7475,14 @@ function vrSkyboundLightingAt(alt){
  const tw=typeof vrWeights==="function"?vrWeights():[1,0,0];
  const d=tw[0],e=tw[1],n=tw[2];
  const fD0=new T.Color(0x9fc4e8),fD1=new T.Color(0x3f78c8);
- const fE0=new T.Color(0xd97a45),fE1=new T.Color(0x4a2f63);
+ const fE0=new T.Color(0xbca5ae),fE1=new T.Color(0x4a2f63);
  /* v14.4: real stratosphere night — dark navy air, blue moonlight, dim clouds. */
  const fN0=new T.Color(0x131e3a),fN1=new T.Color(0x03060f);
  if(scene.fog){
   const low=fD0.clone().multiplyScalar(d).add(fE0.clone().multiplyScalar(e)).add(fN0.clone().multiplyScalar(n));
   const high=fD1.clone().multiplyScalar(d).add(fE1.clone().multiplyScalar(e)).add(fN1.clone().multiplyScalar(n));
   scene.fog.color.copy(low).lerp(high,alt);
-  scene.fog.density=lerp(.00125,.00022,alt)*(1-d*.18+n*.35);
+  scene.fog.density=lerp(.00196,.00059,alt)*(1-d*.18+n*.35);
  }
  const hD0=new T.Color(0xdcecff),hD1=new T.Color(0x9fc4ff);
  const hE0=new T.Color(0xffc9a0),hE1=new T.Color(0xc79bd6);
@@ -7429,7 +7525,11 @@ function vrSkyboundUpdate(dt){
  vrSkyboundLightingAt(alt);
  vrSkyboundMoveTrains(t);
  vrSkyboundAnimateSystems(dt,t,alt);
- if(vrSb.cloudMat)vrSb.cloudMat.opacity=lerp(.88,.10,clamp(alt*1.7,0,1));
+ if(vrSb.cloudMat)vrSb.cloudMat.opacity=lerp(.48,.04,clamp(alt*1.7,0,1));
+ for(const r of vrSb.ribbons){
+  const a=r.find(s-(softwareGL?90:200)),b=r.find(s+(softwareGL?305:640));
+  r.g.setDrawRange(a,b-a);
+ }
  if(vrSb.cloudGroup)vrSb.cloudGroup.rotation.y=t*.0007;
  if(vrSb.beaconMat)vrSb.beaconMat.color.setRGB(1,.24,.32).multiplyScalar(.5+.5*(.5+.5*sin(t*3.1)));
  if(vrSb.gateGlowMat&&vrSb.cpFlash>0){
@@ -7498,7 +7598,7 @@ function vrSkyboundStep(prevS,s,dt){
 
 /* ---------- HUD panel ---------- */
 function vrSkyboundHud(){
- const on=trackIndex===VR_SKYBOUND_INDEX&&!!VR_SKYBOUND_ROUTE;
+ const on=state==="race"&&trackIndex===VR_SKYBOUND_INDEX&&!!VR_SKYBOUND_ROUTE;
  if(on!==vrSb.hudOn){
   vrSb.hudOn=on;
   const el=$("skyHud");if(el)el.classList.toggle("hide",!on);
@@ -12316,7 +12416,7 @@ function vrBuildTunnels(){
 
  /* v15: textured, realistic tunnel concrete and steel frames. */
  const concrete=new T.MeshStandardMaterial({
-  color:0xa7aeb6,map:vrTexCache.wall||vrGetTex("concrete"),bumpMap:vrTexCache.wall||vrGetTex("concreteBump"),
+  color:trackIndex===12?0x556880:0xa7aeb6,map:vrTexCache.wall||vrGetTex("concrete"),bumpMap:vrTexCache.wall||vrGetTex("concreteBump"),
   bumpScale:.34,roughness:.9,metalness:.04,side:T.DoubleSide
  });
  const dark=new T.MeshStandardMaterial({
@@ -12349,7 +12449,7 @@ function vrBuildTunnels(){
    },inTunnel,concrete,1);
   }
 
-  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))){
+  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12))){
    // Recessed running lights use the same cross section as the walls.
    for(const side of [-1,1]){
     const rgb=basic(side<0?0x35eaff:0xff3776);rgb.side=T.DoubleSide;
@@ -12379,7 +12479,7 @@ function vrBuildTunnels(){
 
    concrete.side=T.DoubleSide;
 
-   if((trackIndex===2||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))){
+   if((trackIndex===2||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12)))){
     const uv=[];
     for(let i=0;i<steps;i++)uv.push(i*.42,0,(i+1)*.42,0,(i+1)*.42,1,i*.42,0,(i+1)*.42,1,i*.42,1);
     g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
@@ -15557,7 +15657,7 @@ function strip(left,right,height,mat,condition=null,sub=1){
   const s0=i*track.length/sampleCount;
   const s1=(i+1)*track.length/sampleCount;
 
-  const twist=(trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))&&(vrZoneAt(s0)||vrZoneAt(s1));
+  const twist=(trackIndex===12||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))&&(vrZoneAt(s0)||vrZoneAt(s1));
   const segments=twist?8:sub;
   for(let k=0;k<segments;k++){
    const sa=lerp(s0,s1,k/segments);
@@ -15597,6 +15697,20 @@ function strip(left,right,height,mat,condition=null,sub=1){
  g.computeVertexNormals();
 
  mat.side=T.DoubleSide;
+ if(trackIndex===12&&indices.length>900){
+  vrSbCullStrip(g,8,6);
+  // Keep tangent-space shading continuous where narrow quads twist rapidly.
+  const normal=g.attributes.normal,pos=g.attributes.position,uv=g.attributes.uv;
+  const lateral=V(),tangent=V(),n=V();
+  for(let i=0;i<pos.count;i++){
+   const s=uv.getY(i)*8;
+   if(s<492||s>728)continue;
+   const x=(uv.getX(i)*2-1)*9;
+   lateral.subVectors(point(s,1),point(s,-1));
+   tangent.subVectors(point(s+.15,x),point(s-.15,x));
+   n.crossVectors(lateral,tangent).normalize();normal.setXYZ(i,n.x,n.y,n.z);
+  }
+ }
  const mesh=addMesh(world,g,mat);
  mesh.receiveShadow=true;
  return mesh;
@@ -15682,6 +15796,28 @@ function makeRoad(){
    diffuseColor.rgb*=(.64+.8*grain)*(1.-.27*damp-.16*rubber-.31*shoulder);`);
  };
 
+ if(trackIndex===12){
+  asphalt.color.setHex(0x606575);asphalt.envMap=scene.environment;
+  asphalt.envMapIntensity=.48;asphalt.roughness=.58;asphalt.metalness=.14;
+  const base=asphalt.onBeforeCompile;
+  asphalt.onBeforeCompile=sh=>{
+   base(sh);
+   sh.uniforms.vista={value:vrSb.vista};sh.uniforms.clockTint=vrSb.skyMat.uniforms.tod;
+   sh.fragmentShader='uniform sampler2D vista; uniform vec3 clockTint;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
+    vec2 t=vMapUv;
+    float edge=abs(t.x*2.-1.);
+    float textureWear=texture2D(map,t*vec2(2.78,.47)).r;
+    vec3 reflected=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+    vec2 skyUV=vec2(abs(atan(reflected.z,reflected.x)/3.14159),.46+.48*reflected.y);
+    vec3 roadRadiance=texture2D(vista,skyUV).rgb;
+    float glaze=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);
+    vec3 grade=clockTint.x*vec3(.75,.9,1.)+clockTint.y*vec3(1.,.58,.32)+clockTint.z*vec3(.06,.12,.22);
+    outgoingLight+=roadRadiance*grade*(.052+.42*glaze)*(.49+textureWear);
+    outgoingLight*=1.-.48*smoothstep(.75,1.,edge);
+    outgoingLight+=vec3(.035,.52,.82)*pow(edge,10.)*(.13+textureWear*.5);
+    #include <opaque_fragment>`);
+  };
+ }
  if(trackIndex===4)midnightAsphalt(asphalt);
  if(trackIndex===5&&quality!==1){midnightAsphalt(asphalt);asphalt.color.setHex(0x68696a);asphalt.roughness=.63;}
  if(trackIndex===6)sakuraRoad(asphalt);
@@ -24689,7 +24825,7 @@ function projectSurface(m,scan,scale,weight){
 }
 function buildTrack(){
  WTbuild();
- if(softwareGL&&trackIndex<12){
+ if(softwareGL&&trackIndex<=12){
   const cache=new Map();
   world.traverse(o=>{
    const m=o.material;
@@ -24698,7 +24834,7 @@ function buildTrack(){
    if(!cache.has(m))cache.set(m,new T.MeshLambertMaterial({color:m.color,map:m.map,emissive:m.emissive,emissiveMap:m.emissiveMap,emissiveIntensity:m.emissiveIntensity,side:m.side,vertexColors:m.vertexColors,alphaTest:m.alphaTest,depthWrite:m.depthWrite,polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,polygonOffsetUnits:m.polygonOffsetUnits}));
    o.material=cache.get(m);
   });
-  camera.far=480;camera.updateProjectionMatrix();sky.scale.setScalar(.37);
+  if(trackIndex!==12){camera.far=480;camera.updateProjectionMatrix();sky.scale.setScalar(.37);}
   return;
  }
  const seen=new Set();
@@ -27104,7 +27240,7 @@ function physics(dt){
  const speedBlend=vrSmoothstep(clamp(abs(player.v)/100,0,1));
  const crossing=player.steering*dir<0;
  const analog=abs(pad.steer)>.001&&!vrAutoPilot;
- const coastRack=(trackIndex>=1&&trackIndex<=11)&&!vrAutoPilot&&!driftInput;
+ const coastRack=(trackIndex>=1&&trackIndex<=12)&&!vrAutoPilot&&!driftInput;
  const response=coastRack?(crossing?21:!steerBuild?19:analog?24:lerp(15,8.8,speedBlend)):crossing?29:!steerBuild?26:driftInput?18:analog?23:lerp(16,9.4,speedBlend);
  // A progressive digital rack attenuates short taps without imposing a
  // turn-rate limit on deliberate corrections or filtering the analog stick twice.
@@ -27251,13 +27387,13 @@ function physics(dt){
   let maxYaw=vrMaxYaw(speedAbs,player.s);
   if(inLoopPre)maxYaw*=.72;
 
-  const sIn=Math.sign(player.steering)*Math.pow(abs(player.steering),(trackIndex>=1&&trackIndex<=11)&&!vrAutoPilot&&!player.drift?1.38:1.24);
+  const sIn=Math.sign(player.steering)*Math.pow(abs(player.steering),(trackIndex>=1&&trackIndex<=12)&&!vrAutoPilot&&!player.drift?1.38:1.24);
   steerRate=sIn*maxYaw*turnScale*(.72+.28*spec.grip)*authority;
   if(vf<-.4)steerRate=-steerRate;
-  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))&&!vrAutoPilot)steerRate*=clamp(abs(vf)/3,0,1);
+  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12))&&!vrAutoPilot)steerRate*=clamp(abs(vf)/3,0,1);
 
   worldYawRate=steerRate;
-  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))&&!vrAutoPilot&&!player.drift&&!wrecked&&vf>2&&!player.recover){
+  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12))&&!vrAutoPilot&&!player.drift&&!wrecked&&vf>2&&!player.recover){
    // A light return to centre on key release; no turn-in assistance.
    const neutral=1-vrSmoothstep(clamp(abs(player.steering)/.36,0,1));
    const straight=1-clamp(abs(dRoadRate)*5,0,1);
@@ -27839,10 +27975,14 @@ function updateCamera(dt){
     road normal so it stays on the driving side of the ribbon while the car
     turns 180° then another 180°. */
  let skyInv=false;
- if(trackIndex===VR_SKYBOUND_INDEX&&rs>VR_SKY_INV.s0-4&&rs<VR_SKY_INV.s1+4){
+ if(trackIndex===VR_SKYBOUND_INDEX){
   const f=vrSurfaceFrame(rs,null);
   skyInv=true;
   var skyUp=V(f.U.x,f.U.y,f.U.z);
+  if(!renderPlayer.airH){
+   forward.copy(f.F).multiplyScalar(cos(yaw)).addScaledVector(f.R,sin(yaw));
+   right.copy(f.R).multiplyScalar(cos(yaw)).addScaledVector(f.F,-sin(yaw));
+  }
  }
  const upv=xeno?
   V(xf.U.x,xf.U.y,xf.U.z):
@@ -27878,12 +28018,12 @@ function updateCamera(dt){
  // Keep the chase camera under a tunnel roof instead of clipping through it.
  const tunnelHere=vrTunnelAt(rs);
 
- if(tunnelHere&&!inLoop&&cameraMode!==2&&renderPlayer.airH<3.0){
+ if(tunnelHere&&trackIndex!==12&&!inLoop&&cameraMode!==2&&renderPlayer.airH<3.0){
   distance=min(distance,6.2);
   height=min(height,2.15);
  }
 
- if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))&&cameraMode!==2){
+ if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12))&&cameraMode!==2){
   distance+=cameraMode===0?1.25:.86;
   height+=cameraMode===0?.22:.1;
  }
@@ -28002,11 +28142,15 @@ function updateCamera(dt){
   const pitchError=arm.dot(upv)-forward.dot(upv)*arm.dot(forward);
   desiredTarget.addScaledVector(upv,clamp(pitchError,-.9,.52)-pitchError);
  }
+ if(trackIndex===12&&cameraMode!==2){
+  const aim=desiredTarget.clone().sub(base),rise=aim.dot(upv);
+  desiredTarget.addScaledVector(upv,clamp(rise,-.42,.26)-rise);
+ }
  camera.up.copy(upv);
 
- if(trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))){
+ if(trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12))){
   const cut=snapCamera||cameraMode===2||inLoop;
-  const rate=stunt?43:21;
+  const rate=stunt||skyInv&&rs>490&&rs<730?43:21;
   const blend=cut?1:1-Math.exp(-dt*rate);
   alpineArm.lerp(desiredCamera.sub(base),blend);
   alpineAim.lerp(desiredTarget.sub(base),cut?1:1-Math.exp(-dt*(stunt?36:14)));
@@ -28042,7 +28186,7 @@ function updateCamera(dt){
  shake*=Math.exp(-dt*4.5);
  if(shake<.02)shake=0;
  if(shake>0&&state==="race"){
-  const amp=min(.14,shake*shake*.14)*shakeScale*((trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))?.24:1);
+  const amp=min(.14,shake*shake*.14)*shakeScale*((trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12)))?.24:1);
   const sx=(sin(clock*23.1)*.65+sin(clock*37.7)*.35)*amp;
   const sy=(cos(clock*19.3)*.65+sin(clock*31.9)*.35)*amp*.75;
   _camRight.setFromMatrixColumn(camera.matrixWorld,0);
@@ -28054,7 +28198,7 @@ function updateCamera(dt){
  // v9: never let the smoothed chase camera dip under the road surface on a
  // steep climb or over a crest. Find the closest road centre behind the car
  // and keep a real clearance above the asphalt.
- if(!inLoop&&cameraMode!==2&&!stunt&&!xeno){
+ if(!inLoop&&cameraMode!==2&&!stunt&&!xeno&&!skyInv){
   let bestS=rs,bestD=1e9;
   for(let k=0;k<=6;k++){
    const cs=rs-k*1.7;
@@ -28071,7 +28215,7 @@ function updateCamera(dt){
  camera.lookAt(cameraTarget);
 
  // Derive camera roll from the same bank + lateral load source as the car body.
- if(xeno){
+ if(xeno||skyInv){
   camera.rotateZ(clamp(renderPlayer.bodyRoll*.42,-.06,.06));
  }else if(!stunt){
   const bankRoll=-roadBank(rs)*.65*cos(yaw);
@@ -28082,11 +28226,11 @@ function updateCamera(dt){
  }
 
  const targetFOV=
-  (cameraMode===0?55:
+  (cameraMode===0?(trackIndex===12?60:55):
   cameraMode===1?63:70)+
   speed*5.4+boostEffect*10+loopW*11;
 
- camera.fov=smooth((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))?max(camera.fov,54):camera.fov,targetFOV,5.4,dt);
+ camera.fov=smooth((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12))?max(camera.fov,54):camera.fov,targetFOV,5.4,dt);
  camera.updateProjectionMatrix();
 
  hero.visible=cameraMode!==2;
@@ -29342,6 +29486,7 @@ document.querySelectorAll("[data-key]").forEach(btn=>{
 // Decode prebuilt surface maps concurrently. Generation remains available offline
 // if an individual asset is missing or cannot be decoded.
 const bakedNames=['asphaltHi','asphaltBump','aggregate','wall','cliff','nor_gl','rough','sky0','sky1','sky2','glass','retail','conifers','palm'];
+if(trackIndex===12||setup.get('tour')==='1')bakedNames.push('stratosphere','skybound-glass');
 if(trackIndex===11||setup.get('tour')==='1')bakedNames.push('eclipse-city','eclipse-glass');
 if(trackIndex===10||setup.get('tour')==='1')bakedNames.push('basalt','magma','caldera','forge');
 if(trackIndex===9||setup.get('tour')==='1')bakedNames.push('grove','fern','bank','karst','ravine','spill','humus','bungalow');
@@ -29361,7 +29506,7 @@ try{
  }
  if(studio)bakedNames.length=0;
  const loader=new T.TextureLoader();
- const textures=await Promise.all(bakedNames.map(k=>loader.loadAsync(['glass','retail','kasbah','gravel','horizon'].includes(k)?k+'.jpg':'maps/'+k+(k.startsWith('night')||k.startsWith('eclipse-')||['basalt','magma','caldera','forge','karst','ravine','spill','humus','bungalow','polar','outpost','serac','sastrugi'].includes(k)?'.jpg':'.webp')).catch(()=>null)));
+ const textures=await Promise.all(bakedNames.map(k=>loader.loadAsync(['glass','retail','kasbah','gravel','horizon'].includes(k)?k+'.jpg':'maps/'+k+(k==='skybound-glass'||k==='stratosphere'||k.startsWith('night')||k.startsWith('eclipse-')||['basalt','magma','caldera','forge','karst','ravine','spill','humus','bungalow','polar','outpost','serac','sastrugi'].includes(k)?'.jpg':'.webp')).catch(()=>null)));
  textures.forEach((tex,i)=>{
   if(!tex)return;
   tex.wrapS=tex.wrapT=T.RepeatWrapping;
@@ -29381,7 +29526,7 @@ try{
 }catch{vrV15TexReady=false;}
 /* ======================= INITIAL BUILD ======================= */
 
-const gtParts=!(studio||supportsGT(carIndex))?null:await loadGT(T,(trackIndex===10||trackIndex===11)&&quality===1?"rift":trackIndex===9&&softwareGL).catch(err=>{console.warn('Using lightweight chassis:',err);return null});
+const gtParts=!(studio||supportsGT(carIndex))?null:await loadGT(T,(trackIndex===10||trackIndex===11||trackIndex===12)&&quality===1?"rift":trackIndex===9&&softwareGL).catch(err=>{console.warn('Using lightweight chassis:',err);return null});
 if(!studio)buildTrack();
 else{
  const env=canvasTexture(1024,512,(ctx,w,h)=>{
@@ -30645,12 +30790,23 @@ function vrV15BuildLaneArrows(){
    const dir=x>0?1:-1;
    const ss=s+(i%2)*10;
    if(vrZoneAt(ss)||vrTunnelAt(ss)||vrGapAt(ss)||vrSplitAt(ss))continue;
+   if(trackIndex===12){
+    const corners=[];
+    for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]])corners.push(point(ss+dir*v*1.9,x+dir*u*.775,.028));
+    items.push(corners);continue;
+   }
    const p=point(ss,x,.024);
    items.push({x:p.x,y:p.y,z:p.z,w:1.55,h:3.8,d:1,rx:-PI/2,ry:-heading(ss)+(dir<0?PI:0),rz:0});
   }
  }
  if(!items.length)return;
  const mat=new T.MeshBasicMaterial({map:vrV15ArrowTexture(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,opacity:.86,toneMapped:false});
+ if(trackIndex===12){
+  const pos=[],uv=[],idx=[];
+  for(const quad of items){const i=pos.length/3;for(const p of quad)pos.push(p.x,p.y,p.z);uv.push(0,0,1,0,1,1,0,1);idx.push(i,i+1,i+2,i,i+2,i+3);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);
+  addMesh(world,g,mat).renderOrder=2;return;
+ }
  const mesh=instances(new T.PlaneGeometry(1,1),mat,items,false);
  if(mesh)mesh.renderOrder=2;
 }
