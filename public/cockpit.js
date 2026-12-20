@@ -1,4 +1,5 @@
-import {heads} from './heads.js';
+import {cluster} from './instruments.js';
+import {fitHelmet} from './helmet.js';
 // Cabin dimensions: trim family, instrument colour, wheel diameter scale, rim flattening, binnacle offset.
 const trim = [
  ['cabin','#ffcc22',1,1,0],['cabin','#ed3548',.98,.94,.02],['proto','#80dcff',.94,.83,.03],
@@ -10,6 +11,13 @@ const trim = [
  ['truck','#66cbff',1.02,.93,.005],['proto','#79d0ff',.96,.74,.045]
 ];
 const crew=[['maya','07',0xffcb17],['dante','24',0xef2933],['elena','16',0x28ddee],['luca','91',0x427cff]];
+// Shoulder breadth, upper arm, palm width, finger length, helmet size and suit base.
+const fits=[
+ {width:.94,arm:.90,palm:.88,length:.92,helmet:.96,base:0x181b22},
+ {width:1.13,arm:1.16,palm:1.14,length:1.08,helmet:1.045,base:0x201c22},
+ {width:.98,arm:.95,palm:.94,length:.98,helmet:.975,base:0xe7e6df},
+ {width:1.055,arm:1.04,palm:1.035,length:1.055,helmet:1.01,base:0x151f32}
+];
 export function tagDriver(car,index){
  const [name,bib,color]=crew[index];
  const plate=car.userData.car.plateTexture;
@@ -21,11 +29,12 @@ export function tagDriver(car,index){
 }
 export function makeCrew(T,index){
  const [name,number,color]=crew[index];
+ const fit=fits[index];
  const loader=new T.TextureLoader();
  function photo(path){const t=loader.load(path);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
  const mount=new T.Group(),pilot=new T.Group(),head=new T.Group(),rack=new T.Group();
  const material=(color,props={})=>new T.MeshStandardMaterial({color,roughness:.64,...props});
- const fabric=material(index===2?0xd5d9df:0x191b22),black=material(0x101219),accent=material(color);
+ const fabric=material(fit.base),black=material(0x101219),accent=material(color);
  // Roster photography already contains directional lighting. Preserve its
  // tonal range rather than lighting a glossy face twice under the race sun.
  const photographic=[];
@@ -33,19 +42,12 @@ export function makeCrew(T,index){
   const mat=new T.MeshBasicMaterial({map,color,toneMapped:false,side:T.DoubleSide});
   photographic.push([mat,mat.color.clone()]);return mat;
  };
- const portrait=print(photo(name+'-head.webp'));
  const suit=print(photo(name+'.jpg'),0xe7e7ec);
- const skin=material([0x87583f,0x543024,0xb87a5a,0x81523b][index],{roughness:1});
  function mesh(g,mat,parent,x,y,z){let m=new T.Mesh(g,mat);parent.add(m);m.position.set(x,y,z);return m}
  const ballGeo=new T.SphereGeometry(1,24,18);
  function ellipsoid(parent,mat,x,y,z,a,b,c){const m=mesh(ballGeo,mat,parent,x,y,z);m.scale.set(a,b,c);return m}
  mount.add(pilot);pilot.add(head,rack);
- // The mesh is in photo space: image right is driver's left (-X).
- const skull=new T.PlaneGeometry(1,1,128,64);
- const xyz=skull.attributes.position,scan=heads[index];
- for(let i=0;i<xyz.count;i++)xyz.setXYZ(i,-scan[3*i]*.001,scan[3*i+1]*.001,scan[3*i+2]*.001);
- skull.computeVertexNormals();skull.computeBoundingSphere();
- mesh(skull,portrait,head,0,0,0);
+ fitHelmet(T,head,number,color,fit.helmet,fit.base);
  // Loft closed sections, with an optional projection into the full roster shot.
  function loft(parent,mat,rows,project){
   const g=new T.PlaneGeometry(1,1,48,rows.length-1),p=g.attributes.position,uv=g.attributes.uv;
@@ -57,36 +59,48 @@ export function makeCrew(T,index){
   }
   g.computeVertexNormals();g.computeBoundingSphere();return mesh(g,mat,parent,0,0,0);
  }
- if(index===0||index===2){
-  const lock=photo(name+'-face.jpg');lock.repeat.set(.12,.05);lock.offset.set(.42,index===0?.797:.84);
-  const tied=print(lock,0xcfc6c1);
-  const tail=loft(head,tied,[[.12,.001,.001,.083],[.107,.035,.038,.092],[.072,.043,.046,.108],[.046,.028,.029,.126],[.019,.042,.036,.14],[-.054,.048,.042,.149],[-.14,.035,.03,.151],[-.196,.009,.012,.129]]);
-  tail.scale.setScalar(index===0?1:.93);
- }
- ellipsoid(pilot,skin,0,-.09,.012,.057,.095,.061);
+ ellipsoid(pilot,black,0,-.113,.012,.071,.082,.073);
  const cx=[.636,.639,.644,.653][index],start=[.424,.394,.42,.403][index];
- loft(pilot,suit,[[-.088,.064,.071,.011,.012],[-.113,.073,.074,.012,.025],[-.145,.08,.081,.016,.045],[-.164,.153,.097,.019,.07],[-.19,.213,.105,.022,.095],[-.228,.219,.111,.024,.143],[-.282,.205,.125,.029,.209],[-.389,.17,.117,.051,.29],[-.48,.159,.115,.065,.33]],
-  (x,v)=>[cx-x*.64,1-start-v]);
- ellipsoid(pilot,fabric,0,-.48,.068,.174,.125,.119);
+ const torso=loft(pilot,suit,[[-.088,.064,.071,.011,.012],[-.113,.073,.074,.012,.025],[-.145,.08,.081,.016,.045],[-.164,.153,.097,.019,.07],[-.19,.213,.105,.022,.095],[-.228,.219,.111,.024,.143],[-.282,.205,.125,.029,.209],[-.389,.17,.117,.051,.29],[-.48,.159,.115,.065,.33]],
+  (x,v)=>[cx-x*.64,1-start-Math.max(.043,v*.865)]);
+ torso.scale.x=fit.width;
+ ellipsoid(pilot,fabric,0,-.48,.068,.174*fit.width,.125,.119);
  rack.position.set(0,-.28,-.49);rack.rotation.x=-.27;
  const rim=mesh(new T.TorusGeometry(.161,.015,8,36),black,rack,0,0,0);
+ // Isolate cloth, not the crossed hands in the lower part of the source photo.
+ const cloth=photo(name+'.jpg');cloth.repeat.set(.047,.102);cloth.offset.set(cx-.047,1-start-.267);
+ const trouser=print(cloth,0xbcbcc3);
+ const leather=photo('grip-'+name+'.webp');leather.repeat.set(.053,.092);leather.offset.set(.135,.36);
+ const padding=material(0xe1e1e1,{map:leather,roughness:.8});
  const joints=[];
  for(const side of [-1,1]){
   // Sleeve panels share the same shoulder patches as the roster.
   const sleeve=loft(pilot,suit,[[0,.02,.024,0,0],[-.024,.051,.06,0,.027],[-.085,.068,.077,0,.092],[-.149,.061,.067,0,.158],[-.21,.054,.054,0,.216],[-.247,.047,.048,0,.235]],
-   (x,v,a)=>[cx+.115+Math.sin(a)*.019,1-start-.105-v]);
-  sleeve.position.set(side*.189,-.182,.018);sleeve.rotation.x=.59;sleeve.material.side=T.DoubleSide;
+   (x,v,a)=>[cx-side*(.113+Math.sin(a)*.019),1-start-.096-v*.68]);
+  sleeve.scale.set(fit.arm,1,fit.arm);sleeve.position.set(side*.189*fit.width,-.182,.018);sleeve.rotation.x=.59;sleeve.material.side=T.DoubleSide;
 
-  const arm=ellipsoid(pilot,fabric,0,0,0,.052,.052,.15);
-  const glove=ellipsoid(rack,black,side*.153,.018,0,.045,.058,.052);
-  ellipsoid(rack,accent,side*.16,.018,.035,.031,.012,.015);
-  ellipsoid(pilot,fabric,side*.105,-.51,-.174,.09,.09,.274);
-  const shin=mesh(new T.CapsuleGeometry(.061,.256,6,16),fabric,pilot,side*.099,-.594,-.513);
+  // Fabric follows the elbow-to-wrist segment during steering.
+  const arm=loft(pilot,suit,[[.07,.035,.035,0,0],[0,.054,.053,0,.02],[-.18,.056,.054,0,.04],[-.32,.052,.05,0,.07],[-.6,.045,.046,0,.09],[-.88,.038,.04,0,.12],[-1,.033,.035,0,.13]],
+   (x,v,a)=>[cx-side*(.13+Math.sin(a)*.016),1-start-.155-v*.69]);
+  arm.scale.set(fit.arm,1,fit.arm);
+  const glove=new T.Group();rack.add(glove);glove.position.set(side*.158,.006,0);
+  glove.scale.set(fit.palm,fit.length,fit.palm);
+  const palm=index===2?fabric:padding;
+  ellipsoid(glove,palm,0,0,.017,.037,.055,.034);
+  ellipsoid(glove,index===1?black:accent,side*.012,0,.037,.028,.046,.016);
+  ellipsoid(glove,index===1||index===2?accent:palm,-side*.027,.015,.014,.016,.035,.018).rotation.z=-side*.45;
+  for(let f=0;f<4;f++){
+   const finger=ellipsoid(glove,black,-.002,.031-f*.020,-.016,.031-f*.0016,.011,.018);
+   finger.rotation.y=side*(.16+.04*f);finger.rotation.z=side*(.15-.05*f);
+  }
+  ellipsoid(glove,index===3?accent:palm,side*.01,-.022,.057,.04,.04,.037);
+  ellipsoid(pilot,trouser,side*.105,-.51,-.174,.088*fit.arm,.089*fit.arm,.274);
+  const shin=mesh(new T.CapsuleGeometry(.061*fit.arm,.256,6,16),trouser,pilot,side*.099,-.594,-.513);
   shin.rotation.x=.69;
   ellipsoid(pilot,black,side*.099,-.709,-.672,.059,.056,.121).rotation.x=-.52;
-  joints.push({arm,glove,elbow:new T.Vector3(side*.21,-.421,-.123)});
+  joints.push({arm,glove,elbow:new T.Vector3(side*.19*fit.width,-.39,-.117)});
  }
- const v=new T.Vector3(),forward=new T.Vector3(0,0,1);
+ const v=new T.Vector3(),forward=new T.Vector3(0,-1,0);
  function pose(angle,load,night=0){
   // Keep the source photo's highlights, but pick up the cooler ambient
   // colour inside the cabin when the track transitions into night.
@@ -98,7 +112,7 @@ export function makeCrew(T,index){
   rack.rotation.z=angle;rack.updateMatrix();
   for(const {arm,glove,elbow} of joints){
    v.copy(glove.position).applyMatrix4(rack.matrix);
-   arm.position.lerpVectors(elbow,v,.5);arm.scale.z=elbow.distanceTo(v)*.63;
+   arm.position.copy(elbow);arm.scale.y=elbow.distanceTo(v);
    arm.quaternion.setFromUnitVectors(forward,v.sub(elbow).normalize());
   }
  }
@@ -117,7 +131,7 @@ export function makeCrew(T,index){
   seat.source=car.userData.car;
   chassis.add(mount);pose(0,0);
  }
- return {seat,pose,eye:pilot.position,build:(renderer,spec,id)=>buildCabin(T,renderer,spec,id,photo,name,number,color,seat.source)};
+ return {seat,pose,mount,eye:pilot.position,build:(renderer,spec,id)=>buildCabin(T,renderer,spec,id,photo,name,number,seat.source,fit)};
 }
 // Reuse the installed model, including its reshaped dash, vents, door panels,
 // console and painted hood. Exclude the roof/headliner for an unobstructed view.
@@ -158,15 +172,15 @@ function addGTInterior(T,root,source,tint){
  sun.position.set(2,4,-1);root.add(sky,sun);
  return exposure=>{sky.intensity=exposure*1.7;sun.intensity=exposure*1.9};
 }
-function buildCabin(T,renderer,spec,id,photo,name,number,color,source){
+function buildCabin(T,renderer,spec,id,photo,name,number,source,fit){
  const [family,tint,diameter,flat,lift]=trim[id]||trim[0];
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(90,1,.05,8),root=new T.Group();scene.add(root);
  const rear=new T.PerspectiveCamera(24,4,.33,510),buffer=new T.WebGLRenderTarget(448,112);
- const ink=new T.Color(tint),fabric=new T.Color(color);
+ const ink=new T.Color(tint);
  const kit=spec.kit,gt=source.gtSeat,open=!gt&&[7,11,13].includes(id);
  const lightGT=gt?addGTInterior(T,root,source,tint):null;
  const narrow=family==='proto',truck=family==='truck';
- let aspect=0,lastMirror=-10,lastDash='',lastFrame=0,roll=0,surge=0;
+ let aspect=0,lastMirror=-10,lastFrame=0,roll=0,surge=0;
  const basic=opts=>new T.MeshBasicMaterial({toneMapped:false,...opts});
  function part(g,m,z){const obj=new T.Mesh(g,m);obj.position.z=-z;root.add(obj);return obj}
  function panel(w,h,x,y,d,m){const a=part(new T.PlaneGeometry(w*d,h*d),m,d);a.position.set(x*d,y*d,-d);return a}
@@ -179,7 +193,7 @@ function buildCabin(T,renderer,spec,id,photo,name,number,color,source){
   // passenger-side support sits farther out in this left-hand-drive cabin.
   for(const side of [-1,1]){
    const curve=new T.CatmullRomCurve3([[-1.1,1.06],[-.73,.94],[-.43,.889],[.14,.92],[.81,1.016],[1.15,1.16]].map(([y,x])=>new T.Vector3(side*(x+(side>0?.107:0)),y,-1)));
-   const column=new T.Mesh(new T.TubeGeometry(curve,32,.081,16),new T.MeshStandardMaterial({color:0x242327,roughness:.86}));
+   const column=new T.Mesh(new T.TubeGeometry(curve,32,.046,16),new T.MeshStandardMaterial({color:0x575960,emissive:0x202126,roughness:.7}));
    hardware.add(column);
   }
  }
@@ -228,37 +242,28 @@ function buildCabin(T,renderer,spec,id,photo,name,number,color,source){
   }
   pos.needsUpdate=true;dashG.computeBoundingSphere();
  }
- const lcd=document.createElement('canvas');lcd.width=768;lcd.height=224;const c=lcd.getContext('2d');
- const display=new T.CanvasTexture(lcd);display.colorSpace=T.SRGBColorSpace;
- const dial=panel(.389,.113,0,horizon-.135,.285,basic({map:display,transparent:true}));
- function instruments(spd,gear,nos){
-  const key=`${spd}-${gear}-${nos}`;if(key===lastDash)return;lastDash=key;
-  c.clearRect(0,0,768,224);c.fillStyle='#080c13';c.beginPath();c.roundRect(0,0,768,224,38);c.fill();
-  c.strokeStyle=tint;c.lineWidth=6;c.stroke();c.fillStyle='white';c.textAlign='center';
-  c.font='italic bold 105px sans-serif';c.fillText(spd,374,143);
-  c.font='bold 32px sans-serif';c.fillStyle=tint;c.fillText('KM/H',533,137);c.fillText(name.toUpperCase()+'  '+number,133,132);
-  c.font='bold 84px sans-serif';c.fillText(gear,670,132);
-  c.font='bold 28px sans-serif';c.fillStyle='#bdcbd9';c.fillText(spec.name,384,193);
-  for(let j=0;j<30;j++){c.fillStyle=j/30<spd/(spec.speed*3.6)?(j>24?'#ff3822':tint):'#28323a';c.fillRect(42+j*23,18,18,15)}
-  c.fillStyle='#64e9fc';c.fillRect(63,167,nos*1.4,8);display.needsUpdate=true;
- }
+ const instruments=cluster(renderer,spec,name,number,tint,lift);
  // Deform the photographed grip over a raised rim, hub, knuckles and forearms.
  // The sleeves progressively anchor to the driver's elbows instead of rotating as a rigid image.
  const wheelGeo=new T.PlaneGeometry(1,1,110,110),wp=wheelGeo.attributes.position,uv=wheelGeo.attributes.uv;
- const grip=photo('grip.webp');
- const wheelMat=new T.ShaderMaterial({uniforms:{grip:{value:grip},suit:{value:fabric},light:{value:1},trim:{value:ink}},side:T.DoubleSide,vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D grip;uniform vec3 suit,trim;uniform float light;varying vec2 v;void main(){vec4 col=texture2D(grip,v);if(col.a<.46)discard;float gold=smoothstep(.035,.17,min(col.r,col.g)-col.b);col.rgb=mix(col.rgb,(v.y>.76?trim:suit)*col.r,gold);gl_FragColor=vec4(col.rgb*light,1.);
+ const grip=photo('grip-'+name+'.webp');
+ const wheelMat=new T.ShaderMaterial({uniforms:{grip:{value:grip},light:{value:1},trim:{value:ink}},side:T.DoubleSide,vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D grip;uniform vec3 trim;uniform float light;varying vec2 v;void main(){vec4 col=texture2D(grip,v);if(col.a<.46)discard;float gold=smoothstep(.035,.17,min(col.r,col.g)-col.b);if(v.y>.76)col.rgb=mix(col.rgb,trim*col.r,gold);gl_FragColor=vec4(col.rgb*light,1.);
  #include <colorspace_fragment>
  }`});
  const wheel=part(wheelGeo,wheelMat,0);wheel.frustumCulled=false;
  const points=[];
  for(let i=0;i<wp.count;i++){
   const x=uv.getX(i)-.5,y=uv.getY(i)-.497,r=Math.hypot(x,y);
-  const arm=Math.abs(x)>.28&&y<-.085,anchor=arm?Math.min(1,(-y-.085)*3.3):0;
+  // Local deformation preserves rim diameter and the thumb contact point.
+  const hand=T.MathUtils.smoothstep(Math.abs(x),.22,.324)*(1-T.MathUtils.smoothstep(y,.012,.103));
+  const anchor=hand*T.MathUtils.smoothstep(-y,.142,.462);
+  const wrist=Math.sign(x)*(.346+.14*anchor);
+  const size=fit.palm+(fit.arm-fit.palm)*anchor;
   const depth=.55-.053*Math.exp(-Math.pow((r-.316)/.036,2))-.034*Math.exp(-r*r*58)-.055*anchor;
-  points.push({x,y,anchor,depth});
+  points.push({x:x+(x-wrist)*hand*(size-1),y:y+(y+.077)*hand*(fit.length-1),anchor,depth});
  }
  function steer(a){
-  const radius=Math.min(.392*diameter,aspect*.46),cy=-.838+lift*.65;
+  const radius=Math.min(.392*diameter,aspect*.46),cy=-.787+lift*.65;
   const sn=Math.sin(a),cs=Math.cos(a);
   for(let i=0;i<points.length;i++){
    const {x,y,anchor,depth:d}=points[i],b=1-anchor;
@@ -288,8 +293,6 @@ function buildCabin(T,renderer,spec,id,photo,name,number,color,source){
   const small=innerWidth<590,scale=Math.min(.78,aspect*(small?.93:.69)),cx=0,cy=small?Math.min(.63,1-185/innerHeight):.858;
   post.visible=!open;
   for(const m of [mirrorFrame,rearView,post]){m.position.x=-cx*m.position.z;m.position.y=-(m===post?(cy+1)/2:cy)*m.position.z;m.scale.set(scale,m===post?(1-cy)/.22:scale,1)}
-  dial.scale.x=Math.min(1,aspect*1.24);
-  dial.position.y=.285*(aspect<.76?-.608:-.838+lift*.65+.243*diameter*flat);
  }
  return function draw(world,cam,data,gear,night,time,low){
   if(aspect!==cam.aspect||lastFrame===0)layout(cam.aspect);
@@ -297,8 +300,8 @@ function buildCabin(T,renderer,spec,id,photo,name,number,color,source){
   const k=1-Math.exp(-dt*11);roll+=((data.bodyRoll||0)-roll)*k;surge+=((data.loadPitch||0)-surge)*k;
   root.rotation.z=roll*.18;root.position.x=roll*.19;root.position.y=surge*.44;
   steer(-data.steering*(.78-.22*Math.min(1,Math.abs(data.v)/spec.speed)));
-  instruments(Math.round(Math.abs(data.v)*3.6),data.v<-.4?'R':gear,Math.round(data.nitro));
-  const exposure=.95-night*.57+(data.boost?.13:0);
+  instruments(Math.round(Math.abs(data.v)*3.6),data.v<-.4?'R':gear,Math.round(data.nitro),roll,surge);
+  const exposure=1.06-night*.46+(data.boost?.13:0);
   lightGT?.(exposure);
   dashM.color.setRGB(exposure*.91,exposure*.95,exposure);
   wheelMat.uniforms.light.value=exposure;glass.material.uniforms.lean.value=data.steering*.58;glass.material.uniforms.light.value=exposure;

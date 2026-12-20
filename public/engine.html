@@ -2095,6 +2095,8 @@ body #skyHud .skyMeter>small{letter-spacing:.3px}body #skyTrace{max-width:100%}
 <div id="vrPerf"></div>
 
 <style>
+body.inCabin #shade,body:not(.inCabin) #cluster{display:none}
+#cluster{position:fixed;pointer-events:none;left:0;top:0}
 body.inCabin #timerBox{left:26px;top:96px;text-align:left;transform:none}
 body.inCabin #timer{font-size:clamp(18px,1.7vw,29px)}
 body.inCabin #hud .hudBox{border-left-color:#ffdc18}
@@ -25741,6 +25743,7 @@ function updateTraffic(dt){
  }
 }
 
+const rivalCrews=[];
 function createEnemies(){
  clearEnemies();
 
@@ -25770,6 +25773,16 @@ function createEnemies(){
    }
   });
   model.userData.clonedMats=cloned;
+  if(i<namedRivals.length){
+   const slot=(i*7+trackIndex*2+2)%vehicles.length;
+   const pilot=rivalCrews[i]??=makeCrew(T,namedRivals[i]);
+   pilot.seat(model,vehicles[slot],slot);
+   model.userData.racer=pilot;
+   const car=model.userData.car;
+   const windowMat=material.glass.clone();windowMat.transparent=true;windowMat.opacity=.28;windowMat.depthWrite=false;
+   car.body.traverse(o=>{if(o.material===material.glass)o.material=windowMat});
+   (car.extras??=[]).push(windowMat);
+  }
 
   const virus=new T.Sprite(virusMaterial());
   virus.scale.set(3.2,3.2,1);
@@ -29070,6 +29083,11 @@ function updateModels(alpha=1){
    }
   );
 
+  const racer=enemy.model.userData.racer;
+  if(racer){
+   racer.mount.visible=abs(delta)<34;
+   if(racer.mount.visible)racer.pose(-(est||0)*.73,enemy.bodyRoll||0,vrNightAmount);
+  }
   // Skip per-wheel spin updates beyond 160m (LOD tier 1)
   if(delta<160){
    animateCar(enemy.model,{
@@ -30151,7 +30169,7 @@ function createLens(){
  const bright=new T.WebGLRenderTarget(1,1,{depthBuffer:false,type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
  const ortho=new T.OrthographicCamera(-1,1,1,-1,0,1);
  const geometry=new T.PlaneGeometry(2,2);
- const uniforms={image:{value:hdr.texture},glow:{value:bright.texture},zbuf:{value:hdr.depthTexture},pixel:{value:new T.Vector2()},rangeZ:{value:new T.Vector2()},velocity:{value:0}};
+ const uniforms={vignette:{value:1},image:{value:hdr.texture},glow:{value:bright.texture},zbuf:{value:hdr.depthTexture},pixel:{value:new T.Vector2()},rangeZ:{value:new T.Vector2()},velocity:{value:0}};
  function pass(fragmentShader,final){
   const m=new T.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,toneMapped:final,
    vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
@@ -30162,7 +30180,7 @@ function createLens(){
   vec3 h=(texture2D(image,v+pixel).rgb+texture2D(image,v-pixel).rgb+texture2D(image,v+vec2(-pixel.x,pixel.y)).rgb+texture2D(image,v+vec2(pixel.x,-pixel.y)).rgb)*.25;
   gl_FragColor=vec4(min(h,vec3(6.))*smoothstep(.64,1.8,max(h.r,max(h.g,h.b))),1.);
  }`,false);
- const composite=pass(`uniform sampler2D glow,zbuf;uniform vec2 rangeZ;uniform float velocity;
+ const composite=pass(`uniform float vignette;uniform sampler2D glow,zbuf;uniform vec2 rangeZ;uniform float velocity;
  float distanceAt(vec2 uv){float z=texture2D(zbuf,uv).r;return rangeZ.x*rangeZ.y/mix(rangeZ.y,rangeZ.x,z);}
  void main(){
   vec3 c=texture2D(image,v).rgb;
@@ -30181,7 +30199,7 @@ function createLens(){
   }
   c*=1.-.032*shade;
   c+=.115*textureLod(glow,v,1.1).rgb+.12*textureLod(glow,v,3.45).rgb+.072*textureLod(glow,v,5.0).rgb;
-  c*=1.-.28*edge;
+  c*=1.-.28*edge*vignette;
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -30196,7 +30214,8 @@ function createLens(){
   hdr.setSize(size.x,size.y);bright.setSize(max(1,size.x>>2),max(1,size.y>>2));
   uniforms.pixel.value.set(1/size.x,1/size.y);
   uniforms.rangeZ.value.set(camera.near,camera.far);
-  uniforms.velocity.value=state==='race'?clamp((player.v-37)/65,0,1):0;
+  uniforms.vignette.value=cameraMode===2?0:1;
+  uniforms.velocity.value=state==='race'&&cameraMode!==2?clamp((player.v-37)/65,0,1):0;
   renderer.setRenderTarget(hdr);renderer.render(scene,camera);
   renderer.setRenderTarget(bright);renderer.render(extract,ortho);
   renderer.setRenderTarget(null);renderer.render(composite,ortho);
