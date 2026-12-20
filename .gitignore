@@ -21,6 +21,10 @@ playwright-report/
 .tmp*/
 .tmp-volt-rush/
 
+# WorkBuddy local state
+.workbuddy-ai/
+.workbuddy/
+
 # backups written by tools/apply-*.js before patching
 *.bak*
 *.backup.*

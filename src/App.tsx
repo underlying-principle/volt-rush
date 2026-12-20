@@ -10,7 +10,7 @@ const num=(i:number)=>String(i+1).padStart(2,'0')
 function getSave(){try{return JSON.parse(localStorage.getItem('voltRushWorldTourSave1')||'{}')||{}}catch{return {}}}
 type Car={count:number;name:string;top:number;acc:number;grip:number;carIndex:number;paints:string[];selected:string;credits:number;owned:boolean;price:number}
 function App(){
- const [track,setTrack]=useState(7),[offset,setOffset]=useState(5)
+ const [track,setTrack]=useState(8),[offset,setOffset]=useState(5)
  const [panel,setPanel]=useState(''),[input,setInput]=useState(0)
  const [sound,setSound]=useState(()=>localStorage.getItem('voltAudio')!=='off'),[full,setFull]=useState(false)
  const [steer,setSteer]=useState(()=>Number(localStorage.getItem('voltResponse'))||100)
@@ -57,12 +57,12 @@ function App(){
   window.addEventListener('message',receive);window.addEventListener('keydown',press)
   return()=>{window.removeEventListener('message',receive);window.removeEventListener('keydown',press)}
  })
- const bg=track===7?'solar.jpg':track===6?'sakura.jpg':track===5?'tour.jpg':track===2?'canyon.jpg':track===4?'midnight.jpg':track===3?'alpine.jpg':track===1?'azure.jpg':track===0?'metropolitan.jpg':`tracks/${track}.jpg`
+ const bg=track===8?'arctic.jpg':track===7?'solar.jpg':track===6?'sakura.jpg':track===5?'tour.jpg':track===2?'canyon.jpg':track===4?'midnight.jpg':track===3?'alpine.jpg':track===1?'azure.jpg':track===0?'metropolitan.jpg':`tracks/${track}.jpg`
  const words=tracks[track].split(' ')
  const options=[['Race mode',modes,mode,setMode],['Difficulty',['Rookie','Sport','Expert'],difficulty,setDifficulty],['Graphics',['Adaptive','Performance','Ultra'],quality,setQuality]] as const
  const cfg=new URLSearchParams({view,response:String(steer),shake:String(shake),track:String(track),difficulty:String(difficulty),quality:String(quality),time,mode:String(mode),sound:sound?'1':'0',tour:tour?'1':'0',craft:craft?'1':'0'})
  return <main>
-  <div key={bg} className={'backdrop '+(track>7?'scenic':'')} style={{backgroundImage:`url(${bg})`}}/><div className="shade"/>
+  <div key={bg} className={'backdrop '+(track>8?'scenic':'')} style={{backgroundImage:`url(${bg})`}}/><div className="shade"/>
   {!view&&<>
   <header>
    <div className="brand"><svg viewBox="0 0 62 44" aria-hidden="true"><path d="M0 3h14l7 21L38 3h15L20 43h-6zM46 18h13L38 43H25z"/></svg>VOLT<span>RUSH</span></div>
