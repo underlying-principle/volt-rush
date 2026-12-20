@@ -1123,3 +1123,52 @@ nav {
     transform: translateX(140%);
   }
 }
+:root{--orange:#ffdc18;--pad:5vw}
+header{background:#080a0eef;z-index:2}
+nav .active:after{box-shadow:0 -4px 24px #ffdf0044}
+.selecting{--head:clamp(68px,10vh,108px);background:#090b0f}
+.selecting .backdrop{top:var(--head);height:calc(100% - var(--head));background-position:51% 12%}
+.selecting .shade{background:linear-gradient(90deg,#05070bea 0%,#06080cad 27%,transparent 60%),linear-gradient(0deg,#040609fa 0%,#05070ab0 13%,transparent 42%)}
+.driverPage{position:absolute;inset:var(--head) var(--pad) 6.2vh;display:flex;flex-direction:column;justify-content:space-between}
+.driverBio{margin:auto 0;animation:fade .35s ease-out}
+.eyebrow,.identity,.rosterTitle{display:flex;align-items:center;text-transform:uppercase;font-weight:800}
+.eyebrow{color:var(--orange);letter-spacing:.19em;gap:.9em;font-size:clamp(12px,1.08vw,22px)}
+.eyebrow i{background:repeating-linear-gradient(90deg,currentColor 0 21%,transparent 21% 39.5%);width:2.05em;height:1.08em;transform:skew(-24deg);margin-left:.2em}
+.driverName{font:400 min(8.25vw,13.5vh)/1.16 Anton;text-transform:uppercase;letter-spacing:-.025em;transform:skew(-9deg);margin:2vh 0 2.6vh .035em;width:fit-content}
+.driverName span,.identity svg,.rosterTitle span{color:var(--orange)}
+.identity{font:700 clamp(16px,min(1.56vw,2.75vh),32px)/1 'Barlow Condensed';letter-spacing:.055em;gap:.52em}
+.identity svg{width:1.04em;height:1.04em}
+.identity b{width:1px;background:#ffffff55;height:.88em;margin:0 .45em}
+.flagIcon{display:block;width:1.36em;height:.86em;position:relative;background:repeating-linear-gradient(#da3444 0 7.7%,white 7.7% 15.4%)}
+.USA:after{content:'';position:absolute;left:0;top:0;width:46%;height:54%;background:radial-gradient(white .5px,transparent .8px) 0 0/3px 3px,#243c72}
+.ITA{background:linear-gradient(90deg,#009246 33%,white 33% 66%,#ce2b37 66%)}
+.GBR{background:linear-gradient(90deg,transparent 41%,#ce2034 41% 59%,transparent 59%),linear-gradient(transparent 38%,#ce2034 38% 62%,transparent 62%),linear-gradient(32deg,transparent 43%,white 43% 57%,transparent 57%),linear-gradient(-32deg,#203a87 43%,white 43% 57%,#203a87 57%)}
+.BRA{background:radial-gradient(circle,#203a87 23%,transparent 24%),radial-gradient(ellipse,#ffda18 49%,#009640 50%)}
+.driverBio p{margin:2.65vh 0 0;max-width:26em;width:36vw;color:#d1d3d8;font-size:clamp(15px,min(1.35vw,2.25vh),26px);line-height:1.52;text-wrap:pretty}
+.rosterRow,.faces{display:flex;align-items:end;justify-content:space-between}
+.lineup{width:min(44vw,78vh)}
+.rosterTitle{font-size:clamp(12px,1.02vw,22px);gap:.7em;letter-spacing:.105em;margin-bottom:1.9vh}
+.rosterTitle span{margin-left:.6em;letter-spacing:.04em}
+.rosterTitle small{font-size:1em;color:#9da1a9}
+.rosterTitle hr{flex:1;color:#ffffff42;margin:0 .7em}
+.rosterTitle button{width:2.2em;height:2.05em;border:1px solid #ffffff55;background:#13161c90;transform:skew(-8deg)}
+.rosterTitle svg{width:1.4em;transform:skew(8deg)}
+.faces{transform:skew(-7deg);gap:1vw}
+.faces button{flex:1;overflow:hidden;position:relative;aspect-ratio:1/1.1;border:2px solid #ffffff45;background:#111;border-radius:3px}
+.faces button:hover{border-color:white;translate:0 -4px}
+.faces img{position:absolute;transform:skew(7deg);height:107%;width:116%;max-width:none;object-fit:cover;filter:saturate(.68) brightness(.83)}
+.faces span{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#05070beb 77%);padding:29% 0 6%;font:italic 800 clamp(15px,min(1.55vw,2.7vh),29px)/1 'Barlow Condensed';letter-spacing:.04em}
+.faces button[aria-pressed=true]{border:3px solid var(--orange);box-shadow:0 0 22px #ffe30024;color:var(--orange)}
+.faces button[aria-pressed=true] img{filter:none}
+.faces b{background:var(--orange);color:black;position:absolute;right:-1px;top:-1px;padding:2% 2% 8% 9%;clip-path:polygon(0 0,100% 0,100% 100%)}
+.faces b svg{width:1.15em;height:1.15em}
+.goDriver{background:var(--orange);color:#090b0d;transform:skew(-9deg);font:800 italic clamp(20px,1.93vw,38px)/1 'Barlow Condensed';letter-spacing:.025em;padding:.76em 1.35em;gap:1.35em;border-radius:3px;box-shadow:0 3px 25px #fbc30020}
+.goDriver svg{width:1.18em;height:1.18em}
+.goDriver:hover,.actions .primary:hover{background:#fff;color:#080a0e}
+@media(max-width:1100px){.tools .balance{display:none}header nav{gap:1.7vw;left:52%}.driverBio p{width:41vw}.lineup{width:49vw}}
+@media(max-height:600px) and (orientation:landscape){.selecting{--head:50px}.selecting header{height:50px;align-items:center;padding-top:0}.selecting nav{height:100%;bottom:0;right:auto;transform:translateX(-50%)}.driverPage{bottom:4vh}.driverName{font-size:11vh;margin:1.4vh 0}.driverBio p{font-size:clamp(10px,2.8vh,15px);margin-top:1.5vh;line-height:1.25}.identity{font-size:13px}.lineup{width:70vh}.rosterTitle{font-size:10px;margin-bottom:1vh}.faces span{font-size:13px}.goDriver{font-size:16px}.eyebrow{font-size:10px}}
+@media(max-width:760px) and (orientation:portrait){.selecting{--head:110px}header nav{left:4%;right:4%}.selecting .backdrop{height:54%;background-position:66% 5%}.selecting .shade{background:linear-gradient(0deg,#080a0e 34%,#080a0ecc 46%,transparent 66%)}.driverPage{bottom:3.2vh;justify-content:flex-end;gap:2.8vh}.driverBio{margin:0}.driverName{font-size:min(13vw,7vh);margin:1.1vh 0 1.5vh}.driverBio p{width:100%;max-width:34em;font-size:clamp(13px,1.78vh,19px);margin-top:1.35vh;line-height:1.35}.rosterRow{display:grid;gap:2.4vh}.lineup{width:89vw}.faces{gap:2vw}.faces button{aspect-ratio:1.02}.rosterTitle{margin-bottom:1.3vh}.goDriver{padding:.63em;width:100%}.faces b svg{width:.85em;height:.85em}.eyebrow{font-size:11px}.identity{font-size:15px}.faces span{font-size:14px}}
+@media(max-height:720px) and (orientation:portrait){.selecting{--head:86px}.selecting header{height:86px;padding-top:9px}.driverPage{gap:1.8vh}.driverName{font-size:6.5vh}.faces button{aspect-ratio:1.32}.rosterTitle{display:none}.driverBio p{font-size:12px}.rosterRow{gap:1.6vh}}
+.selecting .backdrop{background-size:cover}
+.primary,.actions .primary{background:var(--orange);color:#080a0d;text-shadow:none;box-shadow:0 5px 26px #ffda0014}
+.primary:hover,.actions .primary:hover{background:#fff;color:#080a0d}

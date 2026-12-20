@@ -1,6 +1,7 @@
+import { Portrait } from "./Portrait";
 import { useEffect, useRef, useState } from "react";
 import {
-  Globe2,
+  Globe2, UserRound, Crosshair,
   Warehouse,
   Gamepad2,
   Settings,
@@ -110,7 +111,18 @@ type Car = {
   owned: boolean;
   price: number;
 };
+const drivers = [
+  ['Maya','Chen','USA','07','Precision','A former test pilot from San Francisco, Maya made her name on the rooftops of Neon Metropolitan. Now she’s chasing her first World Tour title.'],
+  ['Dante','Brooks','GBR','24','Power','Dante traded a pit crew job for a seat at Midnight District. His last-lap comeback there earned him a factory drive and a rivalry with Maya.'],
+  ['Elena','Rossi','ITA','16','Control','Raised above the hairpins of Azure Coast, Elena knows every braking point by heart. She’s back to defend the title she won in the rain.'],
+  ['Luca','Silva','BRA','91','Drift','Luca learned to slide on the red dirt of Crimson Canyon. A wildcard win at Emerald Monsoon took him from the rally stages to the World Tour.'],
+];
 function App() {
+  const [roster,setRoster]=useState(true);
+  const [driver,setDriver]=useState(()=>Number(localStorage.getItem('voltDriver'))&3);
+  const [first,last,country,bib,style,bio]=drivers[driver];
+  function selectDriver(index:number){ setDriver((index+4)%4); }
+  function confirmDriver(){localStorage.setItem('voltDriver',String(driver)); setRoster(false)}
   const [track, setTrack] = useState(() =>
       Math.min(13, Math.max(0, Number(localStorage.getItem("vrCircuit")) || 0)),
     ),
@@ -186,6 +198,7 @@ function App() {
       location.origin,
     );
   function launch(v: string) {
+    localStorage.setItem("voltDriver",String(driver));
     setView(v);
     setPanel("");
     setReady(false);
@@ -264,6 +277,7 @@ function App() {
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         const dir = e.key === "ArrowLeft" ? -1 : 1;
         if (view) send("cycle", dir);
+        else if(roster) selectDriver(driver+dir);
         else choose(track + dir);
       }
       if (
@@ -271,7 +285,7 @@ function App() {
         !view &&
         !(e.target instanceof HTMLButtonElement)
       )
-        launch("race");
+        roster ? confirmDriver() : launch("race");
     }
     window.addEventListener("message", receive);
     window.addEventListener("keydown", press);
@@ -335,6 +349,7 @@ function App() {
   ] as const;
   const cfg = new URLSearchParams({
     view,
+    driver:String(driver),
     response: String(steer),
     shake: String(shake),
     track: String(track),
@@ -347,12 +362,12 @@ function App() {
     craft: craft ? "1" : "0",
   });
   return (
-    <main>
+    <main className={roster && !view ? "selecting":""}>
       <div
-        key={bg}
-        className={"backdrop " + (track === 0 ? "gridArt" : "")}
-        style={{ backgroundImage: `url(${bg})` }}
-      />
+        key={roster?"roster":bg}
+        className={"backdrop " + (!roster && track === 0 ? "gridArt" : "")}
+        style={{ backgroundImage: `url(${roster&&!view ? first.toLowerCase()+".jpg" : bg})` }}
+      >{roster&&!view&&<Portrait name={first}/>}</div>
       <div className="shade" />
       {!view && (
         <>
@@ -364,7 +379,8 @@ function App() {
               VOLT<span>RUSH</span>
             </div>
             <nav>
-              <button className="active" onClick={() => choose(0)}>
+              <button className={roster?'active':''} onClick={()=>setRoster(true)}><UserRound/> Drivers</button>
+              <button className={!roster?'active':''} onClick={confirmDriver}>
                 <Globe2 />
                 World Tour
               </button>
@@ -376,16 +392,14 @@ function App() {
                 <Trophy />
                 Career
               </button>
-              <button onClick={() => setPanel("Controls")}>
-                <Gamepad2 />
-                Controls
-              </button>
+
             </nav>
             <div className="tools">
               <div className="balance">
                 <i>CR</i>
                 {(getSave().credits || 0).toLocaleString()}
               </div>
+              <button aria-label="Controls" title="Controls" onClick={()=>setPanel('Controls')}><Gamepad2/></button>
               <button
                 aria-label={sound ? "Mute sound" : "Enable sound"}
                 onClick={() => setSound(!sound)}
@@ -400,6 +414,26 @@ function App() {
               </button>
             </div>
           </header>
+          {roster ? <div className="driverPage" onTouchStart={e=>startX.current=e.touches[0].clientX} onTouchEnd={e=>{const delta=startX.current-e.changedTouches[0].clientX;if(Math.abs(delta)>45)selectDriver(driver+Math.sign(delta))}}>
+            <div className="driverBio" key={first}>
+              <div className="eyebrow"><i/>Select Driver</div>
+              <div className="driverName">{first} <span>{last}</span></div>
+              <div className="identity"><i className={'flagIcon '+country}/>{country}<b/><strong>#{bib}</strong><b/><Crosshair/>{style}</div>
+              <p>{bio}</p>
+            </div>
+            <div className="rosterRow">
+              <div className="lineup">
+                <div className="rosterTitle">Driver roster <span>{num(driver)} <small>/ 04</small></span><hr/>
+                  <button aria-label="Previous driver" onClick={()=>selectDriver(driver-1)}><ChevronLeft/></button>
+                  <button aria-label="Next driver" onClick={()=>selectDriver(driver+1)}><ChevronRight/></button>
+                </div>
+                <div className="faces">{drivers.map(([name,surname],i)=><button aria-label={name+' '+surname} key={name} aria-pressed={driver===i} onClick={()=>selectDriver(i)}>
+                  <img src={name.toLowerCase()+'-face.jpg'} alt=""/><span>{name}</span>{driver===i&&<b><Check strokeWidth={4}/></b>}
+                </button>)}</div>
+              </div>
+              <button className="goDriver" onClick={confirmDriver}>Confirm Driver <ChevronsRight strokeWidth={3}/></button>
+            </div>
+          </div> : <>
           <section className={"feature " + (track === 0 ? "neon" : "")}>
             <div className="overline">
               <b className="stripes" /> Circuit {num(track)} <span>/ 14</span>
@@ -487,6 +521,7 @@ function App() {
               })}
             </div>
           </section>
+          </>}
         </>
       )}
       {panel && (

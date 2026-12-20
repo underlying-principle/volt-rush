@@ -2094,7 +2094,16 @@ body #skyHud .skyMeter>small{letter-spacing:.3px}body #skyTrace{max-width:100%}
 <div id="fps"></div>
 <div id="vrPerf"></div>
 
+<style>
+body.inCabin #timerBox{left:26px;top:96px;text-align:left;transform:none}
+body.inCabin #timer{font-size:clamp(18px,1.7vw,29px)}
+body.inCabin #hud .hudBox{border-left-color:#ffdc18}
+body.inCabin #hud #gear,body.inCabin #hud #boostFill,body.inCabin #hud #wtDistrictLine{background:#ffdc18}
+@media(max-width:800px),(max-height:510px){body.inCabin #timerBox{top:73px;left:12px}body.inCabin #timer{font-size:16px}}
+@media(max-width:589px){body.inCabin #timerBox{top:70px;left:50%;transform:translateX(-50%)}body.inCabin #lapTime{display:none}}
+</style>
 <script type="module">
+import {makeCrew,tagDriver} from "./cockpit.js";
 import {loadGT,installGT,supportsGT} from "./coachwork.js";
 let vrGaps=[],vrV15GapFall=false,vrV15GapCause=false,vrStripCut=null;
 var vrV15GapTex={};
@@ -2127,6 +2136,10 @@ try{
 
 async function initialize(){
 const setup = new URLSearchParams(location.search);
+const driverIndex=Number(setup.get('driver'))&3;
+const raceCrew=makeCrew(T,driverIndex);
+const namedRivals=[0,1,2,3].filter(i=>i!==driverIndex);
+let drawCabin=null;
 const studio=setup.get("view")==="garage";
 const showroom=new T.Scene();
 const notify=(type,data={})=>parent.postMessage({type,...data},location.origin);
@@ -4702,8 +4715,8 @@ function makeKitCar(index,color,detailed=false){
   );
   halo.rotation.x=-.35;
 
-  // Driver helmet.
-  addMesh(
+  // Driver helmet for non-player cars.
+  if(!detailed)addMesh(
    body,
    new T.SphereGeometry(.17,14,10),
    material.white,0,kit.cabinH-.05,(kit.cabinZ0+kit.cabinZ1)*.5+.05
@@ -25237,6 +25250,13 @@ function createHero(){
  spec=vehicles[carIndex];
 
  hero=makeCar(carIndex,selected,true,true);
+ drawCabin=null;
+ raceCrew.seat(hero,spec,carIndex);
+ tagDriver(hero,driverIndex);
+ const parts=hero.userData.car;
+ const windshield=material.glass.clone();windshield.transparent=true;windshield.opacity=.49;windshield.depthWrite=false;
+ parts.body.traverse(child=>{if(child.material===material.glass)child.material=windshield;});
+ (parts.extras??=[]).push(windshield);
  (studio?showroom:scene).add(hero);
 
  hero.position.set(0,.012,0);
@@ -25287,7 +25307,7 @@ function garageCamera(dt){
 /* ======================= OPPONENT AI ======================= */
 
 const enemyColors=[
- "#ff315e","#ffc239","#a154ff",
+ ...namedRivals.map(i=>["#ffcb17","#ef2933","#d9f8ff","#427cff"][i]),
  "#50ffbe","#f0f2ff","#ff6728",
  "#d4fa38","#3287ff","#ef59fa"
 ];
@@ -25718,6 +25738,7 @@ function createEnemies(){
    (i*7+trackIndex*2+2)%vehicles.length,enemyColors[i],(trackIndex===2||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))&&quality!==1&&i<4
   );
 
+  if(i<namedRivals.length)tagDriver(model,namedRivals[i]);
   // Clone materials once per enemy so smooth distance fade never mutates shared materials
   const cloned=[];
   const map=new Map();
@@ -26701,7 +26722,8 @@ function beginRaceNow(){
  show("modeStatus",false);
  vrShowCtrlHint(6500);
 
- cameraMode=0;
+ cameraMode=2;
+ drawCabin??=raceCrew.build(renderer,spec,carIndex);
  snapCamera=true;
 
  vrCancelAutoNext();
@@ -27692,7 +27714,7 @@ function physics(dt){
   vf>10&&
   !player.brake
  );
- player.loadPitch=smooth(player.loadPitch||0,grounded?(player.brake?-.024:player.boost?.018:gas*.006):0,10,dt);
+
  player.drift=!!(
   driftInput&&
   abs(player.steering)>.27&&
@@ -27708,7 +27730,9 @@ function physics(dt){
  let accel=0;
 
  if(player.brake){
-  accel-=braking*(38*wet+7)*(1+.06*vrTune()[1]);
+  // Mechanical braking plus aerodynamic load at speed. ABS limits wheel lock.
+  const brakeCap=(13.6+Math.min(14,.0021*vf*vf))*wet*spec.grip;
+  accel-=Math.min(Math.max(0,vf)/dt,braking*brakeCap*(1+.06*vrTune()[1]));
   vrSkyboundRegen(dt,braking,vf,grounded,wrecked);
  }else if(braking>.12&&gas<.05&&vf<=.5){
   // Reverse gear: holding S at low speed backs the car up.
@@ -27779,7 +27803,15 @@ function physics(dt){
   (player.drift?2.5:8.2)*wet*spec.grip*(grounded?1:.14)*(wrecked?.08:1)*
   (trackIndex===VR_SKYBOUND_INDEX?vrSkyboundGripFactor():trackIndex===VR_XENO_INDEX?vrXnGripFactor():1);
  let vlat=-player.u*sy+player.w*cy;
- vlat*=Math.exp(-gripRate*dt);
+ // Combined slip: a tyre under hard braking has less lateral force available.
+ const verticalLoad=9.81+Math.min(15,.0019*vf*vf);
+ const friction=verticalLoad*spec.grip*wet*1.47;
+ const longitudinal=clamp(Math.abs(accel)/friction,0,.95);
+ const lateralLimit=friction*Math.sqrt(1-longitudinal*longitudinal);
+ const lateralStep=vlat*(1-Math.exp(-gripRate*dt));
+ const tireStep=grounded&&!vrAutoPilot&&!inLoopPre?clamp(lateralStep,-lateralLimit*dt,lateralLimit*dt):lateralStep;
+ vlat-=tireStep;
+ player.loadPitch=smooth(player.loadPitch||0,grounded?clamp(accel*.00165,-.043,.033):0,10,dt);
  player.u=vf*cy-vlat*sy;
  player.w=vf*sy+vlat*cy;
 
@@ -27814,7 +27846,7 @@ function physics(dt){
   const sIn=Math.sign(player.steering)*Math.pow(abs(player.steering),(trackIndex>=1&&trackIndex<=13)&&!vrAutoPilot&&!player.drift?1.38:1.24);
   steerRate=sIn*maxYaw*turnScale*(.72+.28*spec.grip)*authority;
   if(vf<-.4)steerRate=-steerRate;
-  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=13))&&!vrAutoPilot)steerRate*=clamp(abs(vf)/3,0,1);
+  if(!vrAutoPilot)steerRate*=clamp(abs(vf)/3,0,1);
 
   worldYawRate=steerRate;
   // The induction spiral rotates the chassis frame, not the steering rack.
@@ -27905,7 +27937,7 @@ function physics(dt){
   player.air?12:(stuntNow?26:18),
   dt
  );
- player.bodyRoll=smooth(player.bodyRoll,clamp(-player.w*.007,-.07,.07),12,dt);
+ player.bodyRoll=smooth(player.bodyRoll,grounded?clamp(tireStep/dt*.0027,-.07,.07):0,12,dt);
 
  /* VR_NO_GRIP_LIMIT (v14.2): corner-speed grip scrubbing is gone on every
     circuit — no hairpin slowdown, no lateral scrub, no GRIP LIMIT notice. */
@@ -28380,8 +28412,17 @@ function updateCamera(dt){
  if(trackIndex===0&&player.fall&&(state==='race'||vrFallOver)){
   const side=player.x<0?-1:1,t=vrSmoothstep(clamp(-player.airH/24,0,1));
   const orbit=.35+1.65*t;
-  camera.up.set(0,1,0);camera.position.copy(point(rs-9*cos(orbit),player.x+side*9*sin(orbit),player.airH*.84+3));
+  hero.visible=true;camera.up.set(0,1,0);camera.position.copy(point(rs-9*cos(orbit),player.x+side*9*sin(orbit),player.airH*.84+3));
   camera.lookAt(point(rs,player.x,player.airH+.55));return;
+ }
+ if(cameraMode===2){
+  const height=(spec.kit?.cabinH||1.31*spec.height)-(carIndex===7||carIndex===13?.025:.16);
+  camera.position.set(carIndex===7||carIndex===14||carIndex===15?0:-.255,height,-.09).applyQuaternion(hero.quaternion).add(hero.position);
+  camera.quaternion.copy(hero.quaternion);
+  camera.rotateX(-.117+renderPlayer.loadPitch*.62);
+  camera.rotateZ(renderPlayer.bodyRoll*.53);
+  camera.fov=snapCamera?69:smooth(camera.fov,69+Math.abs(player.v)/spec.speed*4+boostEffect*6,6,dt);
+  camera.updateProjectionMatrix();hero.visible=false;snapCamera=false;return;
  }
  const rx=renderPlayer.x;
  const rvx=renderPlayer.vx;
@@ -28918,7 +28959,7 @@ function switchCamera(){
  snapCamera=true;
 
  announce(
-  ["CHASE CAMERA","SPORT CAMERA","HOOD CAMERA","ARCHITECTURAL CAMERA"][cameraMode],
+  ["CHASE CAMERA","SPORT CAMERA","COCKPIT CAMERA","ARCHITECTURAL CAMERA"][cameraMode],
   .8,"#bbfaff"
  );
 }
@@ -30223,7 +30264,16 @@ function frame(now){
  vrUpdateLighting(dt);
  WTupdate(dt);
  vrWorldEngineUpdate(dt);
- if(!vrNoAutoRender){midnightMirror?.draw();if(renderLens)renderLens();else renderer.render(scene,camera);}
+ if(!vrNoAutoRender){
+  const inCabin=cameraMode===2&&!hero.visible&&(state==='race'||state==='paused');
+  document.body.classList.toggle('inCabin',inCabin);
+  if(hero.visible)raceCrew.pose(-(renderPlayer.steering||0)*.73,renderPlayer.bodyRoll||0);
+  midnightMirror?.draw();if(renderLens)renderLens();else renderer.render(scene,camera);
+  if(inCabin){
+   drawCabin??=raceCrew.build(renderer,spec,carIndex);
+   drawCabin(scene,camera,player,currentGear(),vrNightAmount,clock,quality===1);
+  }
+ }
 
  // Include sustained GPU stalls. Hidden-tab time is excluded on visibilitychange.
  const realMs=min(250,realDelta*1000);
