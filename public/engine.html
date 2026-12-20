@@ -903,6 +903,14 @@ select option{background:#0e1730}
  box-shadow:0 10px 34px #0006,inset 0 0 26px #6a4cff12
 }
 #xenoHud.hide{display:none}
+@media(min-width:1000px) and (min-height:650px){
+ #xenoHud{width:250px;padding:9px 10px;background:linear-gradient(125deg,#070c19df,#0c1220aa);border-radius:4px;border-left-color:#ff6926;box-shadow:0 6px 20px #0003}
+ #xenoHud .xnTop b{font-size:10px;max-width:156px}
+ #xenoHud .xnDual,#xenoHud .xnRow,#xenoHud .xnTop small{display:none}
+ #xenoHud .xnAb kbd{display:block;margin:0 auto 3px;width:18px}
+ #xenoHud .xnAb{padding:3px 1px}
+ #xenoHud .xnAb small{display:none}
+}
 .xnTop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .xnTop small,.xnDual small,.xnMeter small,.xnRow small{display:block;font-size:7px;font-weight:900;letter-spacing:1.5px;color:#9a9fd0;line-height:11px}
 .xnTop b{display:block;font-size:12px;font-weight:1000;letter-spacing:.5px;color:#f0eaff;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:214px}
@@ -3159,7 +3167,7 @@ function paintMaterial(color){
  return new T.MeshPhysicalMaterial({
   color,
   roughness:(trackIndex===2||trackIndex===3||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))?.186:.225,
-  envMap:trackIndex===12?scene.environment:material.glass.envMap,
+  envMap:trackIndex>=12?scene.environment:material.glass.envMap,
   metalness:trackIndex===12?.51:.63,
   clearcoat:1,
   clearcoatRoughness:.052,
@@ -3407,7 +3415,9 @@ function buildWheel(side,detailed){
 }
 
 function makeCar(slot,color,detailed=false,playerCar=false){
- const highDetail=playerCar&&gtParts&&supportsGT(slot);
+ const expedition=trackIndex===13&&slot===15&&playerCar;
+ const highDetail=playerCar&&gtParts&&(expedition||supportsGT(slot));
+ if(expedition&&setup.get('craft')==='1'&&!save.customPaint)color=0xff5408;
  const index=highDetail?0:slot===16?1:slot===17?2:slot;
  const carSpec=vehicles[index];
 
@@ -4273,7 +4283,7 @@ function makeCar(slot,color,detailed=false,playerCar=false){
  };
 
  if(highDetail){
-  installGT(root.userData.car,gtParts,T,slot,material,paint.envMap,addMesh,box,mergeParts);
+  installGT(root.userData.car,gtParts,T,expedition?17:slot,material,paint.envMap,addMesh,box,mergeParts);
  }
  root.userData.car.index=slot;
  return root;
@@ -5926,7 +5936,7 @@ function vrSbSweep(profile,s0,s1,step,material,uvScale=12,skip=null){
  g.setAttribute("position",new T.Float32BufferAttribute(pos,3));
  g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
  g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
- if(s1-s0>1200&&!material.isMeshLambertMaterial)vrSbCullStrip(g,uvScale,6*(profile.length-1));
+ if((trackIndex===VR_SKYBOUND_INDEX||trackIndex===13)&&s1-s0>1200&&!material.isMeshLambertMaterial)vrSbCullStrip(g,uvScale,6*(profile.length-1));
  const mesh=new T.Mesh(g,material);world.add(mesh);
  return mesh;
 }
@@ -6750,7 +6760,8 @@ function vrSbCullStrip(g,m,stride){
   while(a<b){const k=(a+b)>>1;if(uv.getY(idx[k*stride])*m<s)a=k+1;else b=k;}
   return a*stride;
  }
- vrSb.ribbons.push({g,find});g.setDrawRange(0,find(480));
+ const ribbons=trackIndex===13?vrXe.ribbons:vrSb.ribbons;
+ ribbons.push({g,find});g.setDrawRange(0,find(480));
 }
 function vrSbLaunchEdges(){
  const iron=standard(0x333f51,.42,.6),gold=new T.MeshBasicMaterial({color:0xffab34});
@@ -8057,7 +8068,10 @@ function vrXnBuildRoute(){
  const invS0=900,invS1=1100,invLift=7;
  for(let m=invS0;m<=invS1;m++){const u=(m-invS0)/(invS1-invS0);const h=Math.sin(PI*u);pos[m][1]+=invLift*h*h;}
  const rampDefs=[{s0:5624,s1:5668,height:6.0,vyMax:21.5},{s0:1102,s1:1146,height:6.0,vyMax:9.1}];
- for(const rd of rampDefs){for(let m=rd.s0;m<=rd.s1;m++){const u=(m-rd.s0)/(rd.s1-rd.s0);pos[m][1]+=rd.height*u*u;}}
+ for(const rd of rampDefs){for(let m=rd.s0;m<=rd.s1;m++){const u=(m-rd.s0)/(rd.s1-rd.s0);pos[m][1]+=rd.height*u*u;}
+  // Continue the reference surface through the gap, then blend into the landing strip.
+  for(let j=1;j<130;j++){const u=j/130;pos[rd.s1+j][1]+=rd.height*(1-u)*(1-u)*(1+2*u);}
+ }
  // tangent frame (central difference +/-2 m)
  const Fx=new Float32Array(L+1),Fy=new Float32Array(L+1),Fz=new Float32Array(L+1);
  const H=new Float32Array(L+1),G=new Float32Array(L+1);
@@ -8267,6 +8281,7 @@ function vrXnHelixAt(s){const R=vrXnRoute();return s>=R.core.s0&&s<=R.core.s1;}
 function vrXnRollAt(s){const R=vrXnRoute();return s>=R.roll.s0&&s<=R.roll.s1;}
 function vrXnRollWeight(s){
  const R=vrXnRoute();
+ if(s>=R.inv.s0-6&&s<=R.inv.s1+6)return clamp(min(s-R.inv.s0+6,R.inv.s1+6-s)/12,0,1);
  if(s<=R.roll.s0-6||s>=R.roll.s1+6)return 0;
  const a=clamp((s-(R.roll.s0-6))/12,0,1),b=clamp(((R.roll.s1+6)-s)/12,0,1);
  return a*b;
@@ -9075,104 +9090,27 @@ const vrXnColTmp={
  a:new T.Color(),b:new T.Color()
 };
 function vrXnMakeSky(){
- if(sky){
-  sky.geometry.dispose();sky.material.dispose();scene.remove(sky);sky=null;
- }
- const sunDir=new T.Vector3(-.36,.3,.52).normalize();
+ if(sky){sky.geometry.dispose();sky.material.dispose();scene.remove(sky);}
+ const vista=vrTexCache['xeno-horizon']||vrTexCache.sky2||vrXnPlanetTex();
+ vista.wrapT=T.ClampToEdgeWrapping;vista.anisotropy=1;
  const mat=new T.ShaderMaterial({
-  uniforms:{time:{value:0},sunDir:{value:sunDir},mood:{value:new T.Color(0x5b6cff)},warm:{value:0},galaxy:{value:.35},day:{value:0},dusk:{value:0}},
-  side:T.BackSide,depthWrite:false,fog:false,
-  vertexShader:[
-   "varying vec3 vDir;",
-   "void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}"
-  ].join("\n"),
-  fragmentShader:[
-   "uniform float time;uniform vec3 sunDir;uniform vec3 mood;uniform float warm;uniform float galaxy;uniform float day;uniform float dusk;varying vec3 vDir;",
-   "float hash(vec3 p){p=fract(p*0.3183099+vec3(0.1,0.2,0.3));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}",
-   "float hash2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
-   "float noise(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);",
-   " return mix(mix(mix(hash(i+vec3(0,0,0)),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),",
-   "            mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}",
-   "float fbm(vec3 p){float s=0.0;float a=0.5;for(int i=0;i<5;i++){s+=noise(p)*a;p=p*2.03+vec3(3.7,1.9,5.1);a*=0.5;}return s;}",
-   "void main(){",
-   " vec3 d=normalize(vDir);",
-   " vec3 col=vec3(0.006,0.010,0.032);",
-   // deep nebula clouds
-   " float n1=fbm(d*2.4+vec3(0.0,0.0,time*0.0035));",
-   " float n2=fbm(d*4.7+vec3(4.1,1.7,2.3)-time*0.002);",
-   " float cloud=smoothstep(0.40,0.78,n1*.72+n2*.42);",
-   " vec3 neb=mix(vec3(0.05,0.09,0.30),mood,0.72);",
-   " neb=mix(neb,vec3(0.62,0.22,0.68),smoothstep(0.46,0.8,n2)*0.55);",
-   " col+=neb*cloud*(0.34+0.36*warm);",
-   // galactic band
-   " vec3 gAxis=normalize(vec3(0.32,0.82,0.47));",
-   " float band=exp(-abs(dot(d,gAxis))*5.2);",
-   " float dust=fbm(d*6.5+vec3(9.0,2.0,1.0));",
-   " float gcore=smoothstep(0.38,0.82,dust);",
-   " vec3 gcol=mix(vec3(0.24,0.28,0.62),vec3(1.0,0.84,0.68),gcore);",
-   " col+=gcol*band*galaxy*(0.22+0.9*gcore);",
-   " col+=mood*band*galaxy*0.12;",
-   // stars: three layers
-   " vec2 suv=vec2(atan(d.z,d.x),asin(clamp(d.y,-1.0,1.0)));",
-   " for(int k=0;k<3;k++){",
-   "  float sc=190.0+float(k)*260.0;vec2 uv=suv*sc;vec2 cell=floor(uv);vec2 sf=fract(uv)-0.5;",
-   "  float rnd=hash2(cell+float(k)*17.0);",
-   "  float tw=0.72+0.28*sin(time*(1.2+rnd*2.6)+rnd*40.0);",
-   "  float star=smoothstep(0.9965-float(k)*0.0004,1.0,rnd)*(1.0-smoothstep(0.0,0.18+float(k)*0.03,length(sf)));",
-   "  vec3 tint=mix(vec3(0.72,0.86,1.0),vec3(1.0,0.86,0.72),fract(rnd*7.3));",
-   "  col+=tint*star*tw*(1.7-float(k)*0.35);",
-   " }",
-   // sun
-   " float sd=max(dot(d,sunDir),0.0);",
-   " col+=vec3(0.48,0.62,1.0)*pow(sd,22.0)*0.35;",
-   " col+=vec3(1.0,0.82,0.62)*pow(sd,260.0)*1.3;",
-   " col+=vec3(1.0,0.95,0.86)*pow(sd,2600.0)*4.5;",
-   // v14.3: time-of-day grade — bright alien daytime or burning dusk over the nebula
-   " vec3 daySky=mix(vec3(0.34,0.52,0.82),vec3(0.10,0.22,0.52),smoothstep(-0.05,0.65,d.y));",
-   " vec3 duskSky=mix(vec3(1.0,0.46,0.20),vec3(0.16,0.08,0.30),pow(max(d.y,0.0),0.45));",
-   " col=mix(col,col*0.55+daySky*0.95,day);",
-   " col=mix(col,col*0.5+duskSky*0.85,dusk);",
-   " gl_FragColor=vec4(col,1.0);",
-   " #include <tonemapping_fragment>",
-   " #include <colorspace_fragment>",
-   "}"
-  ].join("\n")
+  uniforms:{vista:{value:vista},time:{value:0},mood:{value:new T.Color()},warm:{value:0},galaxy:{value:0},day:{value:0},dusk:{value:0}},
+  side:T.BackSide,depthWrite:false,fog:false,toneMapped:false,
+  vertexShader:`varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform sampler2D vista;uniform vec3 mood;uniform float day,dusk;varying vec3 ray;
+  void main(){vec3 d=normalize(ray);float u=atan(d.x,-d.z)/6.283185+.542;
+   vec3 light=texture2D(vista,vec2(u,.516+asin(clamp(d.y,-1.,1.))*.49)).rgb;
+   vec3 grade=vec3(.13,.19,.38)+day*vec3(.91,1.11,1.22)+dusk*vec3(.87,.81,.62);
+   vec3 col=light*grade+day*vec3(.09,.19,.32)*smoothstep(-.15,.34,d.y);
+   gl_FragColor=vec4(col+mood*.024,1.);
+   #include <colorspace_fragment>
+  }`
  });
- mat.toneMapped=true;
- vrXe.skyMat=mat;
- sky=addMesh(scene,new T.SphereGeometry(11000,64,40),mat);
- sky.renderOrder=-100;sky.frustumCulled=false;
- vrXe.sky=sky;
- // environment map for metallic paint / glass reflections
- const env=vrXnTex("env",()=>{
-  const rnd=seeded(14020);
-  const tex=canvasTexture(1024,512,(g,w,h)=>{
-   const grad=g.createLinearGradient(0,0,0,h);
-   grad.addColorStop(0,"#02040e");grad.addColorStop(.34,"#0b1a44");grad.addColorStop(.46,"#3f4fa8");
-   grad.addColorStop(.5,"#a8d8ff");grad.addColorStop(.54,"#4a5fa8");grad.addColorStop(.72,"#111a3a");grad.addColorStop(1,"#03050d");
-   g.fillStyle=grad;g.fillRect(0,0,w,h);
-   for(let i=0;i<28;i++){
-    const x=rnd()*w,y=150+rnd()*190,r=40+rnd()*140;
-    const gr=g.createRadialGradient(x,y,1,x,y,r);
-    const cols=["rgba(160,120,255,","rgba(80,220,255,","rgba(255,120,210,","rgba(255,190,120,"];
-    const c=cols[(rnd()*cols.length)|0];
-    gr.addColorStop(0,c+(.16+rnd()*.24).toFixed(3)+")");gr.addColorStop(1,c+"0)");
-    g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);
-   }
-   for(let i=0;i<90;i++){
-    g.fillStyle="rgba(230,244,255,"+(.12+rnd()*.4).toFixed(3)+")";
-    g.fillRect(rnd()*w,120+rnd()*260,2+rnd()*4,1+rnd()*2);
-   }
-  });
-  tex.mapping=T.EquirectangularReflectionMapping;tex.needsUpdate=true;
-  return tex;
- });
+ vrXe.skyMat=mat;sky=addMesh(scene,new T.SphereGeometry(quality===1?1370:2150,48,32),mat);
+ sky.renderOrder=100;sky.frustumCulled=false;vrXe.sky=sky;
  if(environmentRT)environmentRT.dispose();
- environmentRT=pmrem.fromEquirectangular(env);
- scene.environment=environmentRT.texture;
- scene.fog=new T.FogExp2(0x0a1638,.0002);
- camera.far=16000;camera.updateProjectionMatrix();
- vrXe.fogPal=VR_XN_PAL[0];
+ environmentRT=pmrem.fromEquirectangular(vista);scene.environment=environmentRT.texture;
+ scene.fog=new T.FogExp2(0x776284,.00145);camera.far=quality===1?1450:2400;camera.updateProjectionMatrix();
  vrXnApplyPalette(0,0);
 }
 function vrXnApplyPalette(s,t){
@@ -9182,7 +9120,7 @@ function vrXnApplyPalette(s,t){
  const c0=VR_XN_PAL[r],c1=VR_XN_PAL[min(5,r+1)];
  // blend into the next district over the 240 m before its boundary
  const nextB=r<5?R.regions[r].s1:R.L;
- const w=r<5?vrSmoothstep(clamp((s-(nextB-120))/240,0,1)):0;
+ const w=r<5?vrSmoothstep(clamp((s-(nextB-240))/240,0,1)):0;
  const P=VR_XN_PAL[0],Q=VR_XN_PAL[r];
  const mixCol=(target,key)=>{
   const a=vrXnColTmp.a.setHex(Q[key]),b=vrXnColTmp.b.setHex(c1[key]);
@@ -9233,10 +9171,12 @@ function vrXnApplyPalette(s,t){
    u.galaxy.value*=(1-we*.6);
   }
   if(wn>0.001&&wd+we<0.999){
-   const k=clamp(wn-(1-wd-we),0,1);
+   const k=clamp(wn,0,1);
    hemi.intensity*=(1-k*.25);sun.intensity*=(1-k*.35);renderer.toneMappingExposure*=(1-k*.12);
   }
  }
+ scene.fog.color.lerp(vrXnColTmp.a.setHex(0xba91ac),.56*we).lerp(vrXnColTmp.a.setHex(0xadc2e4),.6*wd);
+ scene.fog.density=.00155+.0004*wn;
 }
 
 /* ---------- centreline samples for the engine ---------- */
@@ -9270,20 +9210,43 @@ function vrXnSamples(){
 }
 
 /* ---------- road edge energy strips + viaduct keel ---------- */
+function vrXnViaduct(){
+ const R=VR_XENO_ROUTE;
+ const steel=standard(0x647086,.4,.69),dark=standard(0x20293c,.52,.62),lights=vrXnGlow(0xffffff);
+ const steelTex=vrTexCache.aggregate.clone();steelTex.repeat.set(1,3);steelTex.needsUpdate=true;steel.map=steelTex;
+ const trim=standard(0x535b76,.48,.55);trim.side=T.DoubleSide;
+ for(const side of [-1,1]){
+  vrSbSweep([[side*9.48,.02],[side*9.65,.19],[side*10.06,.19],[side*10.06,-.6],[side*9.5,-.6]],0,R.L,1,trim,4,vrGapAt);
+ }
+ for(let start=0;start<R.L;start+=300){
+  const posts=[],caps=[],markers=[];
+  for(let s=start+2;s<min(start+300,R.L);s+=6){
+   if(vrGapAt(s)||vrGapAt(s+2)||vrGapAt(s-2))continue;
+   for(const side of [-1,1]){
+    const elem=(lat,h,w,y,d)=>vrXnFrameMatrix(s,side*lat,h).multiply(new T.Matrix4().makeScale(w,y,d));
+    posts.push(elem(9.89,-.26,.75,1.02,.72));
+    caps.push(elem(9.88,.23,.58,.13,1.08));
+    markers.push({m:elem(9.78,.32,.31,.08,.66),c:s%30===2?0xffad42:0xe9faff});
+   }
+  }
+  vrSbInstanced(unitBox,dark,posts);vrSbInstanced(unitBox,steel,caps);vrSbInstanced(unitBox,lights,markers);
+ }
+}
 function vrXnBuildEdgeGlow(){
  const R=VR_XENO_ROUTE,L=R.L;
  const cyan=vrXnGlow(VR_XN_COL.cyan,.95),violet=vrXnGlow(VR_XN_COL.violet,.85);
  const dark=standard(0x0b1428,.42,.78),steel=standard(0x5f7699,.32,.82);
  for(const side of [-1,1]){
-  vrSbSweep([[side*8.84,.032],[side*8.98,.032]],0,L,3,side<0?violet:cyan,12,null);
-  vrSbSweep([[side*9.62,-.06],[side*9.62,-.58]],0,L,4,dark,12,null);
-  vrSbSweep([[side*9.62,-.58],[side*1.5,-.52]],0,L,4,dark,12,null);
+  vrSbSweep([[side*8.84,.032],[side*8.98,.032]],0,L,3,side<0?violet:cyan,12,vrGapAt);
+  vrSbSweep([[side*9.62,-.06],[side*9.62,-.58]],0,L,4,dark,12,vrGapAt);
+  vrSbSweep([[side*9.62,-.58],[side*1.5,-.52]],0,L,4,dark,12,vrGapAt);
  }
- vrSbSweep([[-1.5,-.5],[1.5,-.5]],0,L,4,steel,12,null);
- vrSbSweep([[-.11,-.55],[.11,-.55]],0,L,4,cyan,12,null);
+ vrSbSweep([[-1.5,-.5],[1.5,-.5]],0,L,4,steel,12,vrGapAt);
+ vrSbSweep([[-.11,-.55],[.11,-.55]],0,L,4,cyan,12,vrGapAt);
  // under-deck cross ribs and diagonal struts (instanced)
  const struts=[],ties=[];
  for(let s=18;s<L-12;s+=36){
+  if(vrGapAt(s))continue;
   for(const side of [-1,1]){
    const a=vrXnPoint(s,side*7.7,-.58),b=vrXnPoint(s,side*2.1,-5.2);
    const m=vrSbBeamMatrix(a,b,.42,.5);if(m)struts.push(m);
@@ -9395,11 +9358,16 @@ function vrXnBuildCheckpoints(){
 }
 
 /* ---------- DISTRICT 01 — ARRIVAL EXPANSE ---------- */
+function vrXnFootprint(x,z,r){
+ const tab=VR_XENO_ROUTE.tab;
+ for(let i=0;i<tab.length;i+=6){const q=tab[i];if((q.x-x)**2+(q.z-z)**2<(r+3)**2)return false;}
+ return true;
+}
 function vrXnBuildArrival(){
  const R=VR_XENO_ROUTE,r1=R.regions[0],rnd=seeded(140101);
  // crystalline terrain plate under the arrival causeway
  {
-  const g=new T.PlaneGeometry(3400,3300,58,58);
+  const g=new T.PlaneGeometry(3400,3300,164,164);
   g.rotateX(-PI/2);
   const pos=g.attributes.position,col=new Float32Array(pos.count*3);
   const cA=new T.Color(0x0c1438),cB=new T.Color(0x2a1b5e),cC=new T.Color(0x0f4a6a),tmp=new T.Color();
@@ -9414,13 +9382,14 @@ function vrXnBuildArrival(){
   }
   g.setAttribute("color",new T.BufferAttribute(col,3));
   g.computeVertexNormals();
-  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.4,flatShading:true,emissive:0x0a1438,emissiveIntensity:.42});
+  const stone=(vrTexCache.basalt||vrTexCache.cliff).clone();stone.repeat.set(42,42);stone.needsUpdate=true;
+  const mat=new T.MeshStandardMaterial({map:stone,color:0xaaa0bc,roughness:.87,bumpMap:stone,bumpScale:.32});
   const m=new T.Mesh(g,mat);m.receiveShadow=true;world.add(m);
  }
  // crystal fields
  {
-  const geo=new T.OctahedronGeometry(1,0);
-  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.16,metalness:.42,emissive:0x16306a,emissiveIntensity:.6,envMapIntensity:1.4,flatShading:true});
+  const geo=new T.LatheGeometry([[.42,-1],[.9,-.85],[1,-.72],[.68,.65],[.53,.72],[.06,1]].map(p=>new T.Vector2(...p)),7);
+  const mat=new T.MeshStandardMaterial({map:vrTexCache['skybound-glass'],color:0xffffff,roughness:.16,metalness:.42,emissive:0x16306a,emissiveIntensity:.6,envMapIntensity:1.4,flatShading:true});
   const pal=[0x2a5cff,0x5ff2ff,0x9a6cff,0xff5fd0,0x4fffe0,0x7f8cff,0xffb86c];
   const list=[],rnd2=seeded(140102);
   for(let i=0;i<185;i++){
@@ -9431,7 +9400,7 @@ function vrXnBuildArrival(){
    const w=1.3+rnd2()*(near?3.4:6.2);
    const base=vrXnPoint(s,0,0),nf=vrXnNeutralFrame(s);
    const x=base.x+nf.R.x*side*lat,z=base.z+nf.R.z*side*lat;
-   const y=16+rnd2()*18+h*.5;
+   const y=4+rnd2()*5+h*.5;
    const m=new T.Matrix4().compose(
     new T.Vector3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler((rnd2()-.5)*.22,rnd2()*TAU,(rnd2()-.5)*.22)),
@@ -9440,17 +9409,7 @@ function vrXnBuildArrival(){
    list.push({m,c:pal[(rnd2()*pal.length)|0]});
   }
   vrSbInstanced(geo,mat,list,false);
-  // floating crystal shards
-  const floaters=[],rnd3=seeded(140103);
-  for(let i=0;i<48;i++){
-   const s=60+rnd3()*(r1.s1-100),side=rnd3()<.5?-1:1,lat=30+rnd3()*120;
-   const p=vrXnNeutralPoint(s,side*lat,25+rnd3()*95);
-   const sc=1.2+rnd3()*4.4;
-   const m=new T.Matrix4().compose(p,new T.Quaternion().setFromEuler(new T.Euler(rnd3()*3,rnd3()*6,rnd3()*3)),new T.Vector3(sc,sc*(2.2+rnd3()*2.6),sc));
-   floaters.push({m,c:pal[(rnd3()*pal.length)|0]});
-  }
-  vrSbInstanced(geo,mat,floaters,false);
-  vrXe.stat.crystals=list.length+floaters.length;
+  vrXe.stat.crystals=list.length;
  }
  // glowing energy pools
  {
@@ -9465,7 +9424,9 @@ function vrXnBuildArrival(){
  {
   const pyl=[],tips=[],rnd4=seeded(140104);
   for(let s=70;s<r1.s1-30;s+=118){
+   if(vrXnRollWeight(s)||vrZoneAt(s)||vrGapAt(s))continue;
    for(const side of [-1,1]){
+    pyl.push(vrXnFrameMatrix(s,side*11.7,-.25).multiply(new T.Matrix4().makeScale(6.6,.6,1.4)));
     pyl.push(vrXnFrameMatrix(s,side*(VR_XENO.halfWidth+5.2),3.6).multiply(new T.Matrix4().makeScale(.42,7.2,.42)));
     tips.push({m:vrXnFrameMatrix(s,side*(VR_XENO.halfWidth+5.2),7.5).multiply(new T.Matrix4().makeScale(.7,.7,.7)),c:side<0?VR_XN_COL.cyan:VR_XN_COL.amber});
    }
@@ -9473,40 +9434,50 @@ function vrXnBuildArrival(){
   vrSbInstanced(unitBox,standard(0x182848,.35,.82),pyl,false);
   vrSbInstanced(new T.SphereGeometry(1,8,6),vrXnGlow(0xffffff),tips,false);
  }
- // low crystal mesas / floating rock
- {
-  const mat=standard(0x141c3c,.58,.5);
-  const list=[],rnd5=seeded(140105);
-  for(let i=0;i<22;i++){
-   const s=40+rnd5()*(r1.s1-60),side=rnd5()<.5?-1:1,lat=45+rnd5()*130;
-   const p=vrXnNeutralPoint(s,side*lat,10+rnd5()*45);
-   const sc=3+rnd5()*7;
-   list.push({m:new T.Matrix4().compose(p,new T.Quaternion().setFromEuler(new T.Euler(rnd5()*3,rnd5()*6,rnd5()*3)),new T.Vector3(sc,sc*.55,sc)),c:0x1a2a55});
+ // Fractured basalt shelves at two scales, grounded in the valley floor.
+ const rockTex=(vrTexCache.basalt||vrTexCache.cliff).clone();rockTex.needsUpdate=true;rockTex.repeat.set(3,2);
+ const rockMat=new T.MeshStandardMaterial({map:rockTex,color:0xb294ad,bumpMap:rockTex,bumpScale:.24,roughness:.81});
+ for(let layer=0;layer<2;layer++){
+  const geo=new T.IcosahedronGeometry(1,layer?3:5),positions=geo.attributes.position;
+  for(let j=0;j<positions.count;j++){
+   const x=positions.getX(j),y=positions.getY(j),z=positions.getZ(j);
+   const v=1+.16*sin(7*x+z)*cos(4*y-z)+.07*sin(17*y+3*x)*cos(15*z);
+   positions.setXYZ(j,x*v,y*v,z*v);
   }
-  vrSbInstanced(new T.OctahedronGeometry(1,0),mat,list,false);
+  geo.computeVertexNormals();const crags=[];
+  for(let i=0;i<(layer?200:90);i++){
+   const s=10+rnd()*1450,side=rnd()>.5?1:-1,r=layer?4+rnd()*14:22+rnd()*57;
+   const a=vrXnNeutralPoint(s,side*(21+r*1.45+rnd()*(layer?55:360)),0);
+   if(!vrXnFootprint(a.x,a.z,19+r*1.35))continue;
+   crags.push({x:a.x,y:layer?12:0,z:a.z,w:r,h:r*(.8+rnd()*1.25),d:r*.78,ry:TAU*rnd()});
+  }
+  vrSbInstanced(geo,rockMat,crags,false);
  }
 }
 
 /* ---------- DISTRICT 02 — ENDLESS MEGACITY ---------- */
 function vrXnBuildMegacity(){
  const R=VR_XENO_ROUTE,r2=R.regions[1],rnd=seeded(140201);
- const yBase=96;
+ const yBase=42;
  // city deck
  {
   const tex=vrXnGridTex().clone();tex.needsUpdate=true;tex.repeat.set(14,10);
   const mat=new T.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0x4f7cff,emissiveIntensity:.5,color:0x1b2a4e,roughness:.44,metalness:.62});
-  const m=new T.Mesh(new T.PlaneGeometry(4600,3500),mat);m.rotation.x=-PI/2;m.position.set(180,yBase,-2150);world.add(m);
+  const m=new T.Mesh(new T.PlaneGeometry(4600,3070),mat);m.rotation.x=-PI/2;m.position.set(180,yBase,-2150);world.add(m);
  }
- const texA=vrXnFacadeTex(0),texB=vrTexCache.glass||vrXnFacadeTex(1);
+ const texA=(vrTexCache['xeno-facade']||vrXnFacadeTex(0)).clone(),texB=(vrTexCache['skybound-glass']||vrXnFacadeTex(1)).clone();
+ texA.repeat.set(3,4);texB.repeat.set(1,4);texA.needsUpdate=texB.needsUpdate=true;
  const matSpire=new T.MeshStandardMaterial({map:texA,emissiveMap:texA,emissive:0xffffff,emissiveIntensity:.62,color:0xbfd2ff,roughness:.32,metalness:.58,envMapIntensity:1.1});
  const matBlock=new T.MeshStandardMaterial({map:texB,emissiveMap:texB,emissive:0xffffff,emissiveIntensity:.6,color:0xe0c8ff,roughness:.34,metalness:.55,envMapIntensity:1.05});
- const geoSpire=new T.CylinderGeometry(.55,1,1,6);
+ const geoSpire=new T.CylinderGeometry(.68,1,1,16);
  const tint=[0xb8c8ff,0xd8b8ff,0xffc8e8,0x9fe8ff,0xc8b0ff,0xffd8c0];
  const spires=[],blocks=[],spireTops=[],antennas=[],tips=[];
  const rnd2=seeded(140202);
  const addTower=(s,side,lat,h,w,kind)=>{
   const base=vrXnPoint(s,0,0),nf=vrXnNeutralFrame(s);
   const x=base.x+nf.R.x*side*lat,z=base.z+nf.R.z*side*lat;
+  // Reject footprints against the full winding road, not only their anchor.
+  if(!vrXnFootprint(x,z,w+17))return;
   const ry=-nf.h+rnd2()*.7;
   const m=new T.Matrix4().compose(new T.Vector3(x,yBase+h*.5,z),new T.Quaternion().setFromEuler(new T.Euler(0,ry,0)),new T.Vector3(w,h,w));
   const c=tint[(rnd2()*tint.length)|0];
@@ -9520,14 +9491,14 @@ function vrXnBuildMegacity(){
  for(let s=r2.s0+26;s<r2.s1-22;s+=58){
   for(const side of [-1,1]){
    const lat=VR_XENO.halfWidth+17+rnd2()*9;
-   const h=64+rnd2()*125,w=9+rnd2()*7;
+   const h=138+rnd2()*176,w=9+rnd2()*7;
    addTower(s+rnd2()*22,side,lat,h,w,rnd2()<.55?0:1);
   }
  }
  for(let s=r2.s0+10;s<r2.s1-10;s+=66){
   for(const side of [-1,1]){
    const lat=VR_XENO.halfWidth+54+rnd2()*82;
-   const h=118+rnd2()*238,w=14+rnd2()*17;
+   const h=184+rnd2()*246,w=14+rnd2()*17;
    addTower(s+rnd2()*30,side,lat,h,w,rnd2()<.6?0:1);
   }
  }
@@ -9544,7 +9515,7 @@ function vrXnBuildMegacity(){
    const m=vrSbBeamMatrix(a,b,1.6,1.25);if(m)beams.push(m);
    const g=vrSbBeamMatrix(vrXnNeutralPoint(s,-50,29.2),vrXnNeutralPoint(s,50,29.2),.14,.16);if(g)glow.push(g);
    for(const side of [-1,1]){
-    const p=vrXnNeutralPoint(s,side*48,30),base=vrXnNeutralPoint(s,side*48,0);
+    const p=vrXnNeutralPoint(s,side*48,30),base=V(p.x,yBase,p.z);
     const pm=vrSbBeamMatrix(base,new T.Vector3(p.x,p.y,p.z),1.2,1.2);if(pm)beams.push(pm);
    }
   }
@@ -9554,7 +9525,7 @@ function vrXnBuildMegacity(){
  // Colossal Ascendant Spire with rotating halo rings
  {
   const s=r2.s0+(r2.s1-r2.s0)*.58;
-  const base=vrXnNeutralPoint(s,-86,0);base.y=yBase-6;
+  const base=vrXnNeutralPoint(s,-120,0);base.y=yBase-6;
   const grp=new T.Group();grp.position.copy(base);world.add(grp);
   const mat=new T.MeshStandardMaterial({map:texA,emissiveMap:texA,emissive:0xffffff,emissiveIntensity:.7,color:0xcfe0ff,roughness:.3,metalness:.62,envMapIntensity:1.2});
   const body=new T.Mesh(new T.CylinderGeometry(11,36,560,8,1),mat);body.position.y=280;grp.add(body);
@@ -9817,23 +9788,19 @@ function vrXnBuildOcean(){
  // ---- suspended glass highway shell + ribs
  {
   const oS0=r4.s0+26,oS1=r4.s1-22;
+  const flight=s=>s>5600&&s<5990;
   const glass=new T.MeshPhysicalMaterial({color:0x86d8ff,roughness:.08,metalness:.06,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.075,side:T.DoubleSide,depthWrite:false,envMapIntensity:1.2});
-  vrSbSweep(vrSbArchProfile(13.6,10,1.0),oS0,oS1,4,glass,14,null);
+  vrSbSweep(vrSbArchProfile(13.6,10,1.0),oS0,oS1,4,glass,14,flight);
   const ribGeo=new T.TorusGeometry(13.35,.17,3,10,PI);ribGeo.translate(0,1.0,0);
   const ribs=[];
   for(let s=oS0;s<=oS1;s+=17){
-   ribs.push(vrXnFrameMatrix(s,0,0));
-   if(Math.round(s)%68===0){
-    for(const side of [-1,1]){
-     ribs.push(vrXnFrameMatrix(s,side*9.2,.5).multiply(new T.Matrix4().makeScale(.55,1.35,.55)));
-    }
-   }
+   if(!flight(s))ribs.push(vrXnFrameMatrix(s,0,0));
   }
   vrSbInstanced(ribGeo,titan,ribs,false);
   const cyan=vrXnGlow(VR_XN_COL.cyan,.9),violet=vrXnGlow(VR_XN_COL.violet,.8);
   for(const side of [-1,1]){
-   vrSbSweep([[side*9.05,.82],[side*9.05,.95]],oS0,oS1,3,side<0?violet:cyan,12,null);
-   vrSbSweep([[side*9.62,6.15],[side*9.78,6.34]],oS0,oS1,4,side<0?cyan:violet,12,null);
+   vrSbSweep([[side*10.15,.82],[side*10.15,.95]],oS0,oS1,3,side<0?violet:cyan,12,flight);
+   vrSbSweep([[side*9.62,6.15],[side*9.78,6.34]],oS0,oS1,4,side<0?cyan:violet,12,flight);
   }
  }
  // ---- levitation tethers from the deck to the ocean surface
@@ -9856,20 +9823,20 @@ function vrXnBuildOcean(){
  }
  // ---- floating crystal islands
  {
-  const rock=standard(0x16264a,.55,.45);
+  const rock=standard(0x9a8799,.68,.21);rock.map=vrTexCache.basalt;
   const crystal=new T.MeshStandardMaterial({color:0xffffff,roughness:.16,metalness:.4,emissive:0x184a66,emissiveIntensity:.65,flatShading:true});
   const bases=[],cry=[],rnd=seeded(140401),pal=[0x45f2ff,0x5ff2ff,0x9a6cff,0x4fffe0,0xff7fd8];
   for(let i=0;i<12;i++){
    const s=r4.s0+60+rnd()*(r4.s1-r4.s0-120),side=rnd()<.5?-1:1,lat=70+rnd()*185;
    const p=vrXnNeutralPoint(s,side*lat,18+rnd()*42);
-   const sc=7+rnd()*10;
+   const sc=7+rnd()*10;if(!vrXnFootprint(p.x,p.z,sc+19))continue;
    bases.push({m:new T.Matrix4().compose(p,new T.Quaternion().setFromEuler(new T.Euler(rnd()*.6,rnd()*6,rnd()*.6)),new T.Vector3(sc,sc*.42,sc)),c:0x16264a});
    for(let k=0;k<5;k++){
     const ox=(rnd()-.5)*sc*1.2,oz=(rnd()-.5)*sc*1.2,hh=6+rnd()*22;
     cry.push({m:new T.Matrix4().compose(new T.Vector3(p.x+ox,p.y+hh*.42,p.z+oz),new T.Quaternion().setFromEuler(new T.Euler((rnd()-.5)*.4,rnd()*6,(rnd()-.5)*.4)),new T.Vector3(1.4+rnd()*2.2,hh*.5,1.4+rnd()*2.2)),c:pal[(rnd()*pal.length)|0]});
    }
   }
-  vrSbInstanced(new T.OctahedronGeometry(1,0),rock,bases,false);
+  vrSbInstanced(new T.IcosahedronGeometry(1,2),rock,bases,false);
   vrSbInstanced(new T.OctahedronGeometry(1,0),crystal,cry,false);
  }
  // ---- ringed moon over the ocean
@@ -10099,6 +10066,7 @@ function vrXnBuildObservatory(){
    const base=vrXnNeutralPoint(s,side*lat,0);base.y-=24;
    const nf=vrXnNeutralFrame(s);
    const grp=new T.Group();grp.position.copy(base);
+   const mast=new T.Mesh(new T.CylinderGeometry(3.6,7,410,14),dark);mast.position.y=-205;grp.add(mast);
    grp.rotation.y=-nf.h+(side>0?-1:1)*.9;
    const pyl=new T.Mesh(new T.CylinderGeometry(2.4,3.6,30,12),dark);pyl.position.y=15;grp.add(pyl);
    const pivot=new T.Group();pivot.position.y=36;
@@ -10119,6 +10087,7 @@ function vrXnBuildObservatory(){
   for(let s=s0;s<=s1;s+=94){
    for(const side of [-1,1]){
     const lat=VR_XENO.halfWidth+7.6;
+    pyl.push(vrXnFrameMatrix(s,side*13,-.22).multiply(new T.Matrix4().makeScale(9,.58,2.1)));
     pyl.push(vrXnFrameMatrix(s,side*lat,7).multiply(new T.Matrix4().makeScale(.72,14,.72)));
     heads.push({m:vrXnFrameMatrix(s,side*lat,15.2).multiply(new T.Matrix4().makeScale(1.5,3.1,1.5)),c:k%2?VR_XN_COL.gold:VR_XN_COL.cyan});
     rings.push({m:vrXnFrameMatrix(s,side*lat,11.4).multiply(new T.Matrix4().makeScale(2.2,2.2,2.2)),c:k%2?VR_XN_COL.cyan:VR_XN_COL.gold});
@@ -10186,7 +10155,7 @@ function vrXnPlanGear(){
 
 /* ---------- world orchestration ---------- */
 function vrXnBuildWorld(){
- vrXe.ready=false;
+ vrXe.ready=false;vrXe.ribbons=[];
  vrXnSamples();
  camera.far=16000;camera.updateProjectionMatrix();
  vrGear=[];vrZones=[];vrSplits=[];vrTunnels=[];vrBridges=[];vrCore=null;vrWorldFx=null;
@@ -10209,7 +10178,7 @@ function vrXnBuildWorld(){
  const step=name=>{marks[name]=[mk,world.children.length];mk=world.children.length;};
  makeRoad();step("road");
  if(typeof vrV15BuildLaneArrows==="function")vrV15BuildLaneArrows();
- vrXnBuildEdgeGlow();step("edge");
+ vrXnBuildEdgeGlow();vrXnViaduct();step("edge");
  vrXnBuildStartFinish();step("startfinish");
  vrXnBuildCheckpoints();step("checkpoints");
  vrXnBuildArrival();step("arrival");
@@ -10218,7 +10187,7 @@ function vrXnBuildWorld(){
  vrXnBuildOcean();step("ocean");
  vrXnBuildCore();step("core");
  vrXnBuildObservatory();step("observatory");
- vrXnBuildPlanet();step("planet");
+ step("planet"); // The distant giant is part of the panorama.
  vrBuildTunnels();
  if(typeof vrV15BuildGaps==="function")vrV15BuildGaps();
  vrBuildTrackGear();step("gear");
@@ -10382,6 +10351,8 @@ function vrXnUpdate(dt){
  if(vrXe.bannerT>0)vrXe.bannerT=max(0,vrXe.bannerT-dt);
  const t=WTclock;
  const s=state==="preview"?preview.s:(state==="garage"?0:clamp(renderPlayer.s,0,R.L));
+ const radius=quality===1?930:1550;
+ for(const {g,find} of vrXe.ribbons){const a=find(s-radius*.65);g.setDrawRange(a,find(s+radius)-a);}
  vrXnApplyPalette(s,t);
  vrXnAnimate(dt,t);
  vrXnAuraUpdate(dt);
@@ -10389,7 +10360,7 @@ function vrXnUpdate(dt){
   const zone=vrXnZoneName(s),reg=vrXnRegionName(s);
   const el=document.getElementById("wtSector");
   if(el){
-   const txt=zone+" · "+reg+" · "+vrXnAltKm(s).toFixed(1)+" KM";
+   const txt=zone+" · "+reg+" · "+(s/1000).toFixed(2)+" / 11.59 KM";
    if(el.textContent!==txt)el.textContent=txt;
   }
   if(WTsector!==zone){
@@ -10509,7 +10480,7 @@ function vrXnInstallHud(){
 /* ---------- HUD panel ---------- */
 const vrXnHudCache={};
 function vrXnHud(){
- const on=trackIndex===VR_XENO_INDEX&&!!VR_XENO_ROUTE;
+ const on=trackIndex===VR_XENO_INDEX&&!!VR_XENO_ROUTE&&state!=="countdown"&&state!=="preview";
  const panel=$("xenoHud"),banner=$("xnBanner");
  if(on!==vrXe.hudOn){
   vrXe.hudOn=on;
@@ -12449,7 +12420,7 @@ function vrBuildTunnels(){
    },inTunnel,concrete,1);
   }
 
-  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12))){
+  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=13))){
    // Recessed running lights use the same cross section as the walls.
    for(const side of [-1,1]){
     const rgb=basic(side<0?0x35eaff:0xff3776);rgb.side=T.DoubleSide;
@@ -12479,7 +12450,7 @@ function vrBuildTunnels(){
 
    concrete.side=T.DoubleSide;
 
-   if((trackIndex===2||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12)))){
+   if((trackIndex===2||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=13)))){
     const uv=[];
     for(let i=0;i<steps;i++)uv.push(i*.42,0,(i+1)*.42,0,(i+1)*.42,1,i*.42,0,(i+1)*.42,1,i*.42,1);
     g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
@@ -12499,21 +12470,21 @@ function vrBuildTunnels(){
    for(const side of [-1,1]){
     const pillar=addMesh(world,new T.BoxGeometry(.48,6.46,.48),dark);
     pillar.position.copy(point(s,side*w,3.23));
-    pillar.rotation.y=-a;
+    if(trackIndex===13)pillar.quaternion.copy(vrV15FrameQuat(s));else pillar.rotation.y=-a;
    }
 
    const beam=addMesh(world,new T.BoxGeometry(w*2,.42,.55),dark);
    beam.position.copy(point(s,0,6.28));
-   beam.rotation.y=-a;
+   if(trackIndex===13)beam.quaternion.copy(vrV15FrameQuat(s));else beam.rotation.y=-a;
 
    const light=addMesh(world,new T.BoxGeometry(w*1.7,.1,.2),lamp);
    light.position.copy(point(s,0,6.02));
-   light.rotation.y=-a;
+   if(trackIndex===13)light.quaternion.copy(vrV15FrameQuat(s));else light.rotation.y=-a;
   }
 
   for(const f of [.3,.7]){
    const s=z.s0+z.len*f;
-   const l=new T.PointLight(0xd8f4ff,54,34,2);
+   const l=new T.PointLight(0xd8f4ff,trackIndex===13?24:54,34,2);
    l.position.copy(point(s,0,5.35));
    world.add(l);
   }
@@ -12525,13 +12496,13 @@ function vrBuildTunnels(){
     const p=point(s,side*(w2-.06),2.35);
     const strip=addMesh(world,new T.BoxGeometry(.08,.14,2.2),wallLamp);
     strip.position.copy(p);
-    strip.rotation.y=-heading(s);
+    if(trackIndex===13)strip.quaternion.copy(vrV15FrameQuat(s));else strip.rotation.y=-heading(s);
    }
   }
 
   /* v15: rock-bored portal headwalls frame both tunnel mouths (not on the
      glass Skybound vessel, which keeps its clean transit-sleeve portals). */
-  if(trackIndex!==VR_SKYBOUND_INDEX&&trackIndex!==2&&trackIndex!==3&&trackIndex!==4&&trackIndex!==5&&trackIndex!==6&&trackIndex!==7&&trackIndex!==8&&trackIndex!==9&&trackIndex!==10&&trackIndex!==11){
+  if(trackIndex!==13&&trackIndex!==VR_SKYBOUND_INDEX&&trackIndex!==2&&trackIndex!==3&&trackIndex!==4&&trackIndex!==5&&trackIndex!==6&&trackIndex!==7&&trackIndex!==8&&trackIndex!==9&&trackIndex!==10&&trackIndex!==11){
    const rrnd=seeded(15200+trackIndex*7+Math.round(z.s0));
    for(const end of [{s:z.s0-1.4,dir:-1},{s:z.s1+1.4,dir:1}]){
     const w2=edge(end.s)+1.5;
@@ -15436,12 +15407,12 @@ function point(s,lateral=0,height=0){
    disagreed with the mesh by up to 6° on loops and ±4 cm on twisted
    ribbons, which is what buried the wheels. */
 function vrSurfaceFrame(s,pitchOverride=null){
- s=trackIndex===VR_SKYBOUND_INDEX?clamp(s,0,track.length):mod(s,track.length);
+ s=trackIndex>=12?clamp(s,0,track.length):mod(s,track.length);
  if(pitchOverride!==null){
   /* Explicit pitch (airborne arc / debug placement) around the road yaw. */
   const a=heading(s);
   const p=pitchOverride;
-  const b=vrBankAt(s);
+  const b=trackIndex===13?vrXnFrame(s).roll:vrBankAt(s);
   const cp=cos(p),sp=sin(p);
   const F0={x:sin(a)*cp,y:sp,z:-cos(a)*cp};
   const R0={x:cos(a),y:0,z:sin(a)};
@@ -15657,8 +15628,8 @@ function strip(left,right,height,mat,condition=null,sub=1){
   const s0=i*track.length/sampleCount;
   const s1=(i+1)*track.length/sampleCount;
 
-  const twist=(trackIndex===12||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))&&(vrZoneAt(s0)||vrZoneAt(s1));
-  const segments=twist?8:sub;
+  const twist=(trackIndex===13&&(vrXnRollWeight(s0)>0||vrXnRollWeight(s1)>0||vrZoneAt(s0)||vrZoneAt(s1)))||(trackIndex===12||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))&&(vrZoneAt(s0)||vrZoneAt(s1));
+  const segments=twist?8:trackIndex===13?4:sub;
   for(let k=0;k<segments;k++){
    const sa=lerp(s0,s1,k/segments);
    const sb=lerp(s0,s1,(k+1)/segments);
@@ -15697,6 +15668,7 @@ function strip(left,right,height,mat,condition=null,sub=1){
  g.computeVertexNormals();
 
  mat.side=T.DoubleSide;
+ if(trackIndex===13&&indices.length>900)vrSbCullStrip(g,8,6);
  if(trackIndex===12&&indices.length>900){
   vrSbCullStrip(g,8,6);
   // Keep tangent-space shading continuous where narrow quads twist rapidly.
@@ -15815,6 +15787,29 @@ function makeRoad(){
     outgoingLight+=roadRadiance*grade*(.052+.42*glaze)*(.49+textureWear);
     outgoingLight*=1.-.48*smoothstep(.75,1.,edge);
     outgoingLight+=vec3(.035,.52,.82)*pow(edge,10.)*(.13+textureWear*.5);
+    #include <opaque_fragment>`);
+  };
+ }
+ if(trackIndex===13){
+  asphalt.color.setHex(0x696471);asphalt.envMap=scene.environment;asphalt.roughness=.56;asphalt.metalness=.15;asphalt.envMapIntensity=.62;
+  const base=asphalt.onBeforeCompile;
+  asphalt.customProgramCacheKey=()=>"xeno-tarmac-"+quality;
+  asphalt.onBeforeCompile=sh=>{
+   base(sh);const u=vrXe.skyMat.uniforms;Object.assign(sh.uniforms,{horizon:u.vista,solar:u.day,twilight:u.dusk});
+   sh.fragmentShader='uniform sampler2D horizon;uniform float solar,twilight;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 v=normalize(vViewPosition);vec3 r=inverseTransformDirection(reflect(-v,normal),viewMatrix);
+    vec2 uv=vMapUv;float border=abs(uv.x*2.-1.);
+    float patina=texture2D(map,uv*vec2(3.7,.34)).r;
+    float wet=clamp(.32+patina*1.1,.2,.93);
+    vec3 refl=texture2D(horizon,vec2(.542+atan(r.x,-r.z)/6.283185,.516+.48*r.y+.08*(patina-.3))).rgb;
+    float grazing=pow(1.-abs(dot(v,normal)),3.);
+    float meters=uv.y*8.;
+    float cover=max(1.-smoothstep(37.,50.,abs(meters-1405.)),1.-smoothstep(37.,50.,abs(meters-2245.)));
+    outgoingLight*=1.-.68*cover;
+    outgoingLight+=refl*wet*(.048+.48*grazing)*(.19+.81*twilight+solar)*(1.-cover);
+    outgoingLight+=cover*mix(vec3(.024,.38,.53),vec3(.54,.02,.12),uv.x)*wet*pow(border,4.)*.42;
+    outgoingLight*=1.-.42*smoothstep(.79,.99,border);
+    outgoingLight+=mix(vec3(.33,.08,.72),vec3(.01,.55,.82),uv.x)*pow(border,13.)*wet;
     #include <opaque_fragment>`);
   };
  }
@@ -24825,7 +24820,7 @@ function projectSurface(m,scan,scale,weight){
 }
 function buildTrack(){
  WTbuild();
- if(softwareGL&&trackIndex<=12){
+ if(softwareGL&&trackIndex<=13){
   const cache=new Map();
   world.traverse(o=>{
    const m=o.material;
@@ -24834,7 +24829,7 @@ function buildTrack(){
    if(!cache.has(m))cache.set(m,new T.MeshLambertMaterial({color:m.color,map:m.map,emissive:m.emissive,emissiveMap:m.emissiveMap,emissiveIntensity:m.emissiveIntensity,side:m.side,vertexColors:m.vertexColors,alphaTest:m.alphaTest,depthWrite:m.depthWrite,polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,polygonOffsetUnits:m.polygonOffsetUnits}));
    o.material=cache.get(m);
   });
-  if(trackIndex!==12){camera.far=480;camera.updateProjectionMatrix();sky.scale.setScalar(.37);}
+  if(trackIndex<12){camera.far=480;camera.updateProjectionMatrix();sky.scale.setScalar(.37);}
   return;
  }
  const seen=new Set();
@@ -25283,7 +25278,7 @@ function updateTraffic(dt){
     if(z.kind!=="ramp")continue;
     if(t.dir>0&&t.prevS<z.s1&&t.s>=z.s1){
      t.air=true;
-     t.airH=z.height;
+     t.airH=z.xeno?0:z.height;
      t.vy=clamp(t.v*.34+2,0,14);
      break;
     }
@@ -25292,6 +25287,7 @@ function updateTraffic(dt){
 
   if(t.air){
    t.airH+=t.vy*dt;
+   if(trackIndex===13&&!t.fall)t.airH+=vrXnLandingLift(t.prevS)-vrXnLandingLift(t.s);
    if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))t.airH+=canyonBack(t.prevS)-canyonBack(t.s);
    t.vy-=32*dt;
    if(t.airH<=0){t.air=false;t.airH=0;t.vy=0;}
@@ -25627,7 +25623,7 @@ function updateEnemies(dt){
     if(z.kind!=="ramp")continue;
     if(a.prevS<z.s1&&a.s>=z.s1&&a.v>6){
      a.air=true;
-     a.airH=z.height;
+     a.airH=z.xeno?0:z.height;
      a.vy=vrRampLaunch(a.v,z);
      break;
     }
@@ -25636,6 +25632,7 @@ function updateEnemies(dt){
 
   if(a.air){
    a.airH+=a.vy*dt;
+   if(trackIndex===13&&!a.fall)a.airH+=vrXnLandingLift(a.prevS)-vrXnLandingLift(a.s);
    if((trackIndex===2||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))))a.airH+=canyonBack(a.prevS)-canyonBack(a.s);
    a.vy-=VR_GRAVITY*dt;
    if(a.airH<=0){a.air=false;a.airH=0;a.vy=0;}
@@ -26916,6 +26913,16 @@ function vrRoofSparks(s,x,impact){
 /* v14.4: vertical launch speed. The zone carries a cap (vyMax) computed by the
    planner from the length of the straight that follows the lip, so the flight
    always lands on straight road. 13*t^2 - vy*t - h = 0 is the flight time. */
+// Jump physics measures clearance above the banked deck. Subtract the baked
+// ramp once and unwind its landing profile as the vehicle moves forward.
+function vrXnLandingLift(s){
+ for(const r of VR_XENO_ROUTE.ramps){
+  if(s<r.s1-5||s>r.s1+130)continue;
+  const u=clamp((s-r.s1)/130,0,1);
+  return r.height*(1-u)*(1-u)*(1+2*u);
+ }
+ return 0;
+}
 function vrRampLaunch(v,zone){
  const cap=zone&&zone.vyMax?Math.min(26,zone.vyMax):26;
  return clamp(v*.44+4,8,Math.max(8,cap));
@@ -27240,7 +27247,7 @@ function physics(dt){
  const speedBlend=vrSmoothstep(clamp(abs(player.v)/100,0,1));
  const crossing=player.steering*dir<0;
  const analog=abs(pad.steer)>.001&&!vrAutoPilot;
- const coastRack=(trackIndex>=1&&trackIndex<=12)&&!vrAutoPilot&&!driftInput;
+ const coastRack=(trackIndex>=1&&trackIndex<=13)&&!vrAutoPilot&&!driftInput;
  const response=coastRack?(crossing?21:!steerBuild?19:analog?24:lerp(15,8.8,speedBlend)):crossing?29:!steerBuild?26:driftInput?18:analog?23:lerp(16,9.4,speedBlend);
  // A progressive digital rack attenuates short taps without imposing a
  // turn-rate limit on deliberate corrections or filtering the analog stick twice.
@@ -27387,13 +27394,13 @@ function physics(dt){
   let maxYaw=vrMaxYaw(speedAbs,player.s);
   if(inLoopPre)maxYaw*=.72;
 
-  const sIn=Math.sign(player.steering)*Math.pow(abs(player.steering),(trackIndex>=1&&trackIndex<=12)&&!vrAutoPilot&&!player.drift?1.38:1.24);
+  const sIn=Math.sign(player.steering)*Math.pow(abs(player.steering),(trackIndex>=1&&trackIndex<=13)&&!vrAutoPilot&&!player.drift?1.38:1.24);
   steerRate=sIn*maxYaw*turnScale*(.72+.28*spec.grip)*authority;
   if(vf<-.4)steerRate=-steerRate;
-  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12))&&!vrAutoPilot)steerRate*=clamp(abs(vf)/3,0,1);
+  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=13))&&!vrAutoPilot)steerRate*=clamp(abs(vf)/3,0,1);
 
   worldYawRate=steerRate;
-  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12))&&!vrAutoPilot&&!player.drift&&!wrecked&&vf>2&&!player.recover){
+  if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=13))&&!vrAutoPilot&&!player.drift&&!wrecked&&vf>2&&!player.recover){
    // A light return to centre on key release; no turn-in assistance.
    const neutral=1-vrSmoothstep(clamp(abs(player.steering)/.36,0,1));
    const straight=1-clamp(abs(dRoadRate)*5,0,1);
@@ -27678,7 +27685,7 @@ function physics(dt){
 
    if(prevS<z.s1&&player.s>=z.s1&&vf>6&&cos(player.yaw)>.35){
     player.air=true;
-    player.airH=z.height;
+    player.airH=z.xeno?0:z.height;
     player.vy=vrRampLaunch(vf,z);
     player.airTime=0;
     player.airSpin=0;
@@ -27707,6 +27714,7 @@ function physics(dt){
   player.airTime+=dt;
   const prevAirH=player.airH;
   player.airH+=player.vy*dt;
+   if(trackIndex===13&&!player.fall)player.airH+=vrXnLandingLift(player.prevS)-vrXnLandingLift(player.s);
   if((trackIndex===2||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))))player.airH+=canyonBack(player.prevS)-canyonBack(player.s);
   player.vy-=VR_GRAVITY*dt;
 
@@ -28023,7 +28031,7 @@ function updateCamera(dt){
   height=min(height,2.15);
  }
 
- if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12))&&cameraMode!==2){
+ if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=13))&&cameraMode!==2){
   distance+=cameraMode===0?1.25:.86;
   height+=cameraMode===0?.22:.1;
  }
@@ -28148,8 +28156,8 @@ function updateCamera(dt){
  }
  camera.up.copy(upv);
 
- if(trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12))){
-  const cut=snapCamera||cameraMode===2||inLoop;
+ if(trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=13))){
+  const cut=snapCamera||cameraMode===2||inLoop||(xeno&&vrXnRollWeight(rs)>.01);
   const rate=stunt||skyInv&&rs>490&&rs<730?43:21;
   const blend=cut?1:1-Math.exp(-dt*rate);
   alpineArm.lerp(desiredCamera.sub(base),blend);
@@ -28186,7 +28194,7 @@ function updateCamera(dt){
  shake*=Math.exp(-dt*4.5);
  if(shake<.02)shake=0;
  if(shake>0&&state==="race"){
-  const amp=min(.14,shake*shake*.14)*shakeScale*((trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=12)))?.24:1);
+  const amp=min(.14,shake*shake*.14)*shakeScale*((trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=13)))?.24:1);
   const sx=(sin(clock*23.1)*.65+sin(clock*37.7)*.35)*amp;
   const sy=(cos(clock*19.3)*.65+sin(clock*31.9)*.35)*amp*.75;
   _camRight.setFromMatrixColumn(camera.matrixWorld,0);
@@ -29486,6 +29494,7 @@ document.querySelectorAll("[data-key]").forEach(btn=>{
 // Decode prebuilt surface maps concurrently. Generation remains available offline
 // if an individual asset is missing or cannot be decoded.
 const bakedNames=['asphaltHi','asphaltBump','aggregate','wall','cliff','nor_gl','rough','sky0','sky1','sky2','glass','retail','conifers','palm'];
+if(trackIndex===13||setup.get('tour')==='1')bakedNames.push('xeno-horizon','xeno-facade','basalt','skybound-glass');
 if(trackIndex===12||setup.get('tour')==='1')bakedNames.push('stratosphere','skybound-glass');
 if(trackIndex===11||setup.get('tour')==='1')bakedNames.push('eclipse-city','eclipse-glass');
 if(trackIndex===10||setup.get('tour')==='1')bakedNames.push('basalt','magma','caldera','forge');
@@ -29506,7 +29515,7 @@ try{
  }
  if(studio)bakedNames.length=0;
  const loader=new T.TextureLoader();
- const textures=await Promise.all(bakedNames.map(k=>loader.loadAsync(['glass','retail','kasbah','gravel','horizon'].includes(k)?k+'.jpg':'maps/'+k+(k==='skybound-glass'||k==='stratosphere'||k.startsWith('night')||k.startsWith('eclipse-')||['basalt','magma','caldera','forge','karst','ravine','spill','humus','bungalow','polar','outpost','serac','sastrugi'].includes(k)?'.jpg':'.webp')).catch(()=>null)));
+ const textures=await Promise.all(bakedNames.map(k=>loader.loadAsync(['glass','retail','kasbah','gravel','horizon'].includes(k)?k+'.jpg':'maps/'+k+(k.startsWith('xeno-')||k==='skybound-glass'||k==='stratosphere'||k.startsWith('night')||k.startsWith('eclipse-')||['basalt','magma','caldera','forge','karst','ravine','spill','humus','bungalow','polar','outpost','serac','sastrugi'].includes(k)?'.jpg':'.webp')).catch(()=>null)));
  textures.forEach((tex,i)=>{
   if(!tex)return;
   tex.wrapS=tex.wrapT=T.RepeatWrapping;
@@ -29526,7 +29535,7 @@ try{
 }catch{vrV15TexReady=false;}
 /* ======================= INITIAL BUILD ======================= */
 
-const gtParts=!(studio||supportsGT(carIndex))?null:await loadGT(T,(trackIndex===10||trackIndex===11||trackIndex===12)&&quality===1?"rift":trackIndex===9&&softwareGL).catch(err=>{console.warn('Using lightweight chassis:',err);return null});
+const gtParts=!(studio||supportsGT(carIndex)||trackIndex===13)?null:await loadGT(T,trackIndex===13&&quality===1?true:(trackIndex===10||trackIndex===11||trackIndex===12)&&quality===1?"rift":trackIndex===9&&softwareGL).catch(err=>{console.warn('Using lightweight chassis:',err);return null});
 if(!studio)buildTrack();
 else{
  const env=canvasTexture(1024,512,(ctx,w,h)=>{
@@ -30034,7 +30043,7 @@ function vrV15BuildGaps(){
  const white=standard(0xf2f2f2,.6,.04);
  const signMat=new T.MeshBasicMaterial({map:vrV15GapTexture("sign"),side:T.DoubleSide,toneMapped:false});
  const hazardMat=new T.MeshBasicMaterial({map:vrV15GapTexture("hazard"),side:T.DoubleSide,toneMapped:false});
- const lampMat=new T.MeshBasicMaterial({color:0xffb02e,toneMapped:false});
+ const lampMat=new T.MeshBasicMaterial({color:0xffb02e,toneMapped:false,side:trackIndex===13?T.DoubleSide:T.FrontSide});
  const rnd=seeded(15150+trackIndex*31);
 
  for(const g of vrGaps){
@@ -30042,6 +30051,23 @@ function vrV15BuildGaps(){
   const w=roadHalfWidth(mid);
   const grp=new T.Group();
 
+  if(trackIndex===13){
+   // Align warning chevrons to the actual surface; keep all hardware outside the lane.
+   for(const side of [-1,1]){
+    for(const end of [s0-1,s1+1]){
+     const post=addMesh(grp,new T.BoxGeometry(.26,1.7,.38),lampMat);
+     post.position.copy(point(end,side*(w+.32),.66));post.quaternion.copy(vrV15FrameQuat(end));
+    }
+    for(let i=0;i<6;i++){
+     const at=s0-3-i*4;
+     const corners=[[at,side*.6],[at-1.6,side*7.8],[at-2.02,side*7.8],[at-.42,side*.6]];
+     const geo=new T.BufferGeometry().setFromPoints(corners.map(([q,x])=>point(q,x,.044)));
+     geo.setIndex(side>0?[0,2,1,0,3,2]:[0,1,2,0,2,3]);geo.computeVertexNormals();
+     grp.add(new T.Mesh(geo,lampMat));
+    }
+   }
+   mergeParts(grp);world.add(grp);continue;
+  }
   /* deep dark void under the missing deck so the hole reads as a real drop */
   {
    const vp=point(mid,0,-5.2);
@@ -30790,7 +30816,7 @@ function vrV15BuildLaneArrows(){
    const dir=x>0?1:-1;
    const ss=s+(i%2)*10;
    if(vrZoneAt(ss)||vrTunnelAt(ss)||vrGapAt(ss)||vrSplitAt(ss))continue;
-   if(trackIndex===12){
+   if(trackIndex>=12){
     const corners=[];
     for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]])corners.push(point(ss+dir*v*1.9,x+dir*u*.775,.028));
     items.push(corners);continue;
@@ -30801,7 +30827,7 @@ function vrV15BuildLaneArrows(){
  }
  if(!items.length)return;
  const mat=new T.MeshBasicMaterial({map:vrV15ArrowTexture(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,opacity:.86,toneMapped:false});
- if(trackIndex===12){
+ if(trackIndex>=12){
   const pos=[],uv=[],idx=[];
   for(const quad of items){const i=pos.length/3;for(const p of quad)pos.push(p.x,p.y,p.z);uv.push(0,0,1,0,1,1,0,1);idx.push(i,i+1,i+2,i,i+2,i+3);}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);

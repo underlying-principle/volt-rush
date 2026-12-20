@@ -10,7 +10,7 @@ const num=(i:number)=>String(i+1).padStart(2,'0')
 function getSave(){try{return JSON.parse(localStorage.getItem('voltRushWorldTourSave1')||'{}')||{}}catch{return {}}}
 type Car={count:number;name:string;top:number;acc:number;grip:number;carIndex:number;paints:string[];selected:string;credits:number;owned:boolean;price:number}
 function App(){
- const [track,setTrack]=useState(12),[offset,setOffset]=useState(8)
+ const [track,setTrack]=useState(13),[offset,setOffset]=useState(8)
  const [panel,setPanel]=useState(''),[input,setInput]=useState(0)
  const [sound,setSound]=useState(()=>localStorage.getItem('voltAudio')!=='off'),[full,setFull]=useState(false)
  const [steer,setSteer]=useState(()=>Number(localStorage.getItem('voltResponse'))||100)
@@ -45,7 +45,7 @@ function App(){
    const d=e.data
    if(d.type==='ready'){setReady(true);if(view==='race')frame.current?.contentWindow?.focus()}
    if(d.type==='failed')setError(d.detail||'WebGL is unavailable')
-   if(d.type==='advance'&&view==='race'&&(d.trackIndex===5||d.trackIndex===6||d.trackIndex===7||d.trackIndex===8||d.trackIndex===9||d.trackIndex===10||d.trackIndex===11||d.trackIndex===12)){setReady(false);setSound(d.sound);setTour(false);choose(d.trackIndex)}
+   if(d.type==='advance'&&view==='race'&&(d.trackIndex===5||d.trackIndex===6||d.trackIndex===7||d.trackIndex===8||d.trackIndex===9||d.trackIndex===10||d.trackIndex===11||d.trackIndex===12||d.trackIndex===13)){setReady(false);setSound(d.sound);setTour(false);choose(d.trackIndex)}
    if(d.type==='home'){choose(d.trackIndex);if(d.equipped)setCraft(false);setSound(d.sound);home()}
    if(d.type==='car')setCar(d)
   }
@@ -58,12 +58,12 @@ function App(){
   window.addEventListener('message',receive);window.addEventListener('keydown',press)
   return()=>{window.removeEventListener('message',receive);window.removeEventListener('keydown',press)}
  })
- const bg=track===12?'skybound.jpg':track===11?'eclipse.jpg':track===10?'rift.jpg':track===9?'monsoon.jpg':track===8?'arctic.jpg':track===7?'solar.jpg':track===6?'sakura.jpg':track===5?'tour.jpg':track===2?'canyon.jpg':track===4?'midnight.jpg':track===3?'alpine.jpg':track===1?'azure.jpg':track===0?'metropolitan.jpg':`tracks/${track}.jpg`
+ const bg=track===13?'xenothyr.jpg':track===12?'skybound.jpg':track===11?'eclipse.jpg':track===10?'rift.jpg':track===9?'monsoon.jpg':track===8?'arctic.jpg':track===7?'solar.jpg':track===6?'sakura.jpg':track===5?'tour.jpg':track===2?'canyon.jpg':track===4?'midnight.jpg':track===3?'alpine.jpg':track===1?'azure.jpg':track===0?'metropolitan.jpg':`tracks/${track}.jpg`
  const words=tracks[track].split(' ')
  const options=[['Race mode',modes,mode,setMode],['Difficulty',['Rookie','Sport','Expert'],difficulty,setDifficulty],['Graphics',['Adaptive','Performance','Ultra'],quality,setQuality]] as const
  const cfg=new URLSearchParams({view,response:String(steer),shake:String(shake),track:String(track),difficulty:String(difficulty),quality:String(quality),time,mode:String(mode),sound:sound?'1':'0',tour:tour?'1':'0',craft:craft?'1':'0'})
  return <main>
-  <div key={bg} className={'backdrop '+(track>12?'scenic':'')} style={{backgroundImage:`url(${bg})`}}/><div className="shade"/>
+  <div key={bg} className={'backdrop '+(track>13?'scenic':'')} style={{backgroundImage:`url(${bg})`}}/><div className="shade"/>
   {!view&&<>
   <header>
    <div className="brand"><svg viewBox="0 0 62 44" aria-hidden="true"><path d="M0 3h14l7 21L38 3h15L20 43h-6zM46 18h13L38 43H25z"/></svg>VOLT<span>RUSH</span></div>
