@@ -644,6 +644,14 @@ function App() {
                       <span>Car best &nbsp; {clock(best(track))}</span>
                     </div>
                     <p>{objectives[mode]}</p>
+                    {track === 0 && (
+                      <p>
+                        <b>Sky highway</b> · Follow the cyan arrows for +22 nitro.
+                        Keep right at Inverted Transit and left at Flux Exchange.
+                        At 9.75 km, cross the magnetic launch strip straight at
+                        90 km/h or faster to clear the collapsing deck.
+                      </p>
+                    )}
                   </div>
                 )}
                 <label className="row option">
