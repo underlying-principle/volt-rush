@@ -645,12 +645,11 @@ function App() {
                     </div>
                     <p>{objectives[mode]}</p>
                     {track === 0 && (
-                      <p>
-                        <b>Sky highway</b> · Follow the cyan arrows for +22 nitro.
-                        Keep right at Inverted Transit and left at Flux Exchange.
-                        At 9.75 km, cross the magnetic launch strip straight at
-                        90 km/h or faster to clear the collapsing deck.
-                      </p>
+                      <>
+                        <p><b>Sky highway</b> · Keep right at Inverted Transit (6.89 km) and left at Flux Exchange (10.44 km). Each clean pass gives +22 nitro.</p>
+                        <p><b>Deck collapse · 9.75 km</b> · Approach straight at 90 km/h or faster. Stay on the throttle until launch.</p>
+                        <p><b>Polarity relay · 11.67 km</b> · Choose cyan on the left or amber on the right. Match that side at 12.16 km for +40 nitro. Avoid the red centre grid.</p>
+                      </>
                     )}
                   </div>
                 )}

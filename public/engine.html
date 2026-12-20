@@ -5271,7 +5271,18 @@ function vrSkyHeading(s){const R=vrSkyCur(),{i,t}=vrSkyIdx(s),a=R.tab[i],b=R.tab
 function vrSkyHeight(s){const R=vrSkyCur(),{i,t}=vrSkyIdx(s),a=R.tab[i],b=R.tab[i+1]||a;return a.y+(b.y-a.y)*t;}
 function vrSkyGrade(s){const R=vrSkyCur(),{i,t}=vrSkyIdx(s),a=R.tab[i],b=R.tab[i+1]||a;return a.g+(b.g-a.g)*t;}
 function vrSkyCurvature(s){const R=vrSkyCur(),{i,t}=vrSkyIdx(s),a=R.tab[i],b=R.tab[i+1]||a;return a.k+(b.k-a.k)*t;}
-function vrSkyMetric(s){return vrSkyAt(s)?Math.hypot(1,vrSkyGrade(s)):1;}
+// Race stations are not arc length inside the downtown folds. Compute the
+// centre-line Jacobian from the same baked samples used by point().
+function vrSkyMetric(s){
+ if(vrSkyAt(s))return Math.hypot(1,vrSkyGrade(s));
+ if(trackIndex!==0)return 1;
+ const zone=vrZoneAt(s);
+ if(!zone||!(zone.kind==='loop'||zone.kind==='corkscrew'))return 1;
+ const i=Math.floor(mod(s,track.length)*fineCount/track.length);
+ const a=fineSamples[i],b=fineSamples[(i+1)%fineCount];
+ return clamp(Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)*fineCount/track.length,.8,3.2);
+}
+function metroCoil(s){return trackIndex===0&&vrZoneAt(s)?.kind==='corkscrew';}
 /* VR_NO_SLOPE_LIMIT (v14.1): gravity along the ribbon tangent is disabled on
    every circuit — climbs and descents never slow or speed up the car. */
 function vrSkyGravity(s){return 0;}
@@ -5531,16 +5542,16 @@ function vrAppendSkySamples(){
 function vrPlanSkyGear(){
  const R=VR_SKY_ROUTE;if(!R||trackIndex!==0)return;
  const A=vrSkyCut(),leg=name=>{
-  const ls=R.legs.filter(l=>l.name===name||l.name.indexOf(name)===0);
+  const ls=R.legs.filter(l=>l.name===name);
   return ls.length?{s0:ls[0].s0,s1:ls[ls.length-1].s1}:null;
  };
  const pushG=(type,d,x,extra)=>vrGear.push({type,s:A+d,x,cd:0,active:true,alive:true,timer:0,...extra});
  const padD=(s0,s1,f,x,w=6.4)=>pushG("pad",lerp(s0,s1,f),x,{w});
  const pad=(l,f,x,w=6.4)=>{const q=leg(l);padD(q.s0,q.s1,f,x,w);};
- pad("A2",.32,-2.1);pad("C2",.32,2.1);pad("D2",.3,-2.1);pad("D3",.1,2.1);pad("D3",.92,-2.1);pad("C3",.55,0,7);pad("B4",.55,2.1);
+ pad("A2",.32,-2.1);pad("C2",.32,2.1);pad("D2",.3,-2.1);pad("D3",.24,2.1);pad("D3b",.25,0,7);pad("C3",.74,-3.3,5);pad("B4",.55,2.1);
  {const rw=R.cmds.find(c=>c.name==="ret-west");padD(rw.s0,rw.s1,.45,0,7);}
  for(const r of R.rings)pushG("nitro",(r.s0+r.s1)*.5,r.kind==="ring"?-1.9:1.6,{});
- const dd=leg("D3");pushG("smash",lerp(dd.s0,dd.s1,.52),-2.4,{w:3.5});
+ const dd=leg("D3c");pushG("smash",lerp(dd.s0,dd.s1,.52),-2.4,{w:3.5});
  const rw=R.cmds.find(c=>c.name==="ret-west");pushG("smash",rw.s0+rw.len*.68,2.4,{w:3.5});
 }
 function vrLegacyEnvironment(fn){
@@ -12933,11 +12944,25 @@ function vrSkyFacadeTex(style){
 
 // Circuit 01 magnetic transit. Stations use race metres, not sky-local metres.
 let metroFX=null;
+const metroPick=11666,metroExit=12158;
+function metroRelay(car,prev,s,human){
+ const cross=d=>prev<d&&s>=d;
+ if(human&&cross(metroPick-110))announce('POLARITY  /  CHOOSE A SIDE',1.8,'#91fafa');
+ if(cross(metroPick)&&!car.polarity){
+  car.polarity=car.x<0?-1:1;
+  if(human){announce(car.polarity<0?'CYAN LINK  /  EXIT LEFT':'AMBER LINK  /  EXIT RIGHT',1.8,car.polarity<0?'#6fffff':'#ffba58');beep(620,.18,.08);}
+ }
+ if(human&&cross(metroExit-130))announce(car.polarity<0?'RELAY  /  KEEP LEFT':'RELAY  /  KEEP RIGHT',2,'#f5faff');
+}
+function metroMedianX(s,x){
+ const sp=vrSplitAt(s);if(!sp)return x;
+ return (x<0?-1:1)*max(abs(x),1.30*vrSplitBell(s,sp)+1.12);
+}
 function metroPlan(){
  const unit=track.length/sampleCount,lip=Math.round(9752/unit)*unit,len=5*unit;
  const ramp={kind:'ramp',s0:lip-20,s1:lip,len:20,height:0,vyMax:12,mag:true,sky:true,land:lip+104};
  vrGaps=[{kind:'gap',s0:lip,s1:lip+len,len,ramp,mag:true}];vrZones.push(ramp);
- for(const g of vrGear)if(g.type==='smash'&&Math.abs(g.s-lip)<110)g.s=10850;
+ vrGear.push({type:'gate',s:metroExit,x:0,w:3.6,grid:true,relay:true,cd:0,active:true});
  for(const [s,side] of [[6894,-1],[10442,1]])vrGear.push({type:'gate',s,x:side*3.25,w:8.9,cd:0,grid:true,active:true});
 }
 function metroBuild(){
@@ -12997,11 +13022,66 @@ function metroBuild(){
  }
  for(const gate of vrGear.filter(g=>g.grid)){
   const g=stage(gate.s),x=gate.x;
+  // Edge rails and luminous X stay readable even against the bright clouds.
+  for(const side of [-1,1]){
+   box(g,pink,x+side*(gate.w*.5-.09),1.96,0,.18,3.84,.22);
+   box(g,pink,x,1.96+side*1.83,0,gate.w,.16,.18);
+  }
+  box(g,black,x,1.96,.13,2.78,2.78,.11);
+  for(const side of [-1,1])box(g,pink,x,1.96,.21,.32,3.04,.1).rotation.z=side*PI/4;
+  if(gate.relay){
+   for(let k=-4;k<=4;k++)box(g,pink,k*.43,2,0,.085,4,.17);
+   for(const y of [.4,1.9,3.45])box(g,pink,0,y,0,3.6,.12,.2);
+   mergeParts(g);continue;
+  }
   for(let k=-5;k<=5;k++)box(g,pink,x+k*.82,1.9,0,.065,3.6,.1);
   for(let k=0;k<3;k++)box(g,pink,x,1.5+k*.92,0,gate.w,.09,.12);
   for(let i=0;i<6;i++)for(const side of [-1,1])box(g,cyan,-Math.sign(x)*4.2+side*.7,.055,4+i*4,1.68,.06,.32).rotation.y=-side*.48;
   mergeParts(g);
  }
+ // Paired inductors frame the lane-choice and discharge stations. Each rib
+ // follows the local surface, including the downhill pitch on the return.
+ for(const s of [metroPick,metroExit]){
+  const hall=stage(s),exit=s===metroExit;
+  if(exit){
+   fx.guide=new T.Group();hall.add(fx.guide);
+   for(let i=0;i<3;i++)for(const wing of [-1,1]){
+    box(fx.guide,white,wing*.53,4.75-i*.62,1,1.32,.2,.16).rotation.z=wing*.55;
+   }
+   mergeParts(fx.guide);
+  }
+  for(const side of [-1,1]){
+   const light=side<0?cyan:amber;
+   for(let j=-3;j<=3;j++){
+    const z=j*6;
+    box(hall,steel,side*9.55,3.8,z,.65,10,.86);
+    box(hall,light,side*9.17,4,z,.10,8,.32);
+    box(hall,slate,side*4.7,8.8,z,9.7,.62,1);
+    box(hall,light,side*4.7,8.43,z,9.4,.12,.34);
+    for(const wing of [-1,1])box(hall,light,side*4.85+wing*.74,.048,z,1.8,.055,.33).rotation.y=-wing*.5;
+   }
+   box(hall,glass,side*12,4,0,4,32,38);
+   box(hall,slate,side*9,1,0,.2,.3,37);
+  }
+  box(hall,glass,0,14,0,20,9,38);
+  box(hall,slate,0,6.84,18,19,2.7,.7);
+  const face=vrSignTexture(exit?'DISCHARGE':'POLARITY LOCK',exit?'MATCH YOUR COLOR':'CYAN   /   AMBER','#e8faff');
+  addMesh(hall,new T.PlaneGeometry(16,2.5),new T.MeshBasicMaterial({map:face,side:T.DoubleSide}),0,6.84,18.4);
+  mergeParts(hall);
+ }
+ // A lower enclosed cross-line under the station: the track passes over
+ // the glass tube; its shuttle is independent of the ceiling trains.
+ const cross=stage(6865);
+ box(cross,steel,0,-14,0,112,.65,8);
+ for(const side of [-1,1])box(cross,cyan,0,-13.6,side*3.5,112,.15,.16);
+ const tube=addMesh(cross,new T.CylinderGeometry(4,4,112,20,1,true),new T.MeshBasicMaterial({color:0x5bcbff,transparent:true,opacity:.19,depthWrite:false,side:T.DoubleSide}),0,-10,0);tube.rotation.z=PI/2;
+ const shuttle=fx.shuttle=new T.Group();cross.add(shuttle);
+ for(let j=-2;j<=2;j++){
+  box(shuttle,white,j*8,0,0,7.8,3,3.6);
+  box(shuttle,black,j*8,.4,0,7.88,1.28,3.68);
+  box(shuttle,cyan,j*8,-.9,0,7.9,.14,3.72);
+ }
+ mergeParts(shuttle);
  const gap=vrGaps[0],lip=gap.s0,deck=stage(lip);
  for(let k=1;k<=6;k++)for(const side of [-1,1]){
   box(deck,k%2?cyan:white,side*3,.055,k*3,6.42,.055,.36).rotation.y=-side*.34;
@@ -13023,13 +13103,16 @@ function metroBuild(){
 function metroTick(dt){
  const fx=metroFX;if(!fx)return;
  const s=state==='preview'?preview.s:renderPlayer.s;
+ fx.guide.visible=!!player.polarity&&state==='race'&&s<metroExit+4;
+ fx.guide.position.set((player.polarity||1)*4.85,.21*sin(vrFxTime*5),0);
+ fx.shuttle.position.set(34*sin(vrFxTime*.87),-11.6,0);
  for(const {train,dir} of fx.trains)train.position.set(dir*4,9.5,dir*24*sin(vrFxTime*1.32));
  for(const rotor of fx.rotors){rotor.rotation.y=.24*sin(vrFxTime*2+rotor.position.z);rotor.position.y=9.9+.35*sin(vrFxTime*3+rotor.position.z);}
  const d=vrGaps[0].s0-s;
  if(d>96||d< -200)fx.drop=0;
- else if(state==='race')fx.drop+=dt;
+ else if(state==='race')fx.drop=max(fx.drop+(vrFreezeSim?0:dt),(96-d)/82);
  for(const {panel,delay,dir} of fx.panels){
-  const t=max(0,fx.drop-delay);panel.visible=d>12&&d<520&&t<1.3;
+  const t=max(0,fx.drop-delay);panel.visible=d>0&&d<520&&t<1.3;
   panel.position.y=-16*t*t;panel.rotation.z=dir*t*1.8;panel.rotation.x=t*2;
  }
 }
@@ -14180,6 +14263,7 @@ function vrBuildTrackGear(){
    g.lamp=lamp;
    g.baseY=p.y;
   }else if(g.type==="gate"){
+   if(g.grid)continue; // built once by metroBuild, not a second concrete wall
    const mat=new T.MeshStandardMaterial({
     map:vrHazardTexture(),
     roughness:.5,
@@ -14271,9 +14355,10 @@ function vrUpdateTrackGear(prevS,s,dt){
 
  const L=track.length;
  const x=player.x;
+ if(trackIndex===0)metroRelay(player,prevS,s,true);
 
  for(const g of vrGear){
-  if(trackIndex===0&&g.grid&&prevS<g.s-106&&s>=g.s-106)announce(g.x<0?'GRID 01  /  KEEP RIGHT':'GRID 02  /  KEEP LEFT',1.6,'#7dfcff');
+  if(trackIndex===0&&g.grid&&!g.relay&&prevS<g.s-106&&s>=g.s-106)announce(g.x<0?'GRID 01  /  KEEP RIGHT':'GRID 02  /  KEEP LEFT',1.6,'#7dfcff');
   if(g.type==="pad"){
    g.cd=max(0,g.cd-dt);
 
@@ -14332,8 +14417,18 @@ function vrUpdateTrackGear(prevS,s,dt){
     announce("MOVING HAZARD",.72,"#ffab3d");
    }
   }else if(g.type==="gate"){
-   if(g.grid&&prevS<g.s&&s>=g.s&&abs(x-g.x)>g.w*.5+1.05){
-    player.nitro=min(100,player.nitro+22);announce('GRID LINK  /  +22 NITRO',1,'#6fffeb');beep(850,.14,.09);
+   if(g.grid){
+    if(prevS>=g.s||s<g.s||player.fall||g.usedLap===player.lap)continue;
+    g.usedLap=player.lap;
+    if(abs(x-g.x)<=g.w*.5+1.05){
+     g.cd=1.6;crash(.78);vrScalePlayerSpeed(.72);vrGearSparks(g.s,x);
+     announce('GRID OVERLOAD',.9,'#ff5577');
+    }else if(!g.relay||x*player.polarity>0){
+     const charge=g.relay?40:22;
+     player.nitro=min(100,player.nitro+charge);
+     announce((g.relay?'RELAY SYNC':'GRID LINK')+'  /  +'+charge+' NITRO',1.2,'#6fffeb');beep(850,.14,.09);
+    }else announce('POLARITY MISMATCH',1,'#ffba58');
+    continue;
    }
    g.cd=max(0,g.cd-dt);
 
@@ -16151,11 +16246,16 @@ function makeRoad(){
    );
   }
  }else{
-  strip(s=>-.055,s=>.055,.009,white,i=>i%5<2&&vrLaneCount(i*STEP)%2===0&&!vrZoneAt(i*STEP),sub);
+  strip(s=>-.055,s=>.055,.009,white,i=>i%5<2&&vrLaneCount(i*STEP)%2===0&&!vrZoneAt(i*STEP)&&!vrSplitAt(i*STEP),sub);
+  for(const side of [-1,1]){
+   const line=s=>side*(roadHalfWidth(s)+1.30*vrSplitBell(s,vrSplitAt(s)))*.5;
+   strip(s=>line(s)-.055,s=>line(s)+.055,.012,white,i=>i%5<2&&!!vrSplitAt(i*STEP),sub);
+  }
  }
 
  // Lane dividers follow the real lane boundaries for 3, 4 and 5 lane widths.
  const laneLineOk=i=>{
+  if(trackIndex===0&&vrSplitAt(i*STEP))return false;
   const z=vrZoneAt(i*STEP);
   return !(z&&(z.kind==="loop"||z.kind==="corkscrew"||z.kind==="inversion"||z.kind==="flip180"));
  };
@@ -25286,12 +25386,17 @@ function vrLaneCount(s){
     double-amber centre line between lanes (never through a lane centre).
     Circuit 01 keeps its original 5-lane one-way boulevard. */
  if(trackIndex>=1)return clamp(2*Math.round(w/3.5),2,6);
+ if(vrSplitAt(s))return 4;
  return clamp(Math.round(2*w/3.5),2,6);
 }
 
 function vrLaneX(s,i){
  const w=roadHalfWidth(s);
  const n=vrLaneCount(s);
+ if(trackIndex===0&&vrSplitAt(s)){
+  const kerb=1.30*vrSplitBell(s,vrSplitAt(s));
+  return (i<2?-1:1)*(kerb+(w-kerb)*(i===0||i===3?.75:.25));
+ }
  return -w+(clamp(i,0,n-1)+.5)*(2*w/n);
 }
 
@@ -25483,7 +25588,8 @@ function updateTraffic(dt){
    }
   }
 
-  const targetX=vrLaneX(t.s,t.laneIndex);
+  let targetX=vrLaneX(t.s,t.laneIndex);
+  if(trackIndex===0&&vrSplitAt(t.s))targetX=(t.x<0?-1:1)*abs(targetX);
 
   t.lane=targetX;
   t.x=smooth(
@@ -25498,12 +25604,13 @@ function updateTraffic(dt){
    roadHalfWidth(t.s)-1.3
   );
 
+  if(trackIndex===0)t.x=metroMedianX(t.s,t.x);
   const laneSpeed=
    t.base*(1+.14*(t.laneIndex/max(1,lanes-1)));
 
   t.v=smooth(t.v,laneSpeed,1.7,dt);
 
-  if(trackIndex===0||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))t.s+=t.dir*t.v*dt/laneScale;
+  if(trackIndex===0||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))t.s+=t.dir*t.v*dt/laneScale/(trackIndex===0?vrSkyMetric(t.s):1);
   if(!t.air){
    for(const z of vrZones){
     if(z.kind!=="ramp")continue;
@@ -25772,6 +25879,13 @@ function updateEnemies(dt){
   // Steer for the lane that clears the whole slalom ahead.
   const openLane=wrecked?null:vrOpenLaneX(a.s,a.x,88);
   if(openLane)lane=openLane.x;
+  if(trackIndex===0&&a.polarity&&a.s>metroExit-110&&a.s<metroExit+4)lane=4.85*a.polarity;
+  if(trackIndex===0){
+   // Commit before the raised island; never try to swap sides through it.
+   if(!splitNow&&vrSplitAt(a.s+62)){
+    a.splitSide=a.x<0?-1:1;lane=4.1*a.splitSide;
+   }else if(splitNow)lane=(a.splitSide||1)*max(3.1,roadHalfWidth(a.s)*.48);
+  }
 
   const wLim=roadHalfWidth(a.s);
   const laneMax=max(2.2,wLim-1.65);
@@ -25796,9 +25910,12 @@ function updateEnemies(dt){
 
   // Apply the sky corner speed before integrating velocity, not afterwards.
   if(trackIndex===0&&vrSkyAt(a.s)){
+   // Individual grip budgets prevent a single hard speed cap from turning
+   // the whole sky sector into a convoy, without teleporting trailing cars.
+   const gripBudget=9.3+(difficulty-1)*.65+clamp((a.skill-.83)*2.25,-.38,.48);
    for(let d=0;d<=min(420,a.v*a.v/12+60);d+=10){
     const k=abs(curvature(a.s+d));
-    if(k>.0002)target=min(target,Math.sqrt((9.3+9.81*abs(vrSkyBank(a.s+d)))/k+12.4*d));
+    if(k>.0002)target=min(target,Math.sqrt((gripBudget+9.81*abs(vrSkyBank(a.s+d)))/k+12.4*d));
    }
   }
   a.brake=a.v>target+3;
@@ -25835,6 +25952,7 @@ function updateEnemies(dt){
 
   const rawX=a.x+a.vx*dt;
   a.x=clamp(rawX,-xMax,xMax);
+  if(trackIndex===0&&splitNow)a.x=metroMedianX(a.s,a.x);
 
   // Wrecked cars can be shoved into the barrier for an extra spin-out.
   if(wrecked&&a.x!==rawX&&abs(a.x)>=xMax-.001){
@@ -25877,13 +25995,14 @@ function updateEnemies(dt){
   }
 
   if(trackIndex===0){
+   metroRelay(a,a.prevS,a.s,false);
    if(!a.air&&vrGapAt(a.s)){
     a.eliminated=true;a.model.visible=false;continue;
    }
    for(const g of vrGear)if(g.grid&&a.prevS<g.s&&a.s>=g.s){
     const dx=abs(a.x-g.x)-g.w*.5;
-    if(dx<.55){a.v*=.72;a.wreck=.65;a.spinVel=2.2;}
-    else if(dx>1.05)a.v+=3;
+    if(dx<=1.05){a.v*=.72;a.wreck=.65;a.spinVel=2.2;}
+    else if(!g.relay||a.x*a.polarity>0)a.v+=g.relay?5:3;
    }
   }
   // AI smash roadblocks too, then they reset for the player.
@@ -26365,6 +26484,8 @@ function resetPlayer(){
  renderPlayer.wheel=0;renderPlayer.vx=0;renderPlayer.pitch=player.pitch;renderPlayer.bodyRoll=0;
  renderPlayer.airH=0;renderPlayer.airSpin=0;renderPlayer.airRoll=0;renderPlayer.air=false;renderPlayer.roof=false;
  vrFallOver=false;vrV15GapFall=false;vrV15GapCause=false;
+ player.polarity=0;if(metroFX)metroFX.drop=0;
+ for(const g of vrGear)if(g.grid)g.usedLap=null;
 
  vrStuntScore=0;
  trafficDownCount=0;
@@ -27440,7 +27561,8 @@ let vrFallOver=false;
 function vrFallGameOver(){
  if(state!=="race"||vrFallOver)return;
  vrFallOver=true;
- player.air=false;player.fall=true;player.airH=0;player.vy=0;
+ player.air=false;player.fall=true;player.vy=0;
+ if(trackIndex!==0)player.airH=0;
  vrV15GapCause=!!(vrV15GapFall||vrGapAt(player.s));
  announce(vrV15GapCause?"GAME OVER · BROKEN ROAD":"GAME OVER · FELL OFF THE BRIDGE",1.8,"#ff4d6d");
  beep(150,.5,.2,"sawtooth");
@@ -27510,7 +27632,11 @@ function physics(dt){
     autopilot block so its dir feeds the rack like player input does. */
  if(vrAutoPilot){
   const open=vrOpenLaneX(player.s,player.x,86);
-  const targetX=open?open.x:0;
+  let targetX=open?open.x:0;
+  if(trackIndex===0){
+   if(vrSplits.some(sp=>player.s>=sp.s0-70&&player.s<sp.s1))targetX=4.4;
+   if(player.s>metroExit-110&&player.s<metroExit+3)targetX=(player.polarity||1)*4.85;
+  }
   gas=1;braking=0;
   const vLim=vrAutoSpeedLimit(player.s,player.v);
   if(player.v>vLim+1.0){gas=0;braking=1;}
@@ -27523,7 +27649,7 @@ function physics(dt){
      feedback, mapped through the same steering rack as player input. */
   const sp=Math.max(0,player.v);
   const look=Math.max(4,sp*.22);
-  const ff=sp>1?vrWrapAngle(vrSurfaceYaw(player.s+look)-vrSurfaceYaw(player.s))*sp/look:0;
+  const ff=sp>1&&!metroCoil(player.s)&&!metroCoil(player.s+look)?vrWrapAngle(vrSurfaceYaw(player.s+look)-vrSurfaceYaw(player.s))*sp/look:0;
   const wantRate=ff+(desiredYaw-ye)*2.6-player.w*.12-player.yawVel*.06;
   let maxYaw=vrMaxYaw(sp,player.s);
   const sIn=clamp(wantRate/(max(maxYaw,0.12)*(.72+.28*spec.grip)*(player.drift?1.3:1)),-1,1);
@@ -27691,6 +27817,12 @@ function physics(dt){
   if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=13))&&!vrAutoPilot)steerRate*=clamp(abs(vf)/3,0,1);
 
   worldYawRate=steerRate;
+  // The induction spiral rotates the chassis frame, not the steering rack.
+  // Drivers can still change lanes, drift and lose the line. No sky bend assist.
+  if(metroCoil(player.s)&&!wrecked){
+   worldYawRate+=dRoadRate;
+   if(!player.drift)worldYawRate-=clamp(yawErr*3.4,-.75,.75)*(1-abs(player.steering));
+  }
   if((trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=13))&&!vrAutoPilot&&!player.drift&&!wrecked&&vf>2&&!player.recover){
    // A light return to centre on key release; no turn-in assistance.
    const neutral=1-vrSmoothstep(clamp(abs(player.steering)/.36,0,1));
@@ -27893,15 +28025,15 @@ function physics(dt){
 
  if(splitNow){
   const bell=vrSplitBell(player.s,splitNow);
-  // Island base half-width (1.16 m at full bell) + the car's half-width
+  // Island base half-width (1.30 m at full bell) + the car's half-width
   // (1.02 m) keeps the bodywork clear of the raised concrete kerb.
-  const half=1.16*bell+.92;
+  const half=trackIndex===0?1.30*bell+1.02:1.16*bell+.92;
 
   if(abs(player.x)<half){
    const side=player.x>=0?1:-1;
    player.x=side*(half+.04);
 
-   if(player.v>18){
+   if(player.v>18&&(trackIndex!==0||player.cooldown<=0)){
     crash(.84);
     announce("SPLIT MEDIAN",.62,"#ffb14d");
    }
@@ -28025,7 +28157,12 @@ function physics(dt){
    player.x=clamp(player.x,-(roadHalfWidth(player.s)+26),roadHalfWidth(player.s)+26);
    if(trackIndex===0){
     player.airRoll+=dt*(player.x<0?-2.7:2.7);player.airSpin+=dt*1.45;
-    if(player.airH< -24||player.airTime>7)vrFallGameOver();
+    if(prevAirH>=-18&&player.airH< -18){
+     const origin=point(player.s,player.x,player.airH);
+     for(let i=0;i<36;i++)emitParticle(origin,i%3?0xff9c26:0xf5fcff,V(sin(i*7)*10,Math.random()*11,cos(i*7)*10),.6);
+     beep(72,.32,.21,'sawtooth');
+    }
+    if(player.airH< -24||player.airTime>7){vrFallGameOver();return;}
    }else if(player.airH<-12||player.airTime>7)vrFallGameOver();
   }
 
@@ -28240,9 +28377,10 @@ function updateCamera(dt){
  camera.clearViewOffset();
 
  const rs=renderPlayer.s;
- if(trackIndex===0&&player.fall&&state==='race'){
-  const side=player.x<0?-1:1,t=clamp(-player.airH/24,0,1);
-  camera.up.set(0,1,0);camera.position.copy(point(rs-8+6*t,player.x+side*(5+t*6),player.airH*.68+3));
+ if(trackIndex===0&&player.fall&&(state==='race'||vrFallOver)){
+  const side=player.x<0?-1:1,t=vrSmoothstep(clamp(-player.airH/24,0,1));
+  const orbit=.35+1.65*t;
+  camera.up.set(0,1,0);camera.position.copy(point(rs-9*cos(orbit),player.x+side*9*sin(orbit),player.airH*.84+3));
   camera.lookAt(point(rs,player.x,player.airH+.55));return;
  }
  const rx=renderPlayer.x;

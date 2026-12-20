@@ -1,10 +1,10 @@
 (()=>{
  const buckets=new Map(),out=[],v=()=>new T.Vector3(),a=v(),b=v(),c=v(),hit=v(),m=new T.Matrix4(),ray=new T.Ray();
  const key=(x,y,z)=>(x*10000+y)*10000+z;
- for(let s=0;s<track.length;s+=2){
+ for(let s=0;s<track.length;s+=1){
   const w=roadHalfWidth(s)-.65;
-  for(let i=-3;i<=3;i++){
-   const lat=w*i/3,p=point(s,lat,.35),dir=point(s,lat,1.35).sub(p).normalize(),mid=p.clone().addScaledVector(dir,1.4);
+  for(let i=-6;i<=6;i++){
+   const lat=w*i/6,p=point(s,lat,.35),dir=point(s,lat,1.35).sub(p).normalize(),mid=p.clone().addScaledVector(dir,1.4);
    const k=key(Math.floor(mid.x/12),Math.floor(mid.y/12),Math.floor(mid.z/12));
    if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push({p,dir,s,i});
   }
