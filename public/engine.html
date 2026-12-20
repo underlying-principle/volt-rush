@@ -2931,7 +2931,7 @@ let quality=Number(setup.get('quality'))||0;
 const steerResponse=clamp(Number(setup.get('response'))||100,65,145)/100;
 const shakeScale=clamp(Number(setup.get('shake')??55),0,100)/100;
 if(setup.has('time'))vrTimeMode=setup.get('time');
-if(trackIndex===13 && setup.get('craft')==='1')carIndex=15;
+if(!studio && trackIndex===13 && setup.get('craft')==='1')carIndex=15;
 let raceLaps=3;
 
 const modeNames=[
@@ -2968,7 +2968,8 @@ let track=tracks[0];
 let spec=vehicles[carIndex];
 save.tuning??={};
 save.trophies??={};
-function vrTune(){return save.tuning[carIndex]||[0,0,0]}
+const stockTune=[0,0,0];
+function vrTune(){return save.tuning[carIndex]||stockTune}
 
 let selected=paints.includes(save.paint)?save.paint:paints[8];
 if((trackIndex===1||(trackIndex===3||(trackIndex===10||trackIndex===9||trackIndex===8||trackIndex===4||trackIndex===5||trackIndex===6||trackIndex===7)))&&!save.customPaint&&carIndex===0&&selected===paints[8])selected=(trackIndex===6||trackIndex===7)?paints[5]:trackIndex===10?paints[6]:paints[2];
@@ -3040,7 +3041,7 @@ const renderer=new T.WebGLRenderer({
 // the fill rate for it instead of drawing the entire city with clearcoat.
 const softwareGL=(()=>{
  const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
- return !studio && quality!==2 && !!ext && /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+ return quality!==2 && !!ext && /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
 })();
 if(softwareGL)quality=1;
 renderer.outputColorSpace=T.SRGBColorSpace;
@@ -3089,7 +3090,7 @@ let vrAdaptiveShadows=true;
 function vrApplyQuality(){
  const maxDpr=min(devicePixelRatio||1,1.4);
  if(quality===1){
-  dpr=studio?1:softwareGL?Math.min(.77,900/W):.82;
+  dpr=softwareGL?Math.min(.78,760/W):studio?1:.82;
   renderer.shadowMap.enabled=false;
  }else if(quality===2){
   dpr=min(devicePixelRatio||1,1.85);
@@ -26125,7 +26126,7 @@ function vrCompleteCircuit(){
 }
 
 function vrNextTrackIndex(){
- return trackIndex<tracks.length-1?trackIndex+1:-1;
+ return trackIndex<tracks.length-1?trackIndex+1:tracks.findIndex((_,i)=>!save.completed[i]);
 }
 
 function vrNextCircuit(){
@@ -26137,7 +26138,7 @@ function vrNextCircuit(){
  }
  // Enter and leave the multi-biome circuit with its own asset set. Let the
  // host replace the scene so the previous circuit's GPU resources are released.
- if(parent!==window&&(next===5||trackIndex===5||next===7||trackIndex===7||next===9||trackIndex===9||trackIndex===10)){
+ if(parent!==window){
   notify('advance',{trackIndex:next,sound});return;
  }
  trackIndex=next;
@@ -26150,15 +26151,7 @@ function vrNextCircuit(){
 
 function vrWorldTourComplete(){
  vrCancelAutoNext();
- save.completed=save.completed||{};
- for(let i=0;i<tracks.length;i++)save.completed[i]=true;
- save.unlocked=tracks.length-1;
- const firstClear=!save.worldTourDone;
- save.worldTourDone=true;
- save.version=3;
- if(firstClear)save.credits+=25000;
- persist();
-
+ if(!tracks.every((_,i)=>save.completed[i]))return;
  $("resultTitle").textContent="WORLD TOUR COMPLETE";
  const lines=tracks.map((item,index)=>
   (save.completed[index]?"✓ ":"· ")+
@@ -26166,8 +26159,7 @@ function vrWorldTourComplete(){
  ).join("<br>");
 
  $("results").innerHTML=
-  "<b>ALL "+tracks.length+" CIRCUITS CLEARED · WORLD TOUR CHAMPION</b><br>"+lines+
-  (firstClear?"<br>WINNER'S CIRCLE &nbsp; <b>+"+(25000).toLocaleString()+" CR</b>":"");
+  "<b>ALL "+tracks.length+" CIRCUITS CLEARED · WORLD TOUR CHAMPION</b><br>"+lines;
 
  $("nextCircuit").classList.add("hide");
  beep(660,.35);
@@ -26262,7 +26254,25 @@ function resetPlayer(){
  resetKeys();
 }
 
+// Only first crossings count, so reversing cannot overwrite a split.
+const paceSplits=new Float64Array(21);
+let paceIndex=0,paceDelta=0;
+function preparePace(samples){
+ paceIndex=0;paceDelta=0;
+ paceSplits.fill(0);
+ if(!samples)return;
+ let next=1;
+ for(let i=1;i<samples.length&&next<20;i++){
+  const a=samples[i-1][0],b=samples[i][0];
+  if(b<=a)continue;
+  while(next<20&&b>=track.length*next/20){
+   paceSplits[next]=(i-1+clamp((track.length*next/20-a)/(b-a),0,1))*.1;
+   next++;
+  }
+ }
+}
 function loadGhost(){
+ preparePace(null);
  ghostRecord=null;
 
  if(mode!==2)return;
@@ -26275,6 +26285,7 @@ function loadGhost(){
    const parsed=JSON.parse(raw);
 
    if(Array.isArray(parsed)&&parsed.length>2){
+    preparePace(parsed);
     ghostRecord=parsed;
 
     ghostCar=makeCar(carIndex,"#6dffff",false);
@@ -26309,6 +26320,10 @@ function loadGhost(){
 function updateGhost(){
  if(mode!==2)return;
 
+ while(paceIndex<19&&player.s>=track.length*(paceIndex+1)/20){
+  paceIndex++;
+  paceDelta=elapsed-(paceSplits[paceIndex]||track.length*paceIndex/(20*56));
+ }
  if(elapsed>=nextGhostSample){
   ghostData.push([
    Number(player.s.toFixed(2)),
@@ -26481,7 +26496,9 @@ function pauseToggle(){
  }
 }
 
+const eventDay=Math.floor(Date.now()/86400000);
 function finishRace(reason){
+ if(state==='finished')return;
  state="finished";
  resetKeys();
  show("ctrlHint",false);
@@ -26494,6 +26511,9 @@ function finishRace(reason){
  /* VR_FALL_GAME_OVER (v14.3): a fall off an elevated span ends the run.
     No time record, no circuit completion, no reward — just GAME OVER. */
  const gameOver=reason==="FELL";
+ const failed=reason==='ELIMINATED'||reason==='INFECTED'||(mode===4&&director.infect.player);
+ const cleared=!failed&&!gameOver&&!vrAutoPilot;
+ let daily=false,champion=false;
  let reward=0;
  let record=false;
  let previous=Infinity;
@@ -26521,7 +26541,7 @@ function finishRace(reason){
 
   const key=recordKey();
   previous=Number(save.records[key])||Infinity;
-  record=elapsed<previous;
+  record=cleared&&elapsed<previous;
 
   if(record){
    save.records[key]=elapsed;
@@ -26537,7 +26557,7 @@ function finishRace(reason){
    }
   }
 
-  if(!vrAutoPilot){
+  if(cleared){
    const cup=[trackIndex,difficulty,mode].join(':');
    const medal=mode===2?(elapsed<track.length/56?3:elapsed<track.length/37?2:1):
     mode===6?(driftHits>=Math.ceil(driftZones.length*.75)?3:driftHits>=Math.ceil(driftZones.length*.5)?2:driftHits?1:0):
@@ -26548,10 +26568,16 @@ function finishRace(reason){
    if(mode===2)notify('trial',{circuit:trackIndex,difficulty,ms:Math.round(elapsed*1000),vehicle:carIndex});
   }
   reward+=earnings;
+  if(vrAutoPilot)reward=0;
+  if(cleared){
+   daily=trackIndex===eventDay%14&&mode===2&&difficulty===1&&save.dailyDay!==eventDay;
+   if(daily){save.dailyDay=eventDay;reward+=3000;}
+   champion=!save.worldTourDone&&tracks.every((_,i)=>i===trackIndex||save.completed[i]);
+   if(champion){save.worldTourDone=true;reward+=25000;}
+  }
   save.credits+=reward;
-  persist();
-  vrCompleteCircuit();
-  if(trackIndex===VR_XENO_INDEX)vrXnFinishRecord();
+  if(cleared)vrCompleteCircuit();else persist();
+  if(cleared&&trackIndex===VR_XENO_INDEX)vrXnFinishRecord();
  }
 
  let title;
@@ -26582,7 +26608,7 @@ function finishRace(reason){
 
  $("resultTitle").textContent=title;
  const finishLabel=document.querySelector("#finish .label");
- if(finishLabel)finishLabel.textContent=gameOver?"RACE OVER":"RACE COMPLETE";
+ if(finishLabel)finishLabel.textContent=!cleared?"RACE OVER":"RACE COMPLETE";
 
  $("results").innerHTML=gameOver?
   (vrV15GapCause?"FELL THROUGH BROKEN ROAD<br>":"FELL OFF THE BRIDGE<br>")+
@@ -26601,17 +26627,19 @@ function finishRace(reason){
   modeLine+
   (vrAutoPilot?"":"CAREER BEST &nbsp; <b>"+["UNRANKED","BRONZE","SILVER","GOLD"][save.trophies[[trackIndex,difficulty,mode].join(":")]||0]+"</b><br>")+
   "REWARD &nbsp; <b>+"+reward.toLocaleString()+" CR</b><br>"+
-  (record?"<b>★ NEW PERSONAL RECORD ★</b>":
-   "BEST &nbsp; "+formatTime(previous));
+  (daily?"<b>DAILY TRIAL · +3,000 CR</b><br>":"")+
+  (champion?"<b>WORLD TOUR CHAMPION · +25,000 CR</b><br>":"")+
+  (record?"<b>★ NEW PERSONAL RECORD ★</b>"+(isFinite(previous)?" · −"+(previous-elapsed).toFixed(2)+" S":""):
+   isFinite(previous)?"BEST &nbsp; "+formatTime(previous):"");
 
  vrRefreshNextButton();
  const nextBtn=$("nextCircuit");
- if(nextBtn)nextBtn.style.display=gameOver?"none":"";
+ if(nextBtn)nextBtn.style.display=!cleared?"none":"";
  show("finish");
  show("touch",false);
  show("stuntHud",false);
  show("modeStatus",false);
- if(gameOver)vrCancelAutoNext();
+ if(!cleared)vrCancelAutoNext();
  else vrStartAutoNext();
 
  $("boostFX").style.opacity=0;
@@ -28868,6 +28896,18 @@ function updateHudFast(){
 function updateModeHud(){
  const el=$("modeStatus");
  if(!el)return;
+ if(mode===2&&state==='race'){
+  el.classList.remove('hide');
+  const target=paceSplits[Math.max(1,paceIndex)]?'GHOST':'GOLD';
+  const text=paceIndex?`${paceIndex*5}% · ${target} ${paceDelta>0?'+':''}${paceDelta.toFixed(2)} S`:
+   `${target} · ${formatTime(target==='GHOST'?save.records[recordKey()]||ghostRecord.length*.1:track.length/56)}`;
+  if(el.textContent!==text){
+   el.textContent=text;
+   el.style.color=!paceIndex?'#ffd45e':paceDelta>0?'#ff8069':'#52ffca';
+  }
+  return;
+ }
+ if(el.style.color)el.style.color='';
 
  if(mode<3){
   el.classList.add("hide");
@@ -29504,7 +29544,7 @@ window.addEventListener("keydown",e=>{
    if(state==="preview")finishTrackPreview(true);
    else if(state==="garage")startRace();
    else if(state==="finished"){
-    if($("nextCircuit")&&!$("nextCircuit").classList.contains("hide"))vrNextCircuit();
+    if($("nextCircuit").style.display!=="none"&&!$("nextCircuit").classList.contains("hide"))vrNextCircuit();
     else beginRaceNow();
    }
    break;
@@ -29645,7 +29685,7 @@ try{
 }catch{vrV15TexReady=false;}
 /* ======================= INITIAL BUILD ======================= */
 
-const gtParts=!(studio||supportsGT(carIndex)||trackIndex===13)?null:await loadGT(T,trackIndex===13&&quality===1?true:(trackIndex===10||trackIndex===11||trackIndex===12)&&quality===1?"rift":trackIndex===9&&softwareGL).catch(err=>{console.warn('Using lightweight chassis:',err);return null});
+const gtParts=!(studio||supportsGT(carIndex)||trackIndex===13)?null:await loadGT(T,softwareGL||quality===1&&(studio||trackIndex===13)?true:(trackIndex===10||trackIndex===11||trackIndex===12)&&quality===1?"rift":trackIndex===9&&softwareGL).catch(err=>{console.warn('Using lightweight chassis:',err);return null});
 if(!studio)buildTrack();
 else{
  const env=canvasTexture(1024,512,(ctx,w,h)=>{
@@ -31521,7 +31561,7 @@ if(parent!==window){
   if(action==='cycle')cycleVehicle(value);
   if(action==='paint'){selected=paints[value];hero.userData.car.paint.color.set(selected);save.paint=selected;save.customPaint=true;persist();}
   if(action==='upgrade'&&save.owned[carIndex]&&[0,1,2].includes(value)){
-   const levels=vrTune(),cost=1200*(1+levels[value]);
+   const levels=[...vrTune()],cost=1200*(1+levels[value]);
    if(levels[value]<3&&save.credits>=cost){
     save.credits-=cost;levels[value]++;save.tuning[carIndex]=levels;persist();
    }
