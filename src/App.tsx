@@ -10,7 +10,7 @@ const num=(i:number)=>String(i+1).padStart(2,'0')
 function getSave(){try{return JSON.parse(localStorage.getItem('voltRushWorldTourSave1')||'{}')||{}}catch{return {}}}
 type Car={count:number;name:string;top:number;acc:number;grip:number;carIndex:number;paints:string[];selected:string;credits:number;owned:boolean;price:number}
 function App(){
- const [track,setTrack]=useState(10),[offset,setOffset]=useState(6)
+ const [track,setTrack]=useState(11),[offset,setOffset]=useState(7)
  const [panel,setPanel]=useState(''),[input,setInput]=useState(0)
  const [sound,setSound]=useState(()=>localStorage.getItem('voltAudio')!=='off'),[full,setFull]=useState(false)
  const [steer,setSteer]=useState(()=>Number(localStorage.getItem('voltResponse'))||100)
@@ -22,11 +22,12 @@ function App(){
  },[steer,shake,sound])
  const [mode,setMode]=useState(0),[difficulty,setDifficulty]=useState(1),[quality,setQuality]=useState(()=>Number(localStorage.getItem('voltGraphics'))||0),[baseTime,setBaseTime]=useState<string>(()=>localStorage.getItem('voltSun')||getSave().timeMode||'sunset'),[tour,setTour]=useState(false)
  const [districtTime,setDistrictTime]=useState(()=>localStorage.getItem('voltDistrictSun')||'night')
- const [time,setTime]=track===4?[districtTime,setDistrictTime] as const:[baseTime,setBaseTime] as const
+ const [eclipseTime,setEclipseTime]=useState(()=>localStorage.getItem('voltEclipseSun')||'night')
+ const [time,setTime]=track===11?[eclipseTime,setEclipseTime] as const:track===4?[districtTime,setDistrictTime] as const:[baseTime,setBaseTime] as const
  const [view,setView]=useState(''),[ready,setReady]=useState(false),[error,setError]=useState(''),[car,setCar]=useState<Car>(),[craft,setCraft]=useState(true)
  const [width,setWidth]=useState(window.innerWidth)
  const count=width<620?2:width<900?4:width<1100?5:6
- useEffect(()=>{localStorage.setItem('voltGraphics',String(quality));localStorage.setItem(track===4?'voltDistrictSun':'voltSun',time)},[track,quality,time])
+ useEffect(()=>{localStorage.setItem('voltGraphics',String(quality));localStorage.setItem(track===11?'voltEclipseSun':track===4?'voltDistrictSun':'voltSun',time)},[track,quality,time])
  const frame=useRef<HTMLIFrameElement>(null),startX=useRef(0)
  const send=(action:string,value=0)=>frame.current?.contentWindow?.postMessage({action,value},location.origin)
  function launch(v:string){setView(v);setPanel('');setReady(false);setError('');setCar(undefined)}
@@ -57,12 +58,12 @@ function App(){
   window.addEventListener('message',receive);window.addEventListener('keydown',press)
   return()=>{window.removeEventListener('message',receive);window.removeEventListener('keydown',press)}
  })
- const bg=track===10?'rift.jpg':track===9?'monsoon.jpg':track===8?'arctic.jpg':track===7?'solar.jpg':track===6?'sakura.jpg':track===5?'tour.jpg':track===2?'canyon.jpg':track===4?'midnight.jpg':track===3?'alpine.jpg':track===1?'azure.jpg':track===0?'metropolitan.jpg':`tracks/${track}.jpg`
+ const bg=track===11?'eclipse.jpg':track===10?'rift.jpg':track===9?'monsoon.jpg':track===8?'arctic.jpg':track===7?'solar.jpg':track===6?'sakura.jpg':track===5?'tour.jpg':track===2?'canyon.jpg':track===4?'midnight.jpg':track===3?'alpine.jpg':track===1?'azure.jpg':track===0?'metropolitan.jpg':`tracks/${track}.jpg`
  const words=tracks[track].split(' ')
  const options=[['Race mode',modes,mode,setMode],['Difficulty',['Rookie','Sport','Expert'],difficulty,setDifficulty],['Graphics',['Adaptive','Performance','Ultra'],quality,setQuality]] as const
  const cfg=new URLSearchParams({view,response:String(steer),shake:String(shake),track:String(track),difficulty:String(difficulty),quality:String(quality),time,mode:String(mode),sound:sound?'1':'0',tour:tour?'1':'0',craft:craft?'1':'0'})
  return <main>
-  <div key={bg} className={'backdrop '+(track>10?'scenic':'')} style={{backgroundImage:`url(${bg})`}}/><div className="shade"/>
+  <div key={bg} className={'backdrop '+(track>11?'scenic':'')} style={{backgroundImage:`url(${bg})`}}/><div className="shade"/>
   {!view&&<>
   <header>
    <div className="brand"><svg viewBox="0 0 62 44" aria-hidden="true"><path d="M0 3h14l7 21L38 3h15L20 43h-6zM46 18h13L38 43H25z"/></svg>VOLT<span>RUSH</span></div>
