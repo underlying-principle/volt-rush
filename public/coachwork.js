@@ -1,6 +1,6 @@
 // Ferrari 458 Italia mesh by vicent091036, via three.js. See model-credits.txt.
 export async function loadGT(T,lite=false){
- const path=lite?"gt-lite":"gt";
+ const path=lite==="rift"?"gt-rift":lite?"gt-lite":"gt";
  const [parts,res]=await Promise.all([fetch(path+'.json').then(r=>r.json()),fetch(path+'.bin')]);
  const data=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  let at=0;
