@@ -4413,7 +4413,10 @@ function makeKitCar(index,color,detailed=false){
    const t=v*2-1;
    const a=Math.abs(t);
 
-   const y=p.top-(p.top-p.shoulder)*Math.pow(a,2.1);
+   // Recess the passenger cell into the body instead of passing the painted deck through the driver.
+   const q=(z-kit.cabinZ0)/(kit.cabinZ1-kit.cabinZ0);
+   const inside=ease((q-.06)/.19)*ease((.85-q)/.17)*ease((kit.cabinW-Math.abs(t*p.w))/.14);
+   const y=p.top-(p.top-p.shoulder)*Math.pow(a,2.1)-(detailed?.35*inside:0);
 
    return[t*p.w,y,z];
   },
@@ -4510,10 +4513,23 @@ function makeKitCar(index,color,detailed=false){
   return[t*kit.cabinW*(1-.145*env),y,z];
  }
 
- surface(detailed?40:20,detailed?24:12,cabin,glass,true);
+ const open=['formula','buggy','roadster'].includes(kit.kind);
+ if(!open)surface(detailed?40:20,detailed?24:12,cabin,glass,true);
 
+
+ if(detailed){
+  const single=[7,14,15,19].includes(index);
+  const seatZ=kit.cabinZ0+(kit.cabinZ1-kit.cabinZ0)*.48;
+  const seatY=kit.cabinH-(open?.018:.18);
+  for(const x of single?[0]:[-kit.cabinW*.44,kit.cabinW*.44]){
+   oval(black,x,seatY-.292,seatZ+.151,.226,.284,.075).rotation.x=-.14;
+   oval(black,x,seatY-.052,seatZ+.185,.127,.133,.061);
+   for(const side of [-1,1])oval(carbon,x+side*.182,seatY-.303,seatZ+.064,.048,.204,.092);
+  }
+  box(body,black,0,kit.bodyTop-.241,seatZ,kit.cabinW*1.55,.07,(kit.cabinZ1-kit.cabinZ0)*.53);
+ }
  // Painted roof skin.
- surface(
+ if(!open)surface(
   14,14,
   (u,v)=>{
    const p=cabin(
@@ -4536,7 +4552,7 @@ function makeKitCar(index,color,detailed=false){
   part.scale.set(w,h,d);return part;
  }
  const W=kit.halfW,tailY=kit.bodyTop-kit.tailDrop-.125,noseY=kit.bodyTop-kit.noseDrop-.105;
- const open=['formula','buggy'].includes(kit.kind);
+
  for(const side of [-1,1]){
   const edge=side>0?1:0;
   function pane(u,v){
@@ -25254,7 +25270,7 @@ function createHero(){
  raceCrew.seat(hero,spec,carIndex);
  tagDriver(hero,driverIndex);
  const parts=hero.userData.car;
- const windshield=material.glass.clone();windshield.transparent=true;windshield.opacity=.49;windshield.depthWrite=false;
+ const windshield=material.glass.clone();windshield.transparent=true;windshield.opacity=.24;windshield.depthWrite=false;
  parts.body.traverse(child=>{if(child.material===material.glass)child.material=windshield;});
  (parts.extras??=[]).push(windshield);
  (studio?showroom:scene).add(hero);
@@ -28416,12 +28432,11 @@ function updateCamera(dt){
   camera.lookAt(point(rs,player.x,player.airH+.55));return;
  }
  if(cameraMode===2){
-  const height=(spec.kit?.cabinH||1.31*spec.height)-(carIndex===7||carIndex===13?.025:.16);
-  camera.position.set(carIndex===7||carIndex===14||carIndex===15?0:-.255,height,-.09).applyQuaternion(hero.quaternion).add(hero.position);
+  camera.position.copy(raceCrew.eye).applyQuaternion(hero.quaternion).add(hero.position);
   camera.quaternion.copy(hero.quaternion);
   camera.rotateX(-.117+renderPlayer.loadPitch*.62);
   camera.rotateZ(renderPlayer.bodyRoll*.53);
-  camera.fov=snapCamera?69:smooth(camera.fov,69+Math.abs(player.v)/spec.speed*4+boostEffect*6,6,dt);
+  camera.fov=snapCamera?76:smooth(camera.fov,76+Math.abs(player.v)/spec.speed*4+boostEffect*6,6,dt);
   camera.updateProjectionMatrix();hero.visible=false;snapCamera=false;return;
  }
  const rx=renderPlayer.x;

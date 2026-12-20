@@ -56,11 +56,14 @@ export function installGT(c,parts,T,index,material,envMap,addMesh,box,mergeParts
  };
  const trim=finish(0x14161a,.36,.37),chrome=finish(0xc8d1dd,.95,.18),rubber=finish(0x131314,.02,.8),
  lens=finish(0x780002,.28,.17,{emissive:0xff0501,emissiveIntensity:.75}),
- glass=finish(0x253640,.22,.075,{transparent:true,opacity:.61,depthWrite:false}),
+ glass=finish(0x253640,.22,.075,{transparent:true,opacity:.26,depthWrite:false}),
  rim=finish(rimColor,.84,.22),
  rotor=finish(0x52545a,.75,.45), gold=finish(0xffb401,.31,.22);
  const mats={body:paint,chrome,metal:chrome,lights_red:lens,brakes:lens,glass,lights:material.head,leds:material.head,interior_light:trim,interior_dark:rubber,leather:rubber,grills:rubber,yellow_trim:gold,centre:gold,tire:rubber,brake:rotor,nuts:chrome,wheel:rim};
  const pivots=new Map();
+ // The steering centre and seat back are part of the imported geometry.
+ c.gtSeat={eye:new T.Vector3(-.346*width,1.016+rise,.107*length),
+  hub:new T.Vector3(-.346*width,.799,-.35*length),rise,panels:[]};
  for(const {name,axle,g} of parts){
   let target=body;
   if(axle){
@@ -74,6 +77,7 @@ export function installGT(c,parts,T,index,material,envMap,addMesh,box,mergeParts
    target=pivots.get(key);
   }
   const mesh=addMesh(target,axle?g:sculpt(g),name.startsWith('rim')?rim:mats[name]||trim);
+  if(!axle) c.gtSeat.panels.push({name,mesh});
   mesh.castShadow=name==='body'||name==='tire';mesh.receiveShadow=true;
  }
  const aero=new T.Group(),carbon=material.carbon;
