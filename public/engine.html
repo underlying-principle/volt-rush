@@ -27289,11 +27289,11 @@ function updateCountdownCamera(dt){
   look=base.clone().addScaledVector(F,.25).addScaledVector(R,.28).addScaledVector(WY,.68);
   fov=W/H<1.18?52:36;
  }else if(idx===1){
-  // Side dolly across the grid.
-  const ds=lerp(4.8,1.4,lt),lat=lerp(-5.7,-4.3,lt),h=lerp(1.6,1.18,lt);
+  // Driver-side tracking shot. Keep the face clear of the windscreen pillar.
+  const ds=lerp(2.25,1.04,lt),lat=lerp(-3.7,-3.1,lt),h=lerp(1.39,1.2,lt);
   pos=base.clone().addScaledVector(F,ds).addScaledVector(R,lat).addScaledVector(WY,h);
-  look=base.clone().addScaledVector(F,lerp(1.8,3.4,lt)).addScaledVector(WY,.74);
-  fov=42;
+  look=base.clone().addScaledVector(F,Math.min(.48,W/H*.28)).addScaledVector(WY,.89);
+  fov=W/H<1?40:29;
  }else{
   // Crane drop that lands right behind the car, ready for the chase camera.
   const e=vrSmoothstep(lt);
@@ -30282,7 +30282,7 @@ function frame(now){
  if(!vrNoAutoRender){
   const inCabin=cameraMode===2&&!hero.visible&&(state==='race'||state==='paused');
   document.body.classList.toggle('inCabin',inCabin);
-  if(hero.visible)raceCrew.pose(-(renderPlayer.steering||0)*.73,renderPlayer.bodyRoll||0);
+  if(hero.visible)raceCrew.pose(-(renderPlayer.steering||0)*.73,renderPlayer.bodyRoll||0,vrNightAmount);
   midnightMirror?.draw();if(renderLens)renderLens();else renderer.render(scene,camera);
   if(inCabin){
    drawCabin??=raceCrew.build(renderer,spec,carIndex);

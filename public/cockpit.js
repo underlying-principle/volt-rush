@@ -1,3 +1,4 @@
+import {heads} from './heads.js';
 // Cabin dimensions: trim family, instrument colour, wheel diameter scale, rim flattening, binnacle offset.
 const trim = [
  ['cabin','#ffcc22',1,1,0],['cabin','#ed3548',.98,.94,.02],['proto','#80dcff',.94,.83,.03],
@@ -22,86 +23,76 @@ export function makeCrew(T,index){
  const [name,number,color]=crew[index];
  const loader=new T.TextureLoader();
  function photo(path){const t=loader.load(path);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
- const face=photo(name+'-face.jpg');
  const mount=new T.Group(),pilot=new T.Group(),head=new T.Group(),rack=new T.Group();
  const material=(color,props={})=>new T.MeshStandardMaterial({color,roughness:.64,...props});
  const fabric=material(index===2?0xd5d9df:0x191b22),black=material(0x101219),accent=material(color);
- const strands=photo(name+'-face.jpg');
- strands.repeat.set(.135,.043);strands.offset.set([.417,.43,.44,.409][index],[.803,.834,.848,.832][index]);
- const hair=material(0xe1d6cc,{map:strands,roughness:.84});
- const skin=material([0xae7057,0x724734,0xd19676,0xa96e50][index]);
- const portrait=material(0xffffff,{map:face,roughness:.88,emissiveMap:face,emissive:0x999999,side:T.DoubleSide});
+ // Roster photography already contains directional lighting. Preserve its
+ // tonal range rather than lighting a glossy face twice under the race sun.
+ const photographic=[];
+ const print=(map,color=0xffffff)=>{
+  const mat=new T.MeshBasicMaterial({map,color,toneMapped:false,side:T.DoubleSide});
+  photographic.push([mat,mat.color.clone()]);return mat;
+ };
+ const portrait=print(photo(name+'-head.webp'));
+ const suit=print(photo(name+'.jpg'),0xe7e7ec);
+ const skin=material([0x87583f,0x543024,0xb87a5a,0x81523b][index],{roughness:1});
  function mesh(g,mat,parent,x,y,z){let m=new T.Mesh(g,mat);parent.add(m);m.position.set(x,y,z);return m}
  const ballGeo=new T.SphereGeometry(1,24,18);
  function ellipsoid(parent,mat,x,y,z,a,b,c){const m=mesh(ballGeo,mat,parent,x,y,z);m.scale.set(a,b,c);return m}
  mount.add(pilot);pilot.add(head,rack);
- // Landmarks in the 250-unit roster crop: brow axis, crown, chin, half-width, shoulder line.
- const [cx,top,chin,w,collar]=[[120,31,181,39,201],[126,25,177,40,184],[130,20,180,42,197],[120,22,175,41,190]][index];
- // Sweep horizontal sections from the nape around the face. Project the photo
- // from the front, keeping the features undistorted as the head turns.
- function sweep(parent,rows,isFace){
-  const geo=new T.PlaneGeometry(1,1,72,rows.length-1),p=geo.attributes.position,uv=geo.attributes.uv;
-  for(let i=0;i<p.count;i++){
-   const [t,r,d,offset]=rows[Math.floor(i/73)],a=(uv.getX(i)-.5)*Math.PI*2;
-   const x=Math.sin(a),f=Math.cos(a),front=Math.max(0,f);
-   const nose=isFace?.019*Math.exp(-x*x*45-((t-.66)**2)*100)*front:0;
-   let u,v;
-   if(isFace){
-    const edge=Math.min(1,r/.081);
-    const span=w*edge*(1-Math.max(0,t-.59)*.61);
-    // Shift from the hair centre to the jaw on the three-quarter portraits.
-    const shift=[-3,-6,0,-1][index]*t;
-    u=cx+shift-x*span;v=top+t*(chin-top);
-   }else{u=cx-x*r*502;v=collar+t* (249-collar)}
-   uv.setXY(i,u/250,1-v/250);
-   p.setXYZ(i,x*r,isFace?.134-t*.248:-.125-t*.305,offset-d*f-nose);
+ // The mesh is in photo space: image right is driver's left (-X).
+ const skull=new T.PlaneGeometry(1,1,128,64);
+ const xyz=skull.attributes.position,scan=heads[index];
+ for(let i=0;i<xyz.count;i++)xyz.setXYZ(i,-scan[3*i]*.001,scan[3*i+1]*.001,scan[3*i+2]*.001);
+ skull.computeVertexNormals();skull.computeBoundingSphere();
+ mesh(skull,portrait,head,0,0,0);
+ // Loft closed sections, with an optional projection into the full roster shot.
+ function loft(parent,mat,rows,project){
+  const g=new T.PlaneGeometry(1,1,48,rows.length-1),p=g.attributes.position,uv=g.attributes.uv;
+  for(let j=0;j<p.count;j++){
+   const [y,rx,rz,cz,v]=rows[Math.floor(j/49)],a=(uv.getX(j)-.5)*Math.PI*2;
+   const x=Math.sin(a)*rx;
+   p.setXYZ(j,x,y,cz-Math.cos(a)*rz);
+   if(project)uv.setXY(j,...project(x,v,a));
   }
-  geo.computeVertexNormals();geo.computeBoundingSphere();
-  if(!isFace)return mesh(geo,portrait,parent,0,0,0);
-  const front=[],back=[];
-  for(let i=0;i<geo.index.count;i+=6){
-   const column=(i/6)%72;
-   const list=column>=18&&column<54?front:back;
-   for(let n=0;n<6;n++)list.push(geo.index.getX(i+n));
-  }
-  geo.setIndex(front.concat(back));geo.addGroup(0,front.length,0);geo.addGroup(front.length,back.length,1);
-  return mesh(geo,[portrait,hair],parent,0,0,0);
+  g.computeVertexNormals();g.computeBoundingSphere();return mesh(g,mat,parent,0,0,0);
  }
- sweep(head,[[0,.002,.004,.028],[.03,.043,.054,.022],[.09,.071,.085,.018],[.17,.086,.099,.014],[.27,.091,.106,.011],[.4,.089,.109,.008],[.49,.086,.108,.007],[.54,.085,.104,.006],[.59,.084,.105,.004],[.65,.082,.103,0],[.68,.081,.101,-.002],[.7,.08,.1,-.003],[.78,.076,.095,-.006],[.86,.071,.08,-.017],[.94,.053,.05,-.044],[.99,.029,.027,-.062],[1,.002,.003,-.072]],true);
- ellipsoid(head,hair,0,.028,.045,.088,.099,.082);
  if(index===0||index===2){
-  ellipsoid(head,hair,0,.061,.12,.044,.058,.047);
-  ellipsoid(head,hair,0,-.049,.143,.04,.133,.043).rotation.x=-.18;
+  const lock=photo(name+'-face.jpg');lock.repeat.set(.12,.05);lock.offset.set(.42,index===0?.797:.84);
+  const tied=print(lock,0xcfc6c1);
+  const tail=loft(head,tied,[[.12,.001,.001,.083],[.107,.035,.038,.092],[.072,.043,.046,.108],[.046,.028,.029,.126],[.019,.042,.036,.14],[-.054,.048,.042,.149],[-.14,.035,.03,.151],[-.196,.009,.012,.129]]);
+  tail.scale.setScalar(index===0?1:.93);
  }
- if(index===3){
-  const curls=new T.SphereGeometry(1,48,32),vertices=curls.attributes.position;
-  for(let i=0;i<vertices.count;i++){
-   const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i);
-   const wave=1+.045*Math.sin(13*x+4*z)*Math.cos(9*z+4*y)+.024*Math.sin(22*y-13*x);
-   vertices.setXYZ(i,x*wave,y*wave,z*wave);
-  }
-  curls.computeVertexNormals();
-  mesh(curls,hair,head,0,.086,.014).scale.set(.094,.058,.109);
- }
- ellipsoid(pilot,skin,0,-.115,.011,.054,.089,.06);
- ellipsoid(pilot,fabric,0,-.158,.018,.074,.044,.079);
- sweep(pilot,[[0,.078,.083,.024],[.12,.16,.095,.027],[.22,.212,.109,.033],[.54,.205,.132,.04],[1,.17,.117,.065]],false);
- ellipsoid(pilot,fabric,0,-.48,.068,.174,.143,.119);
+ ellipsoid(pilot,skin,0,-.09,.012,.057,.095,.061);
+ const cx=[.636,.639,.644,.653][index],start=[.424,.394,.42,.403][index];
+ loft(pilot,suit,[[-.088,.064,.071,.011,.012],[-.113,.073,.074,.012,.025],[-.145,.08,.081,.016,.045],[-.164,.153,.097,.019,.07],[-.19,.213,.105,.022,.095],[-.228,.219,.111,.024,.143],[-.282,.205,.125,.029,.209],[-.389,.17,.117,.051,.29],[-.48,.159,.115,.065,.33]],
+  (x,v)=>[cx-x*.64,1-start-v]);
+ ellipsoid(pilot,fabric,0,-.48,.068,.174,.125,.119);
  rack.position.set(0,-.28,-.49);rack.rotation.x=-.27;
  const rim=mesh(new T.TorusGeometry(.161,.015,8,36),black,rack,0,0,0);
  const joints=[];
  for(const side of [-1,1]){
-  ellipsoid(head,skin,side*.084,-.018,.003,.011,.024,.014);
-  ellipsoid(pilot,fabric,side*.196,-.311,-.036,.061,.159,.068).rotation.x=.59;
-  ellipsoid(pilot,accent,side*.196,-.212,.025,.046,.035,.061);
+  // Sleeve panels share the same shoulder patches as the roster.
+  const sleeve=loft(pilot,suit,[[0,.02,.024,0,0],[-.024,.051,.06,0,.027],[-.085,.068,.077,0,.092],[-.149,.061,.067,0,.158],[-.21,.054,.054,0,.216],[-.247,.047,.048,0,.235]],
+   (x,v,a)=>[cx+.115+Math.sin(a)*.019,1-start-.105-v]);
+  sleeve.position.set(side*.189,-.182,.018);sleeve.rotation.x=.59;sleeve.material.side=T.DoubleSide;
+
   const arm=ellipsoid(pilot,fabric,0,0,0,.052,.052,.15);
   const glove=ellipsoid(rack,black,side*.153,.018,0,.045,.058,.052);
   ellipsoid(rack,accent,side*.16,.018,.035,.031,.012,.015);
   ellipsoid(pilot,fabric,side*.105,-.51,-.174,.09,.09,.274);
+  const shin=mesh(new T.CapsuleGeometry(.061,.256,6,16),fabric,pilot,side*.099,-.594,-.513);
+  shin.rotation.x=.69;
+  ellipsoid(pilot,black,side*.099,-.709,-.672,.059,.056,.121).rotation.x=-.52;
   joints.push({arm,glove,elbow:new T.Vector3(side*.21,-.421,-.123)});
  }
  const v=new T.Vector3(),forward=new T.Vector3(0,0,1);
- function pose(angle,load){
+ function pose(angle,load,night=0){
+  // Keep the source photo's highlights, but pick up the cooler ambient
+  // colour inside the cabin when the track transitions into night.
+  for(const [mat,base] of photographic){
+   mat.color.setRGB(base.r*(1-.48*night),base.g*(1-.4*night),base.b*(1-.28*night));
+  }
   mount.rotation.copy(seat.source.body.rotation);
   head.rotation.y=angle*.25;head.rotation.z=load*.57;
   rack.rotation.z=angle;rack.updateMatrix();
@@ -142,16 +133,18 @@ function addGTInterior(T,root,source,tint){
   for(let i=0;i<g.index.count;i+=3){
    const a=g.index.getX(i),b=g.index.getX(i+1),c=g.index.getX(i+2);
    const y=pos.getY(a),z=pos.getZ(a);
-   if(y<.22||z>.07||(y>1.01+gtSeat.rise&&Math.abs(pos.getX(a))<.22))continue;
+   // Drop complete triangles crossing the headliner or factory mirror.
+   // The original roof extends over the driver's side, not just the centre.
+   const high=Math.max(y,pos.getY(b),pos.getY(c));
+   if(y<.22||z>.07||high>1.01+gtSeat.rise*.65)continue;
    indices.push(a,b,c);
   }
   if(!indices.length)continue;
   const panel=new T.BufferGeometry();panel.setIndex(indices);
-  // Expand the windshield above the scuttle, with no cuts through pillar triangles.
+  // Cap the dash at the scuttle. Stretching the decimated pillars creates spikes.
   const points=pos.clone(),base=.91+gtSeat.rise*.35;
   for(let i=0;i<points.count;i++){
-   const delta=Math.max(0,pos.getY(i)-base);
-   points.setY(i,pos.getY(i)+delta*(Math.abs(pos.getX(i))>.50?3.35:.65));
+   points.setY(i,Math.min(pos.getY(i),base));
    const left=Math.max(0,-pos.getX(i)-.41);
    points.setX(i,pos.getX(i)-left*.91);
   }
@@ -181,6 +174,15 @@ function buildCabin(T,renderer,spec,id,photo,name,number,color,source){
  const glass=panel(2.1,2.1,0,0,3,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{lean:{value:0},light:{value:1}},vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec2 v;uniform float lean,light;void main(){float edge=pow(abs(v.x-.5)*2.,5.);float gleam=pow(max(0.,cos(10.*v.x+3.*v.y+lean)),12.);float dash=exp(-abs(v.y-.29+.08*pow(v.x-.5,2.))*140.);gl_FragColor=vec4(.50,.69,.78,(.023+.085*edge+.055*gleam+.14*dash)*light);}`}));glass.visible=!open;
  // Add the open cars’ exposed hardware, rather than a closed windshield frame.
  const hardware=new T.Group();root.add(hardware);
+ if(gt){
+  // Continuous A-pillars in the same projection as the windshield. The
+  // passenger-side support sits farther out in this left-hand-drive cabin.
+  for(const side of [-1,1]){
+   const curve=new T.CatmullRomCurve3([[-1.1,1.06],[-.73,.94],[-.43,.889],[.14,.92],[.81,1.016],[1.15,1.16]].map(([y,x])=>new T.Vector3(side*(x+(side>0?.107:0)),y,-1)));
+   const column=new T.Mesh(new T.TubeGeometry(curve,32,.081,16),new T.MeshStandardMaterial({color:0x242327,roughness:.86}));
+   hardware.add(column);
+  }
+ }
  if(open){
   const rubber=basic({color:0x13161c}),paint=basic({color:source.paint.color});
   function rail(path,r,mat){
@@ -276,6 +278,11 @@ function buildCabin(T,renderer,spec,id,photo,name,number,color,source){
   m.geometry.dispose();m.geometry=new T.ShapeGeometry(outline);const uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.5+uv.getX(i)/(2*w),.5+uv.getY(i)/(2*h));
  }
  rearView.geometry.scale(-1,1,1);rearView.material.side=T.DoubleSide;
+ // Hardware is a camera-space overlay, independent of cabin depth.
+ for(const [i,m] of [post,mirrorFrame,rearView].entries()){
+  m.material.depthTest=false;m.material.depthWrite=false;m.material.transparent=true;
+  m.renderOrder=100+i;
+ }
  function layout(ratio){
   aspect=ratio;hardware.scale.x=aspect;eye.aspect=aspect;eye.updateProjectionMatrix();shape();glass.scale.x=aspect;
   const small=innerWidth<590,scale=Math.min(.78,aspect*(small?.93:.69)),cx=0,cy=small?Math.min(.63,1-185/innerHeight):.858;
