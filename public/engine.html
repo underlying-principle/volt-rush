@@ -2936,7 +2936,7 @@ let raceLaps=3;
 
 const modeNames=[
  "GRAND PRIX","SPRINT","TIME TRIAL",
- "ELIMINATION","INFECTED","KNOCKDOWN"
+ "ELIMINATION","INFECTED","KNOCKDOWN","DRIFT RUSH"
 ];
 
 let director={
@@ -2946,7 +2946,7 @@ let director={
 };
 
 function modeCarCount(){
- if(mode===2)return 1;
+ if(mode===2||mode===6)return 1;
  if(mode===3||mode===4)return 8;
  return 10;
 }
@@ -2966,6 +2966,10 @@ function resetDirector(){
 
 let track=tracks[0];
 let spec=vehicles[carIndex];
+save.tuning??={};
+save.trophies??={};
+function vrTune(){return save.tuning[carIndex]||[0,0,0]}
+
 let selected=paints.includes(save.paint)?save.paint:paints[8];
 if((trackIndex===1||(trackIndex===3||(trackIndex===10||trackIndex===9||trackIndex===8||trackIndex===4||trackIndex===5||trackIndex===6||trackIndex===7)))&&!save.customPaint&&carIndex===0&&selected===paints[8])selected=(trackIndex===6||trackIndex===7)?paints[5]:trackIndex===10?paints[6]:paints[2];
 
@@ -14100,7 +14104,8 @@ function vrAwardStunt(label,credits,color="#ffd75a"){
 
 function vrLandStunt(){
  const t=player.airTime;
- const rolls=Math.floor(abs(player.airRoll)/TAU);
+ const rolls=Math.floor(abs(player.airRoll)/TAU+.001);
+ const spins=Math.floor(abs(player.airSpin)/TAU+.001);
 
  player.airH=0;
  player.vy=0;
@@ -14121,7 +14126,11 @@ function vrLandStunt(){
   label=rolls===1?"BARREL ROLL":rolls+"x BARREL ROLL";
  }
 
- player.nitro=min(100,player.nitro+(t>1.8?34:t>1?24:12));
+ if(spins){
+  label=rolls?"AIR COMBO":spins===1?"FLAT SPIN":spins+"x FLAT SPIN";
+  pts+=230*spins+(rolls?280:0);
+ }
+ player.nitro=min(100,player.nitro+8*(rolls+spins)+(t>1.8?34:t>1?24:12));
  shake=max(shake,.42);
 
  vrAwardStunt(label,min(pts,1250),"#ffd45e");
@@ -15628,7 +15637,7 @@ function strip(left,right,height,mat,condition=null,sub=1){
   const s0=i*track.length/sampleCount;
   const s1=(i+1)*track.length/sampleCount;
 
-  const twist=(trackIndex===13&&(vrXnRollWeight(s0)>0||vrXnRollWeight(s1)>0||vrZoneAt(s0)||vrZoneAt(s1)))||(trackIndex===12||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))&&(vrZoneAt(s0)||vrZoneAt(s1));
+  const twist=(trackIndex<3&&(vrZoneAt(s0)||vrZoneAt(s1)))||(trackIndex===13&&(vrXnRollWeight(s0)>0||vrXnRollWeight(s1)>0||vrZoneAt(s0)||vrZoneAt(s1)))||(trackIndex===12||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))&&(vrZoneAt(s0)||vrZoneAt(s1));
   const segments=twist?8:trackIndex===13?4:sub;
   for(let k=0;k<segments;k++){
    const sa=lerp(s0,s1,k/segments);
@@ -15738,6 +15747,87 @@ function vrLineMaterial(hex,wear,decalOpts){
  });
 }
 
+// Circuit finish: kerb, shoulder deposit, shoulder density, wet film, traction, inset lighting.
+const vrFinishes=[
+ [0x00caff,0x59616c,.23,.63,.99,.60], // Metropolitan
+ [0x159bba,0xe4c599,.51,.14,1.03,0], // salt & limestone
+ [0xea5723,0xc47139,.74,.03,.97,0], // iron oxide
+ [0xe33228,0xdfecff,.76,.39,.94,0], // packed snow
+ [0xff247f,0x425071,.24,.94,.98,.8], // neon rain
+ [0xef3823,0x92847b,.32,.29,1.05,0], // race compound
+ [0xea4569,0xee96ab,.28,.38,1,.1], // petal drift
+ [0xf18a20,0xe7ad5e,.72,.02,.96,0], // sand
+ [0x1596fa,0xc6ebff,.86,.68,.88,.23], // black ice
+ [0xffbb20,0x544b27,.68,1,.94,0], // wet leaf litter
+ [0xff510b,0x392f2e,.88,.11,.97,.52], // ash
+ [0x7456ff,0x25283b,.42,.77,1,.88],
+ [0x00dafa,0x78899c,.47,.22,1.05,1],
+ [0xad68ff,0x585078,.53,.41,1.04,1]
+];
+function vrFinishRoad(mat){
+ const [stripe,dust,density,film,grip,light]=vrFinishes[trackIndex];
+ const before=mat.onBeforeCompile;
+ mat.customProgramCacheKey=()=>`finish-${trackIndex}-${quality}`;
+ mat.onBeforeCompile=function(shader,renderer){
+  before.call(this,shader,renderer);
+  Object.assign(shader.uniforms,{vrDust:{value:new T.Color(dust)},vrInset:{value:new T.Color(stripe)}});
+  shader.fragmentShader='uniform vec3 vrDust,vrInset;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+   vec2 vrCoord=vMapUv;
+   float vrSide=abs(vrCoord.x*2.-1.);
+   float vrFine=texture2D(map,vrCoord*vec2(6.17,1.77)).r;
+   float vrPatch=texture2D(map,vrCoord*vec2(1.84,.207)).g;
+   float vrGrit=clamp(.52+2.8*(vrFine-vrPatch),0.,1.);
+   float vrEdge=smoothstep(.65,1.02,vrSide+.28*(vrGrit-.5));
+   float vrDeposit=vrEdge*${density.toFixed(2)}*(.54+.46*vrGrit);
+   float vrFilm=${film.toFixed(2)}*smoothstep(.08,.82,vrGrit)*(1.-vrDeposit);
+   diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.27*vrFilm),vrDust*(.24+.6*vrFine),vrDeposit);
+   roughnessFactor=clamp(mix(roughnessFactor,.15,vrFilm)+.24*vrDeposit,.11,.98);
+  `).replace('#include <opaque_fragment>',`{
+   float vrD=abs(vMapUv.x*2.-1.);
+   float vrM=vMapUv.y*8.;
+   float vrFade=1.-smoothstep(65.,150.,length(vViewPosition));
+   float vrCat=step(.964,vrD)*step(vrD,.987)*step(fract(vrM/6.),.054);
+   float vrRail=smoothstep(.915,.938,vrD)*(1.-smoothstep(.942,.951,vrD));
+   float vrPulse=step(.38,fract(vrM/11.-vrD*.61));
+   outgoingLight+=vrInset*vrFade*(vrCat*1.25+${light.toFixed(2)}*vrRail*(.13+vrPulse*.64));
+  }
+  #include <opaque_fragment>`);
+ };
+}
+let driftZones=[],driftHits=0;
+function vrDriftCourse(){
+ driftZones=[];
+ const spacing=track.length/13;
+ for(let i=1;i<=12;i++){
+  let best=null;
+  for(let d=-.34*spacing;d<.34*spacing;d+=9){
+   const at=spacing*i+d;
+   if([-32,-16,0,16,32].some(t=>vrZoneAt(at+t)||vrGapAt(at+t)))continue;
+   const bend=vrWrapAngle(heading(at+24)-heading(at-24));
+   const score=Math.abs(bend)-.00045*Math.abs(d);
+   if(!best||score>best.score)best={at,score,side:bend<0?-1:1,hit:false};
+  }
+  if(best)driftZones.push(best);
+ }
+ const zone=s=>driftZones.find(g=>Math.abs(g.at-s)<=32);
+ const center=s=>(zone(s)?.side||0)*roadHalfWidth(s)*.29;
+ const half=s=>roadHalfWidth(s)*[.68,.56,.44][difficulty];
+ const choose=i=>zone((i+.5)*track.length/sampleCount);
+ const line=new T.MeshBasicMaterial({color:0x35ffe4,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
+ const tint=new T.MeshBasicMaterial({color:0x00eab7,transparent:true,opacity:.26,depthWrite:false,side:T.DoubleSide});
+ strip(s=>center(s)-half(s),s=>center(s)+half(s),.018,tint,choose,2);
+ for(const side of [-1,1])strip(s=>center(s)+side*half(s)-.1,s=>center(s)+side*half(s)+.1,.027,line,choose,2);
+ strip(s=>center(s)-half(s),s=>center(s)+half(s),.023,line,i=>{const g=choose(i);return g&&Math.abs(g.at-(i+.5)*track.length/sampleCount)>27},2);
+}
+function vrScoreDrift(){
+ if(!player.drift||player.v<12)return;
+ const w=roadHalfWidth(player.s);
+ for(const g of driftZones){
+  if(g.hit||Math.abs(player.s-g.at)>32||Math.abs(player.x-g.side*w*.29)>w*[.68,.56,.44][difficulty])continue;
+  g.hit=true;driftHits++;player.nitro=min(100,player.nitro+18);
+  vrAwardStunt('DRIFT ZONE '+driftHits,250,'#35ffe4');beep(740,.14,.09);
+ }
+}
 function makeRoad(){
  if(typeof vrV15PrepTextures==="function")vrV15PrepTextures();
  const asphaltTexture=vrGetTex('asphaltHi');
@@ -15864,16 +15954,17 @@ function makeRoad(){
     diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.33*streak),frost,verge*.84);`);
   };
  }
+ vrFinishRoad(asphalt);
  const decalOpts={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2};
  const white=vrLineMaterial(trackIndex===0?0xdfe7ee:0xe9f0f8,.55,decalOpts);
  const red=new T.MeshStandardMaterial({
-  color:trackIndex===10?0xe95614:trackIndex===9?0xc74e21:trackIndex===0?0xf23950:0xff334e,
+  color:vrFinishes[trackIndex][0],
   roughness:.50,metalness:.06,...decalOpts
  });
  const shoulder=standard(trackIndex===1?0x65615a:trackIndex===2?0xac8062:trackIndex===10?0x55504e:trackIndex===9?0x434644:trackIndex===8?0xbccbd7:trackIndex===3?0x89919a:0x4b4859,.79,.05);
  if((trackIndex===2||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))))projectSurface(shoulder,vrTexCache.aggregate,.34,.94);
 
- const sub=2;
+ const sub=quality===2?4:2;
  /* v15: every road-layer strip skips broken-road gaps. */
  vrStripCut=typeof vrGapAt==="function"?vrGapAt:null;
  const wL=s=>-roadHalfWidth(s);
@@ -15882,8 +15973,8 @@ function makeRoad(){
  /* VR_OPEN_EDGE (v14.2): elevated spans end at the lane edge; ground roads
     keep their 2 m run-off shoulder. */
  if(trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))){
-  strip(s=>-roadHalfWidth(s)-2,s=>-roadHalfWidth(s)+.04,-.025,shoulder,null,sub);
-  strip(s=>roadHalfWidth(s)-.04,s=>roadHalfWidth(s)+2,-.025,shoulder,null,sub);
+  strip(s=>-roadHalfWidth(s)-(vrElevatedAt(s)?.06:2),s=>-roadHalfWidth(s)+.04,-.025,shoulder,null,sub);
+  strip(s=>roadHalfWidth(s)-.04,s=>roadHalfWidth(s)+(vrElevatedAt(s)?.06:2),-.025,shoulder,null,sub);
  }else strip(s=>-roadHalfWidth(s)-(vrElevatedAt(s)?.06:2),s=>roadHalfWidth(s)+(vrElevatedAt(s)?.06:2),-.045,shoulder,null,sub);
  strip(wL,wR,0,asphalt,null,sub);
 
@@ -15910,7 +16001,7 @@ function makeRoad(){
  // Centre line: dashed white on one-way circuits, solid double amber on every
  // two-way road (02..14) so each direction owns its half of the road.
  if(twoWay){
-  const amber=vrLineMaterial(0xffc14a,.42,decalOpts);
+  const amber=vrLineMaterial(trackIndex>=12?0xb5efff:trackIndex===3||trackIndex===8?0xff9618:0xffc14a,.42,decalOpts);
   for(const side of [-1,1]){
    strip(
     s=>side*.19-.055,
@@ -16190,6 +16281,7 @@ function makeRoad(){
    }
   }
  }
+ if(mode===6)vrDriftCourse();
  vrStripCut=null;
 }
 
@@ -23443,13 +23535,8 @@ function sakuraBuild(){
  const fly=vrCompiled.sFly;
  function terrain(s,side,d){
   s=mod(s,L);const p=vrBasePointAt(s,side*(roadHalfWidth(s)+d)),n=WTnoise(p.x*1.7,p.z*1.7);
-  const ridge=.5+.5*sin((polar?s*TAU*8/L:s*.009)+side*1.54),roll=vrSmoothstep((d-3)/37);
+  const ridge=.5+.5*sin(s*.009+side*1.54),roll=vrSmoothstep((d-3)/37);
   p.y+=-.14+vrSmoothstep((d-1.4)/2.8)*(.86+.42*n)+roll*(ridge*11+5*n-3.1)+vrSmoothstep((d-31)/42)*(ridge*20+9*n-7);
-  if(polar){
-   const fjord=vrSmoothstep((.48-ridge)*3.5);
-   p.y=lerp(p.y,-54,fjord*vrSmoothstep((d-7)/49));
-   p.y+=vrSmoothstep((d-1.8)/2.5)*(.47+.36*n)*(1-vrSmoothstep((d-5)/6));
-  }
   p.y=lerp(p.y,-16,vrSmoothstep((96-abs(s-fly))/52));
   for(const b of vrBridges)p.y-=vrSmoothstep(min(s-b.s0,b.s1-s)/(47+d*.6))*16;
   for(const z of vrZones){
@@ -26108,12 +26195,13 @@ function vrRefreshNextButton(){
 }
 
 function resetPlayer(){
+ driftHits=0;for(const g of driftZones)g.hit=false;
  Object.assign(player,{
   s:0,x:0,v:0,vx:0,u:0,w:0,yaw:0,yawVel:0,wreck:0,takenDown:0,recover:0,
   prevS:0,prevX:0,prevYaw:0,prevWheel:0,prevVx:0,
   pitch:vrSurfaceFrame(0).pitch,roll:0,bodyRoll:0,
   steering:0,prevSteering:0,loadPitch:0,pedal:0,stopPedal:0,nitro:100,
-  lap:1,rank:mode===2?1:10,
+  lap:1,rank:mode===2||mode===6?1:10,
   drift:false,boost:false,
   brake:false,cooldown:0,
   yaw:0,wheel:0,
@@ -26411,7 +26499,7 @@ function finishRace(reason){
  let previous=Infinity;
 
  if(!gameOver){
-  reward=mode===2?850:
+  reward=mode===6?400+driftHits*100:mode===2?850:
    mode===1?
     max(250,1500-player.rank*95):
     max(600,3500-player.rank*215);
@@ -26449,8 +26537,19 @@ function finishRace(reason){
    }
   }
 
+  if(!vrAutoPilot){
+   const cup=[trackIndex,difficulty,mode].join(':');
+   const medal=mode===2?(elapsed<track.length/56?3:elapsed<track.length/37?2:1):
+    mode===6?(driftHits>=Math.ceil(driftZones.length*.75)?3:driftHits>=Math.ceil(driftZones.length*.5)?2:driftHits?1:0):
+    mode===5?(trafficDownCount>=10?3:trafficDownCount>=6?2:1):
+    reason==='ELIMINATED'||reason==='INFECTED'?0:player.rank===1?3:player.rank<=3?2:1;
+   const old=save.trophies[cup]||0;
+   if(medal>old){save.trophies[cup]=medal;reward+=(medal-old)*350;}
+   if(mode===2)notify('trial',{circuit:trackIndex,difficulty,ms:Math.round(elapsed*1000),vehicle:carIndex});
+  }
   reward+=earnings;
   save.credits+=reward;
+  persist();
   vrCompleteCircuit();
   if(trackIndex===VR_XENO_INDEX)vrXnFinishRecord();
  }
@@ -26466,9 +26565,11 @@ function finishRace(reason){
  else if(mode===4)title=
   reason==="INFECTED"||director.infect.player?"INFECTED":"SURVIVOR";
  else if(mode===5)title="KNOCKDOWN";
+ else if(mode===6)title="DRIFT RUSH";
  else title=player.rank===1?"VICTORY!":ordinal(player.rank)+" PLACE";
 
  const modeLine=
+  mode===6?`<br>DRIFT ZONES &nbsp; <b>${driftHits} / ${driftZones.length}</b><br>`:
   mode===3?
    "<br>CARS LEFT &nbsp; <b>"+(1+aliveEnemies().length)+"</b>":
   mode===4?
@@ -26498,6 +26599,7 @@ function finishRace(reason){
   (takedowns>0?
    "TAKEDOWNS &nbsp; <b>"+takedowns+"</b><br>":"")+
   modeLine+
+  (vrAutoPilot?"":"CAREER BEST &nbsp; <b>"+["UNRANKED","BRONZE","SILVER","GOLD"][save.trophies[[trackIndex,difficulty,mode].join(":")]||0]+"</b><br>")+
   "REWARD &nbsp; <b>+"+reward.toLocaleString()+" CR</b><br>"+
   (record?"<b>★ NEW PERSONAL RECORD ★</b>":
    "BEST &nbsp; "+formatTime(previous));
@@ -26549,6 +26651,7 @@ function rearMost(){
 
 function updateDirector(dt){
  if(state!=="race"||mode<3)return;
+ if(mode===6){vrScoreDrift();return;}
 
  if(mode===3){
   if(elapsed<15||elapsed<director.elim.next)return;
@@ -27208,7 +27311,7 @@ function physics(dt){
  const boostInput=keys.Space||pad.boost;
  const driftInput=keys.ShiftLeft||keys.ShiftRight||pad.drift;
 
- const wet=(track.rain?.82:1)*(track.grip||1);
+ const wet=(track.rain?.82:1)*(track.grip||1)*vrFinishes[trackIndex][4];
 
  player.cooldown=max(0,player.cooldown-dt);
  player.takenDown=max(0,player.takenDown-dt);
@@ -27291,7 +27394,7 @@ function physics(dt){
  let accel=0;
 
  if(player.brake){
-  accel-=braking*(38*wet+7);
+  accel-=braking*(38*wet+7)*(1+.06*vrTune()[1]);
   vrSkyboundRegen(dt,braking,vf,grounded,wrecked);
  }else if(braking>.12&&gas<.05&&vf<=.5){
   // Reverse gear: holding S at low speed backs the car up.
@@ -27301,10 +27404,10 @@ function physics(dt){
   }
  }else if(player.boost){
   accel+=30;
-  player.nitro=max(0,player.nitro-24*dt);
+  player.nitro=max(0,player.nitro-24*dt*(1-.06*vrTune()[2]));
  }else if(gas>.01){
   const ratio=max(0,vf)/spec.speed;
-  const force=spec.acceleration*(1-.67*ratio*ratio);
+  const force=spec.acceleration*(1+.05*vrTune()[0])*(1-.67*ratio*ratio);
   accel+=max(0,force)*gas;
  }else{
   /* VR_NO_SLOPE_LIMIT: coasting drag is the same on city and sky surfaces. */
@@ -27778,13 +27881,16 @@ function physics(dt){
    if(driftInput&&speedAbs>4){
     const rollDir=abs(dir)>.12?Math.sign(dir):1;
     player.airRoll+=rollDir*(TAU/.72)*dt;
-    player.airSpin=player.airRoll;
+    
    }else{
     const full=TAU*Math.round(player.airRoll/TAU);
     player.airRoll=smooth(player.airRoll,full,9,dt);
-    player.airSpin=player.airRoll;
+    
    }
 
+   if(braking>.25&&speedAbs>4){
+    player.airSpin+=(player.airSpin?Math.sign(player.airSpin):dir<0?-1:1)*(TAU/.68)*dt;
+   }else player.airSpin=smooth(player.airSpin,TAU*Math.round(player.airSpin/TAU),10,dt);
    const sp=Math.hypot(player.u,player.w);
    if(sp>1){
     const k=max(0,1-(dt*(.3+sp*.004))/sp);
@@ -28513,7 +28619,7 @@ function updateModels(alpha=1){
 
  placeCar(hero,renderPlayer.s,renderPlayer.x,renderPlayer.yaw,null,{
   h:renderPlayer.airH,
-  spin:0,
+  spin:renderPlayer.airSpin||0,
   roll:renderPlayer.airRoll||0,
   pitch:visualPitch
  });
@@ -28771,6 +28877,10 @@ function updateModeHud(){
 
  el.classList.remove("hide");
 
+ if(mode===6){
+  const g=driftZones.find(z=>!z.hit&&z.at+32>=player.s);
+  el.textContent=`DRIFT ${driftHits}/${driftZones.length}`+(g?` · ${g.side<0?'LEFT':'RIGHT'} · ${Math.max(0,Math.round(g.at-32-player.s))} M`:' · FINISH');return;
+ }
  const left=1+enemies.filter(a=>!a.eliminated).length;
 
  if(mode===3){
@@ -31404,12 +31514,18 @@ window.VRDebug={
 
 if(parent!==window){
  $('menu').style.setProperty('display','none','important');
- const garage=()=>notify('car',{name:spec.name,top:Math.round(spec.speed*3.6),acc:spec.acceleration,grip:Math.round(spec.grip*80),carIndex,count:vehicles.length,selected,paints,owned:save.owned[carIndex],credits:save.credits,price:spec.price});
+ const garage=()=>notify('car',{tuning:vrTune(),name:spec.name,top:Math.round(spec.speed*3.6),acc:spec.acceleration,grip:Math.round(spec.grip*80),carIndex,count:vehicles.length,selected,paints,owned:save.owned[carIndex],credits:save.credits,price:spec.price});
  window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin||state!=='garage')return;
   const {action,value}=e.data;
   if(action==='cycle')cycleVehicle(value);
   if(action==='paint'){selected=paints[value];hero.userData.car.paint.color.set(selected);save.paint=selected;save.customPaint=true;persist();}
+  if(action==='upgrade'&&save.owned[carIndex]&&[0,1,2].includes(value)){
+   const levels=vrTune(),cost=1200*(1+levels[value]);
+   if(levels[value]<3&&save.credits>=cost){
+    save.credits-=cost;levels[value]++;save.tuning[carIndex]=levels;persist();
+   }
+  }
   if(action==='equip'){
    if(!save.owned[carIndex]){if(save.credits<spec.price)return;save.credits-=spec.price;save.owned[carIndex]=true;}
    save.car=carIndex;save.paint=selected;save.customPaint=true;persist();notify('home',{trackIndex,sound,equipped:true});return;
