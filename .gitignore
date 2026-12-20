@@ -7,6 +7,15 @@ dist/
 build/
 out/
 *.map
+*.tsbuildinfo
+
+# caches and coverage
+.cache/
+.parcel-cache/
+.vite/
+coverage/
+test-results/
+playwright-report/
 
 # local tooling
 .tmp*/
@@ -14,6 +23,52 @@ out/
 
 # backups written by tools/apply-*.js before patching
 *.bak*
+*.backup.*
+*.orig
+*.rej
+*.old
+
+# screenshots, reference images and downloaded/generated media
+# Runtime assets served from public/ are kept because the game loads them.
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+*.ico
+*.avif
+*.tif
+*.tiff
+*.psd
+*.raw
+*.heic
+!public/*.png
+!public/*.jpg
+!public/*.jpeg
+!public/*.webp
+!public/*.gif
+!public/*.bmp
+!public/*.ico
+!public/*.avif
+!public/**/*.png
+!public/**/*.jpg
+!public/**/*.jpeg
+!public/**/*.webp
+!public/**/*.gif
+!public/**/*.bmp
+!public/**/*.ico
+!public/**/*.avif
+
+# local verification screenshots and exports
+verification/
+screenshots/
+shots/
+
+# environment files (do not commit secrets)
+.env
+.env.*
+!.env.example
 
 # OS junk
 .DS_Store
@@ -28,6 +83,14 @@ desktop.ini
 # logs
 *.log
 npm-debug.log*
+
+# archives / downloaded bundles
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
 
 # patches produced by the AI workflow, applied locally
 *.patch
