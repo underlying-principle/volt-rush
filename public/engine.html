@@ -26952,7 +26952,7 @@ function finishRace(reason){
    trafficDownCount+" / "+director.kd.target+"</b><br>":
   "";
 
- const podium=standings.slice(0,3).map((a,i)=>({model:a.model,rank:i+1,own:a.own,
+ const podium=standings.slice(0,3).map((a,i)=>({model:a.model,rank:i+1,own:a.own,id:a.id,
   name:rosterNames[a.id],number:['07','24','16','91','38','52','63','81','95','10'][a.id],
   color:a.model.userData.car.paint.color.getHex(),vehicle:vehicles[a.model.userData.car.index].name}));
  const outcome=gameOver?(vrV15GapCause?'Fell through broken road':'Fell off the bridge'):
