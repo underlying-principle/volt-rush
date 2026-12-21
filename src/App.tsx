@@ -1,3 +1,5 @@
+import { mixer } from "./audio";
+import { warm } from "./warm";
 import { Portrait } from "./Portrait";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -129,6 +131,7 @@ function App() {
     [offset, setOffset] = useState(0);
   const [panel, setPanel] = useState(""),
     [input, setInput] = useState(0);
+  const [levels,setLevels]=useState(()=>mixer.channels.map(mixer.level));
   const [sound, setSound] = useState(
       () => localStorage.getItem("voltAudio") !== "off",
     ),
@@ -170,6 +173,12 @@ function App() {
     [error, setError] = useState(""),
     [car, setCar] = useState<Car>(),
     [craft, setCraft] = useState(true);
+  useEffect(()=>{
+    const update=()=>setSound(mixer.enabled);
+    update();window.addEventListener('vrAudio',update);
+    return ()=>window.removeEventListener('vrAudio',update);
+  },[]);
+  useEffect(()=>{mixer.setRace(view==='race' && ready && !error)},[view,ready,error]);
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     setSlow(false);
@@ -190,6 +199,9 @@ function App() {
       time,
     );
   }, [track, quality, time]);
+  const [parked,setParked]=useState('');
+  const garageKey=`view=garage&driver=${driver}&track=${track}&quality=${quality}`;
+  useEffect(()=>{if(parked && parked!==garageKey)setParked('')},[garageKey,parked]);
   const frame = useRef<HTMLIFrameElement>(null),
     startX = useRef(0);
   const send = (action: string, value = 0) =>
@@ -198,17 +210,25 @@ function App() {
       location.origin,
     );
   function launch(v: string) {
+    if(v==="race")mixer.prepareRace();
     localStorage.setItem("voltDriver",String(driver));
     setView(v);
     setPanel("");
-    setReady(false);
-    setError("");
-    setCar(undefined);
+    const reuse=v==='garage' && parked===garageKey && !!frame.current;
+    setParked('');
+    setReady(reuse);
+    setError('');
+    if(reuse)send('wake');
+    else setCar(undefined);
   }
   function home() {
-    setView("");
-    setReady(false);
-    setCar(undefined);
+    if(view==='garage' && ready && car && !error){
+      setParked(garageKey);
+      send('sleep');
+    }else{
+      setParked('');setCar(undefined);
+    }
+    setView('');setReady(false);
   }
   function choose(n: number) {
     const i = (n + 14) % 14;
@@ -244,24 +264,40 @@ function App() {
       const d = e.data;
       if (d.type === "ready") {
         setReady(true);
-        if (view === "race") frame.current?.contentWindow?.focus();
+        if (view === "race") document.querySelector<HTMLElement>("main")?.focus({preventScroll:true});
       }
       if (d.type === "failed") setError(d.detail || "WebGL is unavailable");
       if (d.type === "advance" && view === "race" && tracks[d.trackIndex]) {
         setReady(false);
-        setSound(d.sound);
+        setSound(mixer.enabled);
         setTour(false);
         choose(d.trackIndex);
       }
       if (d.type === "home") {
         choose(d.trackIndex);
         if (d.equipped) setCraft(false);
-        setSound(d.sound);
+        setSound(mixer.enabled);
         home();
       }
       if (d.type === "car") setCar(d);
     }
+    // Keep keyboard focus in the Bridge document. Focusing a subframe looks
+    // like leaving the game to platforms which pause on window blur.
+    function forward(e: KeyboardEvent) {
+      const child=frame.current?.contentWindow;
+      if(!ready || view!=="race" || !child || mixer.frozen())return;
+      if(e.key.startsWith("Arrow")||e.code==='Space')e.preventDefault();
+      child.document.dispatchEvent(new KeyboardEvent(e.type,{code:e.code,key:e.key,repeat:e.repeat,bubbles:true,cancelable:true}));
+    }
+    function keepFocus(){
+      requestAnimationFrame(()=>{
+        if(frame.current && document.activeElement===frame.current && document.hasFocus() && !document.hidden){
+          document.querySelector<HTMLElement>('main')?.focus({preventScroll:true});
+        }
+      });
+    }
     function press(e: KeyboardEvent) {
+      if(view==='race'){forward(e);return}
       if (e.key === "Escape") {
         if (view === "garage") home();
         else setPanel("");
@@ -269,7 +305,6 @@ function App() {
       }
       if (
         panel ||
-        view === "race" ||
         e.target instanceof HTMLSelectElement ||
         e.target instanceof HTMLInputElement
       )
@@ -289,9 +324,13 @@ function App() {
     }
     window.addEventListener("message", receive);
     window.addEventListener("keydown", press);
+    window.addEventListener("keyup",forward);
+    window.addEventListener("blur",keepFocus);
     return () => {
       window.removeEventListener("message", receive);
       window.removeEventListener("keydown", press);
+      window.removeEventListener("keyup",forward);
+      window.removeEventListener("blur",keepFocus);
     };
   });
   const bg =
@@ -324,6 +363,9 @@ function App() {
                               : track === 0
                                 ? "grid.jpg"
                                 : `tracks/${track}.jpg`;
+  useEffect(() => {
+    if (!view) return warm(track, bg, roster);
+  }, [track, bg, roster, view]);
   const save = getSave(),
     cups = save.trophies || {};
   const [day, setDay] = useState(() => Math.floor(Date.now() / 86400000));
@@ -357,12 +399,13 @@ function App() {
     quality: String(quality),
     time,
     mode: String(mode),
-    sound: sound ? "1" : "0",
+
     tour: tour ? "1" : "0",
     craft: craft ? "1" : "0",
   });
+  const frameKey = view==='race' ? cfg.toString() : view==='garage'||parked===garageKey ? garageKey : '';
   return (
-    <main className={roster && !view ? "selecting":""}>
+    <main tabIndex={-1} style={{outline:"none"}} className={roster && !view ? "selecting":""}>
       <div
         key={roster?"roster":bg}
         className={"backdrop " + (!roster && track === 0 ? "gridArt" : "")}
@@ -402,7 +445,7 @@ function App() {
               <button aria-label="Controls" title="Controls" onClick={()=>setPanel('Controls')}><Gamepad2/></button>
               <button
                 aria-label={sound ? "Mute sound" : "Enable sound"}
-                onClick={() => setSound(!sound)}
+                onClick={() => mixer.setEnabled(!sound)}
               >
                 {sound ? <Volume2 /> : <VolumeX />}
               </button>
@@ -714,9 +757,26 @@ function App() {
                       <input
                         type="checkbox"
                         checked={sound}
-                        onChange={(e) => setSound(e.target.checked)}
+                        onChange={(e) => mixer.setEnabled(e.target.checked)}
                       />
                     </label>
+                    {mixer.channels.map((channel,i)=>(
+                      <label className="row option" key={channel}>
+                        {channel}
+                        <input aria-label={channel+' volume'} type="range" min={0} max={100} step={5} value={levels[i]}
+                          onChange={e=>{
+                            const volume=+e.target.value;
+                            mixer.setLevel(channel,volume);
+                            setLevels(prev=>prev.map((v,n)=>n===i?volume:v));
+                          }}/>
+                        <output>{levels[i]}%</output>
+                      </label>
+                    ))}
+                    <details className="audioCredits">
+                      <summary>Audio credits</summary>
+                      <p>Pure Raceway &amp; Climax · MintoDog<br/>Interface Sounds · Kenney<br/>100 CC0 SFX · rubberduck<br/>Racing car engine loops · domasx2<br/>Wind · ignasD<br/>All above licensed CC0.</p>
+                      <p>Car tire squeal skid loop · audible-edge (Tom Haigh), OpenGameArt.org, converted to mono MP3 under Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0/).</p>
+                    </details>
                     {document.fullscreenEnabled && (
                       <button
                         className="row option"
@@ -740,15 +800,18 @@ function App() {
           </section>
         </div>
       )}
-      {view && (
+      {frameKey && (
         <>
           <iframe
+            hidden={!view}
+            tabIndex={-1}
             ref={frame}
-            src={`engine.html?${cfg}`}
+            key={frameKey}
+            src={`engine.html#${frameKey}`}
             title="Volt Rush 3D"
             allow="fullscreen; gamepad; autoplay"
           />
-          {(!ready || error) && (
+          {view && (!ready || error) && (
             <div
               className="overlay loading"
               style={{
@@ -792,11 +855,13 @@ function App() {
           )}
           {ready && view === "garage" && car && (
             <section className="garage">
-              <button onClick={home}>
-                <ArrowLeft /> World Tour
-              </button>
+              <div className="bayStripe"/>
+              <div className="row bayTop">
+                <button onClick={()=>{setRoster(false);home()}}><ArrowLeft /> World Tour</button>
+                <button aria-label={sound?'Mute sound':'Enable sound'} onClick={()=>mixer.setEnabled(!sound)}>{sound?<Volume2/>:<VolumeX/>}</button>
+              </div>
               <div className="overline">
-                Garage / {num(car.carIndex)} of {car.count}
+                Garage &nbsp; / &nbsp; {num(car.carIndex)} of {car.count}
               </div>
               <div className="row">
                 <button

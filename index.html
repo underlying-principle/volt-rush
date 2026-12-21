@@ -4,7 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080a0e" />
-    <title>Volt Rush — World Tour</title>
+    <title>Volt Rush — World Tour Racing</title>
+    <script>
+      const portrait = document.createElement('link');
+      portrait.rel='preload';portrait.as='image';portrait.fetchPriority='high';
+      portrait.href=['maya','dante','elena','luca'][Number(localStorage.getItem('voltDriver'))&3]+'.jpg';
+      document.head.appendChild(portrait);
+    </script>
+    <script defer vite-ignore src="./playgama-bridge.js"></script>
   </head>
   <body>
     <div id="root"></div>

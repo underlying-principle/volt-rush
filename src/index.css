@@ -1,9 +1,44 @@
 @import "tailwindcss";
-@import "@fontsource/anton/latin-400.css";
-@import "@fontsource/barlow-condensed/latin-700.css";
-@import "@fontsource/barlow-condensed/latin-800-italic.css";
-@import "@fontsource/barlow/latin-600.css";
-@import "@fontsource/barlow/latin-800.css";
+/* anton-latin-400-normal */
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(@fontsource/anton/files/anton-latin-400-normal.woff2) format('woff2');
+}
+/* barlow-condensed-latin-700-normal */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2) format('woff2');
+}
+/* barlow-condensed-latin-800-italic */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 800;
+  src: url(@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2) format('woff2');
+}
+/* barlow-latin-600-normal */
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(@fontsource/barlow/files/barlow-latin-600-normal.woff2) format('woff2');
+}
+/* barlow-latin-800-normal */
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url(@fontsource/barlow/files/barlow-latin-800-normal.woff2) format('woff2');
+}
 :root {
   --orange: #ff6018;
   --pad: 5.2vw;
@@ -1172,3 +1207,23 @@ nav .active:after{box-shadow:0 -4px 24px #ffdf0044}
 .selecting .backdrop{background-size:cover}
 .primary,.actions .primary{background:var(--orange);color:#080a0d;text-shadow:none;box-shadow:0 5px 26px #ffda0014}
 .primary:hover,.actions .primary:hover{background:#fff;color:#080a0d}
+/* Pit lane telemetry console */
+.garage{background:linear-gradient(124deg,#10141bf7,#080b10eb);border:1px solid #cbdfff36;border-radius:5px;box-shadow:0 14px 48px #0008;scrollbar-width:thin}
+.bayStripe{position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(105deg,#ffdc18 68%,transparent 68%),repeating-linear-gradient(110deg,#ffdc1855 0 6px,transparent 6px 10px)}
+.bayTop button{font-size:clamp(13px,1.15vw,19px);gap:.5em}
+.bayTop svg{width:1.26em;height:1.26em}
+.garage>.row:not(.bayTop) button{border:1px solid #ffffff42;background:#ffffff08;padding:5px;transform:skew(-7deg)}
+.garage>.row:not(.bayTop) button:hover{border-color:var(--orange);color:var(--orange)}
+.garage h2{font-size:clamp(20px,2.65vw,44px)}
+.garage .paints button{border:1px solid #fff3;transform:skew(-6deg);border-radius:2px;display:grid;place-items:center}
+.garage .paints button:has(svg){outline:2px solid white;outline-offset:2px}
+.garage .paints{gap:7px;margin-inline:3px}
+.garage .primary{transform:skew(-6deg);border-radius:3px}
+.garage .upgrades b{color:var(--orange)}
+.garage .upgrades button:disabled b{color:#aeb3bb}
+@media(max-width:760px),(max-height:540px){.garage h2{font-size:clamp(16px,4.6vh,26px)}.garage .paints{gap:5px}.garage>.row:not(.bayTop) button{padding:1px}}
+
+iframe[hidden]{display:none!important}
+.audioCredits{font-size:14px;color:#c8ced6;padding:.8em 0}
+.audioCredits summary{cursor:pointer;font-weight:800}
+.audioCredits summary:hover{color:var(--orange)}

@@ -1,0 +1,17 @@
+Volt Rush audio sources — excerpts, mixes and MP3 conversions
+
+CC0 (https://creativecommons.org/publicdomain/zero/1.0/)
+Menu & race: Pure Raceway and Pure Raceway Climax by MintoDog
+https://opengameart.org/content/pure-raceway
+UI, confirmations, countdown, gearshift and rewards: Interface Sounds by Kenney (kenney.nl)
+https://opengameart.org/content/interface-sounds
+Crash and nitro: 100 CC0 SFX by rubberduck (slam_04, metal_03, explosion; trimmed, mixed and filtered)
+https://opengameart.org/content/100-cc0-sfx
+Wind: Wind by ignasD (gain and fades adjusted)
+https://opengameart.org/content/wind
+Engine: Racing car engine sound loops by domasx2
+https://opengameart.org/content/racing-car-engine-sound-loops
+
+CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+Skid: Car tire squeal skid loop by audible-edge (Tom Haigh), converted to mono MP3
+https://opengameart.org/content/car-tire-squeal-skid-loop
