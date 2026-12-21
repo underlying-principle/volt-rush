@@ -11,26 +11,80 @@ const district = [
   'stratosphere skybound-glass','xeno-horizon xeno-facade basalt skybound-glass'
 ];
 const jpeg = new Set('nightOffice nightStreet polar outpost serac sastrugi karst ravine spill humus bungalow basalt magma caldera forge eclipse-city eclipse-glass stratosphere skybound-glass xeno-horizon xeno-facade'.split(' '));
-export function warm(track:number,background:string,roster:boolean){
-  const network=(navigator as Navigator & {connection?:{saveData:boolean,effectiveType:string}}).connection;
-  if(network?.saveData || network?.effectiveType.includes('2g'))return;
-  let cancelled=false;
-  const queue = [background,'engine.html','three.module.js','coachwork.js','cockpit.js','podium.js','workshop.js','pit-wall.jpg','gt-lite.json','gt-lite.bin','reflection.jpg','clouds.jpg',
-    ...(roster?['maya.jpg','dante.jpg','elena.jpg','luca.jpg']:[]),
-    ...('asphaltHi asphaltBump aggregate wall cliff nor_gl rough sky0 sky1 sky2 conifers palm '+district[track]).split(' ').map(k=>'maps/'+k+(jpeg.has(k)?'.jpg':'.webp')),
-    'glass.jpg','retail.jpg','gt.json','gt.bin'];
+export const backgrounds = 'grid azure canyon alpine midnight tour sakura solar arctic monsoon rift eclipse skybound xenothyr'.split(' ').map(name=>name+'.jpg');
+// Keep data, never WebGL objects or references to a retired iframe.
+const cars = new Map<string,Promise<[unknown,ArrayBuffer]>>();
+function loadCar(path:string){
+  if(!cars.has(path)){
+    const job=Promise.all([
+      fetch(path+'.json').then(r=>r.json()),
+      fetch(path+'.bin').then(r=>{
+        if(!r.ok||!r.body) throw Error(path);
+        return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      })
+    ]).catch(error=>{cars.delete(path);throw error});
+    cars.set(path,job);
+  }
+  return cars.get(path)!;
+}
+Object.assign(window,{voltLoadCar:loadCar});
+const decoded=new Map<string,HTMLImageElement>();
+export function preview(file:string){
+  if(decoded.has(file))return;
+  const photo=new Image();photo.decoding='async';photo.fetchPriority='low';photo.src=file;
+  decoded.set(file,photo);
+  if(decoded.size>3)decoded.delete(decoded.keys().next().value!);
+  void photo.decode().catch(()=>decoded.delete(file));
+}
+const portraits=['maya.jpg','dante.jpg','elena.jpg','luca.jpg'];
+export function warm(track:number,roster:boolean,tour:boolean,quality:number,time:string){
+  const net=(navigator as Navigator & {connection?:{saveData:boolean,effectiveType?:string}}).connection;
+  if(net?.saveData || net?.effectiveType?.includes('2g'))return;
+  const limited=net?.effectiveType==='3g';
+  const near=[backgrounds[(track+1)%14],backgrounds[(track+13)%14]];
+  const names=['asphaltHi asphaltBump aggregate wall cliff nor_gl rough sky0 sky1 sky2 conifers palm',district[track]];
+  if(track>0&&track<12)names.push('v8_t_grass v8_t_sand v8_t_rock v8_t_ice v8_t_urban v8_bump');
+  if(track===5&&time==='night')names.push('nightOffice nightStreet');
+  if(tour)names.push(...district);
+  const queue=[backgrounds[track],...(roster?portraits:near),
+    'engine.html','three.module.js','coachwork.js','cockpit.js','podium.js','workshop.js','instruments.js','helmet.js',
+    'gt-lite','reflection.jpg','clouds.jpg','pit-wall.jpg',
+    ...(quality===2?['gt-rift']:[]),
+    ...Array.from({length:13},(_,i)=>`tracks/${i+1}.jpg`),
+    ...(track===7||tour?['horizon.jpg','gravel.jpg','kasbah.jpg']:[]),
+    'glass.jpg','retail.jpg','gt',
+    ...names.join(' ').split(' ').map(k=>'maps/'+k+(jpeg.has(k)?'.jpg':'.webp')),
+    ...(!limited?[...backgrounds,'podium-rigs.bin',...portraits]:[])];
+  let cancelled=false,busy=0;
   async function next(){
+    busy++;
     while(!cancelled && queue.length && !document.hidden){
       const file=queue.shift()!;
       if(warmed.has(file))continue;
       warmed.add(file);
       try{
-        const r=await fetch(file,{priority:'low',cache:'force-cache'});
-        if(!r.ok)throw Error();
-        await r.blob();
+        if(!file.includes('.'))await loadCar(file);
+        else if(/\.(jpg|webp)$/.test(file)){
+          const img=new Image();img.fetchPriority='low';
+          await new Promise<void>((resolve,reject)=>{img.onload=()=>resolve();img.onerror=reject;img.src=file});
+        }else{
+          const r=await fetch(file,{priority:'low',cache:'force-cache'});
+          if(!r.ok)throw Error(file);
+          await r.body?.pipeTo(new WritableStream());
+        }
       }catch{warmed.delete(file)}
     }
+    busy--;
   }
-  const timer=setTimeout(()=>{void next();void next()},roster?500:300);
-  return ()=>{cancelled=true;clearTimeout(timer)};
+  function resume(){
+    if(document.hidden||cancelled)return;
+    if(!limited){
+      if(roster)preview(backgrounds[track]);else near.forEach(preview);
+    }
+    const slots=limited?1:4;
+    for(let i=busy;i<slots&&queue.length;i++)void next();
+  }
+  const timer=setTimeout(resume,90);
+  document.addEventListener('visibilitychange',resume);
+  return ()=>{cancelled=true;clearTimeout(timer);document.removeEventListener('visibilitychange',resume)};
 }

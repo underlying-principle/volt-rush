@@ -15,3 +15,10 @@ https://opengameart.org/content/racing-car-engine-sound-loops
 CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
 Skid: Car tire squeal skid loop by audible-edge (Tom Haigh), converted to mono MP3
 https://opengameart.org/content/car-tire-squeal-skid-loop
+
+Additional CC0 sources (trimmed, layered, gain adjusted and encoded as MP3):
+Paddock: Racing Game Menu by MintoDog https://opengameart.org/content/racing-game-menu
+Neon: Neon Sign Circuit Remake by MintoDog https://opengameart.org/content/neon-sign-circuit-remake
+Revs: loop_4_0 by domasx2 (source above).
+New UI, shift, light, checkpoint, finish and penalty samples: Kenney Interface Sounds.
+Impact, launch and nitro: Kenney Interface Sounds with rubberduck and ignasD samples listed above.

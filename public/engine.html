@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <link rel="modulepreload" href="three.module.js">
+<link rel="modulepreload" href="coachwork.js">
+<link rel="modulepreload" href="cockpit.js">
+<link rel="modulepreload" href="podium.js">
+<link rel="modulepreload" href="instruments.js">
+<link rel="modulepreload" href="helmet.js">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>VOLT RUSH — WORLD TOUR 14.3</title>
@@ -26121,6 +26126,7 @@ const mix=parent.voltMixer;
 let sound=mix?.enabled??false;
 function startAudio(){mix?.unlock()}
 function beep(freq,duration=.15){
+ if(freq===1100&&duration===.6){mix?.play('finish');return}
  const id=freq<=170?'crash':freq<=255?'warning':freq<=400?'boost':freq<500?'switch':duration>.27?'start':freq>=720?'prize':'tick';
  mix?.play(id,clamp(freq/(id==='crash'?120:650),.78,1.28));
 }
@@ -26143,7 +26149,11 @@ $('pauseSound').onclick=toggleAudio;
 displayAudio();
 window.addEventListener('pointerdown',startAudio,true);
 window.addEventListener('keydown',startAudio,true);
-window.addEventListener('click',e=>{if(e.target.closest('button'))mix?.play('click')},true);
+window.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled||b.closest('#touch'))return;
+ mix?.play(b.matches('.primary')?'start':/back|exit|quit|home/i.test(b.textContent)?'back':b.matches('.secondary')?'panel':'click');
+},true);
+window.addEventListener('input',e=>mix?.play(e.target.type==='range'?'dial':'switch'),true);
 
 /* ======================= PARTICLE SYSTEM ======================= */
 
@@ -26881,13 +26891,9 @@ function finishRace(reason){
  $("damage").style.opacity=0;
 
  if(!cleared){
-  beep(196,.42,.2,"square");
-  setTimeout(()=>beep(147,.55,.18,"square"),200);
-  setTimeout(()=>beep(98,.75,.16,"square"),430);
+  beep(196,.42);
  }else{
-  beep(440,.34);
-  setTimeout(()=>beep(660,.4),170);
-  setTimeout(()=>beep(880,.57),350);
+  beep(1100,.6);
  }
 }
 
@@ -27157,7 +27163,7 @@ function updateCountdown(dt){
   lastCount=n;
   vrShowCountDigit(n);
   vrSetStartLights(4-n,false);
-  mix?.play('tick',1);
+  mix?.play('lights',1+(3-n)*.055);
  }
 
  if(countdown<=0){
@@ -27173,7 +27179,7 @@ function updateCountdown(dt){
   snapCamera=true;
 
   announce("GO!",1.05,"#c6ff48");
-  mix?.play('start',1.17);
+  mix?.play('start',1.08);
   vrSetStartLights(5,true);
  }
 }
@@ -31910,6 +31916,7 @@ if(parent!==window){
   window.addEventListener('keydown',e=>{if(e.key==='Enter')e.stopImmediatePropagation();if(e.key==='Escape')notify('home',{trackIndex,sound});},true);
   garage();
  }else{
+  mix?.setRace(true);
   if(setup.get('tour')==='1')startRace();else beginRaceNow();
  }
  requestAnimationFrame(()=>requestAnimationFrame(()=>notify('ready')));

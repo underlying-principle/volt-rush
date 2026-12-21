@@ -1,5 +1,5 @@
 import { mixer } from "./audio";
-import { warm } from "./warm";
+import { warm, backgrounds, preview } from "./warm";
 import { Portrait } from "./Portrait";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -131,6 +131,7 @@ function App() {
     [offset, setOffset] = useState(0);
   const [panel, setPanel] = useState(""),
     [input, setInput] = useState(0);
+  const [classic,setClassic]=useState(mixer.classic);
   const [levels,setLevels]=useState(()=>mixer.channels.map(mixer.level));
   const [sound, setSound] = useState(
       () => localStorage.getItem("voltAudio") !== "off",
@@ -178,7 +179,16 @@ function App() {
     update();window.addEventListener('vrAudio',update);
     return ()=>window.removeEventListener('vrAudio',update);
   },[]);
-  useEffect(()=>{mixer.setRace(view==='race' && ready && !error)},[view,ready,error]);
+  useEffect(()=>{
+    if(view!=='race'||error)mixer.setRace(false);
+    else if(ready)mixer.setRace(true);
+  },[view,ready,error]);
+  useEffect(()=>{
+    if(!roster && !view && sound){
+      const timer=setTimeout(mixer.prepareRace,350);
+      return ()=>clearTimeout(timer);
+    }
+  },[roster,view,sound,classic]);
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     setSlow(false);
@@ -333,39 +343,10 @@ function App() {
       window.removeEventListener("blur",keepFocus);
     };
   });
-  const bg =
-    track === 13
-      ? "xenothyr.jpg"
-      : track === 12
-        ? "skybound.jpg"
-        : track === 11
-          ? "eclipse.jpg"
-          : track === 10
-            ? "rift.jpg"
-            : track === 9
-              ? "monsoon.jpg"
-              : track === 8
-                ? "arctic.jpg"
-                : track === 7
-                  ? "solar.jpg"
-                  : track === 6
-                    ? "sakura.jpg"
-                    : track === 5
-                      ? "tour.jpg"
-                      : track === 2
-                        ? "canyon.jpg"
-                        : track === 4
-                          ? "midnight.jpg"
-                          : track === 3
-                            ? "alpine.jpg"
-                            : track === 1
-                              ? "azure.jpg"
-                              : track === 0
-                                ? "grid.jpg"
-                                : `tracks/${track}.jpg`;
+  const bg=backgrounds[track];
   useEffect(() => {
-    if (!view) return warm(track, bg, roster);
-  }, [track, bg, roster, view]);
+    if (!view) return warm(track,roster,tour,quality,time);
+  }, [track,roster,view,tour,quality,time]);
   const save = getSave(),
     cups = save.trophies || {};
   const [day, setDay] = useState(() => Math.floor(Date.now() / 86400000));
@@ -440,7 +421,7 @@ function App() {
             <div className="tools">
               <div className="balance">
                 <i>CR</i>
-                {(getSave().credits || 0).toLocaleString()}
+                {(save.credits || 0).toLocaleString()}
               </div>
               <button aria-label="Controls" title="Controls" onClick={()=>setPanel('Controls')}><Gamepad2/></button>
               <button
@@ -457,7 +438,7 @@ function App() {
               </button>
             </div>
           </header>
-          {roster ? <div className="driverPage" onTouchStart={e=>startX.current=e.touches[0].clientX} onTouchEnd={e=>{const delta=startX.current-e.changedTouches[0].clientX;if(Math.abs(delta)>45)selectDriver(driver+Math.sign(delta))}}>
+          {roster ? <div className="driverPage" onTouchStart={e=>startX.current=e.touches[0].clientX} onTouchEnd={e=>{const delta=startX.current-e.changedTouches[0].clientX;if(Math.abs(delta)>45){mixer.play('switch');selectDriver(driver+Math.sign(delta))}}}>
             <div className="driverBio" key={first}>
               <div className="eyebrow"><i/>Select Driver</div>
               <div className="driverName">{first} <span>{last}</span></div>
@@ -470,7 +451,7 @@ function App() {
                   <button aria-label="Previous driver" onClick={()=>selectDriver(driver-1)}><ChevronLeft/></button>
                   <button aria-label="Next driver" onClick={()=>selectDriver(driver+1)}><ChevronRight/></button>
                 </div>
-                <div className="faces">{drivers.map(([name,surname],i)=><button aria-label={name+' '+surname} key={name} aria-pressed={driver===i} onClick={()=>selectDriver(i)}>
+                <div className="faces">{drivers.map(([name,surname],i)=><button aria-label={name+' '+surname} key={name} aria-pressed={driver===i} onPointerEnter={()=>preview(name.toLowerCase()+'.jpg')} onClick={()=>selectDriver(i)}>
                   <img src={name.toLowerCase()+'-face.jpg'} alt=""/><span>{name}</span>{driver===i&&<b><Check strokeWidth={4}/></b>}
                 </button>)}</div>
               </div>
@@ -519,7 +500,7 @@ function App() {
             onTouchStart={(e) => (startX.current = e.touches[0].clientX)}
             onTouchEnd={(e) => {
               const dx = startX.current - e.changedTouches[0].clientX;
-              if (Math.abs(dx) > 35) choose(track + Math.sign(dx));
+              if (Math.abs(dx) > 35) {mixer.play('switch');choose(track + Math.sign(dx));}
             }}
           >
             <div className="bar">
@@ -545,7 +526,7 @@ function App() {
                 return (
                   <button
                     key={i}
-                    aria-pressed={track === i}
+                    aria-pressed={track === i} onPointerEnter={()=>preview(backgrounds[i])}
                     onClick={() => choose(i)}
                   >
                     <img
@@ -760,6 +741,15 @@ function App() {
                         onChange={(e) => mixer.setEnabled(e.target.checked)}
                       />
                     </label>
+                    <label className="row option">
+                      Soundtrack
+                      <select value={classic?'classic':'neon'} onChange={e=>{
+                        const original=e.target.value==='classic';setClassic(original);mixer.setClassic(original);
+                      }}>
+                        <option value="neon">Neon Circuit</option>
+                        <option value="classic">Pure Raceway</option>
+                      </select>
+                    </label>
                     {mixer.channels.map((channel,i)=>(
                       <label className="row option" key={channel}>
                         {channel}
@@ -774,7 +764,7 @@ function App() {
                     ))}
                     <details className="audioCredits">
                       <summary>Audio credits</summary>
-                      <p>Pure Raceway &amp; Climax · MintoDog<br/>Interface Sounds · Kenney<br/>100 CC0 SFX · rubberduck<br/>Racing car engine loops · domasx2<br/>Wind · ignasD<br/>All above licensed CC0.</p>
+                      <p>Racing Game Menu, Neon Sign Circuit Remake, Pure Raceway &amp; Climax · MintoDog<br/>Interface Sounds · Kenney<br/>100 CC0 SFX · rubberduck<br/>Racing car engine loops · domasx2<br/>Wind · ignasD<br/>All above licensed CC0.</p>
                       <p>Car tire squeal skid loop · audible-edge (Tom Haigh), OpenGameArt.org, converted to mono MP3 under Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0/).</p>
                     </details>
                     {document.fullscreenEnabled && (

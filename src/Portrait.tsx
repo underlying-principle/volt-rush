@@ -31,6 +31,20 @@ void main(){
  float bounce=clamp(dot(gaze,slope),-1.,1.);
  outColor=vec4(c*(1.+bounce*vec3(.043,.032,.023)),1.);
 }`;
+// Index the grid so neighbouring triangles reuse transformed vertices.
+let grid:{vertices:Float32Array,indices:Uint16Array}|undefined;
+function mesh(){
+ if(grid)return grid;
+ const vertices=new Float32Array(169*97*2),indices=new Uint16Array(168*96*6);
+ let i=0;
+ for(let y=0;y<=96;y++)for(let x=0;x<=168;x++){
+  const n=y*169+x;vertices[n*2]=x/168;vertices[n*2+1]=y/96;
+  if(x===168||y===96)continue;
+  indices[i++]=n;indices[i++]=n+1;indices[i++]=n+169;
+  indices[i++]=n+169;indices[i++]=n+1;indices[i++]=n+170;
+ }
+ return grid={vertices,indices};
+}
 export function Portrait({name}:{name:string}){
  const ref=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{
@@ -45,9 +59,9 @@ export function Portrait({name}:{name:string}){
   }
   gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);return}
   gl.useProgram(program);
-  const vertices:number[]=[];
-  for(let y=0;y<96;y++)for(let x=0;x<168;x++)for(const i of [0,1,2,2,1,3])vertices.push((x+(i&1))/168,(y+(i>>1))/96);
-  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+  const {vertices,indices}=mesh();
+  const elements=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elements);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   gl.uniform2fv(gl.getUniformLocation(program,'eyes'),centers[name]);
   const eye=gl.getUniformLocation(program,'gaze'),crop=gl.getUniformLocation(program,'crop');
@@ -56,7 +70,7 @@ export function Portrait({name}:{name:string}){
   function paint(){
    if(!gl||!canvas||!ready)return;
    frame=0;x+=(tx-x)*.16;y+=(ty-y)*.16;
-   gl.uniform2f(eye,x,y);gl.drawArrays(gl.TRIANGLES,0,vertices.length/2);
+   gl.uniform2f(eye,x,y);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
    if(Math.abs(tx-x)+Math.abs(ty-y)>.004)frame=requestAnimationFrame(paint);
   }
   const resize=()=>{
@@ -74,7 +88,7 @@ export function Portrait({name}:{name:string}){
    ready=true;resize();canvas.style.opacity='1';observer.observe(canvas);window.addEventListener('pointermove',move);
   };
   photo.src=name.toLowerCase()+'.jpg';
-  return ()=>{photo.onload=null;window.removeEventListener('pointermove',move);observer.disconnect();cancelAnimationFrame(frame);gl.deleteBuffer(buf);gl.deleteTexture(texture);gl.deleteProgram(program);canvas.style.opacity='0'};
+  return ()=>{photo.onload=null;window.removeEventListener('pointermove',move);observer.disconnect();cancelAnimationFrame(frame);gl.deleteBuffer(elements);gl.deleteBuffer(buf);gl.deleteTexture(texture);gl.deleteProgram(program);canvas.style.opacity='0'};
  },[name]);
  return <canvas aria-hidden="true" ref={ref} style={{position:'absolute',inset:0,width:'100%',height:'100%',opacity:0,pointerEvents:'none'}}/>;
 }
