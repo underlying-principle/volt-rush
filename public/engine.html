@@ -2059,15 +2059,18 @@ body #skyHud .skyMeter>small{letter-spacing:.3px}body #skyTrace{max-width:100%}
  </div>
 </div>
 
+<link rel="stylesheet" href="podium.css">
 <div id="finish" class="overlay hide">
- <div class="dialog">
-  <div class="label">RACE COMPLETE</div>
-  <h2 id="resultTitle">VICTORY</h2>
-  <div id="results"></div>
+ <header><div class="label"></div><h2 id="resultTitle"></h2><div id="outcome"></div></header>
+ <div id="stage" aria-label="Race podium"></div>
+ <div id="places"></div>
+ <footer><div id="recap"></div>
+ <details id="timing"><summary>Race details</summary><div id="results"></div></details>
+ <div id="finishActions">
   <button class="primary" id="nextCircuit">NEXT CIRCUIT<span id="nextRing"></span></button>
   <button class="primary" id="again">RACE AGAIN</button>
   <button class="secondary" id="garage">GARAGE</button>
- </div>
+ </div></footer>
 </div>
 
 <div id="trackPreview" class="hide">
@@ -2105,6 +2108,7 @@ body.inCabin #hud #gear,body.inCabin #hud #boostFill,body.inCabin #hud #wtDistri
 @media(max-width:589px){body.inCabin #timerBox{top:70px;left:50%;transform:translateX(-50%)}body.inCabin #lapTime{display:none}}
 </style>
 <script type="module">
+import {createPodium} from "./podium.js";
 import {makeCrew,tagDriver} from "./cockpit.js";
 import {loadGT,installGT,supportsGT} from "./coachwork.js";
 let vrGaps=[],vrV15GapFall=false,vrV15GapCause=false,vrStripCut=null;
@@ -3434,9 +3438,10 @@ function buildWheel(side,detailed){
  return wheel.clone();
 }
 
-function makeCar(slot,color,detailed=false,playerCar=false){
+function makeCar(slot,color,detailed=false,playerCar=false,rival=false){
  const expedition=trackIndex===13&&slot===15&&playerCar;
- const highDetail=playerCar&&gtParts&&(expedition||supportsGT(slot));
+ const panels=rival?rivalParts:gtParts;
+ const highDetail=(playerCar||rival)&&panels&&(expedition||supportsGT(slot));
  if(expedition&&setup.get('craft')==='1'&&!save.customPaint)color=0xff5408;
  const index=highDetail?0:slot===16?1:slot===17?2:slot;
  const carSpec=vehicles[index];
@@ -4303,7 +4308,7 @@ function makeCar(slot,color,detailed=false,playerCar=false){
  };
 
  if(highDetail){
-  installGT(root.userData.car,gtParts,T,expedition?17:slot,material,paint.envMap,addMesh,box,mergeParts);
+  installGT(root.userData.car,panels,T,expedition?17:slot,material,paint.envMap,addMesh,box,mergeParts);
  }
  root.userData.car.index=slot;
  return root;
@@ -5182,7 +5187,7 @@ function animateCar(car,data,own=false){
  for(const w of c.wheels){
   w.wheel.rotation.x=-wAng;
   w.pivot.rotation.y=w.front?
-   -(data.steering||0)*.31:0;
+   -(data.steering||0)*(own?lerp(.56,.19,clamp(abs(data.v??player.v)/52,0,1)):.31):0;
  }
 
  const bRoll=data.bodyRoll!==undefined?data.bodyRoll:clamp(-(data.vx||0)*.007,-.07,.07);
@@ -25753,10 +25758,9 @@ function createEnemies(){
  const count=modeCarCount()-1;
 
  for(let i=0;i<count;i++){
-  const model=makeCar(
-   (i*7+trackIndex*2+2)%vehicles.length,enemyColors[i],(trackIndex===2||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))&&quality!==1&&i<4
-  );
-
+  // Shared optimized GT panels, independent paint, aero, rims and lights.
+  const slot=[12,17,2,8,1,16,0,17,12][(i+trackIndex)%9];
+  const model=makeCar(slot,enemyColors[i],!rivalParts,false,true);
   if(i<namedRivals.length)tagDriver(model,namedRivals[i]);
   // Clone materials once per enemy so smooth distance fade never mutates shared materials
   const cloned=[];
@@ -25773,8 +25777,10 @@ function createEnemies(){
    }
   });
   model.userData.clonedMats=cloned;
+  const kit=model.userData.car;
+  if(kit.lens)kit.lens=map.get(kit.lens)||kit.lens;
   if(i<namedRivals.length){
-   const slot=(i*7+trackIndex*2+2)%vehicles.length;
+
    const pilot=rivalCrews[i]??=makeCrew(T,namedRivals[i]);
    pilot.seat(model,vehicles[slot],slot);
    model.userData.racer=pilot;
@@ -26047,7 +26053,7 @@ function updateEnemies(dt){
   if(trackIndex===0){
    metroRelay(a,a.prevS,a.s,false);
    if(!a.air&&vrGapAt(a.s)){
-    a.eliminated=true;a.model.visible=false;continue;
+    a.outAt=elapsed;a.eliminated=true;a.model.visible=false;continue;
    }
    for(const g of vrGear)if(g.grid&&a.prevS<g.s&&a.s>=g.s){
     const dx=abs(a.x-g.x)-g.w*.5;
@@ -26829,6 +26835,8 @@ function pauseToggle(){
 }
 
 const eventDay=Math.floor(Date.now()/86400000);
+let ceremony=null;
+const rosterNames=['Maya Chen','Dante Brooks','Elena Rossi','Luca Silva','Kai Ito','Zoe Blake','Alex Vidal','Nina Park','Leo Costa','Sam Reid'];
 function finishRace(reason){
  if(state==='finished')return;
  state="finished";
@@ -26844,7 +26852,13 @@ function finishRace(reason){
     No time record, no circuit completion, no reward — just GAME OVER. */
  const gameOver=reason==="FELL";
  const failed=reason==='ELIMINATED'||reason==='INFECTED'||(mode===4&&director.infect.player);
- const cleared=!failed&&!gameOver&&!vrAutoPilot;
+ const missed=mode===5?trafficDownCount<director.kd.target:mode===6&&driftHits===0;
+ const cleared=!failed&&!gameOver&&!vrAutoPilot&&!missed;
+ const standings=enemies.map((a,i)=>({...a,id:namedRivals[i]??i+1}));
+ standings.push({model:hero,s:player.s,id:driverIndex,own:true});
+ standings.sort((a,b)=>Number(!!a.eliminated)-Number(!!b.eliminated)||
+  (a.eliminated?b.outAt-a.outAt:b.s-a.s));
+ player.rank=1+standings.findIndex(a=>a.own);
  let daily=false,champion=false;
  let reward=0;
  let record=false;
@@ -26938,9 +26952,21 @@ function finishRace(reason){
    trafficDownCount+" / "+director.kd.target+"</b><br>":
   "";
 
- $("resultTitle").textContent=title;
- const finishLabel=document.querySelector("#finish .label");
- if(finishLabel)finishLabel.textContent=!cleared?"RACE OVER":"RACE COMPLETE";
+ const podium=standings.slice(0,3).map((a,i)=>({model:a.model,rank:i+1,own:a.own,
+  name:rosterNames[a.id],number:['07','24','16','91','38','52','63','81','95','10'][a.id],
+  color:a.model.userData.car.paint.color.getHex(),vehicle:vehicles[a.model.userData.car.index].name}));
+ const outcome=gameOver?(vrV15GapCause?'Fell through broken road':'Fell off the bridge'):
+  vrAutoPilot?'Autopilot · unranked':mode===5?`${trafficDownCount} / ${director.kd.target} knockdowns`:
+  mode===6?`${driftHits} / ${driftZones.length} drift zones`:failed?(mode===4?'Infected':'Eliminated'):title;
+ $('finish').classList.toggle('failed',!cleared);
+ $('timing').open=false;
+ $('resultTitle').textContent=cleared?'Mission passed':'Mission failed';
+ $('outcome').textContent=outcome+(cleared&&record?'  •  New personal record':'');
+ document.querySelector('#finish .label').textContent=track.name+'  /  '+['Grand Prix','Sprint','Time Trial','Elimination','Infected','Knockdown','Drift Rush'][mode];
+ $('recap').innerHTML=[['Driver',rosterNames[driverIndex]],standings.length>1?['Position',player.rank+' / '+standings.length]:['Distance',(player.s/1000).toFixed(2)+' km'],['Time',formatTime(elapsed)],['Top speed',maxSpeed+' km/h'],['Reward','+'+reward.toLocaleString()+' CR']].map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join('');
+ $('places').innerHTML=cleared?podium.map(a=>`<div class="place p${a.rank}"><b>0${a.rank}</b><span>${a.name}${a.own?' · You':''}<small>${a.vehicle}</small></span></div>`).join(''):'';
+ if(cleared)ceremony=createPodium(T,scene.environment||material.glass.envMap,podium);
+ show('hud',false);
 
  $("results").innerHTML=gameOver?
   (vrV15GapCause?"FELL THROUGH BROKEN ROAD<br>":"FELL OFF THE BRIDGE<br>")+
@@ -26977,7 +27003,7 @@ function finishRace(reason){
  $("boostFX").style.opacity=0;
  $("damage").style.opacity=0;
 
- if(gameOver){
+ if(!cleared){
   beep(196,.42,.2,"square");
   setTimeout(()=>beep(147,.55,.18,"square"),200);
   setTimeout(()=>beep(98,.75,.16,"square"),430);
@@ -27042,7 +27068,7 @@ function updateDirector(dt){
    return;
  }
 
-  lastEnemy.eliminated=true;
+  lastEnemy.outAt=elapsed;lastEnemy.eliminated=true;
   lastEnemy.model.visible=false;
   director.elim.out++;
 
@@ -27162,7 +27188,7 @@ function updateDirector(dt){
    const dead=inf.enemy;
 
    dead.infected=false;
-   dead.eliminated=true;
+   dead.outAt=elapsed;dead.eliminated=true;
    dead.model.visible=false;
 
    inf.enemy=null;
@@ -27871,11 +27897,17 @@ function physics(dt){
      out-turns the road so steering never reads as reversed at speed. */
   let maxYaw=vrMaxYaw(speedAbs,player.s);
   if(inLoopPre)maxYaw*=.72;
+  else if(!vrAutoPilot){
+   // Preserve small corrections; deeper steering unlocks a tighter turn radius.
+   const lock=vrSmoothstep(clamp((abs(player.steering)-.18)/.82,0,1));
+   maxYaw*=1+lock*lerp(.72,.33,clamp(speedAbs/70,0,1));
+   maxYaw=min(maxYaw,speedAbs/(player.drift?3.6:4.65));
+  }
 
   const sIn=Math.sign(player.steering)*Math.pow(abs(player.steering),(trackIndex>=1&&trackIndex<=13)&&!vrAutoPilot&&!player.drift?1.38:1.24);
   steerRate=sIn*maxYaw*turnScale*(.72+.28*spec.grip)*authority;
-  if(vf<-.4)steerRate=-steerRate;
-  if(!vrAutoPilot)steerRate*=clamp(abs(vf)/3,0,1);
+  if(vf<0)steerRate=-steerRate;
+  if(!vrAutoPilot&&inLoopPre)steerRate*=clamp(abs(vf)/3,0,1);
 
   worldYawRate=steerRate;
   // The induction spiral rotates the chassis frame, not the steering rack.
@@ -27966,7 +27998,7 @@ function physics(dt){
   player.air?12:(stuntNow?26:18),
   dt
  );
- player.bodyRoll=smooth(player.bodyRoll,grounded?clamp(tireStep/dt*.0027,-.07,.07):0,12,dt);
+ player.bodyRoll=smooth(player.bodyRoll,grounded?clamp(-tireStep/dt*.0043,-.096,.096):0,9,dt);
 
  /* VR_NO_GRIP_LIMIT (v14.2): corner-speed grip scrubbing is gone on every
     circuit — no hairpin slowdown, no lateral scrub, no GRIP LIMIT notice. */
@@ -28454,7 +28486,12 @@ function updateCamera(dt){
  }
  const rx=renderPlayer.x;
  const rvx=renderPlayer.vx;
- const yaw=renderPlayer.yaw||0;
+ // Let the chase boom trail the nose under lock and sideslip. Never offset cockpit aim.
+ const nose=renderPlayer.yaw||0;
+ const slip=vrWrapAngle(nose-Math.atan2(rvx,Math.max(1,Math.abs(player.u))));
+ const trail=cameraMode<2&&!player.air&&!vrAutoPilot&&player.u>1?
+  clamp(slip*.55+(player.steering||0)*.085,-.36,.36)*clamp(player.u/10,0,1):0;
+ const yaw=nose-trail;
  const stunt=vrStuntFrame(rs);
  const a=heading(rs);
  const xeno=trackIndex===VR_XENO_INDEX&&!!VR_XENO_ROUTE;
@@ -30068,7 +30105,9 @@ try{
 }catch{vrV15TexReady=false;}
 /* ======================= INITIAL BUILD ======================= */
 
+const gridLoad=studio?null:loadGT(T,softwareGL||quality!==2?true:"rift").catch(()=>null);
 const gtParts=!(studio||supportsGT(carIndex)||trackIndex===13)?null:await loadGT(T,softwareGL||quality===1&&(studio||trackIndex===13)?true:(trackIndex===10||trackIndex===11||trackIndex===12)&&quality===1?"rift":trackIndex===9&&softwareGL).catch(err=>{console.warn('Using lightweight chassis:',err);return null});
+const rivalParts=await gridLoad||gtParts;
 if(!studio)buildTrack();
 else{
  const env=canvasTexture(1024,512,(ctx,w,h)=>{
@@ -30229,6 +30268,16 @@ function frame(now){
   garageCamera(dt);renderer.render(showroom,camera);return;
  }
 
+ if(ceremony){
+  if(state==='finished'){
+   document.body.classList.remove('inCabin');
+   // The stage has no circuit scenery. Give it a crisp independent pixel budget.
+   const stageDpr=max(dpr,min(softwareGL?1.1:1.7,Math.sqrt(2900000/(W*H))));
+   if(renderer.getPixelRatio()!==stageDpr)renderer.setPixelRatio(stageDpr);
+   ceremony.draw(renderer,clamp((now-previous)*.001,0,.06));previous=now;return;
+  }
+  ceremony.dispose();ceremony=null;vrApplyQuality();
+ }
  if(vrFreezeSim){
   previous=now;
   if(!vrNoAutoRender)renderer.render(scene,camera);

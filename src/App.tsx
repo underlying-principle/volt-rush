@@ -58,8 +58,8 @@ const objectives = [
   "Race your best ghost. Average over 201.6 km/h for gold or 133.2 km/h for silver.",
   "Stay out of last place when the timer expires. Be the last driver standing for gold.",
   "Evade infection or pass it to another driver before time runs out. Finish first and clear for gold.",
-  "Take down traffic in two minutes. Score 10 hits for gold or 6 for silver.",
-  "Drift through the turquoise zones above 43 km/h. Hit 75% for gold or 50% for silver.",
+  "Take down 10 traffic cars in two minutes to pass the mission.",
+  "Drift through at least one turquoise zone above 43 km/h. Hit 75% for gold or 50% for silver.",
 ];
 const medals = ["Unranked", "Bronze", "Silver", "Gold"];
 const tiers = ["Rookie", "Sport", "Expert"];

@@ -1,0 +1,36 @@
+@font-face{font-family:Race;src:url(anton.woff2)}
+@font-face{font-family:Timing;src:url(barlow.woff2)}
+#finish{--accent:#ffda16;--unit:min(1vw,1.75vh);display:grid;grid-template-rows:20% 45% 10% 25%;grid-template-columns:100%;place-items:stretch;backdrop-filter:none;background:linear-gradient(#07080cf7,#07080c88 17%,transparent 28% 59%,#07090f 72%);text-align:center;text-transform:uppercase;font:clamp(12px,1.3 * var(--unit),26px)/1 Timing,Arial,sans-serif;z-index:101}
+#finish header,#finish footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh}
+#finish .label,#outcome{color:#ffda16;font:inherit;letter-spacing:.15em}
+#finish .label:before,#finish .label:after{content:'';display:inline-block;width:2em;height:.66em;transform:skew(-24deg);margin:0 .8em;background:repeating-linear-gradient(90deg,var(--accent) 0 22%,transparent 22% 34%)}
+#resultTitle{font:400 calc(4.7 * var(--unit))/1.15 Race,Impact,sans-serif;transform:skew(-9deg);color:white;text-shadow:0 4px 28px #0009}
+#outcome{color:white;letter-spacing:.07em}
+#places{display:flex;justify-content:center;align-items:center;gap:0;margin:auto;width:min(99vw,182vh)}
+.place{width:33.33%;display:flex;align-items:center;justify-content:center;gap:.8em;text-align:left;font-size:calc(1.68 * var(--unit));letter-spacing:.035em}
+.place b{font:400 calc(3.2 * var(--unit))/1 Race;transform:skew(-9deg);color:#ffbf38}
+.place small{display:block;margin-top:.36em;font-size:.72em;color:#b9bfca;letter-spacing:.13em}
+.p2{order:-1}.p2 b{color:#c7daf8}.p3 b{color:#f08350}
+#finish footer{justify-content:space-evenly;background:#090b10;gap:0}
+#recap{display:flex;width:min(91vw,150vh);padding:1.5vh 0;border-block:1px solid #ffffff24;color:#a9aeba;letter-spacing:.09em;font-size:.86em}
+#recap div{flex:1;border-right:1px solid #ffffff24}
+#recap div:last-child{border:none}#recap strong{display:block;color:white;font-size:1.65em;letter-spacing:.015em;margin-top:.2em}#recap div:last-child strong{color:#ffda16}
+#finishActions{display:flex;gap:1.2vw;justify-content:center;align-items:center;width:94vw}
+#finish #finishActions button{display:block;position:relative;width:auto;height:6.4vh;min-width:13vw;max-width:55vw;margin:0;padding:0 2.1vw;transform:skew(-8deg);font:inherit;letter-spacing:.045em;background:#1b1f28;color:white;border:1px solid #ffffff42;box-shadow:none!important;border-radius:2px}
+#finish #finishActions #nextCircuit,#finish.failed #finishActions #again{background:var(--accent);color:#0a0a0b;border:none}
+#finish #finishActions button:hover{filter:brightness(1.35)}
+#finish #finishActions #nextCircuit.hide{display:none}
+#timing{position:relative;z-index:1;letter-spacing:.08em;font-size:.88em;color:#c7cbd3}
+#timing summary{cursor:pointer;padding:.4em 1em}#timing summary:hover{color:white}
+#timing #results{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:min(92vw,490px);max-height:57vh;overflow-y:auto;padding:1em;background:#11151dfc;box-shadow:0 8px 60px #000;border-top:2px solid var(--accent);margin:0;font:clamp(13px,2.1vh,22px)/1.65 Timing;touch-action:pan-y}#timing #results b{color:#ffda16}
+#finish.failed{background:linear-gradient(#090a11a3,#17070bed 48%,#090b10 76%);backdrop-filter:blur(5px)}
+#finish.failed header{grid-row:1/4;gap:2vh}#finish.failed #stage,#finish.failed #places{display:none}
+#finish.failed #resultTitle{color:#ff3648;font-size:calc(7 * var(--unit))}
+@media(orientation:portrait){
+ #finish{grid-template-rows:24% 33% 12% 31%;background:linear-gradient(#07090f 6%,transparent 31% 49%,#07090f 58%);font-size:3.4vw}
+ #resultTitle{font-size:10vw}#finish.failed #resultTitle{font-size:11vw}
+ .place{flex-direction:column;text-align:center;font-size:3vw;gap:.45em}.place b{font-size:5.5vw}.place small{font-size:2.42vw}
+ #recap{flex-wrap:wrap;row-gap:1.5vh;font-size:2.75vw}#recap div{flex:1 1 30%}#recap div:nth-child(3){border:0}
+ #finish #finishActions button{font-size:3vw;min-width:20vw;max-width:47vw}
+}
+@media(max-height:490px) and (orientation:landscape){#finish{font-size:2.55vh}#finish header{gap:.55vh}#finish #finishActions button{font-size:2.65vh}#recap{padding:1vh 0}}
