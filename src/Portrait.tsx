@@ -87,7 +87,7 @@ export function Portrait({name}:{name:string}){
    gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
    ready=true;resize();canvas.style.opacity='1';observer.observe(canvas);window.addEventListener('pointermove',move);
   };
-  photo.src=name.toLowerCase()+'.jpg';
+  photo.src='drivers/'+name.toLowerCase()+'.webp';
   return ()=>{photo.onload=null;window.removeEventListener('pointermove',move);observer.disconnect();cancelAnimationFrame(frame);gl.deleteBuffer(elements);gl.deleteBuffer(buf);gl.deleteTexture(texture);gl.deleteProgram(program);canvas.style.opacity='0'};
  },[name]);
  return <canvas aria-hidden="true" ref={ref} style={{position:'absolute',inset:0,width:'100%',height:'100%',opacity:0,pointerEvents:'none'}}/>;

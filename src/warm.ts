@@ -36,7 +36,7 @@ export function preview(file:string){
   if(decoded.size>3)decoded.delete(decoded.keys().next().value!);
   void photo.decode().catch(()=>decoded.delete(file));
 }
-const portraits=['maya.jpg','dante.jpg','elena.jpg','luca.jpg'];
+const portraits=['maya','dante','elena','luca'].map(name=>'drivers/'+name+'.webp');
 export function warm(track:number,roster:boolean,tour:boolean,quality:number,time:string){
   const net=(navigator as Navigator & {connection?:{saveData:boolean,effectiveType?:string}}).connection;
   if(net?.saveData || net?.effectiveType?.includes('2g'))return;

@@ -3,6 +3,22 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## [Unreleased] — 2026-12-21
+
+### Changed — audio overhaul (Playgama-compliant)
+
+- **Removed the old engine, music and gameplay SFX set.** `engine.mp3`, `revs.mp3`, `menu.mp3`, `race.mp3`, `neon.mp3`, `paddock.mp3` and the old one-shots are deleted. UI click samples (`press`, `choose`, `return`, `panel`, `dial`, `tick` — Kenney Interface Sounds, CC0) are kept, and every primary/secondary UI button now plays a click instead of the V8 launch cue.
+- **Real recorded five-layer RPM engine.** `engine-idle/low/high.mp3` (GiocoSound CC0 real car loops), `engine-metal.mp3` (Mini Cooper S contact-mic recording by TheLittleCrow, metallic layer) and `engine-track.mp3` (onboard race car by nnus_) are looped and crossfaded by RPM, throttle and gear in `src/audio.ts`. Playback rates rise and fall with RPM, layers crossfade on gear changes, skid/wind follow drift, speed, boost and rain, and the real S63 AMG V8 rev (`start.mp3`, marcelweiss CC0) fires on GO.
+- **New real CC0 gameplay SFX:** crash (`crash.mp3`, HoBoTrails), turbo spool + blow-off (`boost.mp3`, EwanPenman11), gear/transmission clunk (`shift.mp3`, `prize.mp3`, greatsoundstube), tyre squeal loop (`skid.mp3`, audible-edge), in-car wind loop (`wind.mp3`, ra_gun), race countdown pulse (`lights.mp3`, aditwayer), industrial air horn (`warning.mp3`, mcpable) and horn + crowd finish (`finish.mp3`, mcpable + Krizin).
+- **New music:** `music-menu.mp3` — Cybersecutor (industrial metal, ShggothSlave, CC0, 108 s seamless loop); `music-race.mp3` — Hyper Ultra-Racing (cinematic drum & bass, cynicmusic, CC0, 77 s seamless loop). The old soundtrack selector is removed; Music/Engine/Effects volume sliders remain.
+- **Playgama compliance for audio:** bridge script moved to the first script in `<head>` and loaded normally; `initAudio()` awaits `bridge.initialize()` before React mounts; `game_ready` is sent after the first interactive frame. Audio starts muted when `platform.isAudioEnabled` is false, follows `audio_state_changed` / `pause_state_changed` / ad events, suspends on `visibilitychange`, and stores mute + channel levels through `bridge.storage` (`vrMute`, `vrLevelMusic`, `vrLevelEngine`, `vrLevelEffects`) — `src/audio.ts` has no `localStorage` access. No external audio requests; total `public/audio` size is 3.7 MB.
+
+### Verified
+
+- `npm run build` succeeds; `node --test tests/*.test.mjs` 11/11 pass.
+- Headless Chrome (mocked Playgama platform): starts silent with `isAudioEnabled=false`, unmute event restores menu loop, storage levels restored (65/75/70), UI click increments only the click family, simulated RPM sweep crossfades idle → low → high + metal + track layers and raises playback rates, boost/drift fire turbo/skid/wind, platform pause and interstitial open suspend audio (`ctx=suspended`, master 0) and resume cleanly, mute persists `vrMute=off` via bridge storage, all 23 MP3 files decode in-browser.
+- Real menu → race flow reaches countdown with `race=true`, race music + engine layers running; zero console errors.
+
 ## [14.4.0] — 2026-12-18
 
 **WORLD TOUR 14.4 — LANDABLE MEGA JUMPS, 360° INVERSIONS ON EVERY CIRCUIT, THE UNDERGROUND EARTH CORE, TRUE WHEEL CONTACT, CLEAN PORTALS AND STEERING THAT ALWAYS ANSWERS THE KEY.** Player-reported fixes: steering felt reversed at speed, the car sank into the road, falls off a bridge respawned instead of ending the run, day / sunset / night / auto were not applied on every circuit, elevated spans were short and one-sided, there were no full 360° inversions or long jumps on every circuit, and Circuit 01 needed a real Earth Core detour that dives into the ground for 2+ miles.

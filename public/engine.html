@@ -26151,7 +26151,7 @@ window.addEventListener('pointerdown',startAudio,true);
 window.addEventListener('keydown',startAudio,true);
 window.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled||b.closest('#touch'))return;
- mix?.play(b.matches('.primary')?'start':/back|exit|quit|home/i.test(b.textContent)?'back':b.matches('.secondary')?'panel':'click');
+ mix?.play(/back|exit|quit|home/i.test(b.textContent)?'back':b.matches('.primary,.secondary')?'panel':'click');
 },true);
 window.addEventListener('input',e=>mix?.play(e.target.type==='range'?'dial':'switch'),true);
 

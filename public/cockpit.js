@@ -42,7 +42,7 @@ export function makeCrew(T,index){
   const mat=new T.MeshBasicMaterial({map,color,toneMapped:false,side:T.DoubleSide});
   photographic.push([mat,mat.color.clone()]);return mat;
  };
- const suit=print(photo(name+'.jpg'),0xe7e7ec);
+ const suit=print(photo('drivers/'+name+'.webp'),0xe7e7ec);
  function mesh(g,mat,parent,x,y,z){let m=new T.Mesh(g,mat);parent.add(m);m.position.set(x,y,z);return m}
  const ballGeo=new T.SphereGeometry(1,24,18);
  function ellipsoid(parent,mat,x,y,z,a,b,c){const m=mesh(ballGeo,mat,parent,x,y,z);m.scale.set(a,b,c);return m}
@@ -64,11 +64,23 @@ export function makeCrew(T,index){
  const torso=loft(pilot,suit,[[-.088,.064,.071,.011,.012],[-.113,.073,.074,.012,.025],[-.145,.08,.081,.016,.045],[-.164,.153,.097,.019,.07],[-.19,.213,.105,.022,.095],[-.228,.219,.111,.024,.143],[-.282,.205,.125,.029,.209],[-.389,.17,.117,.051,.29],[-.48,.159,.115,.065,.33]],
   (x,v)=>[cx-x*.64,1-start-Math.max(.043,v*.865)]);
  torso.scale.x=fit.width;
+ // Give the two fitted suits a gently curved front panel in the 3D cabin.
+ if(index===0||index===2){
+  const positions=torso.geometry.attributes.position,uv=torso.geometry.attributes.uv;
+  for(let j=0;j<positions.count;j++){
+   const x=positions.getX(j),y=positions.getY(j),angle=(uv.getX(j)-.5)*Math.PI*2;
+   const front=Math.max(0,Math.cos(angle));
+   const lobes=Math.exp(-Math.pow((x-.068)/.064,2))+Math.exp(-Math.pow((x+.068)/.064,2));
+   const height=Math.exp(-Math.pow((y+.272)/.088,2));
+   positions.setZ(j,positions.getZ(j)-.024*lobes*height*front*front);
+  }
+  positions.needsUpdate=true;torso.geometry.computeVertexNormals();torso.geometry.computeBoundingSphere();
+ }
  ellipsoid(pilot,fabric,0,-.48,.068,.174*fit.width,.125,.119);
  rack.position.set(0,-.28,-.49);rack.rotation.x=-.27;
  const rim=mesh(new T.TorusGeometry(.161,.015,8,36),black,rack,0,0,0);
  // Isolate cloth, not the crossed hands in the lower part of the source photo.
- const cloth=photo(name+'.jpg');cloth.repeat.set(.047,.102);cloth.offset.set(cx-.047,1-start-.267);
+ const cloth=photo('drivers/'+name+'.webp');cloth.repeat.set(.047,.102);cloth.offset.set(cx-.047,1-start-.267);
  const trouser=print(cloth,0xbcbcc3);
  const leather=photo('grip-'+name+'.webp');leather.repeat.set(.053,.092);leather.offset.set(.135,.36);
  const padding=material(0xe1e1e1,{map:leather,roughness:.8});

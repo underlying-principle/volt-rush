@@ -1,24 +1,45 @@
-Volt Rush audio sources — excerpts, mixes and MP3 conversions
+Volt Rush audio sources — all assets are CC0 1.0 (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+Every clip below was trimmed, looped, filtered, layered, gain-matched and/or re-encoded as CBR MP3 for this game.
 
-CC0 (https://creativecommons.org/publicdomain/zero/1.0/)
-Menu & race: Pure Raceway and Pure Raceway Climax by MintoDog
-https://opengameart.org/content/pure-raceway
-UI, confirmations, countdown, gearshift and rewards: Interface Sounds by Kenney (kenney.nl)
-https://opengameart.org/content/interface-sounds
-Crash and nitro: 100 CC0 SFX by rubberduck (slam_04, metal_03, explosion; trimmed, mixed and filtered)
-https://opengameart.org/content/100-cc0-sfx
-Wind: Wind by ignasD (gain and fades adjusted)
-https://opengameart.org/content/wind
-Engine: Racing car engine sound loops by domasx2
-https://opengameart.org/content/racing-car-engine-sound-loops
+MUSIC
+- Cybersecutor (industrial metal) by ShggothSlave — menu, garage and driver screens
+  https://opengameart.org/content/cybersecutor
+- Hyper Ultra-Racing (cinematic drum & bass) by cynicmusic — race soundtrack
+  https://opengameart.org/content/hyper-ultra-racing
 
-CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
-Skid: Car tire squeal skid loop by audible-edge (Tom Haigh), converted to mono MP3
-https://opengameart.org/content/car-tire-squeal-skid-loop
+REAL CAR ENGINE LAYERS (multi-layer RPM engine)
+- SFX_Car_Engine_Outside_Idle.wav by GiocoSound — engine-idle.mp3
+  https://freesound.org/people/GiocoSound/sounds/401552/
+- SFX_Car_Engine_Outside_RPMLow.wav by GiocoSound — engine-low.mp3
+  https://freesound.org/people/GiocoSound/sounds/401556/
+- SFX_Car_Engine_Outside_RPMHigh.wav by GiocoSound — engine-high.mp3
+  https://freesound.org/people/GiocoSound/sounds/401551/
+- Car Engine Contact Recording - Mini Cooper S 2019 (contact microphones, metallic layer) by TheLittleCrow — engine-metal.mp3
+  https://freesound.org/people/TheLittleCrow/sounds/669623/
+- NNUS_race_car_muffled_engine.mp3 (onboard race car, track layer) by nnus_ — engine-track.mp3
+  https://freesound.org/people/nnus_/sounds/243634/
+- S63 AMG V8 Engine Revs by marcelweiss — start.mp3 (launch / GO)
+  https://freesound.org/people/marcelweiss/sounds/505321/
 
-Additional CC0 sources (trimmed, layered, gain adjusted and encoded as MP3):
-Paddock: Racing Game Menu by MintoDog https://opengameart.org/content/racing-game-menu
-Neon: Neon Sign Circuit Remake by MintoDog https://opengameart.org/content/neon-sign-circuit-remake
-Revs: loop_4_0 by domasx2 (source above).
-New UI, shift, light, checkpoint, finish and penalty samples: Kenney Interface Sounds.
-Impact, launch and nitro: Kenney Interface Sounds with rubberduck and ignasD samples listed above.
+GAMEPLAY SOUND EFFECTS
+- Chrysler LHS tire squeal 04 by audible-edge — skid.mp3
+  https://freesound.org/people/audible-edge/sounds/71739/
+- Car Accident with Squeal and Crash by HoBoTrails — crash.mp3
+  https://freesound.org/people/HoBoTrails/sounds/426021/
+- Turbo Spooling and Blow Off by EwanPenman11 — boost.mp3
+  https://freesound.org/people/EwanPenman11/sounds/659544/
+- gear select by greatsoundstube — shift.mp3, prize.mp3
+  https://freesound.org/people/greatsoundstube/sounds/629324/
+- Race Countdown by aditwayer — lights.mp3
+  https://freesound.org/people/aditwayer/sounds/434795/
+- Industrial Air Horn by mcpable — warning.mp3, finish.mp3
+  https://freesound.org/people/mcpable/sounds/131930/
+- Crowd Cheer 5 by Krizin — finish.mp3
+  https://freesound.org/people/Krizin/sounds/651646/
+- Wind-inside car by ra_gun — wind.mp3
+  https://freesound.org/people/ra_gun/sounds/82267/
+
+INTERFACE CLICKS (kept)
+- Interface Sounds by Kenney (kenney.nl) — press.mp3, choose.mp3, return.mp3, panel.mp3, dial.mp3, tick.mp3
+  https://opengameart.org/content/interface-sounds

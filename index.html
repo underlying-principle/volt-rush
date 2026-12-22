@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080a0e" />
     <title>Volt Rush — World Tour Racing</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23080a0e'/%3E%3Cpath d='M10 16h12l10 24 10-24h12L38 52H26z' fill='%23f5d90a'/%3E%3C/svg%3E" />
+    <script vite-ignore src="./playgama-bridge.js"></script>
     <script>
       const portrait = document.createElement('link');
       portrait.rel='preload';portrait.as='image';portrait.fetchPriority='high';
-      portrait.href=['maya','dante','elena','luca'][Number(localStorage.getItem('voltDriver'))&3]+'.jpg';
+      portrait.href='drivers/'+['maya','dante','elena','luca'][Number(localStorage.getItem('voltDriver'))&3]+'.webp';
       document.head.appendChild(portrait);
     </script>
-    <script defer vite-ignore src="./playgama-bridge.js"></script>
   </head>
   <body>
     <div id="root"></div>

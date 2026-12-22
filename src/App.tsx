@@ -131,11 +131,8 @@ function App() {
     [offset, setOffset] = useState(0);
   const [panel, setPanel] = useState(""),
     [input, setInput] = useState(0);
-  const [classic,setClassic]=useState(mixer.classic);
   const [levels,setLevels]=useState(()=>mixer.channels.map(mixer.level));
-  const [sound, setSound] = useState(
-      () => localStorage.getItem("voltAudio") !== "off",
-    ),
+  const [sound, setSound] = useState(() => mixer.enabled),
     [full, setFull] = useState(false);
   const [steer, setSteer] = useState(
     () => Number(localStorage.getItem("voltResponse")) || 100,
@@ -146,8 +143,7 @@ function App() {
   useEffect(() => {
     localStorage.setItem("voltResponse", String(steer));
     localStorage.setItem("voltShake", String(shake));
-    localStorage.setItem("voltAudio", sound ? "on" : "off");
-  }, [steer, shake, sound]);
+  }, [steer, shake]);
   const [mode, setMode] = useState(0),
     [difficulty, setDifficulty] = useState(1),
     [quality, setQuality] = useState(
@@ -188,7 +184,7 @@ function App() {
       const timer=setTimeout(mixer.prepareRace,350);
       return ()=>clearTimeout(timer);
     }
-  },[roster,view,sound,classic]);
+  },[roster,view,sound]);
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     setSlow(false);
@@ -390,7 +386,7 @@ function App() {
       <div
         key={roster?"roster":bg}
         className={"backdrop " + (!roster && track === 0 ? "gridArt" : "")}
-        style={{ backgroundImage: `url(${roster&&!view ? first.toLowerCase()+".jpg" : bg})` }}
+        style={{ backgroundImage: `url(${roster&&!view ? "drivers/"+first.toLowerCase()+".webp" : bg})` }}
       >{roster&&!view&&<Portrait name={first}/>}</div>
       <div className="shade" />
       {!view && (
@@ -451,8 +447,8 @@ function App() {
                   <button aria-label="Previous driver" onClick={()=>selectDriver(driver-1)}><ChevronLeft/></button>
                   <button aria-label="Next driver" onClick={()=>selectDriver(driver+1)}><ChevronRight/></button>
                 </div>
-                <div className="faces">{drivers.map(([name,surname],i)=><button aria-label={name+' '+surname} key={name} aria-pressed={driver===i} onPointerEnter={()=>preview(name.toLowerCase()+'.jpg')} onClick={()=>selectDriver(i)}>
-                  <img src={name.toLowerCase()+'-face.jpg'} alt=""/><span>{name}</span>{driver===i&&<b><Check strokeWidth={4}/></b>}
+                <div className="faces">{drivers.map(([name,surname],i)=><button aria-label={name+' '+surname} key={name} aria-pressed={driver===i} onPointerEnter={()=>preview('drivers/'+name.toLowerCase()+'.webp')} onClick={()=>selectDriver(i)}>
+                  <img src={'drivers/'+name.toLowerCase()+'-card.webp'} alt=""/><span>{name}</span>{driver===i&&<b><Check strokeWidth={4}/></b>}
                 </button>)}</div>
               </div>
               <button className="goDriver" onClick={confirmDriver}>Confirm Driver <ChevronsRight strokeWidth={3}/></button>
@@ -741,15 +737,6 @@ function App() {
                         onChange={(e) => mixer.setEnabled(e.target.checked)}
                       />
                     </label>
-                    <label className="row option">
-                      Soundtrack
-                      <select value={classic?'classic':'neon'} onChange={e=>{
-                        const original=e.target.value==='classic';setClassic(original);mixer.setClassic(original);
-                      }}>
-                        <option value="neon">Neon Circuit</option>
-                        <option value="classic">Pure Raceway</option>
-                      </select>
-                    </label>
                     {mixer.channels.map((channel,i)=>(
                       <label className="row option" key={channel}>
                         {channel}
@@ -764,8 +751,8 @@ function App() {
                     ))}
                     <details className="audioCredits">
                       <summary>Audio credits</summary>
-                      <p>Racing Game Menu, Neon Sign Circuit Remake, Pure Raceway &amp; Climax · MintoDog<br/>Interface Sounds · Kenney<br/>100 CC0 SFX · rubberduck<br/>Racing car engine loops · domasx2<br/>Wind · ignasD<br/>All above licensed CC0.</p>
-                      <p>Car tire squeal skid loop · audible-edge (Tom Haigh), OpenGameArt.org, converted to mono MP3 under Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0/).</p>
+                      <p>Music: Cybersecutor · ShggothSlave<br/>Hyper Ultra-Racing · cynicmusic<br/>Engine: GiocoSound, TheLittleCrow, nnus_, marcelweiss<br/>Effects: audible-edge, HoBoTrails, EwanPenman11, greatsoundstube, aditwayer, mcpable, Krizin, ra_gun<br/>Interface clicks: Kenney</p>
+                      <p>All audio is CC0 1.0. Real recorded engine, tyre, crash, turbo, wind, horn and crowd sources, trimmed and layered for Volt Rush. Full source list in audio/credits.txt.</p>
                     </details>
                     {document.fullscreenEnabled && (
                       <button
