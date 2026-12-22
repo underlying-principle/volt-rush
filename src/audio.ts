@@ -291,7 +291,10 @@ async function loadSettings() {
     const mute = read(0);
     if (mute === 'on' || mute === 'off') userEnabled = mute === 'on';
     for (const [i, ch] of (['Music', 'Engine', 'Effects'] as const).entries()) {
-      const v = Number(read(i + 1));
+      const stored = read(i + 1);
+      // Missing platform keys are not a saved zero-volume preference.
+      if (typeof stored !== 'number' && (typeof stored !== 'string' || !stored.trim())) continue;
+      const v = Number(stored);
       if (Number.isFinite(v) && v >= 0 && v <= 100) levels[ch] = v;
     }
   } catch {}
