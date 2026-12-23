@@ -3118,7 +3118,9 @@ let vrAdaptiveShadows=true;
 function vrApplyQuality(){
  const maxDpr=min(devicePixelRatio||1,1.4);
  if(quality===1){
-  dpr=softwareGL?Math.min(.78,760/W):studio?1:.82;
+  // Fixed tier: shadows always off; governor may only walk this 3-rung ladder.
+  const base=softwareGL?Math.min(.78,760/W):studio?1:.82;
+  dpr=base*[1,.72,.55][min(vrGovStep,2)];
   renderer.shadowMap.enabled=false;
  }else if(quality===2){
   dpr=min(devicePixelRatio||1,1.85);
@@ -29747,6 +29749,7 @@ $("difficulty").onchange=()=>{
 
 $("quality").onchange=()=>{
  quality=Number($("quality").value);
+ vrGovStep=0;
  resize();
  makeRain();
  WTnightLights();
@@ -30298,6 +30301,30 @@ function frame(now){
      if(!vrAdaptiveShadows)vrAdaptiveShadows=true;
      else if(vrGovStep>0)vrGovStep--;
      if(renderer.shadowMap.enabled!==vrAdaptiveShadows||dpr!==min(devicePixelRatio||1,vrDprLadder[vrGovStep]))vrApplyQuality();
+     vrUnderTime=0;
+     vrGovCool=3.0;
+    }
+   }else{
+    vrOverTime=max(0,vrOverTime-.12);
+    vrUnderTime=max(0,vrUnderTime-.12);
+   }
+  }else if(quality===1&&state!=="paused"){
+   // Performance tier: same hysteresis; shadows stay off; 3-rung DPR cap.
+   if(vrLastMed>33.4){
+    vrOverTime+=.25;
+    vrUnderTime=max(0,vrUnderTime-.25);
+    if(vrOverTime>=1.5&&vrGovCool<=0){
+     if(vrGovStep<2)vrGovStep++;
+     vrApplyQuality();
+     vrOverTime=0;
+     vrGovCool=2.0;
+    }
+   }else if(vrLastMed<20){
+    vrUnderTime+=.25;
+    vrOverTime=max(0,vrOverTime-.25);
+    if(vrUnderTime>=4.5&&vrGovCool<=0){
+     if(vrGovStep>0)vrGovStep--;
+     vrApplyQuality();
      vrUnderTime=0;
      vrGovCool=3.0;
     }
@@ -31363,6 +31390,27 @@ function vrV15EnvironmentPass(envStart){
 
 window.VRDebug={
  renderInfo:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),
+ gov:()=>({step:vrGovStep,dpr:+dpr.toFixed(3),quality,med:+vrLastMed.toFixed(0)}),
+ // Triangle census grouped by nearest named ancestor (top offenders first),
+ // hierarchy-visible meshes only — tells perf work where the tris actually live.
+ sceneCensus:()=>{
+  const m={};
+  scene.traverse(o=>{
+   if(!o.isMesh||!o.geometry)return;
+   let vis=true;
+   for(let v=o.parent;v;v=v.parent){if(v.visible===false){vis=false;break}}
+   if(!vis||o.visible===false)return;
+   const pos=o.geometry.attributes.position;
+   if(!pos)return;
+   const n=Math.round((o.geometry.index?o.geometry.index.count:pos.count)/3);
+   let g=o;
+   while(g.parent&&g.parent!==scene&&!g.name)g=g.parent;
+   const k=g.name||g.userData&&g.userData.tag
+    ||o.geometry.name||(o.material&&(o.material.name||o.material.type))||'root';
+   m[k]=(m[k]||0)+n;
+  });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,14);
+ },
  env:()=>({timeMode:vrTimeMode,clock:+vrDayClock.toFixed(1),weights:vrWeights().map(v=>+v.toFixed(2)),fog:"#"+scene.fog.color.getHexString(),density:+scene.fog.density.toFixed(5),camY:+camera.position.y.toFixed(1)}),
  matMeshes:(hex)=>{
   const out=[];world.updateMatrixWorld(true);

@@ -6,7 +6,7 @@
   "target": 12,
   "best": 12,
   "claim": "Пройти все 12 фиксированных аудио-проверок настроек и довести остальные улучшения игры до проверенного состояния.",
-  "current": "In-race steady-state frame cost: draw-call/triangle telemetry in harness dump, then culling/merge decision",
+  "current": "next perf idea: distance-cull roadside dressing by measured tri groups",
   "experiments": [
     {
       "idea": "Missing platform storage validated as type/nonempty before numeric conversion (intentional silence kept)",
@@ -34,6 +34,18 @@
       "idea": "Engine shader warmup in beginRaceNow (renderer.compile before first race frame): mean 0.3 FPS, p95 13312.4 ms, 24 frames/83.9 s; build pass, audio 12/12 held, no console errors",
       "result": 0.3,
       "kept": true
+    },
+    {
+      "idea": "census: ~961k tris/frame, 265-301 draw calls at 1280x720 q1",
+      "result": 0.3,
+      "kept": false,
+      "kind": "check"
+    },
+    {
+      "idea": "q1 dynamic-res governor (3-rung, shadows-safe) — SwiftShader timing noise-bound",
+      "result": 0.1,
+      "kept": true,
+      "kind": "check"
     }
   ]
 }
