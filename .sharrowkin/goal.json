@@ -1,1 +1,39 @@
-{"metric":"Audio settings acceptance","unit":"/12","better":"higher","baseline":7,"target":12,"best":12,"claim":"Пройти все 12 фиксированных аудио-проверок настроек и довести остальные улучшения игры до проверенного состояния.","current":"Playgama leaderboards: per-track best submission + shell ranking view with graceful fallback","experiments":[{"idea":"Missing platform storage validated as type/nonempty before numeric conversion (intentional silence kept)","result":12,"kept":true},{"idea":"Wire loops.json loop bounds into mixer — manifest absent in public/audio; pad-wrapped files already loop seamlessly at full duration, so wiring is an inaudible refactor","result":12,"kept":false}]}
+{
+  "metric": "Audio settings acceptance",
+  "unit": "/12",
+  "better": "higher",
+  "baseline": 7,
+  "target": 12,
+  "best": 12,
+  "claim": "Пройти все 12 фиксированных аудио-проверок настроек и довести остальные улучшения игры до проверенного состояния.",
+  "current": "In-race steady-state frame cost: draw-call/triangle telemetry in harness dump, then culling/merge decision",
+  "experiments": [
+    {
+      "idea": "Missing platform storage validated as type/nonempty before numeric conversion (intentional silence kept)",
+      "result": 12,
+      "kept": true
+    },
+    {
+      "idea": "Wire loops.json loop bounds into mixer — manifest absent in public/audio; pad-wrapped files already loop seamlessly at full duration, so wiring is an inaudible refactor",
+      "result": 12,
+      "kept": false
+    },
+    {
+      "idea": "Playgama leaderboards: season-best board vr-best wired into shell",
+      "result": 12,
+      "kept": true
+    },
+    {
+      "kind": "check",
+      "idea": "FPS harness v3 (armed in-iframe sampler, 24 frames, progress-visible poll): in-race mean 0.2 FPS, p95 frame 16960.5 ms, 24 frames/101.7 s, src=iframe, cv=0 top — command completes",
+      "result": 0.2,
+      "kept": true
+    },
+    {
+      "kind": "check",
+      "idea": "Engine shader warmup in beginRaceNow (renderer.compile before first race frame): mean 0.3 FPS, p95 13312.4 ms, 24 frames/83.9 s; build pass, audio 12/12 held, no console errors",
+      "result": 0.3,
+      "kept": true
+    }
+  ]
+}

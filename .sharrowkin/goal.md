@@ -19,7 +19,7 @@ The 12 cases are explicit development acceptance cases, not a training/test benc
 - Manifest loop bounds wiring → loops.json absent in public/audio; pad-wrapped files loop seamlessly at full duration by design → 12/12 unchanged → dropped (inaudible refactor, regression risk).
 
 ## Current experiment
-Playgama leaderboards: submit per-track bests from the engine and surface rankings in the shell, with graceful fallback when a platform lacks support → pending (next turn; evidence: engine.html has 0 leaderboard hooks; bridge npm 2.5.3 ships a leaderboards API).
+In-race steady-state frame cost: add draw-call/triangle telemetry (renderer.info at engine.html:31360) to the fps-run harness dump, then measure whether the scene is draw-call bound → decide culling/geometry-merge idea. Shader warmup kept: 0.2 → 0.3 FPS mean, p95 16960 → 13312 ms (same command, SwiftShader 1280x720).
 
 Engine surface census (done 2026-12-22, .sharrowkin/scripts/engine-surface.mjs on public/engine.html, 1.2 MB): WebGL rendering + shaders confirmed, ghost replay present (24 refs), localStorage persistence (12), NO leaderboard hooks (0), touch input handled by the shell via postMessage. Gap map point (3) updated: presentation parity, not missing 3D.
 
@@ -39,3 +39,6 @@ Playgama verification (done 2026-12-22): playgama-bridge-config.json ships in pu
 4. Improve highest-impact evidenced gaps, then final independent acceptance.
 
 Audio integration status: all 14 shot + 9 loop files present in public/audio and mapped; lifecycle/storage behavior covered by the fixed check (12/12).
+- Playgama leaderboards (season best) — src/leaderboards.ts (board vr-best, score=1e6-ms, setScore/getEntries fail-soft), shell wiring in src/App.tsx (launch snapshots racedRef; message handler submits new personal bests on home/advance; Tour panel shows season best + platform leader), public/playgama-bridge-config.json leaderboards mapping via .sharrowkin/scripts/add-lb-config.mjs. Experiment: npm run build pass; npx tsc --noEmit clean; node tools/check-audio-settings.mjs AUDIO_SETTINGS_SCORE=12/12 held; browser: shell + CAREER panel render, api.playgama.com blocked only in isolated browser (bridge fails soft locally by design). -> kept
+- FPS harness + in-race baseline — fps-run.json v3 (armed in-iframe rAF sampler, 24 frames, progress-visible) after two timeouts (300 frames @ 60 s cannot finish under software GL); ReadPixels console warnings attributed to screenshot capture, engine.html has 0 readback calls (dropped: readback-hunt idea). Baseline: 0.2 FPS mean, p95 16960 ms frame, 24 frames/101.7 s, SwiftShader 1280x720, src=iframe. -> kept (diagnostic check, not goal score)
+- Shader warmup before first race frame — renderer.compile(scene,camera) at the end of beginRaceNow (every fresh race boot funnels there: boot direct, garage direct, preview end, restart; compiles land under the loading overlay instead of hitching the countdown and opening corners). Same-command measure: mean 0.2 → 0.3 FPS, p95 frame 16960 → 13312 ms, 24 frames in 101.7 → 83.9 s; npm run build pass; AUDIO_SETTINGS_SCORE=12/12 held; no console errors. -> kept

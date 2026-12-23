@@ -1,1 +1,9 @@
-{"loadingScreenType":"none"}
+{
+  "loadingScreenType": "none",
+  "leaderboards": [
+    {
+      "id": "vr-best",
+      "isMain": true
+    }
+  ]
+}

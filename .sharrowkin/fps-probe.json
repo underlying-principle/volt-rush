@@ -1,0 +1,6 @@
+[
+  {"waitFor": "document.querySelectorAll('button').length > 3", "budget": 30000},
+  {"eval": "(function(){var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return /confirm driver/i.test(x.textContent||'')})[0];if(!b)return 'no-button';b.click();return 'clicked'})()"},
+  {"wait": 3500},
+  {"eval": "JSON.stringify({btn:[].slice.call(document.querySelectorAll('button,a')).map(function(b){return (b.textContent||'').trim().slice(0,18)}).filter(Boolean).slice(0,24), ifr:document.querySelectorAll('iframe').length, cv:document.querySelectorAll('canvas').length})"}
+]

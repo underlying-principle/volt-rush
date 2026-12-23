@@ -26667,6 +26667,11 @@ function beginRaceNow(){
 
  updateHudFast();
  drawMap();
+
+ // Warm every shader program before the first racing frame: a fresh boot still
+ // has the loading overlay up, so compile stalls land there instead of hitching
+ // the countdown cinematic and the opening corners (worst on software GL).
+ try{renderer.compile(scene,camera);}catch(e){}
 }
 
 function returnGarage(){

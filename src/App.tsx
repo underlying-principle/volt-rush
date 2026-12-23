@@ -1,6 +1,7 @@
 import { mixer } from "./audio";
 import { warm, backgrounds, preview } from "./warm";
 import { Portrait } from "./Portrait";
+import { submitBest, fetchTop } from "./leaderboards";
 import { useEffect, useRef, useState } from "react";
 import {
   Globe2, UserRound, Crosshair,
@@ -210,12 +211,47 @@ function App() {
   useEffect(()=>{if(parked && parked!==garageKey)setParked('')},[garageKey,parked]);
   const frame = useRef<HTMLIFrameElement>(null),
     startX = useRef(0);
+  const racedRef = useRef<{ key: string; ms?: number } | null>(null);
+  const [lbBest, setLbBest] = useState<number | null>(null);
+  const [lbTop, setLbTop] = useState<{ rank: number; name: string; score: number }[]>([]);
+  useEffect(() => {
+    let dead = false;
+    fetchTop().then((rows) => { if (!dead && rows.length) setLbTop(rows); });
+    return () => { dead = true; };
+  }, []);
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      const d = (e.data || {}) as { action?: string };
+      if (d.action !== "home" && d.action !== "advance") return;
+      const r = racedRef.current;
+      racedRef.current = null;
+      if (!r) return;
+      let now: number | undefined;
+      try {
+        const fresh = JSON.parse(localStorage.getItem("voltRushWorldTourSave1") || "{}") as { records?: Record<string, number> };
+        now = fresh.records?.[r.key];
+      } catch { return; }
+      if (typeof now === "number" && now > 0 && (typeof r.ms !== "number" || now < r.ms)) {
+        setLbBest(now);
+        submitBest(now).then((ok) => {
+          if (ok) fetchTop().then((rows) => { if (rows.length) setLbTop(rows); });
+        });
+      }
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, []);
   const send = (action: string, value = 0) =>
     frame.current?.contentWindow?.postMessage(
       { action, value },
       location.origin,
     );
   function launch(v: string) {
+    if (v === "race") {
+      const t = typeof track === "number" ? track : 0;
+      const key = [t, mode, t === 13 && craft ? 15 : save.car || 0, difficulty].join("-");
+      racedRef.current = { key, ms: save.records?.[key] };
+    }
     if(v==="race")mixer.prepareRace();
     localStorage.setItem("voltDriver",String(driver));
     setView(v);
@@ -587,6 +623,9 @@ function App() {
                   <strong>{cleared} / 14</strong>
                 </div>
                 <progress value={cleared} max={14} />
+                {lbBest != null && (
+                  <p>Season best: {clock(lbBest)}{lbTop.length > 0 && ` · leader #${lbTop[0].rank} ${lbTop[0].name}`}</p>
+                )}
                 <p>
                   {save.worldTourDone
                     ? "Champion bonus claimed"
