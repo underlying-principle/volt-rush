@@ -30,7 +30,7 @@ const shapes={
  17:[1.105,1.065,-.059,0,0xd7a464]
 };
 export function supportsGT(slot){return Object.hasOwn(shapes,slot)}
-export function installGT(c,parts,T,index,material,envMap,addMesh,box,mergeParts){
+export function installGT(c,parts,T,index,material,envMap,addMesh,box,mergeParts,opts){
  const {body,paint,chassis,wheels,lights,flames,plateMat}=c;
  const sprint=index===16, evo=index===17;
  const [width,length,rise,lift,rimColor]=shapes[index];
@@ -61,11 +61,29 @@ export function installGT(c,parts,T,index,material,envMap,addMesh,box,mergeParts
  glass=finish(0x253640,.22,.075,{transparent:true,opacity:.26,depthWrite:false}),
  rim=finish(rimColor,.84,.22),
  rotor=finish(0x52545a,.75,.45), gold=finish(0xffb401,.31,.22);
- const mats={body:paint,chrome,metal:chrome,lights_red:lens,brakes:lens,glass,lights:material.head,leds:material.head,interior_light:trim,interior_dark:rubber,leather:rubber,grills:rubber,yellow_trim:gold,centre:gold,tire:rubber,brake:rotor,nuts:chrome,wheel:rim};
+ // Procedural titanium mesh grille (position-space shader — no UVs required, anti-aliased at distance).
+ const grille=new T.MeshStandardMaterial({color:0x3d434d,metalness:.68,roughness:.36,envMap});
+ extras.push(grille);
+ grille.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader
+   .replace('#include <common>','#include <common>\nvarying vec3 vGPos;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvGPos=position;');
+  shader.fragmentShader=shader.fragmentShader
+   .replace('#include <common>','#include <common>\nvarying vec3 vGPos;')
+   .replace('#include <map_fragment>',`#include <map_fragment>
+    float gx=vGPos.x*52.,gy=vGPos.y*52.;
+    float gw=fwidth(gx)+fwidth(gy);
+    float gm=max(abs(fract(gx)-.5),abs(fract(gy)-.5));
+    float bar=mix(smoothstep(.28,.46,gm),0.55,clamp(gw*.9,0.,1.));
+    diffuseColor.rgb*=(0.42+1.15*bar);`);
+ };
+ const mats={body:paint,chrome,metal:chrome,lights_red:lens,brakes:lens,glass,lights:material.head,leds:material.head,interior_light:grille,interior_dark:rubber,leather:rubber,grills:grille,yellow_trim:gold,centre:gold,tire:rubber,brake:rotor,nuts:chrome,wheel:rim};
+ const rival=!!(opts&&opts.rival);
  const pivots=new Map();
  // The steering centre and seat back are part of the imported geometry.
  c.gtSeat={eye:new T.Vector3(-.346*width,1.016+rise,.107*length),
   hub:new T.Vector3(-.346*width,.799,-.35*length),rise,panels:[]};
+ const buckets=new Map();
  for(const {name,axle,g} of parts){
   let target=body;
   if(axle){
@@ -78,9 +96,37 @@ export function installGT(c,parts,T,index,material,envMap,addMesh,box,mergeParts
    }
    target=pivots.get(key);
   }
-  const mesh=addMesh(target,axle?g:sculpt(g),name.startsWith('rim')?rim:mats[name]||trim);
-  if(!axle) c.gtSeat.panels.push({name,mesh});
-  mesh.castShadow=name==='body'||name==='tire';mesh.receiveShadow=true;
+  const mat=name.startsWith('rim')?rim:mats[name]||trim;
+  if(!rival){
+   const mesh=addMesh(target,axle?g:sculpt(g),mat);
+   if(!axle) c.gtSeat.panels.push({name,mesh});
+   mesh.castShadow=name==='body'||name==='tire';mesh.receiveShadow=true;
+  }else{
+   const geom=axle?g:sculpt(g);
+   const bkey=target.uuid+'|'+mat.uuid+'|'+(name==='body');
+   if(!buckets.has(bkey))buckets.set(bkey,{target,mat,cast:name==='body',items:[]});
+   buckets.get(bkey).items.push({geom,source:g,name});
+  }
+ }
+ // Rivals: merge static & wheel meshes by material to cut draw calls while keeping every part intact.
+ // Exact indexed merge (positions/normals unchanged 1:1 — no decimation artifacts).
+ for(const b of buckets.values()){
+  let vCount=0,idxCount=0;
+  for(const it of b.items){vCount+=it.geom.attributes.position.count;idxCount+=it.geom.index?it.geom.index.count:it.geom.attributes.position.count;}
+  const pos=new Float32Array(vCount*3),nor=new Float32Array(vCount*3),idx=new Uint32Array(idxCount);
+  let vo=0,io=0;
+  for(const it of b.items){
+   const gg=it.geom,p=gg.attributes.position,n=gg.attributes.normal,ix=gg.index;
+   for(let i=0;i<p.count;i++){pos[(vo+i)*3]=p.getX(i);pos[(vo+i)*3+1]=p.getY(i);pos[(vo+i)*3+2]=p.getZ(i);nor[(vo+i)*3]=n.getX(i);nor[(vo+i)*3+1]=n.getY(i);nor[(vo+i)*3+2]=n.getZ(i);}
+   if(ix){for(let i=0;i<ix.count;i++)idx[io+i]=ix.getX(i)+vo;}else{for(let i=0;i<p.count;i++)idx[io+i]=vo+i;}
+   vo+=p.count;io+=ix?ix.count:p.count;
+   if(gg!==it.source)gg.dispose();
+  }
+  const mg=new T.BufferGeometry();
+  mg.setAttribute('position',new T.BufferAttribute(pos,3));
+  mg.setAttribute('normal',new T.BufferAttribute(nor,3));
+  mg.setIndex(new T.BufferAttribute(idx,1));
+  const mesh=new T.Mesh(mg,b.mat);mesh.castShadow=b.cast;mesh.receiveShadow=true;b.target.add(mesh);
  }
  const aero=new T.Group(),carbon=material.carbon;
  const rail=(points,r,mat)=>{
@@ -105,8 +151,9 @@ export function installGT(c,parts,T,index,material,envMap,addMesh,box,mergeParts
    }
    box(aero,carbon,s*.933,.157,.12,.112,.047,1.99);
    box(aero,evo?gold:paint,s*.982,.163,.12,.02,.015,1.99);
-   for(let j=0;j<3;j++)box(aero,carbon,s*(.39+j*.135),.208,2.017,.019,.135,.392).rotation.x=-.15;
+   for(let j=0;j<3;j++)box(aero,carbon,s*(.39+j*.135),.182,1.995,.018,.11,.35).rotation.x=-.07;
   }
+  box(aero,carbon,0,.138,1.94,1.32,.016,.26).rotation.x=-.05;
   box(aero,vortex?paint:carbon,0,y,2.032,w*2,.039,.275).rotation.x=-.115;
   box(aero,evo?gold:paint,0,y+.024,2.168,w*2,.013,.016);
   if(evo||club)box(aero,carbon,0,y-.083,2.052,w*2,.02,.2).rotation.x=-.22;
@@ -130,7 +177,8 @@ export function installGT(c,parts,T,index,material,envMap,addMesh,box,mergeParts
   }
  }
  mergeParts(aero);while(aero.children.length)body.add(aero.children[0]);
- addMesh(body,new T.PlaneGeometry(.386,.11),plateMat,0,.494,2.269);
+ addMesh(body,new T.BoxGeometry(.41,.128,.012),chrome,0,.494,2.258);
+ addMesh(body,new T.PlaneGeometry(.386,.11),plateMat,0,.494,2.272);
  for(let i=0;i<lights.length;i++){
   const s=i?1:-1;lights[i].position.set(s*.761*width,profile(0,.867,2.162),2.162*length);
   flames[i].position.set(s*.137*width,.26,2.27*length);

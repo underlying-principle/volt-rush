@@ -2,6 +2,7 @@ import { mixer } from "./audio";
 import { warm, backgrounds, preview } from "./warm";
 import { Portrait } from "./Portrait";
 import { submitBest, fetchTop } from "./leaderboards";
+import { dailyMissionDefs, DAILY_MISSION_REWARD, TRACK_BONUS_LABELS, BONUS_STAR_1_LABEL } from "./daily";
 import { useEffect, useRef, useState } from "react";
 import {
   Globe2, UserRound, Crosshair,
@@ -24,6 +25,8 @@ import {
   SlidersHorizontal,
   Maximize,
   Minimize,
+  Download,
+  Upload,
 } from "lucide-react";
 
 const tracks = [
@@ -57,7 +60,7 @@ const modes = [
 ];
 const objectives = [
   "Outrun nine rivals. Finish first for gold or on the podium for silver.",
-  "Beat the pack in a one-lap dash. Win for gold, top three for silver.",
+  "Beat the pack in a flat-out sprint. Win for gold, top three for silver.",
   "Race your best ghost. Average over 201.6 km/h for gold or 133.2 km/h for silver.",
   "Stay out of last place when the timer expires. Be the last driver standing for gold.",
   "Evade infection or pass it to another driver before time runs out. Finish first and clear for gold.",
@@ -113,6 +116,10 @@ type Car = {
   credits: number;
   owned: boolean;
   price: number;
+  gateOk?: boolean;
+  gateReason?: string;
+  liveries?: { id: string; name: string }[];
+  livery?: string;
 };
 const drivers = [
   ['Maya','Chen','USA','07','Precision','A former test pilot from San Francisco, Maya made her name on the rooftops of Neon Metropolitan. Now she’s chasing her first World Tour title.'],
@@ -146,6 +153,8 @@ function App() {
     localStorage.setItem("voltShake", String(shake));
   }, [steer, shake]);
   const [mode, setMode] = useState(0),
+    [lapsPref, setLapsPref] = useState(() => Number(localStorage.getItem("vrLapsPref") || 0)),
+    [trafficPref, setTrafficPref] = useState(() => localStorage.getItem("vrTrafficPref") || "auto"),
     [difficulty, setDifficulty] = useState(1),
     [quality, setQuality] = useState(
       () => Number(localStorage.getItem("voltGraphics")) || 0,
@@ -154,6 +163,11 @@ function App() {
       () => localStorage.getItem("voltSun") || getSave().timeMode || "sunset",
     ),
     [tour, setTour] = useState(false);
+  useEffect(() => {
+    localStorage.setItem("vrLapsPref", String(lapsPref));
+    localStorage.setItem("vrTrafficPref", trafficPref);
+  }, [lapsPref, trafficPref]);
+  const effLaps = mode === 5 || track >= 12 ? 1 : lapsPref >= 1 ? lapsPref : distances[track] <= 5 ? 2 : 1;
   const [districtTime, setDistrictTime] = useState(
     () => localStorage.getItem("voltDistrictSun") || "night",
   );
@@ -170,7 +184,119 @@ function App() {
     [ready, setReady] = useState(false),
     [error, setError] = useState(""),
     [car, setCar] = useState<Car>(),
-    [craft, setCraft] = useState(true);
+    [craft, setCraft] = useState(true),
+    [bonusLabels, setBonusLabels] = useState<string[][]>(() =>
+      TRACK_BONUS_LABELS.map((p) => [BONUS_STAR_1_LABEL, p[0], p[1]]),
+    ),
+    [ioMsg, setIoMsg] = useState("");
+  const [keyMap, setKeyMap] = useState<Record<string, string>>(() => {
+    try { return { gas: "KeyW", brake: "KeyS", left: "KeyA", right: "KeyD", nitro: "Space", drift: "ShiftLeft", ...JSON.parse(localStorage.getItem("vrKeybinds") || "{}") }; }
+    catch { return { gas: "KeyW", brake: "KeyS", left: "KeyA", right: "KeyD", nitro: "Space", drift: "ShiftLeft" }; }
+  });
+  const [rebind, setRebind] = useState<string | null>(null);
+  const [autoGas, setAutoGas] = useState(() => localStorage.getItem("vrAutoGas") === "1");
+  const [tiltOn, setTiltOn] = useState(() => localStorage.getItem("vrTiltSteer") === "1");
+  const [motionOff, setMotionOff] = useState(() => localStorage.getItem("vrReducedMotion") === "1");
+  const postEngine = (msg: Record<string, unknown>) => {
+    frame.current?.contentWindow?.postMessage({ type: "vr-pref", ...msg }, location.origin);
+  };
+  useEffect(() => {
+    if (!rebind) return;
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === "Escape") { setRebind(null); return; }
+      if (e.code === "MetaLeft" || e.code === "MetaRight") return;
+      const next = { ...keyMap, [rebind]: e.code };
+      setKeyMap(next);
+      localStorage.setItem("vrKeybinds", JSON.stringify(next));
+      window.postMessage({ action: "keys", value: next }, location.origin);
+      postEngine({ action: "keys", value: next });
+      setRebind(null);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [rebind, keyMap]);
+  const codeLabel = (c: string) => c.replace(/^Key/, "").replace(/^Digit/, "").replace("ShiftLeft", "Shift").replace("ShiftRight", "Shift").replace("Space", "Space");
+  useEffect(() => {
+    if (view) return;
+    let prev: boolean[] = [], axisX = 0, axisY = 0;
+    const timer = setInterval(() => {
+      const pads = navigator.getGamepads?.() || [];
+      const gp = Array.from(pads).find(Boolean);
+      if (!gp) return;
+      const b = (i: number) => !!gp.buttons[i]?.pressed;
+      const edge = (i: number) => b(i) && !prev[i];
+      const dx = Math.abs(gp.axes[0] || 0) > 0.55 ? Math.sign(gp.axes[0]) : 0;
+      const dy = Math.abs(gp.axes[1] || 0) > 0.55 ? Math.sign(gp.axes[1]) : 0;
+      const left = edge(14) || (dx < 0 && axisX === 0), right = edge(15) || (dx > 0 && axisX === 0);
+      const up = edge(12) || (dy < 0 && axisY === 0), down = edge(13) || (dy > 0 && axisY === 0);
+      axisX = dx; axisY = dy;
+      prev = gp.buttons.map((x) => x.pressed);
+      if (panel) {
+        if (edge(1)) { setPanel(""); return; }
+        if (up || down) {
+          const items = Array.from(document.querySelectorAll<HTMLElement>('.dialog button:not(:disabled), .dialog select, .dialog input')).filter((el) => el.offsetParent !== null);
+          if (items.length) {
+            const cur = items.indexOf(document.activeElement as HTMLElement);
+            const next = items[(cur + (down ? 1 : -1) + items.length) % items.length];
+            next.focus();
+          }
+        }
+        if (edge(0)) {
+          const a = document.activeElement as HTMLElement;
+          if (a && a.closest(".dialog")) a.click();
+        }
+      } else if (roster) {
+        if (left) selectDriver(driver - 1);
+        if (right) selectDriver(driver + 1);
+        if (edge(0)) confirmDriver();
+      } else {
+        if (left) choose(track - 1);
+        if (right) choose(track + 1);
+        if (edge(0)) {
+          const a = document.activeElement as HTMLElement;
+          if (a && a.tagName === "BUTTON") a.click();
+          else document.querySelector<HTMLButtonElement>(".actions .primary")?.click();
+        }
+        if (edge(9)) setPanel("Settings");
+      }
+    }, 70);
+    return () => clearInterval(timer);
+  }, [view, panel, roster, track, driver]);
+  const importRef = useRef<HTMLInputElement>(null);
+  const exportSave = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem("voltRushWorldTourSave1") || "{}");
+      const blob = new Blob([JSON.stringify({ app: "volt-rush", exportedAt: new Date().toISOString(), data: raw }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `volt-rush-save-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setIoMsg("Save exported to your downloads.");
+    } catch {
+      setIoMsg("Could not export save data.");
+    }
+  };
+  const importSave = async (file?: File) => {
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const data = parsed && typeof parsed === "object" && parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("bad");
+      if (data.version !== undefined && !Number.isFinite(Number(data.version))) throw new Error("bad");
+      if (data.credits !== undefined && (!Number.isFinite(Number(data.credits)) || Number(data.credits) < 0)) throw new Error("bad");
+      if (data.owned !== undefined && !Array.isArray(data.owned)) throw new Error("bad");
+      localStorage.setItem("voltRushWorldTourSave1", JSON.stringify(data));
+      setIoMsg("Save imported — reloading World Tour…");
+      setTimeout(() => location.reload(), 400);
+    } catch {
+      setIoMsg("That file is not a valid Volt Rush save.");
+    }
+  };
   useEffect(()=>{
     const update=()=>setSound(mixer.enabled);
     update();window.addEventListener('vrAudio',update);
@@ -211,7 +337,7 @@ function App() {
   useEffect(()=>{if(parked && parked!==garageKey)setParked('')},[garageKey,parked]);
   const frame = useRef<HTMLIFrameElement>(null),
     startX = useRef(0);
-  const racedRef = useRef<{ key: string; ms?: number } | null>(null);
+  const racedRef = useRef<{ key: string; ms?: number; tt?: boolean } | null>(null);
   const [lbBest, setLbBest] = useState<number | null>(null);
   const [lbTop, setLbTop] = useState<{ rank: number; name: string; score: number }[]>([]);
   useEffect(() => {
@@ -221,18 +347,23 @@ function App() {
   }, []);
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
-      const d = (e.data || {}) as { action?: string };
-      if (d.action !== "home" && d.action !== "advance") return;
+      const d = (e.data || {}) as { type?: string };
+      if (d.type !== "home" && d.type !== "advance" && d.type !== "trial") return;
       const r = racedRef.current;
-      racedRef.current = null;
+      if (d.type === "trial" && r) {
+        // Time Trial posts 'trial' immediately on a cleared finish; allow home/advance fallback afterwards.
+      } else {
+        racedRef.current = null;
+      }
       if (!r) return;
       let now: number | undefined;
       try {
         const fresh = JSON.parse(localStorage.getItem("voltRushWorldTourSave1") || "{}") as { records?: Record<string, number> };
         now = fresh.records?.[r.key];
       } catch { return; }
-      if (typeof now === "number" && now > 0 && (typeof r.ms !== "number" || now < r.ms)) {
+      if (r.tt && typeof now === "number" && now > 0 && (typeof r.ms !== "number" || now < r.ms)) {
         setLbBest(now);
+        r.ms = now;
         submitBest(now).then((ok) => {
           if (ok) fetchTop().then((rows) => { if (rows.length) setLbTop(rows); });
         });
@@ -241,7 +372,7 @@ function App() {
     window.addEventListener("message", onMsg);
     return () => window.removeEventListener("message", onMsg);
   }, []);
-  const send = (action: string, value = 0) =>
+  const send = (action: string, value: number | string = 0) =>
     frame.current?.contentWindow?.postMessage(
       { action, value },
       location.origin,
@@ -249,8 +380,8 @@ function App() {
   function launch(v: string) {
     if (v === "race") {
       const t = typeof track === "number" ? track : 0;
-      const key = [t, mode, t === 13 && craft ? 15 : save.car || 0, difficulty].join("-");
-      racedRef.current = { key, ms: save.records?.[key] };
+      const key = [t, mode, t === 13 && craft ? 15 : save.car || 0, difficulty].join("-") + (effLaps > 1 ? "-L" + effLaps : "");
+      racedRef.current = { key, ms: save.records?.[key], tt: mode === 2 };
     }
     if(v==="race")mixer.prepareRace();
     localStorage.setItem("voltDriver",String(driver));
@@ -322,6 +453,7 @@ function App() {
         home();
       }
       if (d.type === "car") setCar(d);
+      if (d.type === "meta" && Array.isArray(d.bonusLabels)) setBonusLabels(d.bonusLabels);
     }
     // Keep keyboard focus in the Bridge document. Focusing a subframe looks
     // like leaving the game to platforms which pause on window blur.
@@ -393,7 +525,7 @@ function App() {
   const daily = day % 14;
   const best = (i: number) =>
     save.records?.[
-      [i, mode, i === 13 && craft ? 15 : save.car || 0, difficulty].join("-")
+      [i, mode, i === 13 && craft ? 15 : save.car || 0, difficulty].join("-") + (effLaps > 1 ? "-L" + effLaps : "")
     ];
   const medal = (i: number) => cups[[i, difficulty, mode].join(":")] || 0;
   const words = tracks[track].split(" ");
@@ -412,7 +544,8 @@ function App() {
     quality: String(quality),
     time,
     mode: String(mode),
-
+    laps: String(effLaps),
+    traffic: trafficPref,
     tour: tour ? "1" : "0",
     craft: craft ? "1" : "0",
   });
@@ -506,7 +639,7 @@ function App() {
               </span>
               <span>
                 <Flag />
-                {mode === 5 ? "2 Min" : track >= 12 ? "1 Run" : "1 Lap"}
+                {mode === 5 ? "2 Min" : track >= 12 ? "1 Run" : `${effLaps} ${effLaps === 1 ? "Lap" : "Laps"}`}
               </span>
               <button onClick={() => setPanel("Race setup")}>
                 <Trophy />
@@ -618,13 +751,40 @@ function App() {
                     <ChevronsRight />
                   </button>
                 </div>
+                {(() => {
+                  const defs = dailyMissionDefs(day);
+                  const dm = save.dailyMissions && save.dailyMissions.day === day ? save.dailyMissions : null;
+                  const doneCount = defs.filter((_, i) => dm?.claimed?.[i]).length;
+                  return (
+                    <div className="mission">
+                      <div className="overline">
+                        <Trophy size={17} />
+                        Daily challenges · {doneCount}/3 · +{DAILY_MISSION_REWARD.toLocaleString()} CR each
+                      </div>
+                      {defs.map((d, i) => {
+                        const p = dm ? Math.min(d.target, Number(dm.progress?.[i]) || 0) : 0;
+                        const done = !!dm?.claimed?.[i];
+                        return (
+                          <p key={i}>{done ? "✓ " : "· "}{d.label} — <b>{done ? "Complete" : `${p} / ${d.target}`}</b></p>
+                        );
+                      })}
+                      <p className="muted">Resets at midnight UTC. Rewards credit automatically on finish.</p>
+                    </div>
+                  );
+                })()}
                 <div className="row">
                   <b>World Tour</b>
                   <strong>{cleared} / 14</strong>
                 </div>
                 <progress value={cleared} max={14} />
+                <div className="row">
+                  <b>Bonus stars</b>
+                  <strong className="starsRow">
+                    {Object.values(save.bonusStars || {}).reduce((n: number, m) => { const v = Number(m) || 0; return n + ((v >> 2) & 1) + ((v >> 1) & 1) + (v & 1); }, 0)} ★
+                  </strong>
+                </div>
                 {lbBest != null && (
-                  <p>Season best: {clock(lbBest)}{lbTop.length > 0 && ` · leader #${lbTop[0].rank} ${lbTop[0].name}`}</p>
+                  <p>Season TT best: {clock(lbBest)}{lbTop.length > 0 && ` · leader #${lbTop[0].rank} ${lbTop[0].name}`}</p>
                 )}
                 <p>
                   {save.worldTourDone
@@ -640,24 +800,40 @@ function App() {
                   {modes[mode]} · {tiers[difficulty]}
                   <SlidersHorizontal size={17} />
                 </button>
-                {tracks.map((name, i) => (
-                  <button
-                    key={i}
-                    className="row course"
-                    onClick={() => {
-                      choose(i);
-                      setPanel("");
-                    }}
-                  >
-                    <span>
-                      {save.completed?.[i] ? <Check size={15} /> : num(i)}{" "}
-                      {name}
-                    </span>
-                    <small>
-                      {medal(i) ? medals[medal(i)] : ""} {clock(best(i))}
-                    </small>
-                  </button>
-                ))}
+                {(() => {
+                  const m = Number(save.bonusStars?.[track]) || 0;
+                  return (
+                    <div className="mission">
+                      <div className="overline">Bonus stars · {tracks[track]} · {[m & 1, (m >> 1) & 1, (m >> 2) & 1].filter(Boolean).length}/3</div>
+                      {(bonusLabels[track] || []).map((label, j) => {
+                        const ok = !!((m >> j) & 1);
+                        return <p key={j}>{ok ? "★ " : "☆ "}{label}</p>;
+                      })}
+                    </div>
+                  );
+                })()}
+                {tracks.map((name, i) => {
+                  const m = Number(save.bonusStars?.[i]) || 0;
+                  const n = ((m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1));
+                  return (
+                    <button
+                      key={i}
+                      className="row course"
+                      onClick={() => {
+                        choose(i);
+                        setPanel("");
+                      }}
+                    >
+                      <span>
+                        {save.completed?.[i] ? <Check size={15} /> : num(i)}{" "}
+                        {name}
+                      </span>
+                      <small>
+                        <span className="starsRow">{"★".repeat(n)}{"☆".repeat(3 - n)}</span> {medal(i) ? medals[medal(i)] : ""} {clock(best(i))}
+                      </small>
+                    </button>
+                  );
+                })}
               </>
             ) : panel === "Controls" ? (
               <>
@@ -673,20 +849,79 @@ function App() {
                   ))}
                 </div>
                 {input === 2 ? (
-                  <p>
-                    Turn your device sideways. Hold the left or right steering
-                    buttons to turn or adjust your line in the air. Use the
-                    pedals to accelerate or brake, and the nitro and drift
-                    buttons for bursts of speed and tight turns.
-                  </p>
+                  <>
+                    <p>
+                      Turn your device sideways. Hold the left or right steering
+                      buttons to turn or adjust your line in the air. Use the
+                      pedals to accelerate or brake, and the nitro and drift
+                      buttons for bursts of speed and tight turns.
+                    </p>
+                    <label className="row option">
+                      Tilt steering
+                      <input type="checkbox" checked={tiltOn} onChange={async (e) => {
+                        const on = e.target.checked;
+                        if (on && typeof (window as any).DeviceOrientationEvent?.requestPermission === "function") {
+                          try { const res = await (window as any).DeviceOrientationEvent.requestPermission(); if (res !== "granted") return; } catch { return; }
+                        }
+                        setTiltOn(on);
+                        localStorage.setItem("vrTiltSteer", on ? "1" : "0");
+                        window.postMessage({ action: "tilt", value: on }, location.origin);
+                        postEngine({ action: "tilt", value: on });
+                      }} />
+                    </label>
+                  </>
+                ) : input === 0 ? (
+                  <>
+                    {([["gas", "Accelerate"], ["brake", "Brake & reverse"], ["left", "Steer left"], ["right", "Steer right"], ["nitro", "Nitro"], ["drift", "Drift / roll"]] as const).map(([k, label]) => (
+                      <button
+                        key={k}
+                        className="row option"
+                        onClick={() => setRebind(rebind === k ? null : k)}
+                      >
+                        <span>{label}</span>
+                        <kbd>{rebind === k ? "Press a key…" : codeLabel(keyMap[k])}</kbd>
+                      </button>
+                    ))}
+                    {keys.slice(5).map(([a, b]) => (
+                      <div key={a} className="row option">
+                        {a}
+                        <kbd>{b}</kbd>
+                      </div>
+                    ))}
+                    <button className="row option" onClick={() => {
+                      const next = { gas: "KeyW", brake: "KeyS", left: "KeyA", right: "KeyD", nitro: "Space", drift: "ShiftLeft" };
+                      setKeyMap(next); setRebind(null);
+                      localStorage.setItem("vrKeybinds", JSON.stringify(next));
+                      window.postMessage({ action: "keys", value: next }, location.origin);
+                      postEngine({ action: "keys", value: next });
+                    }}>Reset keyboard defaults <kbd>Reset</kbd></button>
+                  </>
                 ) : (
-                  (input ? gamepad : keys).map(([a, b]) => (
+                  gamepad.map(([a, b]) => (
                     <div key={a} className="row option">
                       {a}
                       <kbd>{b}</kbd>
                     </div>
                   ))
                 )}
+                <label className="row option">
+                  Auto-accelerate
+                  <input type="checkbox" checked={autoGas} onChange={(e) => {
+                    const on = e.target.checked;
+                    setAutoGas(on); localStorage.setItem("vrAutoGas", on ? "1" : "0");
+                    window.postMessage({ action: "autoGas", value: on }, location.origin);
+                    postEngine({ action: "autoGas", value: on });
+                  }} />
+                </label>
+                <label className="row option">
+                  Reduced motion
+                  <input type="checkbox" checked={motionOff} onChange={(e) => {
+                    const on = e.target.checked;
+                    setMotionOff(on); localStorage.setItem("vrReducedMotion", on ? "1" : "0");
+                    window.postMessage({ action: "motion", value: on }, location.origin);
+                    postEngine({ action: "motion", value: on });
+                  }} />
+                </label>
                 <label className="row option">
                   Steering response{" "}
                   <input
@@ -719,55 +954,86 @@ function App() {
               </>
             ) : (
               <>
-                {options.map(([label, values, val, set]) => (
-                  <label key={label} className="row option">
-                    {label}
-                    <select value={val} onChange={(e) => set(+e.target.value)}>
-                      {values.map((v, i) => (
-                        <option key={v} value={i}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
                 {panel === "Race setup" && (
-                  <div className="mission">
-                    <div className="row">
-                      <b>{medals[medal(track)]}</b>
-                      <span>Car best &nbsp; {clock(best(track))}</span>
-                    </div>
-                    <p>{objectives[mode]}</p>
-                    {track === 0 && (
-                      <>
-                        <p><b>Sky highway</b> · Keep right at Inverted Transit (6.89 km) and left at Flux Exchange (10.44 km). Each clean pass gives +22 nitro.</p>
-                        <p><b>Deck collapse · 9.75 km</b> · Approach straight at 90 km/h or faster. Stay on the throttle until launch.</p>
-                        <p><b>Polarity relay · 11.67 km</b> · Choose cyan on the left or amber on the right. Match that side at 12.16 km for +40 nitro. Avoid the red centre grid.</p>
-                      </>
-                    )}
-                  </div>
-                )}
-                <label className="row option">
-                  Time of day
-                  <select
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                  >
-                    {["auto", "day", "sunset", "night"].map((v) => (
-                      <option key={v}>{v}</option>
+                  <>
+                    {options.filter(([label]) => label !== "Graphics").map(([label, values, val, set]) => (
+                      <label key={label} className="row option">
+                        {label}
+                        <select value={val} onChange={(e) => set(+e.target.value)}>
+                          {values.map((v, i) => (
+                            <option key={v} value={i}>
+                              {v}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
                     ))}
-                  </select>
-                </label>
-                <label className="row option">
-                  Pre-race circuit tour
-                  <input
-                    type="checkbox"
-                    checked={tour}
-                    onChange={(e) => setTour(e.target.checked)}
-                  />
-                </label>
+                    <div className="mission">
+                      <div className="row">
+                        <b>{medals[medal(track)]}</b>
+                        <span>Car best &nbsp; {clock(best(track))}</span>
+                      </div>
+                      <p>{mode === 1 ? "Beat the pack over the circuit's race distance. Win for gold, top three for silver." : objectives[mode]}</p>
+                      {mode !== 5 && track < 12 && (
+                        <label className="row option">
+                          Laps
+                          <select value={lapsPref} onChange={(e) => setLapsPref(+e.target.value)}>
+                            <option value={0}>Auto ({effLaps})</option>
+                            <option value={1}>1 lap</option>
+                            <option value={2}>2 laps</option>
+                            <option value={3}>3 laps</option>
+                          </select>
+                        </label>
+                      )}
+                      <label className="row option">
+                        Street traffic
+                        <select value={trafficPref} onChange={(e) => setTrafficPref(e.target.value)}>
+                          <option value="auto">Auto</option>
+                          <option value="on">On</option>
+                          <option value="off">Off</option>
+                        </select>
+                      </label>
+                      {track === 0 && (
+                        <>
+                          <p><b>Sky highway</b> · Keep right at Inverted Transit (6.89 km) and left at Flux Exchange (10.44 km). Each clean pass gives +22 nitro.</p>
+                          <p><b>Deck collapse · 9.75 km</b> · Approach straight at 90 km/h or faster. Stay on the throttle until launch.</p>
+                          <p><b>Polarity relay · 11.67 km</b> · Choose cyan on the left or amber on the right. Match that side at 12.16 km for +40 nitro. Avoid the red centre grid.</p>
+                        </>
+                      )}
+                    </div>
+                    <label className="row option">
+                      Time of day
+                      <select
+                        value={time}
+                        onChange={(e) => setTime(e.target.value)}
+                      >
+                        {["auto", "day", "sunset", "night"].map((v) => (
+                          <option key={v}>{v}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="row option">
+                      Pre-race circuit tour
+                      <input
+                        type="checkbox"
+                        checked={tour}
+                        onChange={(e) => setTour(e.target.checked)}
+                      />
+                    </label>
+                  </>
+                )}
                 {panel === "Settings" && (
                   <>
+                    {options.filter(([label]) => label === "Graphics").map(([label, values, val, set]) => (
+                      <label key={label} className="row option">
+                        {label}
+                        <select value={val} onChange={(e) => set(+e.target.value)}>
+                          {values.map((v, i) => (
+                            <option key={v} value={i}>{v}</option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
                     <label className="row option">
                       Sound
                       <input
@@ -793,6 +1059,22 @@ function App() {
                       <p>Music: Cybersecutor · ShggothSlave<br/>Hyper Ultra-Racing · cynicmusic<br/>Engine: GiocoSound, TheLittleCrow, nnus_, marcelweiss<br/>Effects: audible-edge, HoBoTrails, EwanPenman11, greatsoundstube, aditwayer, mcpable, Krizin, ra_gun<br/>Interface clicks: Kenney</p>
                       <p>All audio is CC0 1.0. Real recorded engine, tyre, crash, turbo, wind, horn and crowd sources, trimmed and layered for Volt Rush. Full source list in audio/credits.txt.</p>
                     </details>
+                    <button className="row option" onClick={exportSave}>
+                      Export save
+                      <Download size={16} />
+                    </button>
+                    <button className="row option" onClick={() => importRef.current?.click()}>
+                      Import save
+                      <Upload size={16} />
+                    </button>
+                    <input
+                      ref={importRef}
+                      type="file"
+                      accept=".json,application/json"
+                      style={{ display: "none" }}
+                      onChange={(e) => { importSave(e.target.files?.[0]); e.target.value = ""; }}
+                    />
+                    {ioMsg && <p className="muted">{ioMsg}</p>}
                     {document.fullscreenEnabled && (
                       <button
                         className="row option"
@@ -808,7 +1090,7 @@ function App() {
                     )}
                   </>
                 )}
-                <button className="primary" onClick={() => setPanel("")}>
+                <button className="primary dialogDone" onClick={() => setPanel("")}>
                   Done <Check />
                 </button>
               </>
@@ -907,6 +1189,20 @@ function App() {
                   </button>
                 ))}
               </div>
+              {car.liveries && car.liveries.length > 0 && (
+                <div className="liveryPicker" role="group" aria-label="Paint finish">
+                  {car.liveries.map((l) => (
+                    <button
+                      key={l.id}
+                      className={car.livery === l.id ? 'active' : ''}
+                      aria-pressed={car.livery === l.id}
+                      onClick={() => send('livery', l.id)}
+                    >
+                      {l.name}
+                    </button>
+                  ))}
+                </div>
+              )}
               {car.owned && (
                 <div className="upgrades">
                   {["Acceleration", "Braking", "Nitro efficiency"].map(
@@ -936,13 +1232,18 @@ function App() {
               )}
               <button
                 className="primary"
-                disabled={!car.owned && car.credits < car.price}
+                disabled={!car.owned && (car.gateOk === false || car.credits < car.price)}
                 onClick={() => send("equip")}
               >
                 {car.owned
                   ? "Select car"
-                  : `${car.credits < car.price ? "Locked" : "Buy"} · ${car.price.toLocaleString()} CR`}
+                  : car.gateOk === false
+                    ? "Locked"
+                    : `${car.credits < car.price ? "Need" : "Buy"} · ${car.price.toLocaleString()} CR`}
               </button>
+              {!car.owned && car.gateOk === false && (
+                <p className="muted">{car.gateReason}</p>
+              )}
             </section>
           )}
         </>

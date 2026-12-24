@@ -226,7 +226,28 @@ function setRace(active: boolean) {
 
 // Real recorded layers follow engine RPM and throttle:
 // GiocoSound idle/low/high loops + Mini Cooper S contact-mic metal layer + onboard race-car layer.
-function drive(active: boolean, speed: number, rpmCycle: number, drift: boolean, boost: boolean, nextGear: number | string, rain = false) {
+// Per-archetype engine character: pitch scaling and layer balance so a Formula car,
+// a V8 muscle car, a rally truck, an EV hypercar and a GT3 car never sound identical.
+export const AUDIO_CHARACTER_PROFILES = [
+  { pitch: 1.00, idle: 1.00, low: 1.00, high: 1.00, metal: 1.00, track: 1.00 }, // 0 GT / roadster / hatch default
+  { pitch: 1.19, idle: 0.85, low: 0.72, high: 1.24, metal: 1.05, track: 1.22 }, // 1 formula / prototype / axiom
+  { pitch: 0.83, idle: 1.12, low: 1.30, high: 0.84, metal: 1.18, track: 0.90 }, // 2 muscle / tuner / V12
+  { pitch: 0.91, idle: 1.05, low: 1.12, high: 0.85, metal: 1.26, track: 0.95 }, // 3 pickup / offroad / rally / buggy
+  { pitch: 1.28, idle: 0.70, low: 0.62, high: 1.30, metal: 0.95, track: 1.32 }, // 4 electric hypercar
+  { pitch: 1.05, idle: 0.95, low: 0.95, high: 1.14, metal: 1.10, track: 1.08 }, // 5 gt3 / hyper / roadster
+] as const;
+
+export function audioCharacterFor(slot: number, kitKind: string | undefined, name: string): number {
+  if (slot === 8 || /EV\b|SPECTRE/.test(name || '')) return 4;
+  const k = kitKind || '';
+  if (k === 'formula' || k === 'prototype' || k === 'axiom') return 1;
+  if (k === 'muscle' || k === 'tuner' || slot === 19) return 2;
+  if (k === 'pickup' || k === 'offroad' || k === 'rally' || k === 'buggy') return 3;
+  if (k === 'gt3' || k === 'hyper' || k === 'roadster') return 5;
+  return 0;
+}
+
+function drive(active: boolean, speed: number, rpmCycle: number, drift: boolean, boost: boolean, nextGear: number | string, rain = false, character = 0) {
   const now = performance.now();
   const dt = clamp((now - (lastDriveAt || now)) / 1000, .001, .2);
   const dv = (speed - lastSpeed) / dt;
@@ -254,11 +275,13 @@ function drive(active: boolean, speed: number, rpmCycle: number, drift: boolean,
     voice.gain.gain.setTargetAtTime(on * weight * load * gain, t, .055);
     voice.node.playbackRate.setTargetAtTime(rate, t, .06);
   };
-  setLayer('engineIdle', wIdle, 1.22 + .5 * rpm + .04 * throttle, loopVolume.engineIdle);
-  setLayer('engineLow', wLow, .82 + 1.05 * rpm + .04 * throttle, loopVolume.engineLow);
-  setLayer('engineHigh', wHigh, .80 + .95 * rpm + .06 * throttle + (boost ? .05 : 0), loopVolume.engineHigh);
-  setLayer('engineMetal', wMetal, .72 + .95 * rpm + .05 * throttle + (boost ? .05 : 0), loopVolume.engineMetal);
-  setLayer('engineTrack', wTrack, .88 + .45 * rpm + (boost ? .04 : 0), loopVolume.engineTrack);
+  const prof = AUDIO_CHARACTER_PROFILES[clamp(character | 0, 0, AUDIO_CHARACTER_PROFILES.length - 1)];
+  const cp = prof.pitch;
+  setLayer('engineIdle', Math.min(1.5, wIdle * prof.idle), (1.22 + .5 * rpm + .04 * throttle) * cp, loopVolume.engineIdle);
+  setLayer('engineLow', Math.min(1.5, wLow * prof.low), (.82 + 1.05 * rpm + .04 * throttle) * cp, loopVolume.engineLow);
+  setLayer('engineHigh', Math.min(1.5, wHigh * prof.high), (.80 + .95 * rpm + .06 * throttle + (boost ? .05 : 0)) * cp, loopVolume.engineHigh);
+  setLayer('engineMetal', Math.min(1.5, wMetal * prof.metal), (.72 + .95 * rpm + .05 * throttle + (boost ? .05 : 0)) * cp, loopVolume.engineMetal);
+  setLayer('engineTrack', Math.min(1.5, wTrack * prof.track), (.88 + .45 * rpm + (boost ? .04 : 0)) * cp, loopVolume.engineTrack);
 
   const tires = loops.get('skid');
   if (tires) {
@@ -270,7 +293,7 @@ function drive(active: boolean, speed: number, rpmCycle: number, drift: boolean,
     air.node.playbackRate.setTargetAtTime(.8 + .5 * speed, t, .12);
     air.gain.gain.setTargetAtTime(active ? loopVolume.wind * (Math.pow(speed, 1.6) * .85 + (boost ? .28 : 0) + (rain ? .22 : 0)) : 0, t, .12);
   }
-  loops.get('race')?.gain.gain.setTargetAtTime(active ? loopVolume.race : loopVolume.race * .22, t, .18);
+  loops.get('race')?.gain.gain.setTargetAtTime(active ? loopVolume.race * (boost ? 1.14 : 1) : loopVolume.race * .22, t, boost ? .12 : .22);
 }
 
 // ---------- Playgama Bridge: audio state, pause, ads and storage ----------

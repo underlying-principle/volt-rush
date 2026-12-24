@@ -453,6 +453,20 @@ h1 span {
   overflow: auto;
   animation: slide 0.22s ease-out;
 }
+.dialogDone {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  box-shadow: 0 -10px 22px #101318f2;
+}
+.muted {
+  font-size: 12px;
+  opacity: 0.72;
+}
+.starsRow {
+  letter-spacing: 2px;
+  color: #ffd24a;
+}
 .row {
   justify-content: space-between;
   width: 100%;
@@ -1227,3 +1241,7 @@ iframe[hidden]{display:none!important}
 .audioCredits{font-size:14px;color:#c8ced6;padding:.8em 0}
 .audioCredits summary{cursor:pointer;font-weight:800}
 .audioCredits summary:hover{color:var(--orange)}
+.liveryPicker{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px auto 2px;max-width:340px}
+.liveryPicker button{font-size:10px;font-weight:700;letter-spacing:.03em;padding:4px 8px;border-radius:99px;border:1px solid #ffffff2e;background:#0b1324b8;color:#dfe9ff;line-height:1.15}
+.liveryPicker button.active{background:#ff7a1a;border-color:#ffb37a;color:#0b0f18;box-shadow:0 0 12px #ff7a1a55}
+@media(max-height:540px){.liveryPicker{gap:3px;margin:3px auto 0}.liveryPicker button{font-size:9px;padding:2px 6px}}
