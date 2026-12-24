@@ -323,6 +323,9 @@ async function loadSettings() {
   } catch {}
 }
 
+let resolvePlatform = () => {};
+/** Settles once the Bridge handshake has finished (or failed). */
+export const platformReady = new Promise<void>(resolve => { resolvePlatform = resolve; });
 export async function initAudio() {
   if (sdk) {
     try {
@@ -347,6 +350,7 @@ export async function initAudio() {
       platformAudio = true;
     }
   }
+  resolvePlatform();
 }
 export function markReady() {
   ready = true;

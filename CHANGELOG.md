@@ -3,6 +3,14 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## Crash realism, game-character drivers, instant loads
+
+- Fall physics: corrected 3x aero drag, edge-departure rotation from gravity torque, gyroscopic tumbling, road-frame momentum, real-time impacts (no slow motion), no mid-air steering.
+- Fixed sliding wrecks being pinched to a stop by layered road surfaces, and the last impact replaying while airborne.
+- Car-to-car contact is now a momentum-conserving rigid-body impulse.
+- New 3D game-character art for Maya, Dante, Elena and Luca.
+- Menu paints before the Playgama SDK handshake; SDK script deferred; service worker caches repeat visits.
+
 ## [Unreleased] — 2026-12-21
 
 ### Changed — audio overhaul (Playgama-compliant)

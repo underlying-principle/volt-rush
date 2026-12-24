@@ -26252,9 +26252,10 @@ function updateEnemies(dt){
     front.wreck=.95;
     front.spinVel=dir*(4.4+min(2,closing*.08));
     front.vx+=dir*3.6;
-    front.v=max(8,front.v*.8);
+    const dv=closing*.575; // equal masses, restitution .15
+    front.v+=dv;
+    rear.v-=dv;
     front.aggroT=0;
-    rear.v=min(rear.v,front.v*.95);
     const cs=mod((a.s+b.s)*.5,track.length);
     vrBurstAt(cs,clamp((a.x+b.x)*.5,-roadHalfWidth(cs)+1,roadHalfWidth(cs)-1),0xffc554,14,7);
     if(abs(cs-player.s)<70)announce("RIVAL TAKEDOWN",.72,"#ffd45e");
@@ -27654,6 +27655,36 @@ function vrObbHit(a,b){
  return{nx:bx,ny:by,depth:best};
 }
 
+/* Two 1420 kg cars, planar impulse at the contact point. Linear momentum is
+   conserved, restitution falls as crumpling absorbs more, tyre/body friction
+   drags the tangent, and off-centre hits yaw both cars. x = right, y = along. */
+function vrCarImpulse(A,B,hit){
+ const m=1420,I=m*(4.36*4.36+2.04*2.04)/12;
+ const mx=(A.x+B.x)/2,my=(A.s+B.s)/2;
+ const inBox=C=>{
+  const c=Math.cos(C.yaw),n=Math.sin(C.yaw),dx=mx-C.x,dy=my-C.s;
+  const r=Math.max(-1.02,Math.min(1.02,dx*c-dy*n)),f=Math.max(-2.18,Math.min(2.18,dx*n+dy*c));
+  return {x:C.x+r*c+f*n,y:C.s-r*n+f*c};
+ };
+ const p=inBox(A),q=inBox(B),px=(p.x+q.x)/2,py=(p.y+q.y)/2;
+ const rA={x:px-A.x,y:py-A.s},rB={x:px-B.x,y:py-B.s};
+ const rvx=A.vx+A.w*rA.y-(B.vx+B.w*rB.y),rvy=A.vy-A.w*rA.x-(B.vy-B.w*rB.x);
+ const vn=rvx*hit.nx+rvy*hit.ny;
+ const a={vx:A.vx,vy:A.vy,w:A.w},b={vx:B.vx,vy:B.vy,w:B.w};
+ if(!(vn>0))return {vn:0,a,b};
+ const k=(r,x,y)=>r.y*x-r.x*y;
+ const mass=(x,y)=>2/m+(k(rA,x,y)**2+k(rB,x,y)**2)/I;
+ const push=(x,y,j)=>{
+  a.vx-=x*j/m;a.vy-=y*j/m;a.w-=k(rA,x,y)*j/I;
+  b.vx+=x*j/m;b.vy+=y*j/m;b.w+=k(rB,x,y)*j/I;
+ };
+ const e=Math.max(.08,.3-vn*.012),j=(1+e)*vn/mass(hit.nx,hit.ny);
+ const tx=-hit.ny,ty=hit.nx,vt=rvx*tx+rvy*ty;
+ const jt=Math.max(-.35*j,Math.min(.35*j,vt/mass(tx,ty)));
+ push(hit.nx,hit.ny,j);push(tx,ty,jt);
+ return {vn,a,b};
+}
+
 function vrResolvePlayerHits(){
  if(state!=="race")return;
  const L=track.length;
@@ -27682,80 +27713,65 @@ function vrResolvePlayerHits(){
   e.x=clamp(e.x+hit.nx*hit.depth*.4,-(wLim-1.12),wLim-1.12);
   e.s=es+hit.ny*hit.depth*.4;
 
-  // momentum exchange in (lateral, along-track) space
-  const va={x:player.w,y:player.u};
-  const vb={x:e.vx||0,y:e.v};
-  const vn=(va.x-vb.x)*hit.nx+(va.y-vb.y)*hit.ny;
-  const pPush=max(0,va.x*hit.nx+va.y*hit.ny);
-  const ePush=max(0,-(vb.x*hit.nx+vb.y*hit.ny));
+  const pPush=max(0,player.w*hit.nx+player.u*hit.ny);
+  const ePush=max(0,-((e.vx||0)*hit.nx+e.v*hit.ny));
   const playerAggro=pPush>ePush+2.2;
   const enemyAggro=ePush>pPush+2.2;
 
+  const c=vrCarImpulse(
+   {x:player.x,s:player.s,yaw:player.yaw,vx:player.w,vy:player.u,w:player.yawVel||0},
+   {x:e.x,s:es,yaw:e.yaw||0,vx:e.vx||0,vy:e.v,w:e.spinVel||0},hit);
+  const vn=c.vn;
   if(vn>0){
-   // Arcade momentum split: the aggressor keeps most of its speed while the
-   // victim gets launched; being on the receiving end hurts a lot more.
-   // Impulses are capped so multi-car pile-ups can never explode velocities.
-   if(canHit)e.hitAt=elapsed;
-   const J=canHit?(1+.26)*min(vn,42)*.5:0;
-   const pk=playerAggro?.3:enemyAggro?1.08:.55;
-   const ek=playerAggro?1.28:enemyAggro?.28:.55;
-   player.w-=hit.nx*J*pk;
-   player.u-=hit.ny*J*pk;
-   e.vx=clamp((e.vx||0)+hit.nx*J*ek,-28,28);
-   e.v=clamp(e.v+hit.ny*J*ek,0,115);
+   player.w=c.a.vx;player.u=c.a.vy;
+   player.yawVel=clamp(c.a.w,-3.8,3.8);
+   e.vx=clamp(c.b.vx,-28,28);e.v=clamp(c.b.vy,0,160);
+   const spun=Math.abs(c.b.w-(e.spinVel||0));
+   if(vn>7||spun>1.4){
+    e.spinVel=clamp(c.b.w,-9,9);
+    e.wreck=max(e.wreck||0,min(1.9,.35+vn*.06));
+   }
+   if(vn>16&&!(e.hopY>0)){e.hopY=.02;e.hopVy=min(6,vn*.18);}
   }
 
   const impact=min(vn,60);
-  if(impact>3.2&&canHit){
+  const fresh=elapsed-(e.hitAt||-9)>.45;
+  if(impact>3.2&&fresh){
+   e.hitAt=elapsed;
    vrBurstAt(
     contactS,contactX,
     pPush>ePush?0xffc554:0xff5b7a,
-    min(26,8+Math.round(impact*.8)),
-    8+min(8,impact*.25)
+    min(40,8+Math.round(impact)),
+    8+min(12,impact*.35)
    );
+   shake=max(shake,min(1.3,impact*.05));
+   beep(72,.22,.2,"sawtooth");
   }
 
-  // PLAYER RAMS RIVAL — shove, spin out, takedown bonus
-  if(playerAggro&&impact>6.5&&(e.takedownCd||0)<=0&&canHit){
-   const hard=impact>10.5||player.boost||player.drift;
+  // PLAYER RAMS RIVAL — takedown bonus
+  if(playerAggro&&fresh&&impact>6.5&&(e.takedownCd||0)<=0){
    e.takedownCd=.85;
    e.aggroT=0;
-   if(hard){
-    const dir=abs(hit.nx)>.18?Math.sign(hit.nx):(player.x>=e.x?1:-1);
+   if(impact>10.5||player.boost||player.drift){
     e.wreck=max(e.wreck||0,1.25+min(.65,impact*.02));
-    e.spinVel=dir*(5.6+min(3.2,impact*.12));
-    e.vx=(e.vx||0)+dir*2.4;
-    e.v=max(6,e.v*.55);
-    e.hopY=.02;
-    e.hopVy=3.4;
-    vrScalePlayerSpeed(.965);
     takedowns++;
     player.nitro=min(100,player.nitro+9);
-    shake=max(shake,.42);
     announce("TAKEDOWN  +9 NOS",.82,"#ffd45e");
-    beep(170,.16,.16,"square");
    }
   }
 
-  // RIVAL RAMS PLAYER — vice versa: spun, slowed, control briefly reduced
-  if(enemyAggro&&impact>7.5&&player.takenDown<=0&&!player.air&&canHit){
-   const hard=impact>11.5||e.boost||e.wreck>0;
-   const sideSign=abs(hit.nx)>.16?Math.sign(hit.nx):(player.x>=e.x?1:-1);
+  // RIVAL RAMS PLAYER — control briefly reduced
+  if(enemyAggro&&fresh&&impact>7.5&&player.takenDown<=0&&!player.air){
+   const hard=impact>11.5||e.boost;
    player.takenDown=hard?1.2:.45;
    player.recover=hard?2.3:1.0;
-   player.w+=hit.nx*(hard?4.2:2.0);
-   player.u*=hard?.74:.88;
-   player.w=clamp(player.w*(hard?.7:.85),-10,10);
-   player.yawVel=clamp(player.yawVel-sideSign*(hard?3.0:1.3),-3.2,3.2);
    damage=max(damage,hard?.82:.42);
-   shake=max(shake,hard?1.15:.55);
    sparks();
    if(hard){
     e.aggroT=0;
     e.aggroCd=1.8;
     player.wreck=max(player.wreck,.55);
     announce("TAKEN DOWN!",.86,"#ff5b7a");
-    beep(72,.26,.22,"sawtooth");
    }else{
     announce("SIDE-SWIPED",.62,"#ffb14d");
    }
@@ -27860,6 +27876,34 @@ function vrFallClassify(impactMs,upDot,absNy,water,onWall,absFwdDot=0){
  if(upDot<-0.30)return 'roof';
  if(absFwdDot>0.42)return 'nose';
  return 'belly';
+}
+
+/* Leaving a ledge: gravity torques the car about whatever is still supported,
+   only for as long as it takes to clear the lip. So a FAST exit rotates LESS
+   than a slow tip-over. Nose first: pivot on the rear axle (CG 1.3 m ahead,
+   alpha = m*g*b/(I+m*b*b) = 3.6 rad/s2 over a 2.7 m wheelbase). Side first:
+   pivot on the outer wheels (CG 0.8 m in, alpha = 7.5 rad/s2, 1.6 m track). */
+function vrFallDepartureRates(speed,lateral,gap){
+ if(gap)return {pitch:-Math.min(1.6,3.6*2.7/Math.max(speed,3)),roll:0.05};
+ const edge=Math.max(Math.abs(lateral),1.5);
+ return {pitch:-0.12,roll:Math.min(3.2,7.5*1.6/edge)};
+}
+/* Euler's rotation equations, gyroscopic term (implicit Newton step, body
+   frame). This is what makes a tumbling car wobble, precess and swap ends
+   instead of spinning about one fixed axis. w = body rates, I = [Ix,Iy,Iz]. */
+function vrFallGyro(w,I,h){
+ const a=I[0],b=I[1],c=I[2],x=w.x,y=w.y,z=w.z;
+ const Lx=a*x,Ly=b*y,Lz=c*z;
+ const fx=h*(y*Lz-z*Ly),fy=h*(z*Lx-x*Lz),fz=h*(x*Ly-y*Lx);
+ const j00=a,j01=h*(z*(c-b)),j02=h*(y*(c-b));
+ const j10=h*(z*(a-c)),j11=b,j12=h*(x*(a-c));
+ const j20=h*(y*(b-a)),j21=h*(x*(b-a)),j22=c;
+ const det=j00*(j11*j22-j12*j21)-j01*(j10*j22-j12*j20)+j02*(j10*j21-j11*j20);
+ if(!(Math.abs(det)>1e-9))return w;
+ w.x-=(fx*(j11*j22-j12*j21)-j01*(fy*j22-j12*fz)+j02*(fy*j21-j11*fz))/det;
+ w.y-=(j00*(fy*j22-j12*fz)-fx*(j10*j22-j12*j20)+j02*(j10*fz-fy*j20))/det;
+ w.z-=(j00*(j11*fz-fy*j21)-j01*(j10*fz-fy*j20)+fx*(j10*j21-j11*j20))/det;
+ return w;
 }
 
 /* Build a static OBB index of solid instanced boxes/columns (buildings, walls,
@@ -29394,8 +29438,10 @@ function vrStartFallSim(){
  const up=new T.Vector3(0,1,0).applyQuaternion(quat).normalize();
 
  // World linear velocity from track forward/lateral velocities + vertical exit speed.
- const fwdSpeed=Math.max(0,player.u||player.v||0),latSpeed=player.w||player.vx||0;
- const vel=fwd.clone().multiplyScalar(fwdSpeed).addScaledVector(right,latSpeed).addScaledVector(up,player.vy||0);
+ const along=player.u||player.v||0,latSpeed=player.w||player.vx||0;
+ // Momentum belongs to the road, not to the (possibly rolled or yawed) body.
+ const road=vrSurfaceFrame(player.s);
+ const vel=new T.Vector3().copy(road.F).multiplyScalar(along).addScaledVector(road.R,latSpeed).addScaledVector(road.U,player.vy||0);
  // If a car tips off a bridge sideways from near-zero speed, keep horizontal outward push.
  if(vel.length()<3){vel.addScaledVector(right,Math.sign(player.x||1)*Math.max(3,Math.abs(latSpeed)));}
 
@@ -29403,9 +29449,9 @@ function vrStartFallSim(){
  // toward the side it left the road on, and existing yaw slip spins it.
  const speed0=vel.length();
  const sideSign=Math.sign(player.x||latSpeed||1);
- const pitchRate=-clamp(speed0/32,.35,1.45)*(1.0+Math.abs(player.pitch||0)*1.2);
- const rollRate=sideSign*(1.15+Math.min(2.4,Math.abs(latSpeed)*.09)+Math.min(1.1,speed0*.014));
- const yawRate=(player.yawVel||0)*1.4+(latSpeed*.03);
+ const dep=vrFallDepartureRates(speed0,latSpeed,!!vrV15GapFall);
+ const pitchRate=dep.pitch,rollRate=sideSign*dep.roll;
+ const yawRate=player.yawVel||0;
  const angVel=new T.Vector3()
   .addScaledVector(right,pitchRate)
   .addScaledVector(fwd,rollRate)
@@ -30368,6 +30414,10 @@ function vrUltGatherContacts(maxOut){
    const sm=vrUltSurfaceMat(c.px,c.py,c.pz,c.ny,Math.abs(c.ny)<0.4);
    const tc=outC[n];
    tc.px=c.px;tc.py=c.py;tc.pz=c.pz;tc.nx=c.nx;tc.ny=c.ny;tc.nz=c.nz;tc.pen=c.pen;
+   /* Road decks carry thin overlays (paint, seams). A flat face must always
+      push toward the side the car's mass is on, or two layers pinch a sliding
+      hull and friction stops it dead. */
+   if(Math.abs(tc.ny)>0.6&&(tc.ny>0)!==(s.comPos.y>tc.py)){tc.nx=-tc.nx;tc.ny=-tc.ny;tc.nz=-tc.nz;tc.pen=Math.min(r,Math.max(0,2*r-tc.pen));}
    tc.wall=Math.abs(c.ny)<0.4;tc.kind=sm.kind;tc.mu=sm.mu;tc.e0=sm.e0;
    tc.lpx=_hullLp.x;tc.lpy=_hullLp.y;tc.lpz=_hullLp.z;tc.role=vrUlt.hullRole[hi];
    tc.hi=hi;n++;
@@ -30557,7 +30607,7 @@ function vrUltSolveContacts(h,outStats){
   c.bias=(-vn0>1.15)?(-e*vn0):0;
   c.nImp=0;c.t1Imp=0;c.t2Imp=0;c.pAcc=0;
  }
- if(nc===0){outStats.nc=0;outStats.ground=false;return;}
+ if(nc===0){outStats.nc=0;outStats.ground=false;outStats.bestVn=0;outStats.bestC=null;outStats.totalJn=0;return;}
 
  let ground=false;
  let bestVn=0,bestC=null,totalJn=0;
@@ -30739,9 +30789,9 @@ function vrUltAero(h,fAcc,tAcc){
   // Drag force in local axes (frontal, vertical flat-plate, side)
   // Wrecked car (open windows / crumpled) has higher drag than clean aero shell
   const dmgMul=1+Math.min(0.55,vrFallSim.maxImpactKmh*0.0025);
-  const fx=-0.5*rho*2.55*dmgMul*lx*Math.abs(lx); // side area
-  const fy=-0.5*rho*3.95*dmgMul*ly*Math.abs(ly); // flat top/bottom (terminal ~195 km/h belly down)
-  const fz=-0.5*rho*1.15*dmgMul*lz*Math.abs(lz); // longitudinal blunt wake
+  const fx=-0.5*rho*1.0*dmgMul*lx*Math.abs(lx); // side area
+  const fy=-0.5*rho*2.65*dmgMul*ly*Math.abs(ly); // flat top/bottom (terminal ~190 km/h belly down)
+  const fz=-0.5*rho*0.3*dmgMul*lz*Math.abs(lz); // longitudinal blunt wake
   _aeroForceL.set(fx,fy,fz).applyQuaternion(q);
   const fwx=_aeroForceL.x,fwy=_aeroForceL.y,fwz=_aeroForceL.z;
   fAcc.x+=fwx;fAcc.y+=fwy;fAcc.z+=fwz;
@@ -30979,8 +31029,7 @@ function vrUltStepFall(dt,inp){
   // Gentle player air control torque
   const gas=inp&&inp.gas||0,brake=inp&&inp.braking||0,dir=inp&&inp.dir||0;
   if(!s.groundHitDone){
-   s.angVel.addScaledVector(carRight,(gas-brake)*1.65*simDt/nSub);
-   s.angVel.addScaledVector(carFwd,dir*1.25*simDt/nSub);
+   s.angVel.addScaledVector(carRight,(gas-brake)*0.22*simDt/nSub);
   }
 
   fAcc.x=0;fAcc.y=-vrUlt.mass*9.81;fAcc.z=0;
@@ -30998,6 +31047,9 @@ function vrUltStepFall(dt,inp){
   s.vel.x+=fAcc.x*vrUlt.invM*h;s.vel.y+=fAcc.y*vrUlt.invM*h;s.vel.z+=fAcc.z*vrUlt.invM*h;
   vrUltInvI(tAcc.x*h,tAcc.y*h,tAcc.z*h,q,qInv,_uImpTmp);
   s.angVel.x+=_uImpTmp.x;s.angVel.y+=_uImpTmp.y;s.angVel.z+=_uImpTmp.z;
+  const wb=_vE.copy(s.angVel).applyQuaternion(_qA.copy(q).invert()),iv=vrUlt.invILocal;
+  vrFallGyro(wb,[1/iv.x,1/iv.y,1/iv.z],h);
+  s.angVel.copy(wb.applyQuaternion(q));
 
   // Damping for resting & clamping extremes
   const vLen=s.vel.length(),wLen=s.angVel.length();
@@ -32603,7 +32655,7 @@ function vrUltWaterEntry(px,wy,pz,vn){
  vrUlt.trauma=vrFallSim.trauma;
  vrUlt.lensFlash=Math.min(0.4,vn*0.008);
  vrUlt.lensShockR=0.02;vrUlt.lensShockStr=clamp(vn*0.02,0.25,0.85);
- if(!vrReducedMotion){vrUlt.slowHold=0.12;vrUlt.slowEase=0.45;vrUlt.slowCount++;}
+ 
  vrUltAudioImpactEvent(vn,'water',false,true,new T.Vector3(px,wy,pz),false);
 }
 
@@ -33397,7 +33449,7 @@ function vrUltImpactEvent(impact){
  vrUlt.lensChroma=clamp(Math.max(vrUlt.lensChroma,vn/42),0,1);
  vrUlt.lensFlash=Math.max(vrUlt.lensFlash||0,clamp(vn/95,0.04,0.42));
  if(vn>16){vrUlt._lastShockWorld=vrUlt._lastShockWorld||new T.Vector3();vrUlt._lastShockWorld.set(px,py,pz);vrUlt.lensShockR=0.015;vrUlt.lensShockStr=clamp(vn/42,0.25,1.0);}
- if(vn>21&&!vrReducedMotion&&vrUlt.slowCount<2){vrUlt.slowHold=0.15;vrUlt.slowEase=0.48;vrUlt.slowCount++;}
+ 
 
  // Oil/fluid puddle leak on ground under wreck after heavy hits
  if(!wall&&vn>20&&!vrUlt._oilLeaked){

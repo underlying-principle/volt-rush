@@ -296,7 +296,7 @@ function App() {
     }
   };
   useEffect(()=>{
-    const update=()=>setSound(mixer.enabled);
+    const update=()=>{setSound(mixer.enabled);setLevels(mixer.channels.map(mixer.level))};
     update();window.addEventListener('vrAudio',update);
     return ()=>window.removeEventListener('vrAudio',update);
   },[]);

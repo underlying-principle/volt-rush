@@ -60,7 +60,7 @@ export function makeCrew(T,index){
   g.computeVertexNormals();g.computeBoundingSphere();return mesh(g,mat,parent,0,0,0);
  }
  ellipsoid(pilot,black,0,-.113,.012,.071,.082,.073);
- const cx=[.636,.639,.644,.653][index],start=[.424,.394,.42,.403][index];
+ const cx=[.663,.639,.67,.64][index],start=[.29,.27,.28,.29][index];
  const torso=loft(pilot,suit,[[-.088,.064,.071,.011,.012],[-.113,.073,.074,.012,.025],[-.145,.08,.081,.016,.045],[-.164,.153,.097,.019,.07],[-.19,.213,.105,.022,.095],[-.228,.219,.111,.024,.143],[-.282,.205,.125,.029,.209],[-.389,.17,.117,.051,.29],[-.48,.159,.115,.065,.33]],
   (x,v)=>[cx-x*.64,1-start-Math.max(.043,v*.865)]);
  torso.scale.x=fit.width;
