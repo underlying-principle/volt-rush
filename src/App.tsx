@@ -154,7 +154,6 @@ function App() {
   }, [steer, shake]);
   const [mode, setMode] = useState(0),
     [lapsPref, setLapsPref] = useState(() => Number(localStorage.getItem("vrLapsPref") || 0)),
-    [trafficPref, setTrafficPref] = useState(() => localStorage.getItem("vrTrafficPref") || "auto"),
     [difficulty, setDifficulty] = useState(1),
     [quality, setQuality] = useState(
       () => Number(localStorage.getItem("voltGraphics")) || 0,
@@ -165,8 +164,7 @@ function App() {
     [tour, setTour] = useState(false);
   useEffect(() => {
     localStorage.setItem("vrLapsPref", String(lapsPref));
-    localStorage.setItem("vrTrafficPref", trafficPref);
-  }, [lapsPref, trafficPref]);
+  }, [lapsPref]);
   const effLaps = mode === 5 || track >= 12 ? 1 : lapsPref >= 1 ? lapsPref : distances[track] <= 5 ? 2 : 1;
   const [districtTime, setDistrictTime] = useState(
     () => localStorage.getItem("voltDistrictSun") || "night",
@@ -545,7 +543,6 @@ function App() {
     time,
     mode: String(mode),
     laps: String(effLaps),
-    traffic: trafficPref,
     tour: tour ? "1" : "0",
     craft: craft ? "1" : "0",
   });
@@ -985,14 +982,6 @@ function App() {
                           </select>
                         </label>
                       )}
-                      <label className="row option">
-                        Street traffic
-                        <select value={trafficPref} onChange={(e) => setTrafficPref(e.target.value)}>
-                          <option value="auto">Auto</option>
-                          <option value="on">On</option>
-                          <option value="off">Off</option>
-                        </select>
-                      </label>
                       {track === 0 && (
                         <>
                           <p><b>Sky highway</b> · Keep right at Inverted Transit (6.89 km) and left at Flux Exchange (10.44 km). Each clean pass gives +22 nitro.</p>
