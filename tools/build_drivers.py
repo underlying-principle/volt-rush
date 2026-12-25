@@ -10,8 +10,14 @@ from scipy.interpolate import LinearNDInterpolator as interp
 from scipy.ndimage import gaussian_filter
 
 m = mp.solutions.face_mesh.FaceMesh(static_image_mode=True)
-models = []
-for i, n in enumerate(["maya", "dante", "elena", "luca"]):
+names = ["maya", "dante", "elena", "luca", "amara", "priya", "tane", "erik"]
+female = (0, 2, 4, 5)
+# Keep the original four reconstructions byte-for-byte; append any that are missing.
+previous = open("public/heads.js").read()
+models = json.loads(previous[previous.index("=") + 1 : previous.rindex(";")])[:4]
+for i, n in enumerate(names):
+    if i < len(models):
+        continue
     img = cv2.imread("public/" + n + "-face.jpg")[:, :, ::-1].copy()
     f = m.process(img).multi_face_landmarks[0]
     p = np.array([[l.x, l.y, l.z] for l in f.landmark]) * 250
@@ -24,7 +30,7 @@ for i, n in enumerate(["maya", "dante", "elena", "luca"]):
     back /= np.linalg.norm(back)
     rot = np.array([right, np.cross(back, right), back])
     q = (p - mid) @ rot.T
-    scale = [84, 89, 83, 88][i] / q[454, 0]
+    scale = [84, 89, 83, 88, 84, 83, 91, 88][i] / q[454, 0]
     q *= scale
     q[:, 1] -= q[152, 1] - 111
     # Cylindrical parameterization around the inter-aural axis, millimetres
@@ -81,7 +87,7 @@ for i, n in enumerate(["maya", "dante", "elena", "luca"]):
     X = np.sin(ang) * dist
     Z = -np.cos(ang) * dist
     # Project the portrait onto the mesh. Mirror the more exposed cheek only on the far temple.
-    sx = fade((-A - 21) / 21)
+    sx = fade((-A - 21) / 21) if i < 4 else fade((-A + 3) / 10)  # turned heads: mirror the clear side
 
     def project(x):
         return (
@@ -104,10 +110,10 @@ for i, n in enumerate(["maya", "dante", "elena", "luca"]):
     mir = sample(*project(-X)[:, :, :2].transpose(2, 0, 1))
     tex += (mir - tex) * sx[..., None]
     # Continue the side of the face across the temples, then blend to hair.
-    edge = [164, 171, 174, 164][i]
-    ear = [176, 179, 184, 172][i]
-    ey = [122, 111, 117, 115][i]
-    cheek = [150, 154, 159, 154][i]
+    edge = [164, 171, 174, 164, 168, 168, 172, 170][i]
+    ear = [176, 179, 184, 172, 178, 180, 178, 180][i]
+    ey = [122, 111, 117, 115, 117, 117, 114, 114][i]
+    cheek = [150, 154, 159, 154, 154, 156, 154, 156][i]
     side = (
         sample(
             cheek + 4 * np.sin(ang * 4 + Y * 0.02), ey + 10 + np.clip(Y * 0.21, -22, 12)
@@ -116,13 +122,13 @@ for i, n in enumerate(["maya", "dante", "elena", "luca"]):
     )
     blend = fade((ab - 43) / 23) * fade((Y + 76) / 28)
     tex += (side - tex) * blend[..., None]
-    if i in [1, 3]:
+    if i not in female:
         beard = sample(edge - 15 + np.cos(ang * 3) * 6, ey + 40 + np.sin(Y * 0.61) * 4)
         tex += (beard - tex) * (
             fade((Y - 27 - (90 - ab) * 0.66) / 14) * fade((ab - 38) / 20)
         )[..., None]
     hairline = (
-        [-78, -86, -78, -83][i]
+        [-78, -86, -78, -83, -80, -79, -84, -86][i]
         + fade((ab - 24) / 36) * 42
         + fade((ab - 60) / 35) * 73
         + fade((ab - 95) / 28) * 43
@@ -138,7 +144,7 @@ for i, n in enumerate(["maya", "dante", "elena", "luca"]):
         t = gaussian_filter(rnd, (v, h))
         return t / t.std()
 
-    if i in (0, 2):
+    if i in female:
         strand = texture(0.6, 13) * 0.16 + texture(2, 21) * 0.12 + texture(6, 43) * 0.13
         strand = cv2.remap(
             strand,
@@ -154,7 +160,7 @@ for i, n in enumerate(["maya", "dante", "elena", "luca"]):
             texture(0.7, 0.8) * 0.18 + texture(1.7, 2) * 0.23 + texture(4, 4) * 0.15
         )
     hair = (
-        np.array([[36, 28, 26], [30, 24, 23], [96, 59, 36], [39, 29, 22]])[i]
+        np.array([[36, 28, 26], [30, 24, 23], [96, 59, 36], [39, 29, 22], [24, 18, 17], [27, 20, 19], [25, 21, 20], [164, 135, 92]])[i]
         * (1 + strand[..., None])
         * (1 - 0.27 * fade((Y + 50) / 80))[..., None]
     )
@@ -169,16 +175,16 @@ for i, n in enumerate(["maya", "dante", "elena", "luca"]):
     X += np.sign(X) * np.maximum(0, 1 - e) ** 0.5 * 10
     # subtle hair silhouette variation
     noise = (
-        (1.4 if i != 3 else 4.2)
+        (4.2 if i == 3 else 1.4)
         * np.sin(ang * 19 + Y * 0.17)
         * np.cos(ang * 7 - Y * 0.33)
         * hairmix
     )
-    noise += hairmix * [6, 3, 8, 15][i] * fade((50 - Y) / 45)
+    noise += hairmix * [6, 3, 8, 15, 7, 7, 10, 6][i] * fade((50 - Y) / 45)
     X += noise * np.sin(ang)
     Z -= noise * np.cos(ang)
-    xyz = np.stack([X, -Y + fade((-Y - 66) / 76) * [12, 4, 14, 23][i], Z], -1)[::8, ::8]
-    xyz[0] = [0, 142 + [12, 4, 14, 23][i], 0]
+    xyz = np.stack([X, -Y + fade((-Y - 66) / 76) * [12, 4, 14, 23, 11, 11, 20, 9][i], Z], -1)[::8, ::8]
+    xyz[0] = [0, 142 + [12, 4, 14, 23, 11, 11, 20, 9][i], 0]
     xyz[-1] = [0, -112, -49]
     xyz[:, -1] = xyz[:, 0]
     models.append(np.rint(xyz).astype(int).flatten().tolist())

@@ -10,13 +10,18 @@ const trim = [
  ['proto','#61fdff',1,.68,.05],['cabin','#ff4747',.98,.95,.01],['proto','#ff9e49',.99,.8,.025],
  ['truck','#66cbff',1.02,.93,.005],['proto','#79d0ff',.96,.74,.045]
 ];
-const crew=[['maya','07',0xffcb17],['dante','24',0xef2933],['elena','16',0x28ddee],['luca','91',0x427cff]];
+const crew=[['maya','07',0xffcb17],['dante','24',0xef2933],['elena','16',0x28ddee],['luca','91',0x427cff],
+ ['amara','33',0xff7a18],['priya','45',0xe0289a],['tane','58',0x16b86a],['erik','72',0x8f7bff]];
 // Shoulder breadth, upper arm, palm width, finger length, helmet size and suit base.
 const fits=[
  {width:.94,arm:.90,palm:.88,length:.92,helmet:.96,base:0x181b22},
  {width:1.13,arm:1.16,palm:1.14,length:1.08,helmet:1.045,base:0x201c22},
  {width:.98,arm:.95,palm:.94,length:.98,helmet:.975,base:0xe7e6df},
- {width:1.055,arm:1.04,palm:1.035,length:1.055,helmet:1.01,base:0x151f32}
+ {width:1.055,arm:1.04,palm:1.035,length:1.055,helmet:1.01,base:0x151f32},
+ {width:.99,arm:.95,palm:.93,length:.96,helmet:.98,base:0x18151a},
+ {width:.96,arm:.91,palm:.89,length:.93,helmet:.965,base:0x1a131c},
+ {width:1.16,arm:1.19,palm:1.16,length:1.09,helmet:1.05,base:0x111815},
+ {width:1.08,arm:1.07,palm:1.05,length:1.06,helmet:1.015,base:0xd9dce3}
 ];
 export function tagDriver(car,index){
  const [name,bib,color]=crew[index];
@@ -60,19 +65,20 @@ export function makeCrew(T,index){
   g.computeVertexNormals();g.computeBoundingSphere();return mesh(g,mat,parent,0,0,0);
  }
  ellipsoid(pilot,black,0,-.113,.012,.071,.082,.073);
- const cx=[.663,.639,.67,.64][index],start=[.29,.27,.28,.29][index];
+ const cx=[.663,.639,.67,.64,.612,.650,.627,.652][index],start=[.29,.27,.28,.29,.28,.27,.33,.29][index];
  const torso=loft(pilot,suit,[[-.088,.064,.071,.011,.012],[-.113,.073,.074,.012,.025],[-.145,.08,.081,.016,.045],[-.164,.153,.097,.019,.07],[-.19,.213,.105,.022,.095],[-.228,.219,.111,.024,.143],[-.282,.205,.125,.029,.209],[-.389,.17,.117,.051,.29],[-.48,.159,.115,.065,.33]],
   (x,v)=>[cx-x*.64,1-start-Math.max(.043,v*.865)]);
  torso.scale.x=fit.width;
  // Give the two fitted suits a gently curved front panel in the 3D cabin.
- if(index===0||index===2){
+ if(index===0||index===2||index===4||index===5){
+  const fuller=index>3?1.9:1;
   const positions=torso.geometry.attributes.position,uv=torso.geometry.attributes.uv;
   for(let j=0;j<positions.count;j++){
    const x=positions.getX(j),y=positions.getY(j),angle=(uv.getX(j)-.5)*Math.PI*2;
    const front=Math.max(0,Math.cos(angle));
    const lobes=Math.exp(-Math.pow((x-.068)/.064,2))+Math.exp(-Math.pow((x+.068)/.064,2));
    const height=Math.exp(-Math.pow((y+.272)/.088,2));
-   positions.setZ(j,positions.getZ(j)-.024*lobes*height*front*front);
+   positions.setZ(j,positions.getZ(j)-.024*fuller*lobes*height*front*front);
   }
   positions.needsUpdate=true;torso.geometry.computeVertexNormals();torso.geometry.computeBoundingSphere();
  }
@@ -97,7 +103,7 @@ export function makeCrew(T,index){
   arm.scale.set(fit.arm,1,fit.arm);
   const glove=new T.Group();rack.add(glove);glove.position.set(side*.158,.006,0);
   glove.scale.set(fit.palm,fit.length,fit.palm);
-  const palm=index===2?fabric:padding;
+  const palm=index===2||index===7?fabric:padding;
   ellipsoid(glove,palm,0,0,.017,.037,.055,.034);
   ellipsoid(glove,index===1?black:accent,side*.012,0,.037,.028,.046,.016);
   ellipsoid(glove,index===1||index===2?accent:palm,-side*.027,.015,.014,.016,.035,.018).rotation.z=-side*.45;

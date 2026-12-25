@@ -35,6 +35,7 @@ function run(body) {
     vehicles: [{name: 'GT'}],
     hero: {userData:{car:{index:0,paint:{color:{getHex:()=>0}}}}},
     T: {}, scene: {environment:{}}, createPodium: no, ceremony: null,
+    victory: null, preloadVictory: no, playVictory: () => null,
     player: { s: 0, x: 0, rank: 1 },
     save: { records: {}, credits: 0, completed: {}, trophies: {} },
     elapsed: 90,

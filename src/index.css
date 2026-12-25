@@ -1245,3 +1245,17 @@ iframe[hidden]{display:none!important}
 .liveryPicker button{font-size:10px;font-weight:700;letter-spacing:.03em;padding:4px 8px;border-radius:99px;border:1px solid #ffffff2e;background:#0b1324b8;color:#dfe9ff;line-height:1.15}
 .liveryPicker button.active{background:#ff7a1a;border-color:#ffb37a;color:#0b0f18;box-shadow:0 0 12px #ff7a1a55}
 @media(max-height:540px){.liveryPicker{gap:3px;margin:3px auto 0}.liveryPicker button{font-size:9px;padding:2px 6px}}
+
+/* Eight-driver roster: two rows of four, one row of eight on short landscape screens. */
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8vw}
+.faces button{aspect-ratio:1.18}
+.faces span{font-size:clamp(13px,min(1.2vw,2.2vh),24px)}
+@media(max-height:600px) and (orientation:landscape){.lineup{width:min(64vw,135vh)}.faces{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.faces button{aspect-ratio:1/1.15}.faces span{font-size:11px}}
+@media(max-width:760px) and (orientation:portrait){.faces{gap:2vw}.faces button{aspect-ratio:1.08}.faces span{font-size:13px}.faces button:hover{translate:none}}
+@media(max-height:720px) and (orientation:portrait){.faces{gap:1.6vw}.faces button{aspect-ratio:1.4}}
+
+/* Flags for the Nigerian, Indian, New Zealand and Norwegian drivers. */
+.NGA{background:linear-gradient(90deg,#008751 33.3%,#fff 33.3% 66.6%,#008751 66.6%)}
+.IND{background:radial-gradient(circle,#06038d 0 14%,transparent 16%),linear-gradient(#ff9933 33.3%,#fff 33.3% 66.6%,#138808 66.6%)}
+.NZL{background:radial-gradient(circle at 76% 26%,#cc142b 0 6%,#fff 7% 10%,transparent 11%),radial-gradient(circle at 66% 52%,#cc142b 0 6%,#fff 7% 10%,transparent 11%),radial-gradient(circle at 87% 48%,#cc142b 0 5%,#fff 6% 9%,transparent 10%),radial-gradient(circle at 76% 76%,#cc142b 0 7%,#fff 8% 11%,transparent 12%),linear-gradient(#cc142b,#cc142b) 0 26%/50% 12% no-repeat,linear-gradient(90deg,transparent 42%,#cc142b 42% 58%,transparent 58%) 0 0/50% 50% no-repeat,linear-gradient(#012169,#012169)}
+.NOR{background:linear-gradient(90deg,transparent 30%,#00205b 30% 42%,transparent 42%),linear-gradient(transparent 40%,#00205b 40% 60%,transparent 60%),linear-gradient(90deg,transparent 24%,#fff 24% 48%,transparent 48%),linear-gradient(transparent 31%,#fff 31% 69%,transparent 69%),#ba0c2f}

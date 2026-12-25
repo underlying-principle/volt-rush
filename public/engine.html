@@ -4,6 +4,7 @@
 <link rel="modulepreload" href="coachwork.js">
 <link rel="modulepreload" href="cockpit.js">
 <link rel="modulepreload" href="podium.js">
+<link rel="modulepreload" href="victory.js">
 <link rel="modulepreload" href="instruments.js">
 <link rel="modulepreload" href="helmet.js">
 <meta charset="UTF-8">
@@ -2146,6 +2147,7 @@ body.vrFalling #hud,body.vrFalling #skyHud,body.vrFalling #xenoHud{display:none!
 </style>
 <script type="module">
 import {createPodium} from "./podium.js";
+import {playVictory,preloadVictory} from "./victory.js";
 import {makeCrew,tagDriver} from "./cockpit.js";
 import {loadGT,installGT,supportsGT} from "./coachwork.js";
 let vrGaps=[],vrV15GapFall=false,vrV15GapCause=false,vrStripCut=null;
@@ -2179,9 +2181,9 @@ try{
 
 async function initialize(){
 const setup = new URLSearchParams(location.search||location.hash.slice(1));
-const driverIndex=Number(setup.get('driver'))&3;
+const driverIndex=Number(setup.get('driver'))&7;
 const raceCrew=makeCrew(T,driverIndex);
-const namedRivals=[0,1,2,3].filter(i=>i!==driverIndex);
+const namedRivals=[0,1,2,3,4,5,6,7].filter(i=>i!==driverIndex);
 let drawCabin=null;
 const studio=setup.get("view")==="garage";
 const showroom=new T.Scene();
@@ -25478,7 +25480,7 @@ function garageCamera(dt){
 /* ======================= OPPONENT AI ======================= */
 
 const enemyColors=[
- ...namedRivals.map(i=>["#ffcb17","#ef2933","#d9f8ff","#427cff"][i]),
+ ...namedRivals.map(i=>["#ffcb17","#ef2933","#d9f8ff","#427cff","#ff7a18","#e0289a","#16b86a","#d5dae6"][i]),
  "#50ffbe","#f0f2ff","#ff6728",
  "#d4fa38","#3287ff","#ef59fa"
 ];
@@ -25941,7 +25943,7 @@ function createEnemies(){
   model.userData.clonedMats=cloned;
   const kit=model.userData.car;
   if(kit.lens)kit.lens=map.get(kit.lens)||kit.lens;
-  if(i<namedRivals.length){
+  if(i<3){ // seated 3D pilots stay capped at three to keep GPU memory flat
 
    const pilot=rivalCrews[i]??=makeCrew(T,namedRivals[i]);
    pilot.seat(model,vehicles[slot],slot);
@@ -26895,8 +26897,8 @@ function pauseToggle(){
 }
 
 const eventDay=Math.floor(Date.now()/86400000);
-let ceremony=null;
-const rosterNames=['Maya Chen','Dante Brooks','Elena Rossi','Luca Silva','Kai Ito','Zoe Blake','Alex Vidal','Nina Park','Leo Costa','Sam Reid'];
+let ceremony=null,victory=null;
+const rosterNames=['Maya Chen','Dante Brooks','Elena Rossi','Luca Silva','Amara Okafor','Priya Rao','Tane Rangi','Erik Strand','Leo Costa','Sam Reid'];
 /* ======================= CAREER PROGRESSION 4.0 ======================= */
 const VR_MISSION_POOL=[
  {metric:'perfect',target:4,label:'Trigger 4 Perfect Nitros'},
@@ -27134,7 +27136,7 @@ function finishRace(reason){
   "";
 
  const podium=standings.slice(0,3).map((a,i)=>({model:a.model,rank:i+1,own:a.own,id:a.id,
-  name:rosterNames[a.id],number:['07','24','16','91','38','52','63','81','95','10'][a.id],
+  name:rosterNames[a.id],number:['07','24','16','91','33','45','58','72','95','10'][a.id],
   color:a.model.userData.car.paint.color.getHex(),vehicle:vehicles[a.model.userData.car.index].name}));
  const outcome=gameOver?((typeof vrFallSim!=='undefined'&&vrFallSim.outcomeText)?vrFallSim.outcomeText:(vrV15GapCause?'Fell through broken road':'Fell off the bridge')):
   vrAutoPilot?'Autopilot · unranked':mode===5?`${trafficDownCount} / ${director.kd.target} knockdowns`:
@@ -27154,6 +27156,10 @@ function finishRace(reason){
  $('recap').innerHTML=recapRows.map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join('');
  $('places').innerHTML=cleared?podium.map(a=>`<div class="place p${a.rank}"><b>0${a.rank}</b><span>${a.name}${a.own?' · You':''}<small>${a.vehicle}</small></span></div>`).join(''):'';
  if(cleared)ceremony=createPodium(T,scene.environment||material.glass.envMap,podium);
+ // The best-placed roster racer gets the animated ceremony (ids 8-9 are filler rivals).
+ const champIndex=cleared?standings.findIndex(a=>a.id<8):-1;
+ const champ=standings[champIndex];
+ if(champ)preloadVictory(champ.id);
  show('hud',false);
 
  $("results").innerHTML=gameOver?
@@ -27187,7 +27193,10 @@ function finishRace(reason){
  show("touch",false);
  show("stuntHud",false);
  show("modeStatus",false);
- if(!cleared)vrCancelAutoNext();
+ victory?.dispose();victory=null;
+ if(champ)victory=playVictory({id:champ.id,name:rosterNames[champ.id],place:champIndex+1,own:!!champ.own,
+  vehicle:vehicles[champ.model.userData.car.index]?.name},()=>{victory=null;vrStartAutoNext();});
+ if(!cleared||victory)vrCancelAutoNext();
  else vrStartAutoNext();
 
  $("boostFX").style.opacity=0;
@@ -36575,8 +36584,10 @@ function frame(now){
   lastBayFrame=now;renderer.info.reset();garageCamera(dt);mirrorPass(camera,now,dragging);renderer.render(showroom,camera);return;
  }
 
+ if(victory&&state!=='finished'){victory.dispose();victory=null;}
  if(ceremony){
   if(state==='finished'){
+   if(victory){previous=now;return;} // podium waits behind the winner's ceremony
    audioUpdate();
    document.body.classList.remove('inCabin');
    // The stage has no circuit scenery. Give it a crisp independent pixel budget.

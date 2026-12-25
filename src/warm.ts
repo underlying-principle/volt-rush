@@ -36,7 +36,7 @@ export function preview(file:string){
   if(decoded.size>3)decoded.delete(decoded.keys().next().value!);
   void photo.decode().catch(()=>decoded.delete(file));
 }
-const portraits=['maya','dante','elena','luca'].map(name=>'drivers/'+name+'.webp');
+const portraits=['maya','dante','elena','luca','amara','priya','tane','erik'].map(name=>'drivers/'+name+'.webp');
 export function warm(track:number,roster:boolean,tour:boolean,quality:number,time:string){
   const net=(navigator as Navigator & {connection?:{saveData:boolean,effectiveType?:string}}).connection;
   if(net?.saveData || net?.effectiveType?.includes('2g'))return;
@@ -47,7 +47,7 @@ export function warm(track:number,roster:boolean,tour:boolean,quality:number,tim
   if(track===5&&time==='night')names.push('nightOffice nightStreet');
   if(tour)names.push(...district);
   const queue=[backgrounds[track],...(roster?portraits:near),
-    'engine.html','three.module.js','coachwork.js','cockpit.js','podium.js','workshop.js','instruments.js','helmet.js',
+    'engine.html','three.module.js','coachwork.js','cockpit.js','podium.js','victory.js','workshop.js','instruments.js','helmet.js',
     'gt-lite','reflection.jpg','clouds.jpg','pit-wall.jpg',
     ...(quality===2?['gt-rift']:[]),
     ...Array.from({length:13},(_,i)=>`tracks/${i+1}.jpg`),

@@ -6,8 +6,8 @@ import {gunzipSync} from 'node:zlib';
 const raw = readFileSync(new URL('../public/podium-rigs.bin', import.meta.url));
 const data = JSON.parse(gunzipSync(raw).toString('utf8'));
 
-test('podium-rigs.bin contains all four menu roster drivers with valid finite meshes', () => {
-  assert.deepEqual(Object.keys(data.models).sort(), ['dante', 'elena', 'luca', 'maya']);
+test('podium-rigs.bin contains all eight menu roster drivers with valid finite meshes', () => {
+  assert.deepEqual(Object.keys(data.models).sort(), ['amara', 'dante', 'elena', 'erik', 'luca', 'maya', 'priya', 'tane']);
   for (const [name, rig] of Object.entries(data.models)) {
     assert.ok(rig.nodes.length >= 23, `${name} bone count`);
     assert.equal(rig.nodes[0].parent, -1, `${name} root parent`);
@@ -59,7 +59,11 @@ test('male and female builds have realistic height, shoulder, waist, and hip dif
   assert.ok(dante.height - maya.height >= 0.22, 'Dante should be >= 22 cm taller than Maya');
 
   // Waist-to-hip width ratio clearly hourglass on female (<0.68), straight on male (>0.84)
-  for (const f of [maya, elena]) {
+  const {amara, priya} = data.models;
+  for (const f of [amara, priya]) {
+    assert.ok(f.metrics.torso_hip_w > Math.max(maya.metrics.torso_hip_w, elena.metrics.torso_hip_w) * 1.1, 'new female rigs are curvier');
+  }
+  for (const f of [maya, elena, amara, priya]) {
     const whr = f.metrics.torso_waist_w / f.metrics.torso_hip_w;
     assert.ok(whr < 0.68, `female WHR should be < 0.68, got ${whr}`);
     assert.ok(f.parts.some(pt => pt.mat === 'hair'), 'female rigs include ponytail hair');

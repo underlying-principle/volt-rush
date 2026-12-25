@@ -3,6 +3,12 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## Eight-driver roster & animated victory ceremony
+
+- Added Amara Okafor, Priya Rao, Tane Rangi and Erik Strand: roster portraits, cards, cockpit head/suit/gloves, 3D podium rigs, rival names and numbers.
+- New winner ceremony: GPU animation of each driver's own portrait (breathing, bounce, sway, head turn, blink, wink, smile) with their car; optional video clips.
+- Roster grid and flags updated for eight drivers; service-worker cache bumped to v2.
+
 ## Crash realism, game-character drivers, instant loads
 
 - Fall physics: corrected 3x aero drag, edge-departure rotation from gravity torque, gyroscopic tumbling, road-frame momentum, real-time impacts (no slow motion), no mid-air steering.

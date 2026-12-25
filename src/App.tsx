@@ -126,12 +126,16 @@ const drivers = [
   ['Dante','Brooks','GBR','24','Power','Dante traded a pit crew job for a seat at Midnight District. His last-lap comeback there earned him a factory drive and a rivalry with Maya.'],
   ['Elena','Rossi','ITA','16','Control','Raised above the hairpins of Azure Coast, Elena knows every braking point by heart. She’s back to defend the title she won in the rain.'],
   ['Luca','Silva','BRA','91','Drift','Luca learned to slide on the red dirt of Crimson Canyon. A wildcard win at Emerald Monsoon took him from the rally stages to the World Tour.'],
+  ['Amara','Okafor','NGA','33','Launch','Amara learned throttle control dodging Lagos traffic before anyone would give her a licence. She hits the line first and dares the grid to take it back.'],
+  ['Priya','Rao','IND','45','Apex','Priya engineered race cars in Chennai until she decided she could drive them harder than her clients. Every apex she takes is calculated — and ruthless.'],
+  ['Tane','Rangi','NZL','58','Muscle','Tane came off the gravel roads of Rotorua carrying his family’s moko and a temper he saves for the last lap. Nobody leans on him twice.'],
+  ['Erik','Strand','NOR','72','Ice','Erik grew up racing on frozen fjords north of Tromsø. The scar is from the one time he lifted. He hasn’t since.'],
 ];
 function App() {
   const [roster,setRoster]=useState(true);
-  const [driver,setDriver]=useState(()=>Number(localStorage.getItem('voltDriver'))&3);
+  const [driver,setDriver]=useState(()=>Number(localStorage.getItem('voltDriver'))&7);
   const [first,last,country,bib,style,bio]=drivers[driver];
-  function selectDriver(index:number){ setDriver((index+4)%4); }
+  function selectDriver(index:number){ setDriver((index+drivers.length)%drivers.length); }
   function confirmDriver(){localStorage.setItem('voltDriver',String(driver)); setRoster(false)}
   const [track, setTrack] = useState(() =>
       Math.min(13, Math.max(0, Number(localStorage.getItem("vrCircuit")) || 0)),
@@ -609,7 +613,7 @@ function App() {
             </div>
             <div className="rosterRow">
               <div className="lineup">
-                <div className="rosterTitle">Driver roster <span>{num(driver)} <small>/ 04</small></span><hr/>
+                <div className="rosterTitle">Driver roster <span>{num(driver)} <small>/ {String(drivers.length).padStart(2,'0')}</small></span><hr/>
                   <button aria-label="Previous driver" onClick={()=>selectDriver(driver-1)}><ChevronLeft/></button>
                   <button aria-label="Next driver" onClick={()=>selectDriver(driver+1)}><ChevronRight/></button>
                 </div>

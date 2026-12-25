@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {heads} from '../public/heads.js';
 
-const names=['maya','dante','elena','luca'];
+const names=['maya','dante','elena','luca','amara','priya','tane','erik'];
 const read=path=>readFileSync(new URL('../'+path,import.meta.url));
 test('roster and race crew retain the same driver order',()=>{
  for(const path of ['src/App.tsx','public/cockpit.js']){
@@ -14,7 +14,7 @@ test('roster and race crew retain the same driver order',()=>{
 });
 test('every driver has a different closed, finite portrait mesh and texture',()=>{
  assert.equal(heads.length,names.length);
- assert.equal(new Set(heads.map(h=>h.join(','))).size,4);
+ assert.equal(new Set(heads.map(h=>h.join(','))).size,8);
  for(const [i,name] of names.entries()){
   const xyz=heads[i];
   assert.equal(xyz.length,129*65*3);

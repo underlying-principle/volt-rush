@@ -10,7 +10,7 @@
     <script>
       const portrait = document.createElement('link');
       portrait.rel='preload';portrait.as='image';portrait.fetchPriority='high';
-      portrait.href='drivers/'+['maya','dante','elena','luca'][Number(localStorage.getItem('voltDriver'))&3]+'.webp';
+      portrait.href='drivers/'+['maya','dante','elena','luca','amara','priya','tane','erik'][Number(localStorage.getItem('voltDriver'))&7]+'.webp';
       document.head.appendChild(portrait);
     </script>
   </head>

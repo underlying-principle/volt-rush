@@ -1,7 +1,7 @@
 import {useEffect,useRef} from 'react';
 
 // Portrait coordinates are in the source photo's UV space, before cover cropping.
-const centers:Record<string,[number,number]>={Maya:[.668,.19],Dante:[.618,.165],Elena:[.667,.168],Luca:[.652,.18]};
+const centers:Record<string,[number,number]>={Maya:[.668,.19],Dante:[.618,.165],Elena:[.667,.168],Luca:[.652,.18],Amara:[.59,.19],Priya:[.625,.165],Tane:[.618,.232],Erik:[.613,.172]};
 const vertex=`#version 300 es
 precision highp float;
 layout(location=0) in vec2 st;

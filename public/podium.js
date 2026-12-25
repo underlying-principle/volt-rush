@@ -1,17 +1,18 @@
 import {loadGT, supportsGT} from './coachwork.js';
 
 // Anatomically differentiated Blender 5.3 podium rigs (public/podium-rigs.bin).
-// Heights & proportions match the four Volt Rush menu roster portraits:
+// Heights & proportions match the eight Volt Rush menu roster portraits
+// (ids 8-9 are filler rivals):
 //   Maya (F) 1.65 m | Elena (F) 1.70 m | Luca (M) 1.81 m | Dante (M) 1.88 m
 const ROSTER = [
   {id: 0, name: 'Maya Chen',    number: '07', sex: 'f', rig: 'maya',  hs: 1.000, ws: 1.000, suitBase: '#191d25', accent: '#ffcb17', trim: '#e7ebf1', hair: '#1d1512', helmetBase: '#131720', style: 'maya'},
   {id: 1, name: 'Dante Brooks', number: '24', sex: 'm', rig: 'dante', hs: 1.000, ws: 1.000, suitBase: '#1f1a20', accent: '#ef2933', trim: '#e4e8ef', hair: '#120f0e', helmetBase: '#1a161d', style: 'dante'},
   {id: 2, name: 'Elena Rossi',  number: '16', sex: 'f', rig: 'elena', hs: 1.000, ws: 1.000, suitBase: '#ebeae3', accent: '#24d8e8', trim: '#171c25', hair: '#824f2f', helmetBase: '#eceef2', style: 'elena'},
   {id: 3, name: 'Luca Silva',   number: '91', sex: 'm', rig: 'luca',  hs: 1.000, ws: 1.000, suitBase: '#152035', accent: '#3d7eff', trim: '#e7ecf5', hair: '#1a1410', helmetBase: '#101a2e', style: 'luca'},
-  {id: 4, name: 'Kai Ito',      number: '38', sex: 'm', rig: 'luca',  hs: 0.978, ws: 0.960, suitBase: '#161d28', accent: null,      trim: '#e4e8ef', hair: '#121012', helmetBase: '#141a24', style: 'luca'},
-  {id: 5, name: 'Zoe Blake',    number: '52', sex: 'f', rig: 'maya',  hs: 1.012, ws: 1.015, suitBase: '#1a1826', accent: null,      trim: '#edf0f5', hair: '#3b2419', helmetBase: '#171522', style: 'maya'},
-  {id: 6, name: 'Alex Vidal',   number: '63', sex: 'm', rig: 'luca',  hs: 1.011, ws: 1.022, suitBase: '#1c1e24', accent: null,      trim: '#e6e9ef', hair: '#211814', helmetBase: '#171a22', style: 'dante'},
-  {id: 7, name: 'Nina Park',    number: '81', sex: 'f', rig: 'maya',  hs: 0.988, ws: 0.975, suitBase: '#19202a', accent: null,      trim: '#eef2f7', hair: '#141114', helmetBase: '#141922', style: 'maya'},
+  {id: 4, name: 'Amara Okafor', number: '33', sex: 'f', rig: 'amara', hs: 1.000, ws: 1.000, suitBase: '#17151a', accent: '#ff7a18', trim: '#ffe2c7', hair: '#120d0c', helmetBase: '#17131a', style: 'maya'},
+  {id: 5, name: 'Priya Rao',    number: '45', sex: 'f', rig: 'priya', hs: 1.000, ws: 1.000, suitBase: '#19131c', accent: '#e0289a', trim: '#f6dcee', hair: '#140e10', helmetBase: '#19111b', style: 'luca'},
+  {id: 6, name: 'Tane Rangi',   number: '58', sex: 'm', rig: 'tane',  hs: 1.006, ws: 1.050, suitBase: '#101714', accent: '#16b86a', trim: '#cfe9dc', hair: '#100d0d', helmetBase: '#0e1713', style: 'dante'},
+  {id: 7, name: 'Erik Strand',  number: '72', sex: 'm', rig: 'erik',  hs: 1.020, ws: 0.990, suitBase: '#e9ebf0', accent: '#8f7bff', trim: '#171a22', hair: '#b99a68', helmetBase: '#dfe3ea', style: 'elena'},
   {id: 8, name: 'Leo Costa',    number: '95', sex: 'm', rig: 'luca',  hs: 1.022, ws: 1.036, suitBase: '#131b2b', accent: null,      trim: '#e8edf5', hair: '#231914', helmetBase: '#121928', style: 'luca'},
   {id: 9, name: 'Sam Reid',     number: '10', sex: 'f', rig: 'elena', hs: 0.988, ws: 0.992, suitBase: '#1d1624', accent: null,      trim: '#f2edf6', hair: '#724d31', helmetBase: '#1d1526', style: 'maya'},
 ];

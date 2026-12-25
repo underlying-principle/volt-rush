@@ -8,6 +8,12 @@ A browser-based 3D arcade racing game. Single HTML file, no build step, no CDN, 
 
 Or open `index.html` in any modern desktop or mobile browser.
 
+## Drivers & victory ceremony
+
+Eight playable drivers: Maya Chen, Dante Brooks, Elena Rossi, Luca Silva, Amara Okafor, Priya Rao, Tane Rangi and Erik Strand.
+After a finished race the best-placed of the eight gets a full-screen animated ceremony with their car (`public/victory.js`), followed by the 3D podium.
+Asset pipeline for new drivers, from the repository root: `tools/compose_portraits.py`, `tools/build_victory.py`, `tools/build_new_assets.py`, `tools/build_drivers.py`, `tools/build_new_rigs.py`.
+
 ## Contents
 
 | | |
