@@ -2066,15 +2066,90 @@ body #skyHud .skyMeter>small{letter-spacing:.3px}body #skyTrace{max-width:100%}
 </div>
 
 <div id="pause" class="overlay hide">
- <div class="dialog">
-  <div class="label">VOLT RUSH / WORLD TOUR</div>
-  <h2>PAUSED</h2>
-  <button class="primary" id="resume">RESUME RACE</button>
-  <button class="secondary" id="restart">RESTART RACE</button>
-  <button class="secondary" id="pauseSound">AUDIO</button>
-  <button class="secondary" id="quit">RETURN TO GARAGE</button>
+ <div class="psGrid" aria-hidden="true"></div>
+ <div class="psFrame" role="dialog" aria-modal="true" aria-labelledby="psTitle">
+  <div class="psPanel">
+   <div class="psTop"><span>VOLT RUSH // WORLD TOUR</span><span class="psLive">SIM SUSPENDED</span></div>
+   <div class="psBody">
+    <div class="psCore">
+     <svg class="psReactor" viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="r1" cx="100" cy="100" r="92"/><circle class="r2" cx="100" cy="100" r="78"/><circle class="r3" cx="100" cy="100" r="62"/>
+      <path class="hex" d="M100 56 138 78v44l-38 22-38-22V78z"/><path class="bars" d="M86 82h9v36h-9zM105 82h9v36h-9z"/>
+     </svg>
+     <h2 id="psTitle" data-text="PAUSED">PAUSED</h2>
+     <div class="psSector" id="psSector">SECTOR</div>
+    </div>
+    <div class="psMenu">
+     <button class="psBtn go" id="resume"><i>01</i><b>RESUME RACE</b><kbd>ESC</kbd></button>
+     <button class="psBtn" id="restart"><i>02</i><b>RESTART RACE</b></button>
+     <button class="psBtn" id="pauseSound"><i>03</i><b id="pauseSoundText">AUDIO</b></button>
+     <button class="psBtn exit" id="quit"><i>04</i><b>RETURN TO GARAGE</b></button>
+    </div>
+   </div>
+   <dl class="psData">
+    <div><dt>POSITION</dt><dd id="psPos">-</dd></div>
+    <div><dt>LAP</dt><dd id="psLap">-</dd></div>
+    <div><dt>RACE TIME</dt><dd id="psTime">-</dd></div>
+    <div><dt>VELOCITY</dt><dd id="psSpeed">-</dd></div>
+   </dl>
+   <div class="psRoute"><span>ROUTE</span><div><u id="psBar"></u></div><span id="psProg">0%</span></div>
+  </div>
  </div>
 </div>
+<style>
+#pause{--c:#37f5ff;--m:#ff3fb4;background:radial-gradient(ellipse at center,#06223acc 0%,#01030bf2 75%);backdrop-filter:blur(7px) saturate(1.3);overflow:auto;font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;color:#dffcff}
+#pause.hide{display:none}
+#pause .psGrid{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#37f5ff0d 0 1px,transparent 1px 4px),linear-gradient(#37f5ff14 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#37f5ff14 1px,transparent 1px) 0 0/44px 44px}
+#pause .psGrid:after{content:'';position:absolute;left:0;right:0;height:120px;background:linear-gradient(transparent,#37f5ff17,transparent);animation:psScan 4.5s linear infinite}
+#pause .psFrame{position:relative;width:min(760px,94vw);max-height:96vh;margin:auto;padding:1px;background:linear-gradient(135deg,var(--c),#37f5ff22 30%,#37f5ff22 70%,var(--m));clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px);animation:psBoot .32s cubic-bezier(.2,.8,.2,1)}
+#pause .psPanel{max-height:calc(96vh - 2px);overflow:auto;padding:18px 26px 20px;background:linear-gradient(160deg,#08192cf7,#040a17fb);clip-path:inherit}
+#pause .psTop{display:flex;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #37f5ff38;font-size:12px;font-weight:700;letter-spacing:4px;color:#7fbfd0}
+#pause .psLive{color:var(--m);animation:psBlink 1.4s steps(2,start) infinite}
+#pause .psLive:before{content:'\25C6  '}
+#pause .psBody{display:grid;grid-template-columns:1fr 1.25fr;gap:26px;align-items:center;padding:16px 0}
+#pause .psCore{text-align:center}
+#pause .psReactor{width:min(170px,100%);display:block;margin:0 auto;fill:none;stroke:var(--c);filter:drop-shadow(0 0 7px #37f5ff99)}
+#pause .psReactor circle{transform-origin:100px 100px}
+#pause .r1{stroke-width:2;stroke-dasharray:3 9;animation:psSpin 30s linear infinite}
+#pause .r2{stroke-width:6;stroke-dasharray:120 43 60 22;opacity:.75;animation:psSpin 11s linear infinite reverse}
+#pause .r3{stroke-width:1;stroke:var(--m);stroke-dasharray:40 90;animation:psSpin 5s linear infinite}
+#pause .hex{stroke-width:2;fill:#37f5ff12}
+#pause .bars{fill:var(--c);stroke:none}
+#pause h2{margin:8px 0 0;font:italic 900 44px/1 'Anton','Arial Black',sans-serif;letter-spacing:6px;text-shadow:2px 0 var(--m),-2px 0 var(--c),0 0 22px #37f5ff88}
+#pause .psSector{margin-top:8px;font-size:13px;font-weight:700;letter-spacing:4px;color:var(--c)}
+#pause .psMenu{display:grid;gap:9px}
+#pause .psBtn{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;width:100%;padding:13px 16px;text-align:left;color:#dffcff;background:linear-gradient(90deg,#37f5ff17,#37f5ff05);border:0;box-shadow:inset 3px 0 0 #37f5ff66,inset 0 0 0 1px #37f5ff2e;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%);font:800 17px 'Barlow Condensed','Arial Narrow',system-ui,sans-serif;letter-spacing:3px;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s}
+#pause .psBtn i{font:600 11px monospace;color:var(--c);letter-spacing:0}
+#pause .psBtn kbd{font:700 10px monospace;letter-spacing:1px;padding:2px 6px;border:1px solid currentColor;opacity:.65}
+#pause .psBtn:hover,#pause .psBtn:focus-visible{outline:0;transform:translateX(6px);background:linear-gradient(90deg,#37f5ff45,#37f5ff0f);box-shadow:inset 6px 0 0 var(--c),inset 0 0 0 1px var(--c)}
+#pause .psBtn.go{color:#021018;background:linear-gradient(90deg,var(--c),#a6fcff);box-shadow:none}
+#pause .psBtn.go i{color:#021018}
+#pause .psBtn.go:hover,#pause .psBtn.go:focus-visible{filter:brightness(1.12) drop-shadow(0 0 10px #37f5ff);box-shadow:inset 8px 0 0 #021018}
+#pause .psBtn.exit:hover,#pause .psBtn.exit:focus-visible{background:linear-gradient(90deg,#ff3fb445,#ff3fb40f);box-shadow:inset 6px 0 0 var(--m),inset 0 0 0 1px var(--m)}
+#pause .psData{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
+#pause .psData div{padding:7px 10px;background:#37f5ff0b;border-top:1px solid #37f5ff55}
+#pause .psData dt{font-size:10px;font-weight:700;letter-spacing:3px;color:#6fa9bb}
+#pause .psData dd{margin:2px 0 0;font:800 21px 'Barlow Condensed','Arial Narrow',monospace;font-variant-numeric:tabular-nums;letter-spacing:1px}
+#pause .psRoute{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:11px;font-weight:700;letter-spacing:3px;color:#6fa9bb}
+#pause .psRoute div{flex:1;height:7px;background:repeating-linear-gradient(90deg,#37f5ff24 0 6px,transparent 6px 9px)}
+#pause .psRoute u{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--c) 0 6px,transparent 6px 9px)}
+@keyframes psSpin{to{transform:rotate(360deg)}}
+@keyframes psScan{from{top:-120px}to{top:100%}}
+@keyframes psBlink{50%{opacity:.35}}
+@keyframes psBoot{from{opacity:0;transform:scaleY(.04) scaleX(.9)}60%{opacity:1;transform:scaleY(1.02)}to{transform:none}}
+@media(max-width:620px),(max-height:520px){
+ #pause .psPanel{padding:10px 20px 12px}
+ #pause .psBody{grid-template-columns:.7fr 1.3fr;gap:12px;padding:9px 0}
+ #pause .psReactor{width:min(90px,100%)}
+ #pause h2{font-size:26px;letter-spacing:3px}
+ #pause .psBtn{padding:8px 10px;font-size:14px;letter-spacing:1px}
+ #pause .psData dd{font-size:15px}
+ #pause .psData dt{letter-spacing:1px}
+ #pause .psTop{letter-spacing:2px;font-size:10px}
+}
+@media(max-width:480px){#pause .psBody{grid-template-columns:1fr}#pause .psReactor{display:none}#pause .psData{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){#pause *,#pause *:after{animation:none!important;transition:none!important}}
+</style>
 
 <link rel="stylesheet" href="podium.css">
 <div id="finish" class="overlay hide">
@@ -13439,7 +13514,8 @@ function vrBuildSkyHighway(){
   poolCylNeon.push({x:cx,y:18.4,z:cz,w:baseR+4.2,h:.55,d:baseR+4.2,color:NEON.violet});
   // lower shaft (podium -> ring underside)
   const lowerTop=max(24,r.y0-12);
-  if(lowerTop>20)poolCyl[style].push({x:cx,y:(20+lowerTop)/2,z:cz,w:baseR,h:lowerTop-20,d:baseR,color:0xffffff});
+  /* start inside the podium caisson (top y=18.2) so no shaft hangs above it */
+  if(lowerTop>17)poolCyl[style].push({x:cx,y:(17+lowerTop)/2,z:cz,w:baseR,h:lowerTop-17,d:baseR,color:0xffffff});
   // sky-lobby collars below and above the helix
   poolCylSolid.push({x:cx,y:r.y0-8,z:cz,w:baseR+1.9,h:4.6,d:baseR+1.9,color:0x1f2c40});
   poolCylNeon.push({x:cx,y:r.y0-8,z:cz,w:baseR+2.05,h:.7,d:baseR+2.05,color:NEON.violet});
@@ -13988,9 +14064,23 @@ function vrBuildDeepCore(fx){
  const hallW=m=>{let w=0;for(const z of stunts){const d=Math.max(z.s0-(A+m),(A+m)-(z.land!==undefined?z.land:z.s1),0);w=Math.max(w,1-sm(sat((d-20)/90)));}return w;};
  const coreW=m=>sm(sat((m-(k0-110))/110))*(1-sm(sat((m-k1)/110)));
  const rockW=m=>sm(sat((R.dive[Math.round(clamp(m,0,L))]-105)/30));
+ /* Loops, corkscrews and the inversion swing far off the centreline and roll
+    below deck level: widen the hall to their real footprint and drop the floor
+    into a pit under them, so no slab or rock ever crosses the ribbon. */
+ const acro=stunts.filter(z=>z.kind!=='ramp');
+ const reach=new Float32Array(L+1);
+ for(const z of acro)for(let s=z.s0;s<=z.s1;s+=1){
+  const m0=clamp(Math.round(s-A),0,L),p=at(m0),w=roadHalfWidth(s)+1.2;
+  let need=0;
+  for(const x of [-w,w]){const q=point(s,x,0);need=Math.max(need,Math.abs((q.x-p.x)*cos(p.h)+(q.z-p.z)*sin(p.h)));}
+  need=need*1.2+10;
+  for(let d=-70;d<=70;d++){const i=m0+d;if(i>=0&&i<=L)reach[i]=Math.max(reach[i],need*(1-.55*sm(sat((Math.abs(d)-14)/56))));}
+ }
+ const pitW=m=>{let w=0;for(const z of acro){const d=Math.max(z.s0-(A+m),(A+m)-z.s1,0);w=Math.max(w,1-sm(sat(d/22)));}return w;};
+ const PIT=-11;
  const section=m=>{
   const h=hallW(m),k=coreW(m),open=Math.max(h,k);
-  return{a:lerp(edge(m),k>h?66:46,open),wall:lerp(5.4,k>h?20:17,open),rise:lerp(5.8,k>h?40:31,open),open,rock:Math.max(rockW(m),open),core:k};
+  return{a:Math.max(lerp(edge(m),k>h?66:46,open),reach[Math.round(clamp(m,0,L))]),wall:lerp(5.4,k>h?20:17,open),rise:lerp(5.8,k>h?40:31,open),open,rock:Math.max(rockW(m),open),core:k};
  };
  const N=36; /* 0..8 left wall, 8..28 arch, 28..36 right wall */
  const profile=(S,j,base=0)=>{
@@ -14020,7 +14110,7 @@ function vrBuildDeepCore(fx){
 
  /* shell: concrete lining near the surface, rough rock deeper down */
  const shell=(rocky)=>(m,j)=>{
-  const S=section(m),q=profile(S,j,m>=open0-2&&m<=open1+2?-31:0);let lat=q[0],h=q[1];
+  const S=section(m),q=profile(S,j,m>=open0-2&&m<=open1+2?-31:PIT*pitW(m));let lat=q[0],h=q[1];
   if(rocky){
    const amp=.55+S.open*3.4,n=sin(j*2.7+m*.19)*.5+sin(j*5.3-m*.33)*.3+sin(m*.071+j*1.1)*.6;
    const out=Math.max(-.15,n)*amp;lat+=Math.sign(lat)*out*Math.abs(lat)/S.a;h+=out*sat((h-S.wall)/S.rise);
@@ -14043,15 +14133,17 @@ function vrBuildDeepCore(fx){
   strip(tileMat,a,b,4,2,(m,j)=>{const S=section(m),k=(.5+.45*pool(m))*(j===2?.8:1);return{p:P(m,side*(S.a-.07),[-.3,1.6,3.6][j]),c:[k,k,k]};},.55,1/5);
  const floorFn=(m,j)=>{
   const S=section(m),w=hw(m),xs=[-S.a,-w-1.35,-w-1.3,0,w+1.3,w+1.35,S.a],hs=[.22,.22,-.42,-.42,-.42,.22,.22];
-  const k=(j===2||j===3||j===4?.16:.34+.22*pool(m));const heat=S.core*.5;
-  return{p:P(m,xs[j],hs[j]),c:[k+heat*.4,k,k*.96]};
+  const k=(j===2||j===3||j===4?.16:(.34+.22*pool(m))*(1-.55*S.open));const heat=S.core*.5,sink=pitW(m);
+  return{p:P(m,xs[j],lerp(hs[j],PIT,sink)),c:[k*(1+.15*S.open)+heat*.4,k*(1-.04*S.open),k*(.96-.16*S.open)]};
  };
  /* the core chamber has no floor: the road rides a viaduct over the lava */
  /* rock faces closing the ends of the lava pit */
  for(const [m,dir] of [[open0,1],[open1,-1]])strip(rockMat,m-.6,m+.6,2,12,(q,j)=>{const S=section(m),lat=(j/12-.5)*2*(S.a+2),top=q>m?-31:-.3,k=.34;return{p:P(m,lat,dir>0?top:(top===-.3?-31:-.3)),c:[k*1.5,k*.8,k*.5]};},.5,2);
  strip(liningMat,0,open0,3,6,floorFn,1.3,1/8);
  strip(liningMat,open1,L,3,6,floorFn,1.3,1/8);
- strip(liningMat,open0,open1,4,6,(m,j)=>{const w=hw(m)+1.6,xs=[-w,-w,-w*.72,0,w*.72,w,w],hs=[.05,-1.2,-3.4,-3.8,-3.4,-1.2,.05],k=[.55,.45,.5,.7,.5,.45,.55][j];return{p:P(m,xs[j],hs[j]),c:[k*1.15,k*.7,k*.52]};},1.1,1/8);
+ /* viaduct underside, left out wherever a stunt rolls off the flat deck */
+ const belly=(m,j)=>{const w=hw(m)+1.6,xs=[-w,-w,-w*.72,0,w*.72,w,w],hs=[.05,-1.2,-3.4,-3.8,-3.4,-1.2,.05],k=[.55,.45,.5,.7,.5,.45,.55][j];return{p:P(m,xs[j],hs[j]),c:[k*1.15,k*.7,k*.52]};};
+ for(let m=open0;m<open1;m+=4)if(pitW(m)<.01&&pitW(Math.min(open1,m+4))<.01)strip(liningMat,m,Math.min(open1,m+4),4,6,belly,1.1,1/8);
 
  /* ---- open cuttings: retaining walls from road level up to the streets ---- */
  const cuts=[[0,mIn],[mOut,L]];
@@ -14064,10 +14156,11 @@ function vrBuildDeepCore(fx){
     const e=edge(m),y=at(m).y,hgt=lerp(.3,tp(m)-y,fade(m)),k=[.26,.38,.48,.52][j];
     return{p:P(m,side*e,[-.5,hgt*.3,hgt*.7,hgt][j]),c:[k,k,k*1.03]};
    },.55,1/8);
-   strip(flatMat,a,b,3,3,(m,j)=>{ /* coping laid over the cut ground edge */
-    const e=edge(m),y=at(m).y,hgt=lerp(.3,tp(m)-y,fade(m)),k=[.3,.4,.27,.18][j];
-    return{p:P(m,side*(e+[-.25,-.25,2.6,2.6][j]),[hgt-.6,hgt+.12,hgt+.12,hgt-1.4][j]),c:[k,k,k*1.05]};
-   },1,1);
+   strip(liningMat,a,b,3,3,(m,j)=>{ /* jointed concrete coping over the cut ground edge: kept
+      dark so it reads as a kerb and not as a pale stream beside the road */
+    const e=edge(m),y=at(m).y,hgt=lerp(.3,tp(m)-y,fade(m)),k=[.11,.17,.12,.09][j];
+    return{p:P(m,side*(e+[-.25,-.25,2.6,2.6][j]),[hgt-.6,hgt+.12,hgt+.12,hgt-1.4][j]),c:[k*1.04,k,k*1.02]};
+   },.9,1/6);
    for(let m=a+14;m<b-6;m+=14){ /* LED wall washers */
     if(fade(m)<.9||tp(m)-at(m).y<2.6)continue;
     const p=P(m,side*(edge(m)-.12),1.9),l=box(world,basic(0x9ff4ff),p.x,p.y,p.z,.1,.18,3.2);l.rotation.y=-at(m).h;
@@ -14133,13 +14226,17 @@ function vrBuildDeepCore(fx){
   if(Math.max(S.open,S2.open)<.12){
    for(const [h,t] of [[4.35,.16],[4.75,.1]])vrFxBeam(fans,dark,P(m,-S.a+.3,h),P(m+12,-S2.a+.3,h),t,t);
    vrFxBeam(fans,red,P(m,S.a-.25,4.3),P(m+12,S2.a-.25,4.3),.14,.14);
-   if(S.rock>.5){const q=S.wall+S.rise-1.5,q2=S2.wall+S2.rise-1.5;vrFxBeam(fans,duct,P(m,-3.4,q-.7),P(m+12.3,-3.4,q2-.7),1.5,1.5);}
+   if(S.rock>.5){ /* ventilation pipe tucked into the tunnel shoulder */
+    const q=profile(S,11),q2=profile(S2,11),a=P(m,q[0]*.91,q[1]*.91),b=P(m+12.3,q2[0]*.91,q2[1]*.91);
+    vrFxBeam(fans,dark,a,b,.55,.55);vrFxBeam(fans,steel,a,a.clone().lerp(b,.04),.75,.75);
+    vrFxBeam(fans,steel,a,P(m,q[0]*.99,q[1]*.99),.16,.16);
+   }
   }
  }
  /* steel arch ribs through the rock and the halls */
  for(let m=lineEnd;m<lineStart;m+=18){
-  const S=section(m),t=lerp(.34,1.1,S.open);let prev=null;
-  for(let j=0;j<=36;j+=2){const q=profile(S,j),p=P(m,q[0]*.975,q[1]*.975);if(prev)vrFxBeam(fans,steel,prev,p,t,t);if(prev&&S.open>.5&&j>10&&j<=26&&(j/2)%2)vrFxBeam(fans,warm,prev.clone().setY(prev.y-t),p.clone().setY(p.y-t),.18,.18);prev=p;}
+  const S=section(m),t=lerp(.34,1.1,S.open),base=PIT*pitW(m);let prev=null;
+  for(let j=0;j<=36;j+=2){const q=profile(S,j,base),p=P(m,q[0]*.975,q[1]*.975);if(prev)vrFxBeam(fans,steel,prev,p,t,t);if(prev&&S.open>.5&&j>10&&j<=26&&(j/2)%2)vrFxBeam(fans,warm,prev.clone().setY(prev.y-t),p.clone().setY(p.y-t),.18,.18);prev=p;}
  }
  /* refuge doors, SOS cabinets and roadside reflectors */
  for(let m=mIn+70,i=0;m<mOut-40;m+=95,i++){
@@ -14860,6 +14957,8 @@ function vrLandStunt(){
  const rolls=Math.floor(abs(player.airRoll)/TAU+.001);
  const spins=Math.floor(abs(player.airSpin)/TAU+.001);
 
+ player.landSpin=player.airSpin-TAU*Math.round(player.airSpin/TAU);
+ player.landRoll=player.airRoll-TAU*Math.round(player.airRoll/TAU);
  player.airH=0;
  player.vy=0;
  player.airSpin=0;
@@ -25739,7 +25838,9 @@ $("world").addEventListener("pointerdown",e=>{
 $("world").addEventListener("pointermove",e=>{
  if(!dragging)return;
 
- orbit+=(e.clientX-dragX)*.008;
+ /* The camera orbits the car, so it moves against the drag to make the car
+    itself turn the way the pointer goes. */
+ orbit-=(e.clientX-dragX)*.008;
  dragX=e.clientX;
 });
 
@@ -26680,7 +26781,7 @@ function audioUpdate(){
 function displayAudio(){
  sound=mix?.enabled??false;
  $('audioBtn').textContent=$('menuAudio').textContent=sound?'♫':'×';
- $('pauseSound').textContent=sound?'MUTE SOUND':'ENABLE SOUND';
+ $('pauseSoundText').textContent=sound?'MUTE SOUND':'ENABLE SOUND';
 }
 function toggleAudio(){startAudio();mix?.setEnabled(!sound);displayAudio()}
 $('pauseSound').onclick=toggleAudio;
@@ -27263,7 +27364,15 @@ function pauseToggle(){
 
   resetKeys();
 
+  $('psPos').textContent=player.rank+' / '+modeCarCount();
+  $('psLap').textContent=Math.max(1,Math.min(player.lap,modeLaps()))+' / '+modeLaps();
+  $('psTime').textContent=formatTime(elapsed);
+  $('psSpeed').textContent=Math.round(Math.abs(player.v)*3.6)+' KM/H';
+  $('psSector').textContent=WTsectorName(player.s);
+  const done=Math.round(clamp(player.s/track.length,0,1)*100);
+  $('psProg').textContent=done+'%';$('psBar').style.width=done+'%';
   show("pause");
+  $('resume').focus({preventScroll:true});
   show("touch",false);
   show("ctrlHint",false);
  }
@@ -34224,13 +34333,17 @@ function physics(dt){
  player.prevWheel=player.wheel;
  player.prevVx=player.vx;
  player.prevSteering=player.steering;
- if(trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))){
+ if(trackIndex===0||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11))){
   player.prevAirH=player.airH;player.prevAirRoll=player.airRoll;
   player.prevAirPitch=player.airPitch;player.prevBodyRoll=player.bodyRoll;
   player.prevLoad=player.loadPitch;
  }
 
  elapsed+=dt;
+ const settle=Math.exp(-9*dt);
+ player.landSpin=(player.landSpin||0)*settle;
+ player.landRoll=(player.landRoll||0)*settle;
+ player.landPitch=(player.landPitch||0)*settle;
 
  const kd=(act)=>{const c=vrKeyMap[act];return !!(c&&keys[c])||(!(act in vrCustomKeys)&&VR_ALT_KEYMAP[act]&&keys[VR_ALT_KEYMAP[act]]);};
  let gas=max(
@@ -34815,7 +34928,7 @@ function physics(dt){
     player.airTime=0;
     player.airSpin=0;
     player.airRoll=0;
-    player.airPitch=clamp(Math.atan2(player.vy,max(14,abs(vf)))*.72,-.55,.55);
+    player.airPitch=0; // eased toward the flight path by the integrator
 
     announce(z.mag?"MAG LAUNCH!":"MEGA LAUNCH!",.82,"#ff9d4d");
     beep(190,.22,.2,"sawtooth");
@@ -34840,7 +34953,9 @@ function physics(dt){
   const prevAirH=player.airH;
   player.airH+=player.vy*dt;
    if(trackIndex===13&&!player.fall)player.airH+=vrXnLandingLift(player.prevS)-vrXnLandingLift(player.s);
-  if((trackIndex===0||(trackIndex===2||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))))player.airH+=canyonBack(player.prevS)-canyonBack(player.s);
+  /* Circuit 01's road has no drop behind the ramp lip, so it gets no cliff
+     compensation (it pushed airH below zero and cancelled the launch). */
+  if(trackIndex===2||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))player.airH+=canyonBack(player.prevS)-canyonBack(player.s);
   player.vy-=VR_GRAVITY*dt;
 
   // VR_OPEN_EDGE (v14.2): off the lane over an elevated span there is no
@@ -34934,6 +35049,7 @@ function physics(dt){
    player.airH=0;
    player.air=false;
    player.vy=0;
+   player.landPitch=player.airPitch;
    player.airPitch=0;
    vrLandStunt();
   }
@@ -35076,6 +35192,7 @@ let vrNoAutoRender=false;
 let vrAutoPilot=false;
 let vrFreezeSim=false;
 
+let vrCamWasLoop=false,vrCamEase=0;
 function updateCamera(dt){
  vrCamTick++;
  if(state==="garage"){
@@ -35345,11 +35462,15 @@ function updateCamera(dt){
     trailed ~4 m at speed, then snapped to zero in a single frame at every
     stunt boundary (visible as the car jumping). */
  if(trackIndex===0||(trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=13)))){
-  const cut=snapCamera||cameraMode===2||inLoop||(xeno&&vrXnRollWeight(rs)>.01);
+  const soft=trackIndex===0; // Circuit 01 eases across loop boundaries
+  if(soft&&inLoop!==vrCamWasLoop){vrCamWasLoop=inLoop;vrCamEase=1;}
+  vrCamEase=max(0,vrCamEase-dt*1.8);
+  const ease=soft?vrCamEase:0;
+  const cut=snapCamera||cameraMode===2||(inLoop&&!soft)||(xeno&&vrXnRollWeight(rs)>.01);
   const rate=stunt||skyInv&&rs>490&&rs<730?43:21;
-  const blend=cut?1:1-Math.exp(-dt*rate);
+  const blend=cut?1:1-Math.exp(-dt*lerp(rate,7,ease));
   alpineArm.lerp(desiredCamera.sub(base),blend);
-  alpineAim.lerp(desiredTarget.sub(base),cut?1:1-Math.exp(-dt*(stunt?36:14)));
+  alpineAim.lerp(desiredTarget.sub(base),cut?1:1-Math.exp(-dt*lerp(stunt?36:14,7,ease)));
   camera.position.copy(base).add(alpineArm);
   cameraTarget.copy(base).add(alpineAim);
   snapCamera=false;
@@ -35669,6 +35790,20 @@ function switchCamera(){
  );
 }
 
+/* Circuit 01: outside loops and intentional air spins the chassis may only
+   turn so fast, so a crest lip, a landing or a contact-solver hand-over can
+   never rotate the car in a single frame (visual only). */
+const vrPose={q:null,t:0,s:0};
+function vrSteadyPose(car,s){
+ const P=vrPose,dt=clock-P.t,free=vrStuntFrame(s)||Math.abs(player.airSpin||0)+Math.abs(player.airRoll||0)>.2;
+ if(!P.q)P.q=new T.Quaternion();
+ else if(!free&&dt>0&&dt<.1&&Math.abs(s-P.s)<12&&P.q.angleTo(car.quaternion)<1.2){
+  P.q.rotateTowards(car.quaternion,(1.3+Math.abs(player.yaw-player.prevYaw)/fixedStep)*dt);
+  car.quaternion.copy(P.q);
+ }
+ P.q.copy(car.quaternion);P.t=clock;P.s=s;
+}
+
 function updateModels(alpha=1){
  if(state==="garage")return;
 
@@ -35690,7 +35825,7 @@ function updateModels(alpha=1){
  renderPlayer.airSpin=player.airSpin;
  renderPlayer.airRoll=player.airRoll;
  let visualPitch=player.air?player.airPitch:0;
- if((trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))&&alpha<1){
+ if((trackIndex===0||trackIndex===3||(trackIndex===4||trackIndex===5||trackIndex===6||(trackIndex>=7&&trackIndex<=11)))&&alpha<1){
   const mix=(a,b)=>lerp(a??b,b,alpha);
   renderPlayer.yaw=player.prevYaw+vrWrapAngle(player.yaw-player.prevYaw)*alpha;
   renderPlayer.bodyRoll=mix(player.prevBodyRoll,player.bodyRoll);
@@ -35705,10 +35840,11 @@ function updateModels(alpha=1){
  }else{
   placeCar(hero,renderPlayer.s,renderPlayer.x,renderPlayer.yaw,null,{
    h:renderPlayer.airH,
-   spin:renderPlayer.airSpin||0,
-   roll:renderPlayer.airRoll||0,
-   pitch:visualPitch
+   spin:(renderPlayer.airSpin||0)+(player.landSpin||0),
+   roll:(renderPlayer.airRoll||0)+(player.landRoll||0),
+   pitch:visualPitch+(player.landPitch||0)
   });
+  if(trackIndex===0)vrSteadyPose(hero,renderPlayer.s);
   animateCar(hero,renderPlayer,true);
  }
 
@@ -36524,6 +36660,13 @@ $("start").onclick=startRace;
 $("nextCircuit").onclick=vrNextCircuit;
 $("pauseBtn").onclick=pauseToggle;
 $("resume").onclick=pauseToggle;
+$("pause").addEventListener('keydown',e=>{
+ const step={ArrowDown:1,ArrowUp:-1}[e.code];
+ if(!step)return;
+ e.preventDefault();e.stopPropagation();
+ const list=[...$("pause").querySelectorAll('.psBtn')];
+ list[(list.indexOf(document.activeElement)+step+list.length)%list.length].focus();
+});
 $("restart").onclick=()=>beginRaceNow();
 $("again").onclick=()=>beginRaceNow();
 $("tpSkip").onclick=()=>{if(state==="preview")finishTrackPreview(true);};
