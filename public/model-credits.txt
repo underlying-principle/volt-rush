@@ -4,3 +4,10 @@ Source: https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/ferrari
 Adaptations for Volt Rush: transformed and compressed mesh, new materials, lights, aero kits and wheel animation.
 
 Podium driver mesh and skeletal animation clips — adapted from Quaternius, Universal Animation Library (CC0). https://quaternius.com/packs/universalanimationlibrary.html
+
+CarConcept — model and textures by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+Based on a public-domain concept car by Unity Fan.
+Adaptations for Volt Rush: geometry simplified, rescaled and reshaped; new materials, aero kits,
+racing decals and wheel animation. Khronos logos and textures are not used.

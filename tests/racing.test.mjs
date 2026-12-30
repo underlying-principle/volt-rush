@@ -34,7 +34,7 @@ function run(body) {
     enemies: [], namedRivals: [], driverIndex: 0, rosterNames: ['Maya'],
     vehicles: [{name: 'GT'}],
     hero: {userData:{car:{index:0,paint:{color:{getHex:()=>0}}}}},
-    T: {}, scene: {environment:{}}, createPodium: no, ceremony: null,
+    T: {}, scene: {environment:{}}, vrResultsStill: false, VR_CARD_NAMES: [],
     victory: null, preloadVictory: no, playVictory: () => null,
     player: { s: 0, x: 0, rank: 1 },
     save: { records: {}, credits: 0, completed: {}, trophies: {} },

@@ -3,6 +3,15 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## 15.0 — Race build
+
+- Results screen: the 3D podium is gone; real driver portraits are shown after the victory ceremony.
+- Circuits 03–12 have new, individually designed layouts (`tools/design_circuits.cjs`) with a few signature stunts each.
+- Race-track surface: racing line, corner kerbs and exit turf, grid slots, braking bars.
+- 360° sections mag-lock the car to the deck so a rotation can always be completed.
+- Garage: every car is built on a detailed mesh (GT or CarConcept, CC BY 4.0) with its own aero package.
+- Every car on track has a driver.
+
 ## Eight-driver roster & animated victory ceremony
 
 - Added Amara Okafor, Priya Rao, Tane Rangi and Erik Strand: roster portraits, cards, cockpit head/suit/gloves, 3D podium rigs, rival names and numbers.

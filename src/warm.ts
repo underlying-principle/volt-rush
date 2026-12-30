@@ -47,14 +47,14 @@ export function warm(track:number,roster:boolean,tour:boolean,quality:number,tim
   if(track===5&&time==='night')names.push('nightOffice nightStreet');
   if(tour)names.push(...district);
   const queue=[backgrounds[track],...(roster?portraits:near),
-    'engine.html','three.module.js','coachwork.js','cockpit.js','podium.js','victory.js','workshop.js','instruments.js','helmet.js',
-    'gt-lite','reflection.jpg','clouds.jpg','pit-wall.jpg',
-    ...(quality===2?['gt-rift']:[]),
+    'engine.html','three.module.js','coachwork.js','cockpit.js','victory.js','workshop.js','instruments.js','helmet.js',
+    'gt-lite','concept-lite','reflection.jpg','clouds.jpg','pit-wall.jpg',
+    ...(quality===2?['gt-rift','concept']:[]),
     ...Array.from({length:13},(_,i)=>`tracks/${i+1}.jpg`),
     ...(track===7||tour?['horizon.jpg','gravel.jpg','kasbah.jpg']:[]),
-    'glass.jpg','retail.jpg','gt',
+    'glass.jpg','retail.jpg','gt','concept',
     ...names.join(' ').split(' ').map(k=>'maps/'+k+(jpeg.has(k)?'.jpg':'.webp')),
-    ...(!limited?[...backgrounds,'podium-rigs.bin',...portraits]:[])];
+    ...(!limited?[...backgrounds,...portraits]:[])];
   let cancelled=false,busy=0;
   async function next(){
     busy++;

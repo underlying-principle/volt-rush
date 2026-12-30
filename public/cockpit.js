@@ -331,3 +331,35 @@ function buildCabin(T,renderer,spec,id,photo,name,number,source,fit){
   const auto=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();renderer.render(scene,eye);renderer.autoClear=auto;
  };
 }
+
+// Lightweight seated driver for every car that does not carry a full crew rig
+// (the rest of the grid, traffic and the ghost). Four materials, so the caller
+// can merge it into four draw calls.
+export function makeLiteDriver(T,car,color){
+ const {gtSeat,chassis}=car.userData.car;
+ const group=new T.Group();
+ const std=(c,roughness=.6,metalness=.05)=>new T.MeshStandardMaterial({color:c,roughness,metalness});
+ const suit=std(color,.72),shell=std(color,.22,.35),visor=std(0x0a0d12,.08,.85),black=std(0x14161b,.8);
+ const eye=gtSeat?gtSeat.eye:new T.Vector3(-.3,1,.1);
+ const hub=gtSeat?gtSeat.hub:new T.Vector3(-.3,.75,-.35);
+ const add=(g,m,x,y,z)=>{const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);group.add(mesh);return mesh;};
+ const limb=(a,b,r,m)=>{
+  const d=b.clone().sub(a),mesh=add(new T.CapsuleGeometry(r,d.length(),4,8),m,0,0,0);
+  mesh.position.copy(a).addScaledVector(d,.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());
+ };
+ const at=(x,y,z)=>new T.Vector3(eye.x+x,eye.y+y,eye.z+z);
+ add(new T.SphereGeometry(.142,22,16),shell,eye.x,eye.y,eye.z+.02).scale.set(1,1.04,1.1);
+ add(new T.SphereGeometry(.146,22,8,Math.PI*1.08,Math.PI*.84,Math.PI*.36,Math.PI*.24),visor,eye.x,eye.y,eye.z+.015).scale.set(1,1.04,1.1);
+ add(new T.CylinderGeometry(.06,.075,.09,12),black,eye.x,eye.y-.155,eye.z+.04);
+ add(new T.CapsuleGeometry(.14,.2,6,14),suit,eye.x,eye.y-.37,eye.z+.08).scale.set(1.3,1,.85);
+ const wheel=hub.clone();wheel.y+=.02;
+ for(const s of [-1,1]){
+  const shoulder=at(s*.19,-.25,.05),hand=new T.Vector3(wheel.x+s*.15,wheel.y,wheel.z+.02);
+  const elbow=shoulder.clone().lerp(hand,.5);elbow.x+=s*.07;elbow.y-=.07;
+  limb(shoulder,elbow,.052,suit);limb(elbow,hand,.042,suit);
+  add(new T.SphereGeometry(.05,10,8),black,hand.x,hand.y,hand.z);
+ }
+ add(new T.TorusGeometry(.155,.018,8,28),black,wheel.x,wheel.y,wheel.z).rotation.x=-.27;
+ chassis.add(group);
+ return group;
+}
