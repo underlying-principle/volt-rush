@@ -370,7 +370,28 @@ export function markReady() {
   void request(loopFiles.menu).catch(() => {});
 }
 
+/* Countdown cue: a soft, rounded tone (G4 for 3-2-1, a light C-major lift on
+   GO). Synthesised so it stays quiet and clean on phone speakers. */
+function cue(go: boolean) {
+  if (!ctx || !audible()) return;
+  const t = ctx.currentTime;
+  (go ? [523.25, 659.25, 783.99] : [392]).forEach((freq, i) => {
+    const osc = ctx!.createOscillator(), gain = ctx!.createGain();
+    const at = t + i * .035, length = go ? .5 : .2;
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(go ? .045 : .075, at + .025);
+    gain.gain.exponentialRampToValueAtTime(.0001, at + length);
+    osc.connect(gain).connect(bus('Effects'));
+    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+    osc.start(at);
+    osc.stop(at + length + .02);
+  });
+}
+
 export const mixer = {
+  cue,
   channels,
   level: (channel: Channel) => levels[channel],
   setLevel,

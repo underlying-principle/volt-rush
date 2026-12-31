@@ -1,6 +1,6 @@
 // Repeat loads come straight from disk; each file is refreshed in the
 // background so a new deploy shows up on the following visit.
-const CACHE = 'volt-rush-v3';
+const CACHE = 'volt-rush-v4';
 const CORE = ['./', 'engine.html', 'three.module.js', 'coachwork.js', 'cockpit.js', 'victory.js', 'victory/rig.js',
   'instruments.js', 'helmet.js', 'workshop.js', 'playgama-bridge.js', 'playgama-bridge-config.json'];
 

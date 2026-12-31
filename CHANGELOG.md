@@ -3,6 +3,13 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## Circuit 02 — Azure Tidal Hyperway
+
+- Abyssal Glassway (glass tube dive to -50 m, reef, sea life, deep expressways), Halo Stratoway (+112 m), four drivable zigzags, skyline highways with traffic, tide spires, tide planet, holo billboards, one ramp and one corkscrew. Source: `tools/snippets/azure-tidal.js`.
+- Race start: shaders compile and GPU uploads finish before 3-2-1; shadows are no longer toggled mid-race.
+- Countdown: soft synthesised tones replace the loud samples.
+- Handling (road circuits): speed-dependent nose angle limit, release settles the car, chase camera follows part of the yaw.
+
 ## 15.0 — Race build
 
 - Results screen: the 3D podium is gone; real driver portraits are shown after the victory ceremony.
