@@ -3,6 +3,15 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## Circuit 04 — Alpine Ascension
+
+- The original Alpine lap is kept; a 7.6 km expansion forks from the home straight (lap 4.8 km -> 12.24 km).
+- Below the valley: crevasse dive, Glacier Heart ice vaults, frozen Mirror Lake, crystal geode (-136 m).
+- Above it: four stacked zigzag switchbacks, observatory, ski-jump tower, Matterhorn spiral (+224 m), twin-peak skybridge, avalanche alley, bobsleigh run, loop.
+- Companion and valley highways with traffic, a mountain train and cable cars.
+- Barrel ramps, flat spin, perfect landing, shockwave nitro, base-jump shortcut (Circuit 04 only).
+- Source: `tools/snippets/alpine-expansion.js`, applied with `node tools/apply-alpine-expansion.mjs`.
+
 ## Circuit 02 — Azure Tidal Hyperway
 
 - Abyssal Glassway (glass tube dive to -50 m, reef, sea life, deep expressways), Halo Stratoway (+112 m), four drivable zigzags, skyline highways with traffic, tide spires, tide planet, holo billboards, one ramp and one corkscrew. Source: `tools/snippets/azure-tidal.js`.

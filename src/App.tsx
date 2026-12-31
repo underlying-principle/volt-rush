@@ -46,7 +46,7 @@ const tracks = [
   "Xenothyr",
 ];
 const distances = [
-  12.44, 5.6, 10.17, 4.8, 4.2, 6.5, 5.16, 5.52, 5.88, 6.24, 6.72, 7.32, 8.64,
+  12.44, 5.6, 10.17, 12.24, 4.2, 6.5, 5.16, 5.52, 5.88, 6.24, 6.72, 7.32, 8.64,
   11.59,
 ];
 const modes = [
@@ -80,6 +80,9 @@ const keys = [
   ["Steer / air control", "A D / ← →"],
   ["Nitro", "Space"],
   ["Drift / barrel roll", "Shift"],
+  ["Flat spin (Alpine)", "Hold Shift off a ramp"],
+  ["360° spin in air", "Brake"],
+  ["Shockwave (Alpine)", "Space ×3, full bar"],
   ["Camera", "C"],
   ["Pause", "Esc"],
   ["Restart", "R"],
@@ -382,7 +385,7 @@ function App() {
   function launch(v: string) {
     if (v === "race") {
       const t = typeof track === "number" ? track : 0;
-      const key = [t, mode, t === 13 && craft ? 15 : save.car || 0, difficulty].join("-") + (effLaps > 1 ? "-L" + effLaps : "") + (t === 2 ? "-v2" : "");
+      const key = [t, mode, t === 13 && craft ? 15 : save.car || 0, difficulty].join("-") + (effLaps > 1 ? "-L" + effLaps : "") + (t === 2 || t === 3 ? "-v2" : "");
       racedRef.current = { key, ms: save.records?.[key], tt: mode === 2 };
     }
     if(v==="race")mixer.prepareRace();
@@ -527,7 +530,7 @@ function App() {
   const daily = day % 14;
   const best = (i: number) =>
     save.records?.[
-      [i, mode, i === 13 && craft ? 15 : save.car || 0, difficulty].join("-") + (effLaps > 1 ? "-L" + effLaps : "") + (i === 2 ? "-v2" : "")
+      [i, mode, i === 13 && craft ? 15 : save.car || 0, difficulty].join("-") + (effLaps > 1 ? "-L" + effLaps : "") + (i === 2 || i === 3 ? "-v2" : "")
     ];
   const medal = (i: number) => cups[[i, difficulty, mode].join(":")] || 0;
   const words = tracks[track].split(" ");
@@ -985,6 +988,13 @@ function App() {
                             <option value={3}>3 laps</option>
                           </select>
                         </label>
+                      )}
+                      {track === 3 && (
+                        <>
+                          <p><b>Glacier Heart · 5.3 km</b> · Dive under the ice. Hit a barrel ramp with one side of the road for an automatic roll.</p>
+                          <p><b>Matterhorn · 8.7 km</b> · Keep left as the spiral begins to BASE JUMP past the whole loop.</p>
+                          <p><b>Shockwave nitro</b> · With the bar at least 85% full, tap nitro three times fast. Hold drift off a flat ramp for a flat spin.</p>
+                        </>
                       )}
                       {track === 0 && (
                         <>
