@@ -735,3 +735,12 @@ First versioned release. The complete game is a single self-contained `index.htm
 
 - Requires a WebGL 2 capable browser.
 - Progress is stored in `localStorage` and is per-browser, per-device.
+
+## Circuit 03 · Crimson Canyon expansion
+
+- Lap extended from 4.65 km to 10.17 km. The original lap is unchanged up to 4.33 km, then forks into two new districts and rejoins the home straight.
+- Devil's Throat Deep: zigzag dive into a new chasm (about -112 m), turquoise river, Copper Ghost Mine.
+- Thunderbird Skyway: stacked switchback highways, summit at about +216 m, Eagle's Nest spiral with a split route, corkscrew, three extra ramps and four half-road barrel-roll ramps.
+- Decorative highways with moving trucks, mine railway with steam train, natural arches, balloons and condors.
+- Canyon records and ghosts are keyed `-v2` because the lap length changed.
+- Source: `tools/snippets/crimson-expansion.js`; re-inject with `node tools/apply-crimson-expansion.mjs`.

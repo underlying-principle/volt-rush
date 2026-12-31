@@ -46,7 +46,7 @@ const tracks = [
   "Xenothyr",
 ];
 const distances = [
-  12.44, 5.6, 4.65, 4.8, 4.2, 6.5, 5.16, 5.52, 5.88, 6.24, 6.72, 7.32, 8.64,
+  12.44, 5.6, 10.17, 4.8, 4.2, 6.5, 5.16, 5.52, 5.88, 6.24, 6.72, 7.32, 8.64,
   11.59,
 ];
 const modes = [
@@ -382,7 +382,7 @@ function App() {
   function launch(v: string) {
     if (v === "race") {
       const t = typeof track === "number" ? track : 0;
-      const key = [t, mode, t === 13 && craft ? 15 : save.car || 0, difficulty].join("-") + (effLaps > 1 ? "-L" + effLaps : "");
+      const key = [t, mode, t === 13 && craft ? 15 : save.car || 0, difficulty].join("-") + (effLaps > 1 ? "-L" + effLaps : "") + (t === 2 ? "-v2" : "");
       racedRef.current = { key, ms: save.records?.[key], tt: mode === 2 };
     }
     if(v==="race")mixer.prepareRace();
@@ -527,7 +527,7 @@ function App() {
   const daily = day % 14;
   const best = (i: number) =>
     save.records?.[
-      [i, mode, i === 13 && craft ? 15 : save.car || 0, difficulty].join("-") + (effLaps > 1 ? "-L" + effLaps : "")
+      [i, mode, i === 13 && craft ? 15 : save.car || 0, difficulty].join("-") + (effLaps > 1 ? "-L" + effLaps : "") + (i === 2 ? "-v2" : "")
     ];
   const medal = (i: number) => cups[[i, difficulty, mode].join(":")] || 0;
   const words = tracks[track].split(" ");

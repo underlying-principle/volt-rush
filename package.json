@@ -13,7 +13,6 @@
     "@fontsource/barlow": "^6.0.2",
     "@fontsource/barlow-condensed": "^6.0.2",
     "@playgama/bridge": "^2.5.4",
-    "@tailwindcss/postcss": "^4.3.5",
     "clsx": "2.1.1",
     "lucide-react": "^1.98.0",
     "react": "19.2.6",
@@ -21,6 +20,7 @@
     "tailwind-merge": "3.4.0"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/vite": "4.1.17",
     "@types/node": "22.19.17",
     "@types/react": "19.2.7",
