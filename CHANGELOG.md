@@ -3,6 +3,14 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## Circuit 05 — Blackout Protocol
+
+- The original 4.2 km Midnight District lap is kept; a 7.1 km district branches off the home straight (lap 11.23 km, one lap).
+- The Sump (-72 m storm drains, ghost metro, turbine hall), Spaghetti Junction (zigzag weave, self-crossing cloverleaf, decorative stacked highways with traffic), Stormcrown (rooftops, Needle double helix, lightning, helicopter), cable corkscrew, zigzag Neon Dive, night market.
+- Drivable shortcuts: Maintenance Pipe, Mag-Lift Clover Cut, Billboard Smash Leap.
+- Now on Circuit 05: half-road barrel ramps, Shockwave nitro (3 taps), drift flat spins, perfect landing, air takedowns, near-miss haulers.
+- Source: `tools/snippets/midnight-expansion.js`, applied with `node tools/apply-midnight-expansion.mjs`.
+
 ## Circuit 04 — Alpine Ascension
 
 - The original Alpine lap is kept; a 7.6 km expansion forks from the home straight (lap 4.8 km -> 12.24 km).

@@ -48,7 +48,7 @@ Difficulty climbs with the circuit, not just the AI setting: later tracks have l
 | 02 | Azure Coast | 4400 m | Daylight coastal, water |
 | 03 | Crimson Canyon | 4650 m | Desert rock, canyon walls |
 | 04 | Alpine Pass | 4800 m | Mountain, snow, elevation |
-| 05 | Midnight District | 4200 m | Dark urban |
+| 05 | Midnight District | 11227 m | Rain and neon + Blackout Protocol: storm-drain metro (-72 m), stacked expressway junction, rooftop double helix (+195 m), night market, 3 drivable shortcuts |
 | 06 | World Tour | 6500 m | Long combined circuit |
 | 07 | Sakura Heights | 5160 m | Blossom avenues, torii gates |
 | 08 | Solar Mirage | 5520 m | Solar fields, golden dunes |
