@@ -46,7 +46,7 @@ const tracks = [
   "Xenothyr",
 ];
 const distances = [
-  12.44, 5.6, 10.17, 12.24, 11.23, 15.56, 12.48, 13.31, 15.65, 14.65, 6.72, 7.32, 8.64,
+  12.44, 5.6, 10.17, 12.24, 11.23, 15.56, 12.48, 13.31, 15.65, 14.65, 17.34, 7.32, 8.64,
   11.59,
 ];
 const modes = [
@@ -994,6 +994,14 @@ function App() {
                           <p><b>Glacier Heart · 5.3 km</b> · Dive under the ice. Hit a barrel ramp with one side of the road for an automatic roll.</p>
                           <p><b>Matterhorn · 8.7 km</b> · Keep left as the spiral begins to BASE JUMP past the whole loop.</p>
                           <p><b>Shockwave nitro</b> · With the bar at least 85% full, tap nitro three times fast. Hold drift off a flat ramp for a flat spin.</p>
+                        </>
+                      )}
+                      {track === 10 && (
+                        <>
+                          <p><b>Magma Trident · three highways</b> · Steer left for Obsidian Ridge, hold centre for the Causeway, right for the Lava Trench.</p>
+                          <p><b>Throat Leap shortcut</b> · Nitro off the left lip as the volcanic vent begins to jump the whole spiral.</p>
+                          <p><b>Stunts</b> · Twisted basalt wedges barrel-roll you. Hold drift off a flat ramp for a flat spin. With nitro at 80%+, tap it three times for a Shockwave.</p>
+                          <p><b>Hazards</b> · Volcanic bombs, lava geysers, toppling basalt columns and ore haulers.</p>
                         </>
                       )}
                       {track === 0 && (

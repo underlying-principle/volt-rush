@@ -16,3 +16,10 @@ sky1: kloppenheim_06_puresky
 sky2: venice_sunset
 
 Glass, retail, palm and conifer images generated for this project. Other images, models, music and code are from the supplied Volt Rush repository or derived from its materials.
+
+Obsidian Rift expansion (or-*.jpg): colour graded, made tileable, and with
+normal / emissive maps derived from these sources.
+Poly Haven (CC0): dark_rock, rock_wall_10, cliff_side, metal_plate.
+Pexels (Pexels License): lava aerial 7301338 Bjorn Austmar Thorsson; lava aerial
+13768275 Bjorn Austmar Thorsson; molten lava 14918662 Turgay Koca; basalt columns
+4457406 picjumbo.com; crystals 10545701 Gleb Korovko; eruption 36502976 Diego Giron.

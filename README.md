@@ -54,7 +54,7 @@ Difficulty climbs with the circuit, not just the AI setting: later tracks have l
 | 08 | Solar Mirage | 5520 m | Solar fields, golden dunes |
 | 09 | Arctic Pulse | 5880 m | Ice spires, glacier arches |
 | 10 | Emerald Monsoon | 14651 m | Rainforest, tropical rain + Cenote & Canopy Protocol: three-highway temple trident, open cenote spiral (-82 m), underworld river cave, root climb, storm switchbacks, World Tree spiral (+244 m), twin-deck cloud skyway, Cenote Leap shortcut, barrel ramps, nitro bottles, falling trees and flash floods. Source: `tools/snippets/monsoon-canopy/`, applied with `node tools/apply-monsoon-canopy.mjs` |
-| 11 | Obsidian Rift | 6720 m | Volcanic canyon, lava glow |
+| 11 | Obsidian Rift | 17339 m | Volcanic canyon + Vulcan Pyre Protocol: three-highway magma trident, vent spiral, geode and foundry earth core, stratovolcano switchbacks, Pyre Spire, ash-cloud skyway, layered highways. Source: `tools/snippets/obsidian-forge/`, applied with `node tools/apply-obsidian-forge.mjs` |
 | 12 | Eclipse Protocol | 7320 m | Neon megastructures, final challenge |
 | 13 | Skybound Circuit | 7724 m | 72.4 km megatower: 6 ascending rotations, 2 core transits, 12 checkpoints, orbital crown, containment / ERS / mag-lock deep systems |
 | 14 | Xenothyr | 11591 m | Eternal Machine World: 6 districts, 360° Dimensional Fold, 170 m reactor helix, 5 Phase gateways, 4 abilities + AXIOM-01 |

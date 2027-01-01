@@ -3,6 +3,21 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## Circuit 11 — Vulcan Pyre Protocol
+
+Obsidian Rift grows from 6.7 km to 17.3 km. The original lap is kept; the road peels off the west caldera
+straight (s 4860) and rejoins at s 5240 of the original survey.
+
+- Districts: Obsidian Shards zig-zags, Magma Trident (three highways), The Throat (360 degree vent spiral),
+  Geode Cathedral, Vulcan Foundry (twin road), Basalt Chimney, Cinder Switchbacks, Pyre Spire, Ash Crown
+  (twin deck), Pyroclast Descent.
+- Road architecture: forks, Throat Leap shortcut, ramps, corkscrew, loop, barrel wedges, layered highway network
+  with traffic, companion and zig-zag overpasses.
+- Mechanics (whole circuit 11): nitro bottles, flat spins, shockwave nitro, near misses, air takedowns, perfect
+  runs, ore haulers, fuel drums, rockfalls, lava geysers, volcanic bombs.
+- Art: `public/maps/or-*.jpg` (sources in `public/maps/credits.txt`).
+- Source: `tools/snippets/obsidian-forge/`, applied with `node tools/apply-obsidian-forge.mjs`.
+
 ## Circuit 09 — Arctic Overdrive
 
 - Arctic Pulse grows from 5.88 km to 15.65 km; the original lap is kept, and the new road leaves the home straight and rejoins it.
