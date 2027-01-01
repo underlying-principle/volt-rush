@@ -54,6 +54,7 @@ export function warm(track:number,roster:boolean,tour:boolean,quality:number,tim
     ...(quality===2?['gt-rift','concept']:[]),
     ...Array.from({length:13},(_,i)=>`tracks/${i+1}.jpg`),
     ...(track===7||tour?['horizon.jpg','gravel.jpg','kasbah.jpg']:[]),
+    ...(track===8?['ice','abyss','station','floe'].map(k=>'maps/ap-'+k+'.jpg'):[]),
     'glass.jpg','retail.jpg','gt','concept',
     ...names.join(' ').split(' ').map(k=>'maps/'+k+(jpeg.has(k)?'.jpg':'.webp')),
     ...(!limited?[...backgrounds,...portraits]:[])];

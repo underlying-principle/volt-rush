@@ -3,6 +3,14 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## Circuit 09 — Arctic Overdrive
+
+- Arctic Pulse grows from 5.88 km to 15.65 km; the original lap is kept, and the new road leaves the home straight and rejoins it.
+- Districts: Aurora Interchange, Crystal Fork, Beneath the Shelf (-114 m), Icebreaker Graveyard, Polar Spaceport, Aurora Twin Skyway (+236 m), Calving Descent.
+- Two drivable forks, curved barrel-roll ramps, drift flat spin, shockwave nitro, falling ice, rocket launch, traffic on surrounding highways.
+- Source: tools/snippets/arctic-overdrive*.js, injected with `node tools/apply-arctic-overdrive.mjs`. Textures: public/maps/ap-*.jpg.
+- Records for circuit 09 use a new "-v2" key because the lap length changed.
+
 ## Helios Protocol — Circuit 08 expansion
 
 - Solar Mirage grows from 5.52 km to 13.31 km. The original lap keeps its layout; the road forks west off the home straight and rejoins it.
