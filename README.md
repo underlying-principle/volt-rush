@@ -50,7 +50,7 @@ Difficulty climbs with the circuit, not just the AI setting: later tracks have l
 | 04 | Alpine Pass | 4800 m | Mountain, snow, elevation |
 | 05 | Midnight District | 11227 m | Rain and neon + Blackout Protocol: storm-drain metro (-72 m), stacked expressway junction, rooftop double helix (+195 m), night market, 3 drivable shortcuts |
 | 06 | World Tour | 15559 m | Four-biome grand loop + Golden Meridian: drydock and metro under the bay (-66 m), stacked highways, tower helix, suspension skyway and airship terminal (+190 m), 3 shortcuts |
-| 07 | Sakura Heights | 5160 m | Blossom avenues, torii gates |
+| 07 | Sakura Heights | 12483 m | Blossom avenues + Tenku Protocol: thousand-torii descent, koi river gorge, lantern caverns (-40 m), World Tree double spiral, dragon-spine switchbacks, sky shrine isles (+178 m), stacked expressways, 3 shortcuts |
 | 08 | Solar Mirage | 5520 m | Solar fields, golden dunes |
 | 09 | Arctic Pulse | 5880 m | Ice spires, glacier arches |
 | 10 | Emerald Monsoon | 6240 m | Rainforest, tropical rain |

@@ -3,6 +3,15 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## Tenku Protocol — Circuit 07 expansion
+
+- Sakura Heights grows from 5.16 km to 12.48 km. The original lap is unchanged; the road leaves the home straight and rejoins it.
+- New districts: Senbon torii descent, Koi River gorge, Yomi lantern caverns, Goshinboku spiral, Ryu dragon spine, Tenku shrine isles, Pagoda interchange.
+- 3 drivable shortcuts, 24 scenery highways with moving traffic, ramps, curved barrel-roll wedges, corkscrew, wall-ride hairpins.
+- Circuit 07 now has shockwave nitro, flat spins, air takedowns, breakable sake stacks, yellow nitro, swinging bells, daruma hazards and truck traffic.
+- Source: `art/sakura-tenku.js`, applied with `node tools/apply-sakura-tenku.cjs`. Textures: `public/maps/sk-*.jpg`.
+- Circuit 07 records use a new key because the lap length changed.
+
 ## Circuit 06 — Golden Meridian
 
 - The original 6.5 km World Tour lap keeps its layout and scenery; a district over the western bay forks from the home straight (lap 15.56 km).
