@@ -53,7 +53,7 @@ Difficulty climbs with the circuit, not just the AI setting: later tracks have l
 | 07 | Sakura Heights | 12483 m | Blossom avenues + Tenku Protocol: thousand-torii descent, koi river gorge, lantern caverns (-40 m), World Tree double spiral, dragon-spine switchbacks, sky shrine isles (+178 m), stacked expressways, 3 shortcuts |
 | 08 | Solar Mirage | 5520 m | Solar fields, golden dunes |
 | 09 | Arctic Pulse | 5880 m | Ice spires, glacier arches |
-| 10 | Emerald Monsoon | 6240 m | Rainforest, tropical rain |
+| 10 | Emerald Monsoon | 14651 m | Rainforest, tropical rain + Cenote & Canopy Protocol: three-highway temple trident, open cenote spiral (-82 m), underworld river cave, root climb, storm switchbacks, World Tree spiral (+244 m), twin-deck cloud skyway, Cenote Leap shortcut, barrel ramps, nitro bottles, falling trees and flash floods. Source: `tools/snippets/monsoon-canopy/`, applied with `node tools/apply-monsoon-canopy.mjs` |
 | 11 | Obsidian Rift | 6720 m | Volcanic canyon, lava glow |
 | 12 | Eclipse Protocol | 7320 m | Neon megastructures, final challenge |
 | 13 | Skybound Circuit | 7724 m | 72.4 km megatower: 6 ascending rotations, 2 core transits, 12 checkpoints, orbital crown, containment / ERS / mag-lock deep systems |
