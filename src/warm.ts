@@ -10,7 +10,7 @@ const district = [
   'basalt magma caldera forge','eclipse-city eclipse-glass nightOffice nightStreet',
   'stratosphere skybound-glass','xeno-horizon xeno-facade basalt skybound-glass'
 ];
-const jpeg = new Set('nightOffice nightStreet polar outpost serac sastrugi karst ravine spill humus bungalow basalt magma caldera forge eclipse-city eclipse-glass stratosphere skybound-glass xeno-horizon xeno-facade'.split(' '));
+const jpeg = new Set('wt-steel wt-pile wt-vault wt-metro wt-posters wt-containers wt-concrete wt-zeppelin nightOffice nightStreet polar outpost serac sastrugi karst ravine spill humus bungalow basalt magma caldera forge eclipse-city eclipse-glass stratosphere skybound-glass xeno-horizon xeno-facade'.split(' '));
 export const backgrounds = 'grid azure canyon alpine midnight tour sakura solar arctic monsoon rift eclipse skybound xenothyr'.split(' ').map(name=>name+'.jpg');
 // Keep data, never WebGL objects or references to a retired iframe.
 const cars = new Map<string,Promise<[unknown,ArrayBuffer]>>();
@@ -44,6 +44,7 @@ export function warm(track:number,roster:boolean,tour:boolean,quality:number,tim
   const near=[backgrounds[(track+1)%14],backgrounds[(track+13)%14]];
   const names=['asphaltHi asphaltBump aggregate wall cliff nor_gl rough sky0 sky1 sky2 conifers palm',district[track]];
   if(track>0&&track<12)names.push('v8_t_grass v8_t_sand v8_t_rock v8_t_ice v8_t_urban v8_bump');
+  if(track===5)names.push('wt-steel wt-pile wt-vault wt-metro wt-posters wt-containers wt-concrete wt-zeppelin');
   if(track===5&&time==='night')names.push('nightOffice nightStreet');
   if(tour)names.push(...district);
   const queue=[backgrounds[track],...(roster?portraits:near),

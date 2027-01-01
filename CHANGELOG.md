@@ -3,6 +3,16 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## Circuit 06 — Golden Meridian
+
+- The original 6.5 km World Tour lap keeps its layout and scenery; a district over the western bay forks from the home straight (lap 15.56 km).
+- Below sea level: Tidebreak Drydock (cofferdams, hulls, gantries, swinging cargo), Anchorage Vaults, World Line Metro (Paris / Tokyo / London / Rio) down to -66 m.
+- Above: Five Continents zigzag interchange, Meridian Tower double helix, Golden Skyway suspension bridge, Stratoport (airships, rocket launch, low airliner), Sunset Switchbacks, Bascule Leap, up to about +190 m.
+- Stacked and companion highways with traffic. Shortcuts: Crane Lift Cut, Cable Runner, Zeppelin Bay Hop.
+- Now on Circuit 06: half-road barrel ramps, Shockwave nitro, drift flat spins, perfect landing, air takedowns, near-miss haulers.
+- Eight generated textures in `public/maps/wt-*.jpg`. Circuit 06 records use a new key (`-v2`).
+- Source: `tools/snippets/worldtour-expansion.js`, applied with `node tools/apply-worldtour-expansion.mjs`.
+
 ## Circuit 05 — Blackout Protocol
 
 - The original 4.2 km Midnight District lap is kept; a 7.1 km district branches off the home straight (lap 11.23 km, one lap).
