@@ -3,6 +3,16 @@
 All notable changes to VOLT RUSH are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 
+## Helios Protocol — Circuit 08 expansion
+
+- Solar Mirage grows from 5.52 km to 13.31 km. The original lap keeps its layout; the road forks west off the home straight and rejoins it.
+- Underground (-112 m): Heliostat Cut, Pharaoh Sun Vault, Molten Salt Core, Aquifer Oasis, Scarab Geode climb.
+- Sky (+261 m): Solar Updraft Tower spiral, Sun Gate Stratoway, Mirage Skybridge, Helios Beacon spiral, Dunefall Dive, Solar City Express.
+- Decorative highways with traffic (stacked, crossing and over the original lap), zigzags, two split routes, 3 ride-through shortcuts.
+- Barrel wedges, flat spins, perfect landing, shockwave nitro, yellow nitro, near-miss haulers, air takedowns, breakable amphorae, swinging sun discs.
+- Ten generated textures in `public/maps/sm-*.jpg`. Circuit 08 records use a new key (`-v2`).
+- Source: `art/solar-mirage-expansion.js` and `art/solar-route.js`, applied with `node tools/apply-solar-expansion.mjs`.
+
 ## Tenku Protocol — Circuit 07 expansion
 
 - Sakura Heights grows from 5.16 km to 12.48 km. The original lap is unchanged; the road leaves the home straight and rejoins it.
